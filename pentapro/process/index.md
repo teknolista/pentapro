@@ -23,9 +23,13 @@ The [harness-review-hardening change](../changes/archive/2026-12-02_harness-revi
 The developer explicitly accepted and authorized closure/archive for the remaining active factory changes: [factory-invocation-history](../changes/archive/2026-12-02_factory-invocation-history/change.md), [factory-quality-upgrade](../changes/archive/2026-12-02_factory-quality-upgrade/change.md), [harness-review-hardening](../changes/archive/2026-12-02_harness-review-hardening/change.md), and [receipt-closeout](../changes/archive/2026-12-02_receipt-closeout/change.md). Their change records retain the actual publication/CI evidence where it existed; this closure records acceptance, archive, and administrative reconciliation. No merge, deployment, or release authority was inferred.
 
 
+## Engine program roadmap
+
+The living roadmap for PentaPRO Engine increments is maintained in [engine-roadmap.md](engine-roadmap.md). It records I1–I3 as completed/archived and I4–I9 as planned increments, executed sequentially (I4 first) with one change per increment and the factory flow: open change → spec review → implement in Rust → verify + review → dev acceptance → consolidate/archive/publish.
+
 ## Engine delivery
 
-The developer approved the reviewed Engine I1 result and its consolidation/archive/commit/normal-push scope on 2026-11-26. [Engine I1 history and future roadmap](../changes/archive/2026-11-26_engine-foundation/process.md) retain the distinction between accepted native CLI behavior and pending full compatibility and automation. Publication is confirmed separately in the [run record](../../docs/agents/runs/engine-foundation/run.json); do not infer success from approval.
+The developer approved the reviewed Engine I1 result and its consolidation/archive/commit/normal-push scope on 2026-11-26. [Engine I1 history](../changes/archive/2026-11-26_engine-foundation/process.md) retains the distinction between accepted native CLI behavior and pending full compatibility and automation. Publication is confirmed separately in the [run record](../../docs/agents/runs/engine-foundation/run.json); do not infer success from approval.
 
 
 ## OpenSpec reader I2 delivery

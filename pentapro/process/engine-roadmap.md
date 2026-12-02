@@ -1,0 +1,40 @@
+# PentaPRO Engine — roadmap vivo
+
+Status: **ativo**. Este documento é o índice vivo do programa PentaPRO Engine. Não substitui os contratos de change; cada incremento tem sua própria change com os 5 pilares, revisão de especificação, implementação, verificação, revisão independente, aceite do desenvolvedor e fechamento.
+
+## Decisão de execução (2026-12-02, desenvolvedor)
+
+- Concluir o **PentaPRO Engine primeiro** (código Rust + evidência), depois adaptar o processo da fábrica de software para usar a automação determinística do Engine.
+- Executar **um incremento por vez**, em sequência: **I4 → I5 → I6 → I7 → I8 → I9**.
+- Para cada incremento, seguir o fluxo: **abrir change → spec review → implementar em Rust → verificar + revisar → aceite do dev → consolidar/arquivar/publicar**.
+- Esse fluxo é compatível com a software-factory: abre/resume change, especifica antes de implementação dependente, usa gates independentes de spec/verify/review, exige aceite explícito do dev, e só então consolida/arquiva/publica com autoridade registrada.
+
+## Baseline concluída
+
+| Inc. | Escopo | Change | Estado |
+|---|---|---|---|
+| I1 | Fundação Rust nativa: CLI `init/new/list/show/validate`, `--root/--json`, scaffolding seguro, lock, CI, coexistência | [`2026-11-26_engine-foundation`](../changes/archive/2026-11-26_engine-foundation/change.md) | Aceito/arquivado |
+| I2 | Compat OpenSpec read-only `list --specs` e `show ID --type spec` | [`2026-11-27_openspec-reading`](../changes/archive/2026-11-27_openspec-reading/change.md) | Aceito/arquivado |
+| I3 | Compat OpenSpec `validate ID --type spec [--json] [--strict]` | [`2026-12-02_openspec-validation`](../changes/archive/2026-12-02_openspec-validation/change.md) | Aceito/arquivado |
+
+Referência de base: OpenSpec 2.2.0, commit `f1cd852f4edce22b8df9548a4df889172ca8ff25`, MIT (conforme notices do repositório).
+
+## Incrementos pendentes
+
+| Inc. | Nome provisório | Objetivo | Requisitos I1 | Trilha | Dependência | Change | Estado |
+|---|---|---|---|---|---|---|---|
+| I4 | Stores/worksets/root/env/migration | Portabilidade OpenSpec: stores/worksets, paths, markers, precedência de config, seleção de root, fallback XDG, migração e layout legado preservado | ENG-010 (+ partes ENG-006/012 conforme contrato) | OpenSpec parity | I3 | [`engine-stores-worksets`](../changes/engine-stores-worksets/change.md) | **Ativo — especificação em preparação** |
+| I5 | Interativo/completions/integrações | View/prompts interativos, completions, version/install/update, matriz de integrações/ferramentas suportadas | ENG-011 (+ ENG-006/012) | OpenSpec parity | I4 | — | Planejado |
+| I6 | Task DAG/estado/eventos/receipts | Próxima tarefa elegível determinística, DAG/deps/ciclos, checkpoint CAS, eventos append-only, receipts/evidência, TDD evidence | ENG-013–016,029 | Automação determinística da fábrica | Fundação nativa; pode ser detalhado após I5 conforme sequência aprovada | — | Planejado |
+| I7 | Consolidação/arquivo/entrega por aprovação | Consolidação/arquivo/entrega vinculados a aprovação; autoridade negada, snapshot stale, efeito incerto | ENG-017/018 | Automação determinística da fábrica | I6 | — | Planejado |
+| I8 | Automação host/setup/packaging/métricas | Automação de host/setup/packaging/lições/profile/métricas; sem setup global ou invocação de host por padrão | ENG-019–024 | Automação determinística da fábrica | I7/contratos anteriores | — | Planejado |
+| I9 | Paridade completa e 1.0 | Matriz completa de paridade, licenciamento, cross-platform, distribuição, performance medida; zero lacunas não contabilizadas | ENG-025/026 | Fechamento/1.0 | I4–I8 | — | Planejado |
+
+## Regras de governança
+
+- **Não desarquivar** changes concluídas; abrir nova change por incremento.
+- **Sem implementação dependente antes de spec review** do incremento ativo.
+- **Evidência antes de alegação:** testes/checks executados são registrados; limites permanecem explícitos.
+- **Aceite do dev é explícito**; silêncio, tempo decorrido ou “passou nos testes” não são aceite.
+- **Escopo sequencial:** só iniciar I(n+1) após I(n) aceito/consolidado/arquivado/publicado, salvo decisão explícita do desenvolvedor.
+- Mudanças de roadmap exigem atualização deste doc e, quando aplicável, do `process/index.md`.
