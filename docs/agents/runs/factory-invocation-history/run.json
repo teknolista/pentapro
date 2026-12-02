@@ -4,7 +4,7 @@
   "record_version": 10,
   "objective": "Add auditable per-run agent invocation events and update existing local PentaPRO consumers after source publication.",
   "contracts": [
-    "pentapro/changes/factory-invocation-history/change.md"
+    "pentapro/changes/archive/2026-12-02_factory-invocation-history/change.md"
   ],
   "repository": {
     "root": "/home/dever/workspace/teknolista/skills",

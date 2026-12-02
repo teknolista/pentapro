@@ -15,6 +15,6 @@ At result handoff stop Awaiting acceptance; do not fabricate approval, consolida
 
 ## Final handoff
 
-Implementation, integration, corrected-code full suite, scripted pilot, independent technical review/verification and retrospective are complete within recorded scopes. Status: Awaiting acceptance. [Current run evidence](../../../docs/agents/runs/factory-quality-upgrade/verification.md) indexes results; older change acceptances and histories remain unchanged. Root orchestrator alone appended two English lessons and recorded invocations.
+Implementation, integration, corrected-code full suite, scripted pilot, independent technical review/verification and retrospective are complete within recorded scopes. Status: Awaiting acceptance. [Current run evidence](../../../../docs/agents/runs/factory-quality-upgrade/verification.md) indexes results; older change acceptances and histories remain unchanged. Root orchestrator alone appended two English lessons and recorded invocations.
 
 Next: developer evaluates this concrete result and its explicit limits. By default explicit result approval authorizes consolidation, archive, commit and normal push; honor narrower future authority. No such closure/publication was performed in this implementation stage. Broader host/device/interactive/efficiency studies and consumer rollout remain separate, not local implementation gates falsely marked passed.

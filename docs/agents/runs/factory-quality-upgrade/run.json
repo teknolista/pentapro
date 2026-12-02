@@ -4,7 +4,7 @@
   "record_version": 6,
   "objective": "Implement P01–P13 factory quality improvements and full harness review",
   "contracts": [
-    "pentapro/changes/factory-quality-upgrade/change.md"
+    "pentapro/changes/archive/2026-12-02_factory-quality-upgrade/change.md"
   ],
   "repository": {
     "root": "/home/dever/workspace/teknolista/pentapro",
@@ -78,49 +78,49 @@
       "id": "t1",
       "owner": "main-session",
       "status": "done",
-      "evidence": "pentapro/changes/factory-quality-upgrade/proof.md"
+      "evidence": "pentapro/changes/archive/2026-12-02_factory-quality-upgrade/proof.md"
     },
     {
       "id": "t2",
       "owner": "main-session",
       "status": "done",
-      "evidence": "pentapro/changes/factory-quality-upgrade/proof.md"
+      "evidence": "pentapro/changes/archive/2026-12-02_factory-quality-upgrade/proof.md"
     },
     {
       "id": "t3",
       "owner": "main-session",
       "status": "done",
-      "evidence": "pentapro/changes/factory-quality-upgrade/proof.md"
+      "evidence": "pentapro/changes/archive/2026-12-02_factory-quality-upgrade/proof.md"
     },
     {
       "id": "t4",
       "owner": "main-session",
       "status": "done",
-      "evidence": "pentapro/changes/factory-quality-upgrade/proof.md"
+      "evidence": "pentapro/changes/archive/2026-12-02_factory-quality-upgrade/proof.md"
     },
     {
       "id": "t5",
       "owner": "main-session",
       "status": "done",
-      "evidence": "pentapro/changes/factory-quality-upgrade/proof.md"
+      "evidence": "pentapro/changes/archive/2026-12-02_factory-quality-upgrade/proof.md"
     },
     {
       "id": "t6",
       "owner": "main-session",
       "status": "done",
-      "evidence": "pentapro/changes/factory-quality-upgrade/proof.md"
+      "evidence": "pentapro/changes/archive/2026-12-02_factory-quality-upgrade/proof.md"
     },
     {
       "id": "t7",
       "owner": "main-session",
       "status": "done",
-      "evidence": "pentapro/changes/factory-quality-upgrade/proof.md"
+      "evidence": "pentapro/changes/archive/2026-12-02_factory-quality-upgrade/proof.md"
     },
     {
       "id": "t8",
       "owner": "main-session",
       "status": "done",
-      "evidence": "pentapro/changes/factory-quality-upgrade/proof.md"
+      "evidence": "pentapro/changes/archive/2026-12-02_factory-quality-upgrade/proof.md"
     }
   ],
   "operations": [

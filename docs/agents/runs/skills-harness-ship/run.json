@@ -4,7 +4,7 @@
   "record_version": 4,
   "objective": "Review, commit and normal-push the requested Skills harness maintenance.",
   "contracts": [
-    "pentapro/changes/harness-review-hardening/change.md",
+    "pentapro/changes/archive/2026-12-02_harness-review-hardening/change.md",
     "git-ship/SKILL.md"
   ],
   "repository": {

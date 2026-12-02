@@ -12,11 +12,15 @@ Resume guidance: do not repeat that completed migration. For new work, establish
 
 ## Current workspace maintenance — 2026-11-23
 
-The [documentation reconciliation](documentation-reconciliation.md) and [tooling provenance](tooling-sync.md) record the latest author review and local synchronization. The [invocation-history change](../changes/factory-invocation-history/change.md) retains its own acceptance state. The active [workspace delivery](../../docs/agents/runs/workspace-git-delivery/run.json) now owns the remaining authorized multi-project delivery; the earlier Yo-Fi workflow-choice blocker was resolved by the owner and its native PentaPRO documentation is reconciled. Do not repeat historical confirmed pushes or treat earlier migration completion as this new maintenance's acceptance.
+The [documentation reconciliation](documentation-reconciliation.md) and [tooling provenance](tooling-sync.md) record the latest author review and local synchronization. The [factory-invocation-history change](../changes/archive/2026-12-02_factory-invocation-history/change.md) was accepted by the developer and archived on 2026-12-02; its recorded source publication and consumer adoption remain historical facts. The [workspace delivery run](../../docs/agents/runs/workspace-git-delivery/run.json) is historical execution evidence; inspect current Git/source state before repeating any delivery.
 
 ## Current report-driven maintenance
 
-The [harness-review-hardening change](../changes/harness-review-hardening/change.md) owns the authorized new helper, tests and documentation corrections. The [current assessment](../../docs/harness-review-2026-11-23.md) records recommendation dispositions and executable coverage; finished-result acceptance and publication are separate. Completed earlier run fingerprints and evidence were preserved.
+The [harness-review-hardening change](../changes/archive/2026-12-02_harness-review-hardening/change.md) was accepted by the developer and archived on 2026-12-02. The [assessment](../../docs/harness-review-2026-11-23.md) records recommendation dispositions and executable coverage; completed earlier run fingerprints and evidence remain preserved.
+
+## Factory change closure — 2026-12-02
+
+The developer explicitly accepted and authorized closure/archive for the remaining active factory changes: [factory-invocation-history](../changes/archive/2026-12-02_factory-invocation-history/change.md), [factory-quality-upgrade](../changes/archive/2026-12-02_factory-quality-upgrade/change.md), [harness-review-hardening](../changes/archive/2026-12-02_harness-review-hardening/change.md), and [receipt-closeout](../changes/archive/2026-12-02_receipt-closeout/change.md). Their change records retain the actual publication/CI evidence where it existed; this closure records acceptance, archive, and administrative reconciliation. No merge, deployment, or release authority was inferred.
 
 
 ## Engine delivery
