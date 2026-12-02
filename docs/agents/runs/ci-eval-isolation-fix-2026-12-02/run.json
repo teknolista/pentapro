@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "run_id": "ci-eval-isolation-fix-2026-12-02",
+  "record_version": 2,
+  "objective": "Fix CI eval_isolation test failure causing Validate skill collection to fail on GitHub Actions",
+  "contracts": [
+    "scripts/tests/test_eval_isolation.py"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "9cb7366b7c7c8aedae07095e117f8c8acc07c8a0"
+  },
+  "orchestrator": "main-session",
+  "state": "DONE",
+  "snapshot": {
+    "fingerprint": "ecc6f911127bfa54e19fee289db9a47456bb39ee067b426c6b20111b3d82fa94",
+    "head": "227be88b027381e11e7e589905fe862dfd4b7a5a"
+  },
+  "gates": [
+    {
+      "id": "shipper-delivery-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "snapshot": "ecc6f911127bfa54e19fee289db9a47456bb39ee067b426c6b20111b3d82fa94",
+      "evidence": "factory-shipper ship-ci-fix-01: test-only fix committed 227be88b027381e11e7e589905fe862dfd4b7a5a, ls-remote verified, scripts/tests 165 OK 1 skipped",
+      "reason": null
+    }
+  ],
+  "tasks": [
+    {
+      "id": "ship-ci-fix",
+      "owner": "factory_shipper",
+      "status": "done",
+      "evidence": "commit 227be88b027381e11e7e589905fe862dfd4b7a5a pushed and verified on origin/main"
+    }
+  ],
+  "operations": [
+    {
+      "id": "ship-commit",
+      "kind": "commit",
+      "authorization": "developer explicit request 2026-12-02: check GitHub error and fix/ship if any failure",
+      "status": "confirmed",
+      "expected_revision": "227be88b027381e11e7e589905fe862dfd4b7a5a",
+      "observation": "Single test-only commit on main via factory-shipper ship-ci-fix-01."
+    },
+    {
+      "id": "ship-push",
+      "kind": "push",
+      "authorization": "developer explicit request 2026-12-02: check GitHub error and fix/ship if any failure",
+      "status": "confirmed",
+      "expected_revision": "227be88b027381e11e7e589905fe862dfd4b7a5a",
+      "observation": "git push exited 0; git ls-remote origin main returned same SHA."
+    }
+  ],
+  "blockers": [],
+  "next_action": "CI eval_isolation test fix shipped and verified. Monitor GitHub Actions for green Validate skill collection run.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "ecc6f911127bfa54e19fee289db9a47456bb39ee067b426c6b20111b3d82fa94"
+    },
+    {
+      "record_version": 2,
+      "state": "DONE",
+      "orchestrator": "main-session",
+      "snapshot": "ecc6f911127bfa54e19fee289db9a47456bb39ee067b426c6b20111b3d82fa94"
+    }
+  ]
+}
