@@ -13,7 +13,7 @@ The collection's skill instructions and reusable artifacts are written in Englis
 
 ## PentaPRO Engine (early development)
 
-The Rust Engine provides an initial local, noninteractive CLI for native PentaPRO specifications. It initializes pending pillar scaffolds, creates and lists changes, shows their files, and performs structural validation. Its results do not establish semantic readiness or approval. The full OpenSpec compatibility and factory automation described in the [Engine I1 change](pentapro/changes/archive/2026-11-26_engine-foundation/change.md) remain in development.
+The Rust Engine provides a local, noninteractive CLI for native PentaPRO specifications and a read-only OpenSpec compatibility slice. It initializes pending pillar scaffolds, creates and lists changes, shows their files, performs structural validation, and (in the compatibility slice) reads and validates one typed OpenSpec spec. Its results do not establish semantic readiness or approval. Increments I1–I3 are implemented, accepted and archived; the remaining OpenSpec parity and deterministic factory automation are planned in the [Engine roadmap](pentapro/process/engine-roadmap.md).
 
 From the repository root, with Rust 1.100.0 and Cargo installed:
 
@@ -34,7 +34,7 @@ The experimental read-only compatibility slice supports `pentapro compat openspe
 
 ## Install PentaPRO
 
-PentaPRO is the collection/package name; the repository is `teknolista/pentapro` and the specification skill remains `penta-pro`. Choose **one installation method per host/project**. Installing both the plugin and copied skills can advertise duplicates. The bundle contains all 26 current skills and the six factory-agent templates; setup creates the actual selected-host agents in each project. Project installations show 24 skill entries because the three UI design skills (android, terminal, web) are presented as a single `ui-design` role; the source bundle retains all 26. Installing the plugin does not run setup, enable prompt hooks, select a model, or publish Git changes.
+PentaPRO is the collection/package name; the repository is `teknolista/pentapro` and the specification skill remains `penta-pro`. Choose **one installation method per host/project**. Installing both the plugin and copied skills can advertise duplicates. The bundle contains all 26 current skills and the six factory-agent templates; setup creates the actual selected-host agents in each project. The UI Design skills are three separate packages (`ui-design-web`, `ui-design-android`, `ui-design-terminal`), so project installations expose 26 skill entries. Installing the plugin does not run setup, enable prompt hooks, select a model, or publish Git changes.
 
 ### 1. Choose the installation scope
 
@@ -127,12 +127,13 @@ enabled = true
 
 The Codex catalog advertises a plugin; availability alone does not establish installation. Restart the app and install PentaPRO from the local Plugins Directory. The host uses its user cache and can save user-level enable choices; inspect those choices before claiming project-only activation. For installation wholly contained in the project, use the recommended skills CLI route. Codex loads project configuration only in trusted projects, subject to managed policy. Inspect availability with `codex plugin list --marketplace pentapro-project --available --json`. This establishes discovery, not agent/model execution. [Codex packaging](https://developers.openai.com/plugins/build/plugins) · [Copilot CLI reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference) · [OpenCode plugins](https://opencode.ai/docs/plugins/) · [Antigravity plugins](https://antigravity.google/docs/plugins)
 
-**Validation status:** exported Antigravity bundles passed native strict validation with 24 skills; Codex discovered the root marketplace and exported local bundle. Copilot CLI is unavailable in the maintenance environment. The installed OpenCode 2.0.31 returned an empty plugin/skill registry even for a minimal control plugin; its runtime discovery is not established here. Use the skills CLI fallback until your client's plugin discovery is confirmed. Offline adapter/export tests do not certify all host versions. See [distribution design and checks](docs/plugin-distribution.md).
+**Validation status:** the 2026-11-21 distribution snapshot recorded exported Antigravity bundles passing native strict validation with 24 skills; the current bundle contains 26 skills after the UI Design split, so native revalidation for the current inventory is pending (see [Available skills](#available-skills)). Codex discovered the root marketplace and exported local bundle. Copilot CLI is unavailable in the maintenance environment. The installed OpenCode 2.0.31 returned an empty plugin/skill registry even for a minimal control plugin; its runtime discovery is not established here. Use the skills CLI fallback until your client's plugin discovery is confirmed. Offline adapter/export tests do not certify all host versions. See [distribution design and checks](docs/plugin-distribution.md).
 
 ## Contents
 
 - [PentaPRO — AI software development collection](#pentapro--ai-software-development-collection)
   - [Contents](#contents)
+  - [PentaPRO Engine (early development)](#pentapro-engine-early-development)
   - [Install PentaPRO](#install-pentapro)
   - [Available skills](#available-skills)
   - [Quick start](#quick-start)
@@ -852,7 +853,12 @@ Each skill lives in its own directory under `skills/` at the repository root and
 pentapro/
 ├── README.md
 ├── AGENTS.md                  Repository instructions and local prompt-log policy
+├── src/                       Rust Engine source (CLI, compat, validation)
+├── test/                      Rust integration/differential tests and fixtures
+├── Cargo.toml                 Rust Engine package manifest
+├── Cargo.lock                 Locked Rust dependency graph
 ├── pentapro/                  Baseline, active changes and process status
+│   └── process/engine-roadmap.md  Living Engine increment roadmap
 ├── .codex/agents/             Optional ignored local Codex role definitions
 ├── .github/agents/            Tracked Copilot role definitions
 ├── LICENSE
