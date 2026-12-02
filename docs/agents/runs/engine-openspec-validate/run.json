@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-openspec-validate",
-  "record_version": 33,
+  "record_version": 34,
   "objective": "Specify and implement verified read-only validation for one typed OpenSpec spec including strict mode",
   "contracts": [
     "pentapro/changes/openspec-validation/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "3ab2841c70a00f118a85ce4daefa3a21c9e42b6e"
   },
   "orchestrator": "main-session",
-  "state": "SHIP",
+  "state": "DONE",
   "snapshot": {
-    "fingerprint": "294067d13640a811200c3fa50f39c15484250d94e194e35cce0d9512840de35e",
-    "head": "9a6d5a9c429cf2fe29e8940c554c81ad50d75409"
+    "fingerprint": "4770a1bfaffeb556c788b8e6d9786b8f1d43128f2428a89533b8059d2d462130",
+    "head": "2cfed9100f4755f610f83a0d77a75faa7d959f57"
   },
   "gates": [
     {
@@ -23,7 +23,7 @@
       "kind": "spec-review",
       "required": true,
       "status": "passed",
-      "snapshot": "294067d13640a811200c3fa50f39c15484250d94e194e35cce0d9512840de35e",
+      "snapshot": "4770a1bfaffeb556c788b8e6d9786b8f1d43128f2428a89533b8059d2d462130",
       "evidence": "docs/agents/runs/engine-openspec-validate/spec-confirm-i3-13.md",
       "reason": null
     },
@@ -32,7 +32,7 @@
       "kind": "check",
       "required": true,
       "status": "passed",
-      "snapshot": "294067d13640a811200c3fa50f39c15484250d94e194e35cce0d9512840de35e",
+      "snapshot": "4770a1bfaffeb556c788b8e6d9786b8f1d43128f2428a89533b8059d2d462130",
       "evidence": "docs/agents/runs/engine-openspec-validate/verification-i3-13.md",
       "reason": null
     },
@@ -41,7 +41,7 @@
       "kind": "review",
       "required": true,
       "status": "passed",
-      "snapshot": "294067d13640a811200c3fa50f39c15484250d94e194e35cce0d9512840de35e",
+      "snapshot": "4770a1bfaffeb556c788b8e6d9786b8f1d43128f2428a89533b8059d2d462130",
       "evidence": "docs/agents/runs/engine-openspec-validate/review-i3-13.md",
       "reason": null
     }
@@ -91,7 +91,7 @@
     }
   ],
   "blockers": [],
-  "next_action": "Receipt closeout: commit run.json/events.jsonl only and push; then archive the change and record a retrospective as separate follow-ups.",
+  "next_action": "Sprint delivered: 9a6d5a9 (I3+harness) + 208d05a (receipts) + 2cfed91 (lessons) on origin/main. Follow-up: archive openspec-validation, retrospective, lesson candidates already persisted.",
   "history": [
     {
       "record_version": 1,
@@ -290,6 +290,12 @@
       "state": "SHIP",
       "orchestrator": "main-session",
       "snapshot": "294067d13640a811200c3fa50f39c15484250d94e194e35cce0d9512840de35e"
+    },
+    {
+      "record_version": 34,
+      "state": "DONE",
+      "orchestrator": "main-session",
+      "snapshot": "4770a1bfaffeb556c788b8e6d9786b8f1d43128f2428a89533b8059d2d462130"
     }
   ]
 }
