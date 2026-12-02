@@ -30,7 +30,7 @@ Mutating operations use `.pentapro-engine.lock` in the selected project root. Af
 
 
 
-The experimental read-only compatibility slice supports `pentapro compat openspec list --specs [--json]`, `pentapro compat openspec show ID --type spec [--json]`, and `pentapro compat openspec validate ID --type spec [--json] [--strict]`. The validator covers one explicitly typed main spec; a warning fails only with `--strict`. Root configuration, operating system and identifier restrictions apply, and other commands or options are rejected. Validation can read through a selected capability directory symlink, including content outside the project; use trusted projects or host filesystem isolation. See the [reader contract](pentapro/changes/archive/2026-11-27_openspec-reading/product.md), [validation change](pentapro/changes/openspec-validation/product.md) and [OpenSpec license notice](src/OPENSPEC-LICENSE).
+The experimental read-only compatibility slice supports `pentapro compat openspec list --specs [--json]`, `pentapro compat openspec show ID --type spec [--json]`, and `pentapro compat openspec validate ID --type spec [--json] [--strict]`. The validator covers one explicitly typed main spec; a warning fails only with `--strict`. Root configuration, operating system and identifier restrictions apply, and other commands or options are rejected. Validation can read through a selected capability directory symlink, including content outside the project; use trusted projects or host filesystem isolation. See the [reader contract](pentapro/changes/archive/2026-11-27_openspec-reading/product.md), [validation change](pentapro/changes/archive/2026-12-02_openspec-validation/product.md) and [OpenSpec license notice](src/OPENSPEC-LICENSE).
 
 ## Install PentaPRO
 

@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "run_id": "engine-openspec-validate",
-  "record_version": 34,
+  "record_version": 39,
   "objective": "Specify and implement verified read-only validation for one typed OpenSpec spec including strict mode",
   "contracts": [
-    "pentapro/changes/openspec-validation/change.md"
+    "pentapro/changes/archive/2026-12-02_openspec-validation/change.md"
   ],
   "repository": {
     "root": "/home/dever/workspace/teknolista/pentapro",
@@ -14,8 +14,8 @@
   "orchestrator": "main-session",
   "state": "DONE",
   "snapshot": {
-    "fingerprint": "4770a1bfaffeb556c788b8e6d9786b8f1d43128f2428a89533b8059d2d462130",
-    "head": "2cfed9100f4755f610f83a0d77a75faa7d959f57"
+    "fingerprint": "f752a4a9a9ac6bff0c3ed4987b6b33c229e16bfefae406129b38d3deffdffe8c",
+    "head": "8cd6aa6bdaab1b7611d448be0b5ccce3d10ef971"
   },
   "gates": [
     {
@@ -23,7 +23,7 @@
       "kind": "spec-review",
       "required": true,
       "status": "passed",
-      "snapshot": "4770a1bfaffeb556c788b8e6d9786b8f1d43128f2428a89533b8059d2d462130",
+      "snapshot": "f752a4a9a9ac6bff0c3ed4987b6b33c229e16bfefae406129b38d3deffdffe8c",
       "evidence": "docs/agents/runs/engine-openspec-validate/spec-confirm-i3-13.md",
       "reason": null
     },
@@ -32,7 +32,7 @@
       "kind": "check",
       "required": true,
       "status": "passed",
-      "snapshot": "4770a1bfaffeb556c788b8e6d9786b8f1d43128f2428a89533b8059d2d462130",
+      "snapshot": "f752a4a9a9ac6bff0c3ed4987b6b33c229e16bfefae406129b38d3deffdffe8c",
       "evidence": "docs/agents/runs/engine-openspec-validate/verification-i3-13.md",
       "reason": null
     },
@@ -41,7 +41,7 @@
       "kind": "review",
       "required": true,
       "status": "passed",
-      "snapshot": "4770a1bfaffeb556c788b8e6d9786b8f1d43128f2428a89533b8059d2d462130",
+      "snapshot": "f752a4a9a9ac6bff0c3ed4987b6b33c229e16bfefae406129b38d3deffdffe8c",
       "evidence": "docs/agents/runs/engine-openspec-validate/review-i3-13.md",
       "reason": null
     }
@@ -88,10 +88,18 @@
       "status": "confirmed",
       "expected_revision": "9a6d5a9c429cf2fe29e8940c554c81ad50d75409",
       "observation": "Pushed origin HEAD:refs/heads/main; git ls-remote origin main == 9a6d5a9; status -sb clean and in sync."
+    },
+    {
+      "id": "receipt-commit",
+      "kind": "commit",
+      "authorization": "developer explicit approval 2026-12-02 (sprint conclusion: commit and normal push)",
+      "status": "confirmed",
+      "expected_revision": "2cfed9100f4755f610f83a0d77a75faa7d959f57",
+      "observation": "Receipt-only commit 208d05a and lessons commit 2cfed91 recorded primary publication; local HEAD == origin/main at receipt time."
     }
   ],
   "blockers": [],
-  "next_action": "Sprint delivered: 9a6d5a9 (I3+harness) + 208d05a (receipts) + 2cfed91 (lessons) on origin/main. Follow-up: archive openspec-validation, retrospective, lesson candidates already persisted.",
+  "next_action": "Sprint delivered and I3 change archived at pentapro/changes/archive/2026-12-02_openspec-validation/. Follow-ups: retrospective (optional, candidates persisted), CI hosted recheck, and next Engine increments (I4+).",
   "history": [
     {
       "record_version": 1,
@@ -296,6 +304,36 @@
       "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "4770a1bfaffeb556c788b8e6d9786b8f1d43128f2428a89533b8059d2d462130"
+    },
+    {
+      "record_version": 35,
+      "state": "DONE",
+      "orchestrator": "main-session",
+      "snapshot": "26c384ddf32fd0a5f167a8b516b6b25c89c0b10ab1e0f41fb2d50bc31502e62b"
+    },
+    {
+      "record_version": 36,
+      "state": "DONE",
+      "orchestrator": "main-session",
+      "snapshot": "26c384ddf32fd0a5f167a8b516b6b25c89c0b10ab1e0f41fb2d50bc31502e62b"
+    },
+    {
+      "record_version": 37,
+      "state": "DONE",
+      "orchestrator": "main-session",
+      "snapshot": "26c384ddf32fd0a5f167a8b516b6b25c89c0b10ab1e0f41fb2d50bc31502e62b"
+    },
+    {
+      "record_version": 38,
+      "state": "DONE",
+      "orchestrator": "main-session",
+      "snapshot": "f752a4a9a9ac6bff0c3ed4987b6b33c229e16bfefae406129b38d3deffdffe8c"
+    },
+    {
+      "record_version": 39,
+      "state": "DONE",
+      "orchestrator": "main-session",
+      "snapshot": "f752a4a9a9ac6bff0c3ed4987b6b33c229e16bfefae406129b38d3deffdffe8c"
     }
   ]
 }
