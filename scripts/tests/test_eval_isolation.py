@@ -59,19 +59,22 @@ class EvalIsolationTests(unittest.TestCase):
     def test_command_builds_expected_argv(self):
         with tempfile.TemporaryDirectory() as tmp:
             workspace = Path(tmp)
-            with mock.patch("shutil.which", return_value="/usr/bin/bwrap"), \
-                 mock.patch("pathlib.Path.is_file", return_value=True):
+            # Patch the module's own shutil reference so this stays reliable
+            # regardless of how shutil.which is resolved across Python/CI envs.
+            with mock.patch.object(eval_isolation.shutil, "which", return_value="/usr/bin/bwrap"), \
+                 mock.patch.object(eval_isolation.Path("/usr/bin/python3").__class__, "is_file",
+                                   return_value=True):
                 argv = eval_isolation.command(workspace, {}, ["true"])
-            self.assertIn("--unshare-user", argv)
-            self.assertIn("--unshare-pid", argv)
-            self.assertIn("--die-with-parent", argv)
-            self.assertIn("--clearenv", argv)
-            self.assertIn("/workspace", argv)
-            self.assertEqual(argv[-1], "true")
-            # Read-only workspaces must never be bound writable.
-            ro = eval_isolation.command(workspace, {}, ["true"], read_only=True)
-            bind_index = ro.index(str(workspace)) - 1
-            self.assertEqual(ro[bind_index], "--ro-bind")
+                self.assertIn("--unshare-user", argv)
+                self.assertIn("--unshare-pid", argv)
+                self.assertIn("--die-with-parent", argv)
+                self.assertIn("--clearenv", argv)
+                self.assertIn("/workspace", argv)
+                self.assertEqual(argv[-1], "true")
+                # Read-only workspaces must never be bound writable.
+                ro = eval_isolation.command(workspace, {}, ["true"], read_only=True)
+                bind_index = ro.index(str(workspace)) - 1
+                self.assertEqual(ro[bind_index], "--ro-bind")
 
     def test_offline_probe_source_asserts_key_controls(self):
         import inspect
