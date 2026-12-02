@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-openspec-validate",
-  "record_version": 32,
+  "record_version": 33,
   "objective": "Specify and implement verified read-only validation for one typed OpenSpec spec including strict mode",
   "contracts": [
     "pentapro/changes/openspec-validation/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "3ab2841c70a00f118a85ce4daefa3a21c9e42b6e"
   },
   "orchestrator": "main-session",
-  "state": "REVIEW",
+  "state": "SHIP",
   "snapshot": {
     "fingerprint": "294067d13640a811200c3fa50f39c15484250d94e194e35cce0d9512840de35e",
-    "head": "3ab2841c70a00f118a85ce4daefa3a21c9e42b6e"
+    "head": "9a6d5a9c429cf2fe29e8940c554c81ad50d75409"
   },
   "gates": [
     {
@@ -72,9 +72,26 @@
       "evidence": "docs/agents/runs/engine-openspec-validate/spec-confirm-i3-13.md"
     }
   ],
-  "operations": [],
+  "operations": [
+    {
+      "id": "ship-commit",
+      "kind": "commit",
+      "authorization": "developer explicit approval 2026-12-02 (sprint conclusion: commit and normal push)",
+      "status": "confirmed",
+      "expected_revision": "9a6d5a9c429cf2fe29e8940c554c81ad50d75409",
+      "observation": "Single commit on main via factory_shipper ship-i3-02; git log shows 9a6d5a9; no merge/release/force-push/history rewrite."
+    },
+    {
+      "id": "ship-push",
+      "kind": "push",
+      "authorization": "developer explicit approval 2026-12-02 (sprint conclusion: commit and normal push)",
+      "status": "confirmed",
+      "expected_revision": "9a6d5a9c429cf2fe29e8940c554c81ad50d75409",
+      "observation": "Pushed origin HEAD:refs/heads/main; git ls-remote origin main == 9a6d5a9; status -sb clean and in sync."
+    }
+  ],
   "blockers": [],
-  "next_action": "All three gates passed at final snapshot 294067d1; re-dispatch shipper under the relaxed session-model gate for authorized commit+push.",
+  "next_action": "Receipt closeout: commit run.json/events.jsonl only and push; then archive the change and record a retrospective as separate follow-ups.",
   "history": [
     {
       "record_version": 1,
@@ -265,6 +282,12 @@
     {
       "record_version": 32,
       "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "294067d13640a811200c3fa50f39c15484250d94e194e35cce0d9512840de35e"
+    },
+    {
+      "record_version": 33,
+      "state": "SHIP",
       "orchestrator": "main-session",
       "snapshot": "294067d13640a811200c3fa50f39c15484250d94e194e35cce0d9512840de35e"
     }
