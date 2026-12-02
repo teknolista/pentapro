@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "run_id": "readme-sync-2026-12-02",
+  "record_version": 2,
+  "objective": "Synchronize README with current Engine and skill inventory, and verify factory-shipper delivery",
+  "contracts": [
+    "README.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "19ab57da81cef57819163c041de6469bc2795ac5"
+  },
+  "orchestrator": "main-session",
+  "state": "DONE",
+  "snapshot": {
+    "fingerprint": "12d73a407d75118c9988fb1a06fa6c52dcdee8333f81cabe5f11614796629c86",
+    "head": "b75d837a8f2bf20ef13afbf05f1b9ea1f4e573a1"
+  },
+  "gates": [
+    {
+      "id": "shipper-delivery-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "snapshot": "12d73a407d75118c9988fb1a06fa6c52dcdee8333f81cabe5f11614796629c86",
+      "evidence": "factory-shipper return ship-readme-01: reviewed README-only diff, commit b75d837a8f2bf20ef13afbf05f1b9ea1f4e573a1, ls-remote match, checks passed",
+      "reason": null
+    }
+  ],
+  "tasks": [
+    {
+      "id": "ship-readme",
+      "owner": "factory_shipper",
+      "status": "done",
+      "evidence": "commit b75d837a8f2bf20ef13afbf05f1b9ea1f4e573a1; git ls-remote origin main matches; validate_collection 0 issues; 20 eval cases"
+    }
+  ],
+  "operations": [
+    {
+      "id": "ship-commit",
+      "kind": "commit",
+      "authorization": "developer explicit request 2026-12-02: apply README corrections, commit/push via factory-shipper",
+      "status": "confirmed",
+      "expected_revision": "b75d837a8f2bf20ef13afbf05f1b9ea1f4e573a1",
+      "observation": "Single README-only commit on main via factory-shipper ship-readme-01; staged index held exactly README.md."
+    },
+    {
+      "id": "ship-push",
+      "kind": "push",
+      "authorization": "developer explicit request 2026-12-02: apply README corrections, commit/push via factory-shipper",
+      "status": "confirmed",
+      "expected_revision": "b75d837a8f2bf20ef13afbf05f1b9ea1f4e573a1",
+      "observation": "git push to origin main exited 0; git ls-remote origin main returned the same SHA; status -sb shows main in sync."
+    }
+  ],
+  "blockers": [],
+  "next_action": "README synchronized and shipped via factory-shipper; invocation recorded. Run closed. Next: complete I4 specification and spec review.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "12d73a407d75118c9988fb1a06fa6c52dcdee8333f81cabe5f11614796629c86"
+    },
+    {
+      "record_version": 2,
+      "state": "DONE",
+      "orchestrator": "main-session",
+      "snapshot": "12d73a407d75118c9988fb1a06fa6c52dcdee8333f81cabe5f11614796629c86"
+    }
+  ]
+}
