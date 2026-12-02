@@ -132,3 +132,48 @@ Dated persistence/publication notes below describe each entry's original observa
 - Cause/confidence: harness requirements were incompletely implemented; confirmed by source inspection in this run.
 - Correction/result: the harness checks the upstream SHA and clean checkout, records binary/build and Node identities, and compares independent fixtures; wrong-revision and dirty-checkout controls passed. Hashes identify bytes but do not establish build provenance.
 - Proposed prevention: make oracle identity, independent fixtures and mutation controls fail closed before comparing outcomes. Status: proposed; next verification: repeat wrong-ref, dirty-ref and mutation controls after a future harness change. Evidence is local to Linux and does not establish general effectiveness.
+
+## LL-012 — Match publish dispatches to the role gate before dispatching
+
+- Date: 2026-12-02. Source: Engine OpenSpec validation run, shipper invocation `ship-i3-01`.
+- Context/evidence: [run record](runs/engine-openspec-validate/run.json) (record v24-v28) and [event ledger](runs/engine-openspec-validate/events.jsonl) (`ship-i3-01-*`). The shipper role text required proving `gpt-6-luna` with high effort from host metadata; the host runs Muse Spark with no such attestation.
+- Cause/confidence: dispatching a publish role to a host that cannot satisfy its gate; confirmed by the read-only stop with state preserved and no mutation attempted.
+- Correction/result: the stop was accepted as correct; the gate was relaxed to the current session model by developer decision (option C) across agent profiles, setup references and skill docs; a re-dispatched shipper (`ship-i3-02`) published commits `9a6d5a9` and `208d05a`, both verified on `origin/main`.
+- Proposed prevention: before dispatching publish work, compare the role's stop conditions against the actual host/model metadata, or relax and document the gate first. Status: proposed; next check: confirm the next ship dispatch starts without a model-gate stop.
+- Limits: single case; does not establish which model is best for publishing.
+
+## LL-013 — Treat diff-check whitespace notes in authored Markdown as informational
+
+- Date: 2026-12-02. Source: Engine OpenSpec validation run, shipper invocation `ship-i3-02`.
+- Context/evidence: staged review of 83 files; `git diff --check` flagged trailing whitespace that is intentional Markdown hard-break double-spacing in the new authored docs.
+- Cause/confidence: two-space line breaks are valid Markdown but indistinguishable from stray whitespace to the check; high confidence for prose docs.
+- Correction/result: left untouched to preserve rendering; recorded as informational in the ship return.
+- Proposed prevention: document that `diff --check` whitespace notes in authored `.md` docs are non-blocking unless the project adopts a no-hard-break style. Status: proposed; next check: apply the rule on the next docs-heavy commit.
+- Limits: applies only to prose docs, not code.
+
+## LL-014 — Re-run stale-token sweeps verbatim on policy-phrase removal rounds
+
+- Date: 2026-12-02. Source: Engine OpenSpec validation run, review invocations `review-i3-12`/`review-i3-13`.
+- Context/evidence: [review receipt](runs/engine-openspec-validate/review-i3-12.md) found a surviving `Terra/Sol/Luna` prescription in `README.md:249` after a fix round that claimed the session-model wording was complete; [follow-up receipt](runs/engine-openspec-validate/review-i3-13.md) confirmed the fix and a clean re-sweep.
+- Cause/confidence: the fix round grepped too narrowly and missed one file; confirmed by the exact before/after diff.
+- Correction/result: replaced with session-model wording consistent with `factory-setup.md:28`; renewed sweep across `README.md` and `skills/` returns only provenance, false-positive and intentional-guard hits.
+- Proposed prevention: keep the old-token grep list in the change record and re-run it verbatim on fix rounds; token sweeps catch known stale phrases, not novel prescriptions. Status: proposed; next check: reuse the sweep on the next policy-phrase removal.
+- Limits: single project; sweep lists must be maintained per removal.
+
+## LL-015 — Bind docs-only follow-ups to pinned hashes and reuse prior controls by hash equality
+
+- Date: 2026-12-02. Source: Engine OpenSpec validation run, verification invocation `verify-i3-13`.
+- Context/evidence: [verification receipt](runs/engine-openspec-validate/verification-i3-13.md). The only delta since the fully evidenced PASS was a README paragraph; engine binary (`7c562304…`), fixtures (`065c4910…`), fuzz (`7d6aa9ac…`) and sources were hash-identical, so the prior BOM-mutant control transferred by hash equality while the live matrix re-ran once to bind the new snapshot (`180/180` dual-Node, 82/82 probes, 36 cargo + 165 script tests green).
+- Cause/confidence: re-running every control for a prose-only delta wastes independent capacity; hash equality on the exact normalization under test is sufficient transfer for that control; high confidence for this normalization only.
+- Correction/result: assert source/fixture hash equality first, then run the live matrix once to bind the new snapshot.
+- Proposed prevention: for docs-only deltas, pin engine/fixture/source SHAs and reuse prior mutant controls by hash equality. Status: proposed; next check: apply on the next docs-only follow-up and confirm the mutant still matches by hash.
+- Limits: transfer covers only the unchanged normalization, not general equivalence or oracle provenance.
+
+## LL-016 — Retain predecessor hashes when replacing shared evidence artifacts
+
+- Date: 2026-12-02. Source: Engine OpenSpec validation run, spec invocations `spec-confirm-i3-12.md` and `spec-confirm-i3-13.md`.
+- Context/evidence: the regenerated 45-case fixture results replaced the 43-case predecessor without retaining its hash, so "prior 43 cases unchanged" rested on reconstruction rather than direct diff; the stronger current 45/90 and 450 regenerations were proven byte-identical from the pinned oracle instead.
+- Cause/confidence: in-place replacement without predecessor hashes; confirmed by reviewer and spec notes in this run.
+- Correction/result: bound confirmations to recomputed fingerprints before/after, stated dispatched vs current versions, and carried engine hashes; no false continuity claimed.
+- Proposed prevention: record superseded hashes before replacement and state regenerate-from-oracle as the decisive check. Status: proposed; next check: retain the predecessor hash on the next evidence regeneration.
+- Limits: inapplicable if the oracle or generator itself changed.
