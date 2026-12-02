@@ -259,6 +259,67 @@ fn explicit_directory_symlink_and_mode_zero_preflight() {
     assert_eq!(out.stderr, b"unsupported root selection\n");
 }
 
+#[cfg(unix)]
+#[test]
+fn permission_matrix_selected_read_error_and_preflight_refusal() {
+    use std::os::unix::fs::PermissionsExt;
+    let t = Temp::new();
+    t.spec("alpha", SPEC.as_bytes());
+    fs::create_dir_all(t.project().join("openspec/changes")).unwrap();
+    fs::write(
+        t.project().join("openspec/config.yaml"),
+        "schema: spec-driven\n",
+    )
+    .unwrap();
+    let spec = t.project().join("openspec/specs/alpha/spec.md");
+    fs::set_permissions(&spec, fs::Permissions::from_mode(0o0)).unwrap();
+    let out = t.run(&[
+        "compat", "openspec", "validate", "alpha", "--type", "spec", "--json",
+    ]);
+    fs::set_permissions(&spec, fs::Permissions::from_mode(0o644)).unwrap();
+    assert_eq!(out.status.code(), Some(1));
+    let report = v(&out);
+    assert_eq!(report["items"][0]["issues"][0]["path"], "file");
+    let message = report["items"][0]["issues"][0]["message"].as_str().unwrap();
+    assert!(
+        message.contains("EACCES: permission denied, open"),
+        "{message}"
+    );
+    assert_eq!(report["items"][0]["issues"].as_array().unwrap().len(), 1);
+    let capability = t.project().join("openspec/specs/alpha");
+    fs::set_permissions(&capability, fs::Permissions::from_mode(0o0)).unwrap();
+    let out = t.run(&[
+        "compat", "openspec", "validate", "alpha", "--type", "spec", "--json",
+    ]);
+    fs::set_permissions(&capability, fs::Permissions::from_mode(0o755)).unwrap();
+    assert_eq!(out.status.code(), Some(1));
+    let report = v(&out);
+    assert_eq!(report["status"][0]["code"], "validate_error");
+    let message = report["status"][0]["message"].as_str().unwrap();
+    assert!(
+        message.contains("EACCES: permission denied, scandir"),
+        "{message}"
+    );
+    assert!(out.stderr.is_empty());
+    for relative in [
+        "openspec/specs",
+        "openspec/changes",
+        "openspec/config.yaml",
+        "openspec",
+    ] {
+        let target = t.project().join(relative);
+        let original = if target.is_dir() { 0o755 } else { 0o644 };
+        fs::set_permissions(&target, fs::Permissions::from_mode(0o0)).unwrap();
+        let out = t.run(&[
+            "compat", "openspec", "validate", "alpha", "--type", "spec", "--json",
+        ]);
+        fs::set_permissions(&target, fs::Permissions::from_mode(original)).unwrap();
+        assert_eq!(out.status.code(), Some(2), "{relative}");
+        assert!(out.stdout.is_empty(), "{relative}");
+        assert_eq!(out.stderr, b"unsupported root selection\n", "{relative}");
+    }
+}
+
 #[test]
 fn ecmascript_line_terminators_in_headings_and_fence_info() {
     let t = Temp::new();
@@ -324,4 +385,156 @@ fn external_directory_file_link_back_into_project_is_rejected() {
     assert_eq!(out.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&out.stderr).contains(&expected));
     assert_eq!(fs::read_to_string(docs.join("spec.md")).unwrap(), SPEC);
+}
+
+#[test]
+fn validate_single_spec_warning_and_strict() {
+    let t = Temp::new();
+    t.spec("alpha", SPEC.as_bytes());
+    let normal = t.run(&[
+        "compat", "openspec", "validate", "alpha", "--type", "spec", "--json",
+    ]);
+    assert!(
+        normal.status.success(),
+        "{}",
+        String::from_utf8_lossy(&normal.stderr)
+    );
+    assert_eq!(v(&normal)["items"][0]["valid"], true);
+    let strict = t.run(&[
+        "compat", "openspec", "validate", "alpha", "--type", "spec", "--json", "--strict",
+    ]);
+    assert_eq!(strict.status.code(), Some(1));
+    assert_eq!(v(&strict)["items"][0]["valid"], false);
+}
+
+#[test]
+fn validate_implicit_root_missing_and_unsupported_syntax() {
+    let t = Temp::new();
+    let out = t.run(&[
+        "compat", "openspec", "validate", "alpha", "--type", "spec", "--json",
+    ]);
+    assert_eq!(out.status.code(), Some(1));
+    let x = v(&out);
+    assert_eq!(x["root"]["source"], "implicit");
+    assert!(
+        x["items"][0]["issues"][0]["message"]
+            .as_str()
+            .unwrap()
+            .starts_with("ENOENT:")
+    );
+    for args in [
+        vec![
+            "compat", "openspec", "validate", "alpha", "--type", "spec", "--json", "--json",
+        ],
+        vec![
+            "compat", "openspec", "validate", "alpha", "--type", "spec", "--all",
+        ],
+    ] {
+        let out = t.run(&args);
+        assert_eq!(out.status.code(), Some(2));
+        assert!(out.stdout.is_empty());
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn validate_follows_composed_link_but_show_rejects_it() {
+    use std::os::unix::fs::symlink;
+    let t = Temp::new();
+    let project = t.project();
+    let outside = t.0.join("external");
+    fs::create_dir(&outside).unwrap();
+    fs::create_dir_all(project.join("openspec/specs")).unwrap();
+    fs::create_dir_all(project.join("docs")).unwrap();
+    let contents = "# Alpha\n\n## Purpose\nThis capability has a sufficiently descriptive purpose for a test fixture.\n\n## Requirements\n### Requirement: X\nThe system SHALL work.\n#### Scenario: Works\n- **WHEN** started\n- **THEN** it works\n";
+    fs::write(project.join("docs/spec.md"), contents).unwrap();
+    symlink(project.join("docs/spec.md"), outside.join("spec.md")).unwrap();
+    symlink(&outside, project.join("openspec/specs/alpha")).unwrap();
+    let show = t.run(&[
+        "compat", "openspec", "show", "alpha", "--type", "spec", "--json",
+    ]);
+    assert_eq!(show.status.code(), Some(1));
+    let validate = t.run(&[
+        "compat", "openspec", "validate", "alpha", "--type", "spec", "--json",
+    ]);
+    assert!(
+        validate.status.success(),
+        "{}",
+        String::from_utf8_lossy(&validate.stderr)
+    );
+    assert_eq!(v(&validate)["items"][0]["valid"], true);
+    assert_eq!(
+        fs::read_to_string(project.join("docs/spec.md")).unwrap(),
+        contents
+    );
+}
+
+#[test]
+fn validate_directory_as_spec_reports_item_error() {
+    let t = Temp::new();
+    fs::create_dir_all(t.project().join("openspec/specs/alpha/spec.md")).unwrap();
+    let out = t.run(&[
+        "compat", "openspec", "validate", "alpha", "--type", "spec", "--json",
+    ]);
+    assert_eq!(out.status.code(), Some(1));
+    assert_eq!(
+        v(&out)["items"][0]["issues"][0]["message"],
+        "EISDIR: illegal operation on a directory, read"
+    );
+}
+
+#[test]
+fn validate_options_permute_and_discovery_precedes_name_guard() {
+    let t = Temp::new();
+    t.spec("alpha", SPEC.as_bytes());
+    fn permute(
+        units: &[Vec<&str>],
+        start: usize,
+        order: &mut Vec<usize>,
+        out: &mut Vec<Vec<String>>,
+    ) {
+        if start == units.len() {
+            out.push(
+                order
+                    .iter()
+                    .flat_map(|&i| units[i].iter().map(|s| s.to_string()))
+                    .collect(),
+            );
+            return;
+        }
+        for i in start..units.len() {
+            order.swap(start, i);
+            permute(units, start + 1, order, out);
+            order.swap(start, i);
+        }
+    }
+    let units: Vec<Vec<&str>> = vec![
+        vec!["alpha"],
+        vec!["--type", "spec"],
+        vec!["--json"],
+        vec!["--strict"],
+    ];
+    let mut order: Vec<usize> = (0..units.len()).collect();
+    let mut permutations = Vec::new();
+    permute(&units, 0, &mut order, &mut permutations);
+    assert_eq!(permutations.len(), 24);
+    for args in permutations {
+        let mut all = vec!["compat", "openspec", "validate"];
+        all.extend(args.iter().map(String::as_str));
+        let out = t.run(&all);
+        assert_eq!(out.status.code(), Some(1), "{args:?}");
+        assert_eq!(v(&out)["items"][0]["valid"], false, "{args:?}");
+    }
+    let x = t.run(&[
+        "compat",
+        "openspec",
+        "validate",
+        "../escape",
+        "--type",
+        "spec",
+        "--json",
+    ]);
+    assert_eq!(x.status.code(), Some(1));
+    assert_eq!(v(&x)["status"][0]["code"], "invalid_item");
+    assert_eq!(v(&x)["status"][0]["message"], "Spec id must not be '..'");
 }

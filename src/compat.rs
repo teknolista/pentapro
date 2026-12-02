@@ -146,6 +146,8 @@ fn err(cmd: &str, json: bool, msg: String, fix: Option<&'static str>) -> i32 {
         severity: "error",
         code: if cmd == "list" {
             "list_error"
+        } else if cmd == "validate" {
+            "validate_error"
         } else {
             "show_error"
         },
@@ -244,7 +246,7 @@ fn safe_ids(ids: &[(String, PathBuf)]) -> bool {
 fn read(p: &Path) -> io::Result<String> {
     Ok(String::from_utf8_lossy(&fs::read(p)?).into_owned())
 }
-pub fn run(cmd: &str, id: Option<&str>, json: bool) -> i32 {
+pub fn run(cmd: &str, id: Option<&str>, json: bool, strict: bool) -> i32 {
     let root = match root() {
         Ok(x) => x,
         Err(_) => return refuse("unsupported root selection"),
@@ -291,6 +293,28 @@ pub fn run(cmd: &str, id: Option<&str>, json: bool) -> i32 {
     let project = root.as_ref().unwrap_or(&cwd);
     let specs = project.join("openspec/specs");
     let mut ids = Vec::new();
+    if cmd == "validate" {
+        let changes = project.join("openspec/changes");
+        match fs::read_dir(&changes) {
+            Ok(entries) => {
+                for entry in entries {
+                    if entry.is_err() {
+                        return refuse("unsupported filesystem error");
+                    }
+                }
+            }
+            Err(e) if e.kind() == io::ErrorKind::NotFound => (),
+            Err(e) if e.kind() == io::ErrorKind::PermissionDenied => {
+                return err(
+                    cmd,
+                    json,
+                    format!("EACCES: permission denied, scandir '{}'", changes.display()),
+                    None,
+                );
+            }
+            Err(_) => return refuse("unsupported filesystem error"),
+        }
+    }
     if let Err(e) = walk(&specs, &specs, &mut ids) {
         if e == "unsupported filesystem error" {
             return refuse(&e);
@@ -338,6 +362,9 @@ pub fn run(cmd: &str, id: Option<&str>, json: bool) -> i32 {
         return 0;
     }
     let id = id.unwrap();
+    if cmd == "validate" {
+        return validate(project, &specs, id, json, strict, root.is_some());
+    }
     if id.starts_with("../") || id == ".." || id.starts_with('/') {
         let mut path = specs.clone();
         for part in id.split('/') {
@@ -453,4 +480,178 @@ pub fn run(cmd: &str, id: Option<&str>, json: bool) -> i32 {
         }
         Err(e) => err(cmd, json, e.into(), None),
     }
+}
+
+fn validate(
+    project: &Path,
+    specs: &Path,
+    id: &str,
+    machine: bool,
+    strict: bool,
+    nearest: bool,
+) -> i32 {
+    use crate::validation_core;
+    use serde::Serialize;
+    use serde_json::json;
+    use std::time::Instant;
+    for segment in id.split('/') {
+        let problem = if segment.is_empty() {
+            Some("Spec id must not be empty".to_string())
+        } else if segment == "." || segment == ".." {
+            Some(format!("Spec id must not be '{segment}'"))
+        } else if segment.contains('\\') {
+            Some("Spec id must not contain path separators".to_string())
+        } else {
+            None
+        };
+        if let Some(message) = problem {
+            if machine {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&ErrorOut {
+                        status: vec![Status {
+                            severity: "error",
+                            code: "invalid_item",
+                            message,
+                            fix: None
+                        }]
+                    })
+                    .unwrap()
+                );
+            } else {
+                eprintln!("{message}");
+            }
+            return 1;
+        }
+    }
+    if id
+        .split('/')
+        .any(|s| s.is_empty() || !s.bytes().all(|b| b.is_ascii_lowercase()))
+    {
+        return refuse("unsupported spec identifier");
+    }
+    let path = specs.join(id).join("spec.md");
+    let start = Instant::now();
+    let issues = match read(&path) {
+        Ok(content) => validation_core::validate_content(&content),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => vec![
+            json!({"level":"ERROR","path":"file","message":format!("ENOENT: no such file or directory, open '{}'",path.display())}),
+        ],
+        Err(e) if e.kind() == io::ErrorKind::PermissionDenied => vec![
+            json!({"level":"ERROR","path":"file","message":format!("EACCES: permission denied, open '{}'",path.display())}),
+        ],
+        Err(e) if e.kind() == io::ErrorKind::IsADirectory => vec![
+            json!({"level":"ERROR","path":"file","message":"EISDIR: illegal operation on a directory, read"}),
+        ],
+        Err(_) => return refuse("unsupported filesystem error"),
+    };
+    let valid = !issues
+        .iter()
+        .any(|issue| issue["level"] == "ERROR" || (strict && issue["level"] == "WARNING"));
+    #[derive(Serialize)]
+    struct Issue<'a> {
+        level: &'a str,
+        path: &'a str,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        line: Option<u64>,
+        message: &'a str,
+    }
+    #[derive(Serialize)]
+    struct Item<'a> {
+        id: &'a str,
+        #[serde(rename = "type")]
+        kind: &'static str,
+        valid: bool,
+        issues: Vec<Issue<'a>>,
+        #[serde(rename = "durationMs")]
+        duration_ms: u128,
+    }
+    #[derive(Serialize)]
+    struct Totals {
+        items: u8,
+        passed: u8,
+        failed: u8,
+    }
+    #[derive(Serialize)]
+    struct ByType {
+        spec: Totals,
+    }
+    #[derive(Serialize)]
+    struct Summary {
+        totals: Totals,
+        #[serde(rename = "byType")]
+        by_type: ByType,
+    }
+    #[derive(Serialize)]
+    struct Output<'a> {
+        items: Vec<Item<'a>>,
+        summary: Summary,
+        version: &'static str,
+        root: Root<'a>,
+    }
+    if machine {
+        let structured = issues
+            .iter()
+            .map(|i| Issue {
+                level: i["level"].as_str().unwrap(),
+                path: i["path"].as_str().unwrap(),
+                line: i["line"].as_u64(),
+                message: i["message"].as_str().unwrap(),
+            })
+            .collect();
+        let totals = || Totals {
+            items: 1,
+            passed: u8::from(valid),
+            failed: u8::from(!valid),
+        };
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&Output {
+                items: vec![Item {
+                    id,
+                    kind: "spec",
+                    valid,
+                    issues: structured,
+                    duration_ms: start.elapsed().as_millis()
+                }],
+                summary: Summary {
+                    totals: totals(),
+                    by_type: ByType { spec: totals() }
+                },
+                version: "1.0",
+                root: Root {
+                    path: project,
+                    source: if nearest { "nearest" } else { "implicit" }
+                }
+            })
+            .unwrap()
+        );
+    } else {
+        if valid {
+            println!("Specification '{id}' is valid");
+        } else {
+            eprintln!("Specification '{id}' has issues");
+        }
+        for issue in &issues {
+            let level = issue["level"].as_str().unwrap();
+            let symbol = if level == "ERROR" {
+                "✗"
+            } else if level == "WARNING" {
+                "⚠"
+            } else {
+                "ℹ"
+            };
+            eprintln!(
+                "{symbol} [{level}] {}: {}",
+                issue["path"].as_str().unwrap(),
+                issue["message"].as_str().unwrap()
+            );
+        }
+        if !valid {
+            eprintln!(
+                "Next steps:\n  - Ensure spec includes ## Purpose and ## Requirements sections\n  - Each requirement MUST include at least one #### Scenario: block\n  - Re-run with --json to see structured report"
+            );
+        }
+    }
+    if valid { 0 } else { 1 }
 }

@@ -7,6 +7,7 @@ All fixtures and environment state are temporary; no network is intended.
 import hashlib
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -256,3 +257,185 @@ with tempfile.TemporaryDirectory(prefix="pentapro-diff-") as tmp:
     assert result.returncode == 2 and not result.stdout and b"unsupported spec identifier ordering" in result.stderr
     assert [snapshot(side[0]) for side in sides] == before
     print("PASS intentional mixed-depth refusal")
+
+    # I3 validator: the issue array and report shape are compared as JSON;
+    # duration is measured by each process and normalized only after type checks.
+    import json
+    corpus = json.loads((Path(__file__).parent / "fixtures" / "i3-validator-fixtures.json").read_text())
+    assert corpus["source_sha"] == PINNED_SHA
+    def compare_validation(args):
+        observed = []
+        for idx, (base, project, home) in enumerate(sides):
+            before = [snapshot(side[0]) for side in sides]
+            prefix = [node, upstream] if idx == 0 else [engine, "compat", "openspec"]
+            result = subprocess.run([*prefix, *args], cwd=project, env=env_for(home),
+                                    capture_output=True, timeout=20, stdin=subprocess.DEVNULL)
+            assert [snapshot(side[0]) for side in sides] == before, (args, "persistent file changes")
+            stdout = result.stdout.replace(os.fsencode(base), b"<ROOT>")
+            stderr = result.stderr.replace(os.fsencode(base), b"<ROOT>")
+            # Compare exact bytes too, not only parsed objects: JSON key order,
+            # indentation and LF are observable. durationMs is the sole
+            # nondeterministic value and is normalized after type validation.
+            raw_stdout = stdout
+            if "--json" in args:
+                raw_stdout = re.sub(rb'"durationMs": ?[0-9]+', b'"durationMs":<N>', stdout)
+                stdout = json.loads(stdout)
+                if "items" in stdout:
+                    assert len(stdout["items"]) == 1
+                    duration = stdout["items"][0].pop("durationMs")
+                    assert type(duration) is int and duration >= 0
+            observed.append((result.returncode, stdout, stderr, raw_stdout))
+        assert observed[0] == observed[1], (args, *observed)
+    for case in corpus["cases"]:
+        reset()
+        def install_fixture(base, project, home):
+            put(project, "alpha", case["fixture_utf8"])
+            (project / "openspec/changes").mkdir()
+            (project / "openspec/config.yaml").write_text("schema: spec-driven\n", encoding="utf-8")
+        each(install_fixture)
+        for machine in (False, True):
+            for strict in (False, True):
+                arguments = ["validate", "alpha", "--type", "spec"]
+                if machine: arguments.append("--json")
+                if strict: arguments.append("--strict")
+                compare_validation(arguments)
+    print(f"PASS I3 {len(corpus['cases']) * 4} validator differential cases")
+    # Direct typed validation permits an implicit root and reports missing files
+    # as item-level errors; syntax is checked before any project access.
+    reset()
+    for args in (["validate", "alpha", "--type", "spec"],
+                 ["validate", "alpha", "--type", "spec", "--json"],
+                 ["validate", "../alpha", "--type", "spec", "--json"]):
+        compare_validation(args)
+    if hasattr(os, "symlink"):
+        reset()
+        def composed_validation(base, project, home):
+            specs = project / "openspec/specs"
+            specs.mkdir(parents=True)
+            external = base / "external-dir"
+            external.mkdir()
+            docs = project / "docs"
+            docs.mkdir()
+            (docs / "spec.md").write_text(corpus["cases"][0]["fixture_utf8"], encoding="utf-8")
+            (external / "spec.md").symlink_to(docs / "spec.md")
+            (specs / "alpha").symlink_to(external, target_is_directory=True)
+        each(composed_validation)
+        for args in (["validate", "alpha", "--type", "spec"],
+                     ["validate", "alpha", "--type", "spec", "--json"]):
+            compare_validation(args)
+        # Discovery must fail even for alpha when an unrelated spec-file link
+        # points outside the project, before direct selected-file validation.
+        reset()
+        def unrelated_external(base, project, home):
+            put(project, "alpha", corpus["cases"][0]["fixture_utf8"])
+            external = base / "outside.md"
+            external.write_text("Synthetic external sentinel", encoding="utf-8")
+            (project / "openspec/specs/beta").mkdir()
+            (project / "openspec/specs/beta/spec.md").symlink_to(external)
+        each(unrelated_external)
+        for args in (["validate", "alpha", "--type", "spec"],
+                     ["validate", "alpha", "--type", "spec", "--json"]):
+            compare_validation(args)
+    print("PASS I3 implicit-root, lexical-name and symlink controls")
+    # Selected spec.md as a directory is an item-level EISDIR error, not a
+    # command-level failure. Include malformed byte decoding and option order.
+    reset()
+    def directory_spec(base, project, home):
+        (project / "openspec/specs/alpha/spec.md").mkdir(parents=True)
+    each(directory_spec)
+    for args in (["validate", "alpha", "--type", "spec"],
+                 ["validate", "alpha", "--type", "spec", "--json"]):
+        compare_validation(args)
+    reset()
+    invalid_bytes = corpus["cases"][0]["fixture_utf8"].encode("utf-8").replace(b"synthetic record", b"synthetic \xff record")
+    each(lambda base, project, home: put(project, "alpha", invalid_bytes))
+    for args in (["validate", "alpha", "--type", "spec", "--json"],
+                 ["validate", "--strict", "--type", "spec", "--json", "alpha"],
+                 ["validate", "--json", "alpha", "--strict", "--type", "spec"]):
+        compare_validation(args)
+    print("PASS I3 EISDIR, invalid UTF-8 and option ordering")
+    # Permission matrix: selected-file and capability-directory EACCES must
+    # match the pinned oracle exactly; uninspectable root/config metadata keeps
+    # the documented conservative exit-2 refusal instead of claiming parity.
+    reset()
+    each(lambda base, project, home: put(project, "alpha", corpus["cases"][0]["fixture_utf8"]))
+    each(lambda base, project, home: (project / "openspec/changes").mkdir())
+    each(lambda base, project, home: (project / "openspec/config.yaml").write_text("schema: spec-driven\n", encoding="utf-8"))
+
+    def compare_validation_with_mode(args, relative, mode):
+        observed = []
+        for idx, (base, project, home) in enumerate(sides):
+            before = [snapshot(side[0]) for side in sides]
+            target = project / relative
+            target.chmod(mode)
+            try:
+                prefix = [node, upstream] if idx == 0 else [engine, "compat", "openspec"]
+                result = subprocess.run([*prefix, *args], cwd=project, env=env_for(home),
+                                        capture_output=True, timeout=20, stdin=subprocess.DEVNULL)
+            finally:
+                target.chmod(0o755 if target.is_dir() else 0o644)
+            assert [snapshot(side[0]) for side in sides] == before, (args, "persistent file changes")
+            stdout = result.stdout.replace(os.fsencode(base), b"<ROOT>")
+            stderr = result.stderr.replace(os.fsencode(base), b"<ROOT>")
+            raw_stdout = stdout
+            if "--json" in args:
+                raw_stdout = re.sub(rb'"durationMs": ?[0-9]+', b'"durationMs":<N>', stdout)
+                stdout = json.loads(stdout)
+                if "items" in stdout:
+                    duration = stdout["items"][0].pop("durationMs")
+                    assert type(duration) is int and duration >= 0
+            observed.append((result.returncode, stdout, stderr, raw_stdout))
+        assert observed[0] == observed[1], (args, *observed)
+        print("PASS", " ".join(args), f"({relative} mode {mode:04o})")
+
+    for relative in ("openspec/specs/alpha/spec.md", "openspec/specs/alpha"):
+        for machine in (False, True):
+            arguments = ["validate", "alpha", "--type", "spec"] + (["--json"] if machine else [])
+            compare_validation_with_mode(arguments, relative, 0o000)
+    print("PASS I3 permission EACCES selected-read and discovery parity")
+
+    def assert_permission_divergence(relative, mode):
+        for base, project, home in sides:
+            reference = (base, project, home) == sides[0]
+            before = snapshot(base)
+            target = project / relative
+            target.chmod(mode)
+            try:
+                prefix = [node, upstream] if reference else [engine, "compat", "openspec"]
+                result = subprocess.run([*prefix, "validate", "alpha", "--type", "spec", "--json"],
+                                        cwd=project, env=env_for(home), capture_output=True,
+                                        timeout=20, stdin=subprocess.DEVNULL)
+            finally:
+                target.chmod(0o755 if target.is_dir() else 0o644)
+            assert snapshot(base) == before, (relative, "persistent file changes")
+            if reference:
+                assert result.returncode == 1 and b'"status"' in result.stdout, (relative, result.returncode)
+            else:
+                assert result.returncode == 2 and not result.stdout and result.stderr == b"unsupported root selection\n", (relative, result.returncode, result.stdout, result.stderr)
+        print("PASS I3 documented preflight refusal", relative)
+
+    for relative in ("openspec/changes", "openspec/specs", "openspec/config.yaml", "openspec"):
+        assert_permission_divergence(relative, 0o000)
+    print("PASS I3 permission preflight refusals")
+
+    # Read-only concurrency: parallel validations must agree and leave no
+    # project, HOME or staging artifacts.
+    reset()
+    each(lambda base, project, home: put(project, "alpha", corpus["cases"][0]["fixture_utf8"]))
+    base, project, home = sides[1]
+    before = snapshot(base)
+    processes = [subprocess.Popen([engine, "compat", "openspec", "validate", "alpha", "--type", "spec", "--json"],
+                                  cwd=project, env=env_for(home), stdout=subprocess.PIPE,
+                                  stderr=subprocess.PIPE, stdin=subprocess.DEVNULL) for _ in range(6)]
+    results = [process.communicate(timeout=30) for process in processes]
+    assert all(process.returncode == 0 for process in processes)
+    normalized = []
+    for stdout, stderr in results:
+        assert not stderr
+        report = json.loads(stdout)
+        duration = report["items"][0].pop("durationMs")
+        assert type(duration) is int and duration >= 0
+        normalized.append(report)
+    assert all(report == normalized[0] for report in normalized)
+    assert snapshot(base) == before, "concurrent validation changed persistent files"
+    print("PASS I3 concurrent read determinism (6 parallel validations)")

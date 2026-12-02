@@ -1,0 +1,14 @@
+[
+  {
+    "command": "show",
+    "exit": 1,
+    "stdout": "{\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"show_error\",\n      \"message\": \"Path is outside the allowed directory: <PROJECT>/openspec/specs/alpha\"\n    }\n  ]\n}\n",
+    "stderr": ""
+  },
+  {
+    "command": "validate",
+    "exit": 0,
+    "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 11\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+    "stderr": ""
+  }
+]

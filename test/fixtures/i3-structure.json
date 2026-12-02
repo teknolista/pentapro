@@ -1,0 +1,96 @@
+[
+  {
+    "input": "## Requirements\n### Requirement: A\n### Requirement: A ###\n",
+    "issues": [
+      {
+        "kind": "duplicate-requirement",
+        "line": 3,
+        "header": "### Requirement: A ###",
+        "message": "Requirement header \"### Requirement: A ###\" duplicates the requirement declared on line 2. Requirement names must be unique so spec updates cannot discard one block while updating another."
+      }
+    ]
+  },
+  {
+    "input": "## Purpose\n### Requirement: Outside\n## Requirements\n### Requirement: A\n### Requirement: A ###\n```md\n### Requirement: Hidden\n```\n## ADDED Requirements\n",
+    "issues": [
+      {
+        "kind": "requirement-outside-requirements",
+        "line": 2,
+        "header": "### Requirement: Outside",
+        "message": "Requirement header \"### Requirement: Outside\" appears outside the main ## Requirements section. Main specs only parse requirements inside that section, so this requirement is currently invisible to validate, list, and archive."
+      },
+      {
+        "kind": "duplicate-requirement",
+        "line": 5,
+        "header": "### Requirement: A ###",
+        "message": "Requirement header \"### Requirement: A ###\" duplicates the requirement declared on line 4. Requirement names must be unique so spec updates cannot discard one block while updating another."
+      },
+      {
+        "kind": "delta-header",
+        "line": 9,
+        "header": "## ADDED Requirements",
+        "message": "Main spec contains delta header \"## ADDED Requirements\". Delta headers are only valid inside openspec/changes/<name>/specs/<capability-path>/spec.md and truncate the parsed ## Requirements section."
+      }
+    ]
+  },
+  {
+    "input": "## Requirements\r\n###Requirement:X\r\n### Requirement:X\r\n",
+    "issues": [
+      {
+        "kind": "duplicate-requirement",
+        "line": 3,
+        "header": "### Requirement:X",
+        "message": "Requirement header \"### Requirement:X\" duplicates the requirement declared on line 2. Requirement names must be unique so spec updates cannot discard one block while updating another."
+      }
+    ]
+  },
+  {
+    "input": "## Requirements ##\n### Requirement: C#\n### Requirement: C#\n",
+    "issues": [
+      {
+        "kind": "duplicate-requirement",
+        "line": 3,
+        "header": "### Requirement: C#",
+        "message": "Requirement header \"### Requirement: C#\" duplicates the requirement declared on line 2. Requirement names must be unique so spec updates cannot discard one block while updating another."
+      }
+    ]
+  },
+  {
+    "input": "## Requirements\n### Requirement: a\n### Requirement: A\n",
+    "issues": []
+  },
+  {
+    "input": "## Requirements\n### Requirement: A B\n### Requirement: A B\n",
+    "issues": []
+  },
+  {
+    "input": "## Requirements\n~~~\n## MODIFIED Requirements\n~~~\n### Requirement: ok\n",
+    "issues": []
+  },
+  {
+    "input": "## Requirements\n### Requirement: A\n## Other\n### Requirement: A\n",
+    "issues": [
+      {
+        "kind": "requirement-outside-requirements",
+        "line": 4,
+        "header": "### Requirement: A",
+        "message": "Requirement header \"### Requirement: A\" appears outside the main ## Requirements section. Main specs only parse requirements inside that section, so this requirement is currently invisible to validate, list, and archive."
+      }
+    ]
+  },
+  {
+    "input": "## requirements \n### Requirement: A\n### Requirement: A\n",
+    "issues": [
+      {
+        "kind": "duplicate-requirement",
+        "line": 3,
+        "header": "### Requirement: A",
+        "message": "Requirement header \"### Requirement: A\" duplicates the requirement declared on line 2. Requirement names must be unique so spec updates cannot discard one block while updating another."
+      }
+    ]
+  },
+  {
+    "input": "## Requirements\n### Requirement:  \n### Requirement:\n",
+    "issues": []
+  }
+]

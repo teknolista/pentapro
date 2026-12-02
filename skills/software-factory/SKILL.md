@@ -8,7 +8,7 @@ metadata:
 
 # Coordinate native PentaPRO delivery
 
-The host's main session is the principal exploration/orchestration agent. A developer describes the outcome once; guide clarification, delegate to the installed specialist roles, integrate checked results and continue all authorized stages without requiring a prompt for each skill. Respect the user's selected scope, configured role models/effort, permissions and explicit stopping points. Read [the lifecycle](references/execution.md) and [role packets](references/roles.md). PentaPRO owns specification content, Software Delivery owns task execution and this skill owns change lifecycle and orchestration. Companions are optional: use the project contract directly when unavailable and report any missing required expertise or independence.
+The host's main session is the principal exploration/orchestration agent. A developer describes the outcome once; guide clarification, delegate to the installed specialist roles, integrate checked results and continue all authorized stages without requiring a prompt for each skill. Respect the user's selected scope, current session model/effort, permissions and explicit stopping points. Read [the lifecycle](references/execution.md) and [role packets](references/roles.md). PentaPRO owns specification content, Software Delivery owns task execution and this skill owns change lifecycle and orchestration. Companions are optional: use the project contract directly when unavailable and report any missing required expertise or independence.
 
 ## Standard loop
 

@@ -1,7 +1,5 @@
 name = "factory_shipper"
 description = "Review and deliver an authorized Git commit and push using git-ship."
-model = "gpt-6-luna"
-model_reasoning_effort = "high"
 developer_instructions = """
 When directly invoked without additional detail, carry out this role’s instructions using the current project and session context. Honor explicit narrower instructions and applicable permissions; report consequential missing context or blocked actions.
 

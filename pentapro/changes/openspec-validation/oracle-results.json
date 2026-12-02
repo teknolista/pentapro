@@ -1,0 +1,729 @@
+{
+  "source_sha": "f1cd852f4edce22b8df9548a4df889172ca8ff25",
+  "node_version": "v26.10.0",
+  "node_sha256": "ab9c8eecf9f82d6693cdc3accced17034065c8d96213b0aa76a7e803d20ae1da",
+  "cli_sha256": "ca136f0e9fd4951dcf93d8ed729ebc97b2d97d3980cd9dc9d42fc80e32e797c6",
+  "dist_entry_sha256": "910f7121f3632480094bbd51e9391bba51f909062abb0d7b4598249b5b813b95",
+  "platform": "Linux x86_64",
+  "normalization": "Only temporary project/home absolute paths; durationMs and whitespace retained",
+  "cases": [
+    {
+      "name": "valid-human",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec"
+      ],
+      "exit": 0,
+      "stdout": "Specification 'alpha' is valid\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "valid-json",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 23\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "valid-strict-human",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--strict"
+      ],
+      "exit": 0,
+      "stdout": "Specification 'alpha' is valid\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "valid-strict-json",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--strict",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 15\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "warning-human",
+      "fixture": "## Purpose\nShort.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec"
+      ],
+      "exit": 0,
+      "stdout": "Specification 'alpha' is valid\n",
+      "stderr": "⚠ [WARNING] overview: Purpose section is too brief (less than 50 characters)\n",
+      "persistent_changes": false
+    },
+    {
+      "name": "warning-json",
+      "fixture": "## Purpose\nShort.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [\n        {\n          \"level\": \"WARNING\",\n          \"path\": \"overview\",\n          \"message\": \"Purpose section is too brief (less than 50 characters)\"\n        }\n      ],\n      \"durationMs\": 19\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "warning-strict-human",
+      "fixture": "## Purpose\nShort.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--strict"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Specification 'alpha' has issues\n⚠ [WARNING] overview: Purpose section is too brief (less than 50 characters)\nNext steps:\n  - Ensure spec includes ## Purpose and ## Requirements sections\n  - Each requirement MUST include at least one #### Scenario: block\n  - Re-run with --json to see structured report\n",
+      "persistent_changes": false
+    },
+    {
+      "name": "warning-strict-json",
+      "fixture": "## Purpose\nShort.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--strict",
+        "--json"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": false,\n      \"issues\": [\n        {\n          \"level\": \"WARNING\",\n          \"path\": \"overview\",\n          \"message\": \"Purpose section is too brief (less than 50 characters)\"\n        }\n      ],\n      \"durationMs\": 17\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 0,\n      \"failed\": 1\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 0,\n        \"failed\": 1\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "missing_scenario-human",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Specification 'alpha' has issues\n✗ [ERROR] requirements.0.scenarios: Requirement must have at least one scenario\n⚠ [WARNING] requirements[0].scenarios: Requirement must have at least one scenario. Scenarios must use level-4 headers. Convert bullet lists into:\n#### Scenario: Short name\n- **WHEN** ...\n- **THEN** ...\n- **AND** ...\nNext steps:\n  - Ensure spec includes ## Purpose and ## Requirements sections\n  - Each requirement MUST include at least one #### Scenario: block\n  - Re-run with --json to see structured report\n",
+      "persistent_changes": false
+    },
+    {
+      "name": "missing_scenario-json",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": false,\n      \"issues\": [\n        {\n          \"level\": \"ERROR\",\n          \"path\": \"requirements.0.scenarios\",\n          \"message\": \"Requirement must have at least one scenario\"\n        },\n        {\n          \"level\": \"WARNING\",\n          \"path\": \"requirements[0].scenarios\",\n          \"message\": \"Requirement must have at least one scenario. Scenarios must use level-4 headers. Convert bullet lists into:\\n#### Scenario: Short name\\n- **WHEN** ...\\n- **THEN** ...\\n- **AND** ...\"\n        }\n      ],\n      \"durationMs\": 17\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 0,\n      \"failed\": 1\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 0,\n        \"failed\": 1\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "missing_scenario-strict-human",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--strict"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Specification 'alpha' has issues\n✗ [ERROR] requirements.0.scenarios: Requirement must have at least one scenario\n⚠ [WARNING] requirements[0].scenarios: Requirement must have at least one scenario. Scenarios must use level-4 headers. Convert bullet lists into:\n#### Scenario: Short name\n- **WHEN** ...\n- **THEN** ...\n- **AND** ...\nNext steps:\n  - Ensure spec includes ## Purpose and ## Requirements sections\n  - Each requirement MUST include at least one #### Scenario: block\n  - Re-run with --json to see structured report\n",
+      "persistent_changes": false
+    },
+    {
+      "name": "missing_scenario-strict-json",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--strict",
+        "--json"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": false,\n      \"issues\": [\n        {\n          \"level\": \"ERROR\",\n          \"path\": \"requirements.0.scenarios\",\n          \"message\": \"Requirement must have at least one scenario\"\n        },\n        {\n          \"level\": \"WARNING\",\n          \"path\": \"requirements[0].scenarios\",\n          \"message\": \"Requirement must have at least one scenario. Scenarios must use level-4 headers. Convert bullet lists into:\\n#### Scenario: Short name\\n- **WHEN** ...\\n- **THEN** ...\\n- **AND** ...\"\n        }\n      ],\n      \"durationMs\": 18\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 0,\n      \"failed\": 1\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 0,\n        \"failed\": 1\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "missing_purpose-human",
+      "fixture": "## Requirements\n### Requirement: Login\nThe system SHALL support login.\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Specification 'alpha' has issues\n✗ [ERROR] file: Spec must have a Purpose section. Missing required sections. Expected headers: \"## Purpose\" and \"## Requirements\". Example:\n## Purpose\n[brief purpose]\n\n## Requirements\n### Requirement: Clear requirement statement\nUsers SHALL ...\n\n#### Scenario: Descriptive name\n- **WHEN** ...\n- **THEN** ...\nNext steps:\n  - Ensure spec includes ## Purpose and ## Requirements sections\n  - Each requirement MUST include at least one #### Scenario: block\n  - Re-run with --json to see structured report\n",
+      "persistent_changes": false
+    },
+    {
+      "name": "missing_purpose-json",
+      "fixture": "## Requirements\n### Requirement: Login\nThe system SHALL support login.\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": false,\n      \"issues\": [\n        {\n          \"level\": \"ERROR\",\n          \"path\": \"file\",\n          \"message\": \"Spec must have a Purpose section. Missing required sections. Expected headers: \\\"## Purpose\\\" and \\\"## Requirements\\\". Example:\\n## Purpose\\n[brief purpose]\\n\\n## Requirements\\n### Requirement: Clear requirement statement\\nUsers SHALL ...\\n\\n#### Scenario: Descriptive name\\n- **WHEN** ...\\n- **THEN** ...\"\n        }\n      ],\n      \"durationMs\": 2\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 0,\n      \"failed\": 1\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 0,\n        \"failed\": 1\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "missing_purpose-strict-human",
+      "fixture": "## Requirements\n### Requirement: Login\nThe system SHALL support login.\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--strict"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Specification 'alpha' has issues\n✗ [ERROR] file: Spec must have a Purpose section. Missing required sections. Expected headers: \"## Purpose\" and \"## Requirements\". Example:\n## Purpose\n[brief purpose]\n\n## Requirements\n### Requirement: Clear requirement statement\nUsers SHALL ...\n\n#### Scenario: Descriptive name\n- **WHEN** ...\n- **THEN** ...\nNext steps:\n  - Ensure spec includes ## Purpose and ## Requirements sections\n  - Each requirement MUST include at least one #### Scenario: block\n  - Re-run with --json to see structured report\n",
+      "persistent_changes": false
+    },
+    {
+      "name": "missing_purpose-strict-json",
+      "fixture": "## Requirements\n### Requirement: Login\nThe system SHALL support login.\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--strict",
+        "--json"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": false,\n      \"issues\": [\n        {\n          \"level\": \"ERROR\",\n          \"path\": \"file\",\n          \"message\": \"Spec must have a Purpose section. Missing required sections. Expected headers: \\\"## Purpose\\\" and \\\"## Requirements\\\". Example:\\n## Purpose\\n[brief purpose]\\n\\n## Requirements\\n### Requirement: Clear requirement statement\\nUsers SHALL ...\\n\\n#### Scenario: Descriptive name\\n- **WHEN** ...\\n- **THEN** ...\"\n        }\n      ],\n      \"durationMs\": 2\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 0,\n      \"failed\": 1\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 0,\n        \"failed\": 1\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "purpose-49",
+      "fixture": "## Purpose\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [\n        {\n          \"level\": \"WARNING\",\n          \"path\": \"overview\",\n          \"message\": \"Purpose section is too brief (less than 50 characters)\"\n        }\n      ],\n      \"durationMs\": 29\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "purpose-50",
+      "fixture": "## Purpose\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 12\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "purpose-51",
+      "fixture": "## Purpose\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 16\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "purpose-astral-units-49",
+      "fixture": "## Purpose\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [\n        {\n          \"level\": \"WARNING\",\n          \"path\": \"overview\",\n          \"message\": \"Purpose section is too brief (less than 50 characters)\"\n        }\n      ],\n      \"durationMs\": 14\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "purpose-astral-units-50",
+      "fixture": "## Purpose\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 19\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "requirement-body-480",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nSHALL xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 17\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "requirement-body-481",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nSHALL xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 19\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "requirement-body-490",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nSHALL xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 17\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "requirement-body-491",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nSHALL xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 17\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "requirement-body-492",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nSHALL xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 18\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "requirement-body-493",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nSHALL xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 17\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "requirement-body-494",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nSHALL xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 18\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "requirement-body-495",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nSHALL xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 18\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "requirement-body-496",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nSHALL xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 17\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "requirement-body-497",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nSHALL xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 17\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "requirement-body-498",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nSHALL xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 16\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "requirement-body-499",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nSHALL xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 17\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "requirement-body-500",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nSHALL xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 17\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "requirement-body-501",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nSHALL xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [\n        {\n          \"level\": \"WARNING\",\n          \"path\": \"requirements[0]\",\n          \"message\": \"Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.\"\n        }\n      ],\n      \"durationMs\": 18\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "requirement-astral-units-500",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nSHALL xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 16\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "requirement-astral-units-501",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nSHALL xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [\n        {\n          \"level\": \"WARNING\",\n          \"path\": \"requirements[0]\",\n          \"message\": \"Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.\"\n        }\n      ],\n      \"durationMs\": 19\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "scenario-no-trigger",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [\n        {\n          \"level\": \"WARNING\",\n          \"path\": \"requirements[0].scenarios\",\n          \"message\": \"Requirement \\\"Login\\\": scenario \\\"Login succeeds\\\" is missing a WHEN/GIVEN step. A scenario needs a trigger and an outcome, e.g. \\\"- **WHEN** an invoice is voided\\\" and \\\"- **THEN** a credit note is issued\\\".\"\n        }\n      ],\n      \"durationMs\": 17\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "scenario-no-outcome",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [\n        {\n          \"level\": \"WARNING\",\n          \"path\": \"requirements[0].scenarios\",\n          \"message\": \"Requirement \\\"Login\\\": scenario \\\"Login succeeds\\\" is missing a THEN step. A scenario needs a trigger and an outcome, e.g. \\\"- **WHEN** an invoice is voided\\\" and \\\"- **THEN** a credit note is issued\\\".\"\n        }\n      ],\n      \"durationMs\": 17\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "scenario-fenced-fake",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n```md\n#### Scenario: Fake\n- **WHEN** x\n- **THEN** y\n```\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": false,\n      \"issues\": [\n        {\n          \"level\": \"ERROR\",\n          \"path\": \"requirements.0.scenarios\",\n          \"message\": \"Requirement must have at least one scenario\"\n        },\n        {\n          \"level\": \"WARNING\",\n          \"path\": \"requirements[0].scenarios\",\n          \"message\": \"Requirement must have at least one scenario. Scenarios must use level-4 headers. Convert bullet lists into:\\n#### Scenario: Short name\\n- **WHEN** ...\\n- **THEN** ...\\n- **AND** ...\"\n        }\n      ],\n      \"durationMs\": 13\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 0,\n      \"failed\": 1\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 0,\n        \"failed\": 1\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "scenario-unlabelled",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Notes\nOrdinary prose.\n",
+      "config": null,
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 17\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "malformed-config-json",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": "schema: [\n",
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"unparseable_config\",\n      \"message\": \"Could not parse <PROJECT>/openspec/config.yaml (Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:).\",\n      \"fix\": \"Fix the YAML syntax in <PROJECT>/openspec/config.yaml.\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "malformed-config-human",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": "schema: [\n",
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Error: Could not parse <PROJECT>/openspec/config.yaml (Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:).\nFix: Fix the YAML syntax in <PROJECT>/openspec/config.yaml.\n",
+      "persistent_changes": false
+    },
+    {
+      "name": "missing-typed-json",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "missing",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"missing\",\n      \"type\": \"spec\",\n      \"valid\": false,\n      \"issues\": [\n        {\n          \"level\": \"ERROR\",\n          \"path\": \"file\",\n          \"message\": \"ENOENT: no such file or directory, open '<PROJECT>/openspec/specs/missing/spec.md'\"\n        }\n      ],\n      \"durationMs\": 0\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 0,\n      \"failed\": 1\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 0,\n        \"failed\": 1\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false
+    },
+    {
+      "name": "missing-typed-human",
+      "fixture": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+      "config": null,
+      "args": [
+        "validate",
+        "missing",
+        "--type",
+        "spec"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Specification 'missing' has issues\n✗ [ERROR] file: ENOENT: no such file or directory, open '<PROJECT>/openspec/specs/missing/spec.md'\nNext steps:\n  - Ensure spec includes ## Purpose and ## Requirements sections\n  - Each requirement MUST include at least one #### Scenario: block\n  - Re-run with --json to see structured report\n",
+      "persistent_changes": false
+    }
+  ]
+}

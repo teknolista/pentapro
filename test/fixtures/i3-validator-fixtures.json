@@ -1,0 +1,3846 @@
+{
+  "source_sha": "f1cd852f4edce22b8df9548a4df889172ca8ff25",
+  "source_clean_tracked": true,
+  "source_note": "untracked ignored build dependencies not authenticated",
+  "node_version": "v26.10.0",
+  "node_sha256": "ab9c8eecf9f82d6693cdc3accced17034065c8d96213b0aa76a7e803d20ae1da",
+  "cli_sha256": "ca136f0e9fd4951dcf93d8ed729ebc97b2d97d3980cd9dc9d42fc80e32e797c6",
+  "dist_cli_sha256": "910f7121f3632480094bbd51e9391bba51f909062abb0d7b4598249b5b813b95",
+  "platform": "Linux",
+  "normalization": "temporary roots replaced; durationMs removed after type/range check",
+  "isolation": "fresh temporary HOME/XDG and synthetic project; observed persistent bytes/link targets unchanged per case",
+  "cases": [
+    {
+      "id": "valid",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "purpose_missing",
+      "fixture_utf8": "# alpha Specification\n\n## Introduction\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "file",
+                    "message": "Spec must have a Purpose section. Missing required sections. Expected headers: \"## Purpose\" and \"## Requirements\". Example:\n## Purpose\n[brief purpose]\n\n## Requirements\n### Requirement: Clear requirement statement\nUsers SHALL ...\n\n#### Scenario: Descriptive name\n- **WHEN** ...\n- **THEN** ..."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "file",
+                    "message": "Spec must have a Purpose section. Missing required sections. Expected headers: \"## Purpose\" and \"## Requirements\". Example:\n## Purpose\n[brief purpose]\n\n## Requirements\n### Requirement: Clear requirement statement\nUsers SHALL ...\n\n#### Scenario: Descriptive name\n- **WHEN** ...\n- **THEN** ..."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "purpose_empty",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\n\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "file",
+                    "message": "Spec must have a Purpose section. Missing required sections. Expected headers: \"## Purpose\" and \"## Requirements\". Example:\n## Purpose\n[brief purpose]\n\n## Requirements\n### Requirement: Clear requirement statement\nUsers SHALL ...\n\n#### Scenario: Descriptive name\n- **WHEN** ...\n- **THEN** ..."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "file",
+                    "message": "Spec must have a Purpose section. Missing required sections. Expected headers: \"## Purpose\" and \"## Requirements\". Example:\n## Purpose\n[brief purpose]\n\n## Requirements\n### Requirement: Clear requirement statement\nUsers SHALL ...\n\n#### Scenario: Descriptive name\n- **WHEN** ...\n- **THEN** ..."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "purpose_terse",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nDoes stuff.\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "overview",
+                    "message": "Purpose section is too brief (less than 50 characters)"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "overview",
+                    "message": "Purpose section is too brief (less than 50 characters)"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "purpose_tbd",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nTBD\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "overview",
+                    "line": 4,
+                    "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "overview",
+                    "line": 4,
+                    "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "purpose_todo",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nTODO\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "overview",
+                    "line": 4,
+                    "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "overview",
+                    "line": 4,
+                    "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "purpose_archive",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nTBD - created by archiving change add-retry-budget. Update Purpose after archive.\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "overview",
+                    "line": 4,
+                    "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "overview",
+                    "line": 4,
+                    "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "purpose_fenced_quote",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis document explains the archive placeholder and shows its text in a fenced example.\n```text\nTBD - created by archiving change add-retry-budget. Update Purpose after archive.\n```\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "purpose_real_todo_prose",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis document tracks TODO markers in a real workflow and explains how users handle them.\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "purpose_49_utf16",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "overview",
+                    "message": "Purpose section is too brief (less than 50 characters)"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "overview",
+                    "message": "Purpose section is too brief (less than 50 characters)"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "purpose_50_utf16",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "purpose_51_utf16",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "requirements_missing",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Other\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "file",
+                    "message": "Spec must have a Requirements section. Missing required sections. Expected headers: \"## Purpose\" and \"## Requirements\". Example:\n## Purpose\n[brief purpose]\n\n## Requirements\n### Requirement: Clear requirement statement\nUsers SHALL ...\n\n#### Scenario: Descriptive name\n- **WHEN** ...\n- **THEN** ..."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "file",
+                    "message": "Spec must have a Requirements section. Missing required sections. Expected headers: \"## Purpose\" and \"## Requirements\". Example:\n## Purpose\n[brief purpose]\n\n## Requirements\n### Requirement: Clear requirement statement\nUsers SHALL ...\n\n#### Scenario: Descriptive name\n- **WHEN** ...\n- **THEN** ..."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "requirements_empty",
+      "fixture_utf8": "# alpha\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n",
+      "observations": {
+        "default": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "requirements",
+                    "message": "Spec must have at least one requirement"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "requirements",
+                    "message": "Spec must have at least one requirement"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "requirement_no_body",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: Record\n\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "requirements[0]",
+                    "message": "Requirement \"Record\" must contain SHALL or MUST"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "requirements[0]",
+                    "message": "Requirement \"Record\" must contain SHALL or MUST"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "requirement_no_scenario",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n\n",
+      "observations": {
+        "default": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "requirements.0.scenarios",
+                    "message": "Requirement must have at least one scenario"
+                  },
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0].scenarios",
+                    "message": "Requirement must have at least one scenario. Scenarios must use level-4 headers. Convert bullet lists into:\n#### Scenario: Short name\n- **WHEN** ...\n- **THEN** ...\n- **AND** ..."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "requirements.0.scenarios",
+                    "message": "Requirement must have at least one scenario"
+                  },
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0].scenarios",
+                    "message": "Requirement must have at least one scenario. Scenarios must use level-4 headers. Convert bullet lists into:\n#### Scenario: Short name\n- **WHEN** ...\n- **THEN** ...\n- **AND** ..."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "requirement_only_metadata",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: Record\n- **Priority**: high\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0]",
+                    "message": "Requirement \"Record\" should contain SHALL or MUST (RFC 2119 best practice for English specs)"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0]",
+                    "message": "Requirement \"Record\" should contain SHALL or MUST (RFC 2119 best practice for English specs)"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "requirement_header_shall",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: The system SHALL store a record\nStorage happens reliably.\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0]",
+                    "message": "Requirement \"The system SHALL store a record\" should contain SHALL or MUST in the requirement body, not only in the header. Move the SHALL/MUST statement to the line immediately after the \"### Requirement: ...\" header. (RFC 2119 best practice for English specs)"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0]",
+                    "message": "Requirement \"The system SHALL store a record\" should contain SHALL or MUST in the requirement body, not only in the header. Move the SHALL/MUST statement to the line immediately after the \"### Requirement: ...\" header. (RFC 2119 best practice for English specs)"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "requirement_lowercase",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: Record\nThe system shall store a synthetic record.\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0]",
+                    "message": "Requirement \"Record\" should contain SHALL or MUST (RFC 2119 best practice for English specs)"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0]",
+                    "message": "Requirement \"Record\" should contain SHALL or MUST (RFC 2119 best practice for English specs)"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "requirement_must",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: Record\nThe system MUST store a synthetic record.\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "requirement_fenced_keyword",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: Record\nThe system stores data.\n```text\nSHALL store\n```\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0]",
+                    "message": "Requirement \"Record\" should contain SHALL or MUST (RFC 2119 best practice for English specs)"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0]",
+                    "message": "Requirement \"Record\" should contain SHALL or MUST (RFC 2119 best practice for English specs)"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "requirement_body_500_utf16",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: Record\nSHALL aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "requirement_body_501_utf16",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: Record\nSHALL aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0]",
+                    "message": "Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0]",
+                    "message": "Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "scenario_empty",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: Empty\n",
+      "observations": {
+        "default": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "requirements.0.scenarios",
+                    "message": "Requirement must have at least one scenario"
+                  },
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0].scenarios",
+                    "message": "Requirement must have at least one scenario. Scenarios must use level-4 headers. Convert bullet lists into:\n#### Scenario: Short name\n- **WHEN** ...\n- **THEN** ...\n- **AND** ..."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "requirements.0.scenarios",
+                    "message": "Requirement must have at least one scenario"
+                  },
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0].scenarios",
+                    "message": "Requirement must have at least one scenario. Scenarios must use level-4 headers. Convert bullet lists into:\n#### Scenario: Short name\n- **WHEN** ...\n- **THEN** ...\n- **AND** ..."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "scenario_and_only",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: And only\n- **AND** a record exists\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0].scenarios",
+                    "message": "Requirement \"Record\": scenario \"And only\" is missing a WHEN/GIVEN step and a THEN step. A scenario needs a trigger and an outcome, e.g. \"- **WHEN** an invoice is voided\" and \"- **THEN** a credit note is issued\"."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0].scenarios",
+                    "message": "Requirement \"Record\": scenario \"And only\" is missing a WHEN/GIVEN step and a THEN step. A scenario needs a trigger and an outcome, e.g. \"- **WHEN** an invoice is voided\" and \"- **THEN** a credit note is issued\"."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "scenario_trigger_only",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: Trigger\n- **WHEN** a client submits a record\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0].scenarios",
+                    "message": "Requirement \"Record\": scenario \"Trigger\" is missing a THEN step. A scenario needs a trigger and an outcome, e.g. \"- **WHEN** an invoice is voided\" and \"- **THEN** a credit note is issued\"."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0].scenarios",
+                    "message": "Requirement \"Record\": scenario \"Trigger\" is missing a THEN step. A scenario needs a trigger and an outcome, e.g. \"- **WHEN** an invoice is voided\" and \"- **THEN** a credit note is issued\"."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "scenario_outcome_only",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: Outcome\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0].scenarios",
+                    "message": "Requirement \"Record\": scenario \"Outcome\" is missing a WHEN/GIVEN step. A scenario needs a trigger and an outcome, e.g. \"- **WHEN** an invoice is voided\" and \"- **THEN** a credit note is issued\"."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0].scenarios",
+                    "message": "Requirement \"Record\": scenario \"Outcome\" is missing a WHEN/GIVEN step. A scenario needs a trigger and an outcome, e.g. \"- **WHEN** an invoice is voided\" and \"- **THEN** a credit note is issued\"."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "scenario_given_then",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: Given\n- **GIVEN** a client exists\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "scenario_underscore_bold",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: Styled\n- __When:__ a client acts\n- __Then__ the action completes\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "scenario_lowercase_plain",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: Lowercase\n- when a client acts\n- then the action completes\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0].scenarios",
+                    "message": "Requirement \"Record\": scenario \"Lowercase\" is missing a WHEN/GIVEN step and a THEN step. A scenario needs a trigger and an outcome, e.g. \"- **WHEN** an invoice is voided\" and \"- **THEN** a credit note is issued\"."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0].scenarios",
+                    "message": "Requirement \"Record\": scenario \"Lowercase\" is missing a WHEN/GIVEN step and a THEN step. A scenario needs a trigger and an outcome, e.g. \"- **WHEN** an invoice is voided\" and \"- **THEN** a credit note is issued\"."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "scenario_fenced_steps",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: Fence\n```text\nWHEN a client acts\nTHEN action completes\n```\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0].scenarios",
+                    "message": "Requirement \"Record\": scenario \"Fence\" is missing a WHEN/GIVEN step and a THEN step. A scenario needs a trigger and an outcome, e.g. \"- **WHEN** an invoice is voided\" and \"- **THEN** a credit note is issued\"."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0].scenarios",
+                    "message": "Requirement \"Record\": scenario \"Fence\" is missing a WHEN/GIVEN step and a THEN step. A scenario needs a trigger and an outcome, e.g. \"- **WHEN** an invoice is voided\" and \"- **THEN** a credit note is issued\"."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "scenario_plain_notes",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Notes\nThis is a nonlabeled level-four child.\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "scenario_name_keyword_only",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: What happens THEN\n- **WHEN** action starts\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0].scenarios",
+                    "message": "Requirement \"Record\": scenario \"What happens THEN\" is missing a THEN step. A scenario needs a trigger and an outcome, e.g. \"- **WHEN** an invoice is voided\" and \"- **THEN** a credit note is issued\"."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0].scenarios",
+                    "message": "Requirement \"Record\": scenario \"What happens THEN\" is missing a THEN step. A scenario needs a trigger and an outcome, e.g. \"- **WHEN** an invoice is voided\" and \"- **THEN** a credit note is issued\"."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "fake_scenario_fenced",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n```markdown\n#### Scenario: Fake\n- **WHEN** x\n- **THEN** y\n```\n",
+      "observations": {
+        "default": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "requirements.0.scenarios",
+                    "message": "Requirement must have at least one scenario"
+                  },
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0].scenarios",
+                    "message": "Requirement must have at least one scenario. Scenarios must use level-4 headers. Convert bullet lists into:\n#### Scenario: Short name\n- **WHEN** ...\n- **THEN** ...\n- **AND** ..."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "requirements.0.scenarios",
+                    "message": "Requirement must have at least one scenario"
+                  },
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0].scenarios",
+                    "message": "Requirement must have at least one scenario. Scenarios must use level-4 headers. Convert bullet lists into:\n#### Scenario: Short name\n- **WHEN** ...\n- **THEN** ...\n- **AND** ..."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "fake_requirement_fenced",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n```markdown\n### Requirement: Fake\n#### Scenario: Fake\n```\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "duplicate_requirements_sections",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n\n## Requirements\n### Requirement: Other\nThe system SHALL act.\n#### Scenario: Act\n- **WHEN** acted\n- **THEN** done\n",
+      "observations": {
+        "default": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "file",
+                    "line": 15,
+                    "message": "Requirement header \"### Requirement: Other\" appears outside the main ## Requirements section. Main specs only parse requirements inside that section, so this requirement is currently invisible to validate, list, and archive."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "file",
+                    "line": 15,
+                    "message": "Requirement header \"### Requirement: Other\" appears outside the main ## Requirements section. Main specs only parse requirements inside that section, so this requirement is currently invisible to validate, list, and archive."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "delta_header_in_main",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n\n## ADDED Requirements\n### Requirement: Added\nThe system SHALL act.\n#### Scenario: Act\n- **WHEN** acted\n- **THEN** done\n",
+      "observations": {
+        "default": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "file",
+                    "line": 14,
+                    "message": "Main spec contains delta header \"## ADDED Requirements\". Delta headers are only valid inside openspec/changes/<name>/specs/<capability-path>/spec.md and truncate the parsed ## Requirements section."
+                  },
+                  {
+                    "level": "ERROR",
+                    "path": "file",
+                    "line": 15,
+                    "message": "Requirement header \"### Requirement: Added\" appears outside the main ## Requirements section. Main specs only parse requirements inside that section, so this requirement is currently invisible to validate, list, and archive."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "file",
+                    "line": 14,
+                    "message": "Main spec contains delta header \"## ADDED Requirements\". Delta headers are only valid inside openspec/changes/<name>/specs/<capability-path>/spec.md and truncate the parsed ## Requirements section."
+                  },
+                  {
+                    "level": "ERROR",
+                    "path": "file",
+                    "line": 15,
+                    "message": "Requirement header \"### Requirement: Added\" appears outside the main ## Requirements section. Main specs only parse requirements inside that section, so this requirement is currently invisible to validate, list, and archive."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "out_of_section_req",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n### Requirement: Outside\nThe system SHALL act.\n#### Scenario: Outside\n- **WHEN** acted\n- **THEN** done\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "file",
+                    "line": 6,
+                    "message": "Requirement header \"### Requirement: Outside\" appears outside the main ## Requirements section. Main specs only parse requirements inside that section, so this requirement is currently invisible to validate, list, and archive."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "file",
+                    "line": 6,
+                    "message": "Requirement header \"### Requirement: Outside\" appears outside the main ## Requirements section. Main specs only parse requirements inside that section, so this requirement is currently invisible to validate, list, and archive."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "bom_first_requirements_with_body",
+      "fixture_utf8": "﻿## Requirements\n### Requirement: Save\nNo normative keyword.\n#### Scenario: Save\n- **WHEN** a record is submitted\n- **THEN** it is saved\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n",
+      "observations": {
+        "default": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "file",
+                    "line": 2,
+                    "message": "Requirement header \"### Requirement: Save\" appears outside the main ## Requirements section. Main specs only parse requirements inside that section, so this requirement is currently invisible to validate, list, and archive."
+                  },
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0]",
+                    "message": "Requirement \"Save\" should contain SHALL or MUST (RFC 2119 best practice for English specs)"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "file",
+                    "line": 2,
+                    "message": "Requirement header \"### Requirement: Save\" appears outside the main ## Requirements section. Main specs only parse requirements inside that section, so this requirement is currently invisible to validate, list, and archive."
+                  },
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0]",
+                    "message": "Requirement \"Save\" should contain SHALL or MUST (RFC 2119 best practice for English specs)"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "bom_first_requirements_no_body",
+      "fixture_utf8": "﻿## Requirements\n### Requirement: Save\n#### Scenario: Save\n- **WHEN** a record is submitted\n- **THEN** it is saved\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n",
+      "observations": {
+        "default": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "file",
+                    "line": 2,
+                    "message": "Requirement header \"### Requirement: Save\" appears outside the main ## Requirements section. Main specs only parse requirements inside that section, so this requirement is currently invisible to validate, list, and archive."
+                  },
+                  {
+                    "level": "ERROR",
+                    "path": "requirements[0]",
+                    "message": "Requirement \"Save\" must contain SHALL or MUST"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "file",
+                    "line": 2,
+                    "message": "Requirement header \"### Requirement: Save\" appears outside the main ## Requirements section. Main specs only parse requirements inside that section, so this requirement is currently invisible to validate, list, and archive."
+                  },
+                  {
+                    "level": "ERROR",
+                    "path": "requirements[0]",
+                    "message": "Requirement \"Save\" must contain SHALL or MUST"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "crlf",
+      "fixture_utf8": "# alpha Specification\r\n\r\n## Purpose\r\nThis specification describes the precise behavior of a synthetic user-facing capability.\r\n\r\n## Requirements\r\n### Requirement: Record\r\nThe system SHALL store a synthetic record.\r\n\r\n#### Scenario: A record is stored\r\n- **WHEN** a client submits a record\r\n- **THEN** the record is stored\r\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "bom",
+      "fixture_utf8": "﻿# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: Record\nThe system SHALL store a synthetic record.\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": []
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "unicode_separator_heading",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nThis specification describes the precise behavior of a synthetic user-facing capability.\n\n## Requirements\n### Requirement: Record name\nThe system SHALL store a synthetic record.\n\n#### Scenario: A record is stored\n- **WHEN** a client submits a record\n- **THEN** the record is stored\n",
+      "observations": {
+        "default": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "requirements.0.scenarios",
+                    "message": "Requirement must have at least one scenario"
+                  },
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0].scenarios",
+                    "message": "Requirement must have at least one scenario. Scenarios must use level-4 headers. Convert bullet lists into:\n#### Scenario: Short name\n- **WHEN** ...\n- **THEN** ...\n- **AND** ..."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "requirements.0.scenarios",
+                    "message": "Requirement must have at least one scenario"
+                  },
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0].scenarios",
+                    "message": "Requirement must have at least one scenario. Scenarios must use level-4 headers. Convert bullet lists into:\n#### Scenario: Short name\n- **WHEN** ...\n- **THEN** ...\n- **AND** ..."
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "multilingual_no_english",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nEste documento descreve de maneira clara os resultados desejados para todos os usuários.\n\n## Requirements\n### Requirement: Record\nO sistema deve armazenar o registro sintético.\n\n#### Scenario: Sucesso\n- **WHEN** solicitado\n- **THEN** salvo\n",
+      "observations": {
+        "default": {
+          "exit": 0,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": true,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0]",
+                    "message": "Requirement \"Record\" should contain SHALL or MUST (RFC 2119 best practice for English specs)"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 1,
+                "failed": 0
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 1,
+                  "failed": 0
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0]",
+                    "message": "Requirement \"Record\" should contain SHALL or MUST (RFC 2119 best practice for English specs)"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    },
+    {
+      "id": "combined_issues",
+      "fixture_utf8": "# alpha Specification\n\n## Purpose\nTiny.\n\n## Requirements\n### Requirement: Record\nIt stores data.\n\n\n",
+      "observations": {
+        "default": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "requirements.0.scenarios",
+                    "message": "Requirement must have at least one scenario"
+                  },
+                  {
+                    "level": "WARNING",
+                    "path": "overview",
+                    "message": "Purpose section is too brief (less than 50 characters)"
+                  },
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0].scenarios",
+                    "message": "Requirement must have at least one scenario. Scenarios must use level-4 headers. Convert bullet lists into:\n#### Scenario: Short name\n- **WHEN** ...\n- **THEN** ...\n- **AND** ..."
+                  },
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0]",
+                    "message": "Requirement \"Record\" should contain SHALL or MUST (RFC 2119 best practice for English specs)"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        },
+        "strict": {
+          "exit": 1,
+          "stderr": "",
+          "json": {
+            "items": [
+              {
+                "id": "alpha",
+                "type": "spec",
+                "valid": false,
+                "issues": [
+                  {
+                    "level": "ERROR",
+                    "path": "requirements.0.scenarios",
+                    "message": "Requirement must have at least one scenario"
+                  },
+                  {
+                    "level": "WARNING",
+                    "path": "overview",
+                    "message": "Purpose section is too brief (less than 50 characters)"
+                  },
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0].scenarios",
+                    "message": "Requirement must have at least one scenario. Scenarios must use level-4 headers. Convert bullet lists into:\n#### Scenario: Short name\n- **WHEN** ...\n- **THEN** ...\n- **AND** ..."
+                  },
+                  {
+                    "level": "WARNING",
+                    "path": "requirements[0]",
+                    "message": "Requirement \"Record\" should contain SHALL or MUST (RFC 2119 best practice for English specs)"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "totals": {
+                "items": 1,
+                "passed": 0,
+                "failed": 1
+              },
+              "byType": {
+                "spec": {
+                  "items": 1,
+                  "passed": 0,
+                  "failed": 1
+                }
+              }
+            },
+            "version": "1.0",
+            "root": {
+              "path": "<PROJECT>",
+              "source": "nearest"
+            }
+          },
+          "stdout_final_newline": true
+        }
+      }
+    }
+  ]
+}

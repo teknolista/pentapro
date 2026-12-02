@@ -14,9 +14,11 @@ class FactoryAgentTests(unittest.TestCase):
         for path in TEMPLATES.glob("*/codex.toml"):
             with self.subTest(path=path.name):
                 role = tomllib.loads(path.read_text())
-                for key in ("name", "description", "developer_instructions", "model", "model_reasoning_effort"):
+                for key in ("name", "description", "developer_instructions"):
                     self.assertIsInstance(role[key], str)
                     self.assertTrue(role[key].strip())
+                self.assertNotIn("model", role)
+                self.assertNotIn("model_reasoning_effort", role)
                 self.assertNotIn(role["name"], names)
                 names.add(role["name"])
                 self.assertEqual(path.parent.name.replace("-", "_"), role["name"])
@@ -34,7 +36,8 @@ class FactoryAgentTests(unittest.TestCase):
             for required in ("git-ship", "direct request to invoke factory_shipper", "commit", "normal push"):
                 self.assertIn(required, text, str(path))
         role = tomllib.loads((TEMPLATES / "factory-shipper/codex.toml").read_text())
-        self.assertEqual((role["model"], role["model_reasoning_effort"]), ("gpt-6-luna", "high"))
+        self.assertNotIn("model", role)
+        self.assertNotIn("model_reasoning_effort", role)
 
     def test_native_workflow_does_not_depend_on_external_sdd_tool(self):
         entrypoint = (ROOT / "skills/setup-pentapro/SKILL.md").read_text()
@@ -105,12 +108,11 @@ class FactoryAgentTests(unittest.TestCase):
                         self.assertEqual(metadata["name"], directory.name if path.name == "cursor.md" else canonical["name"])
 
     def test_roles_do_not_embed_unsupported_permission_or_provider_overrides(self):
-        allowed = {"name", "description", "developer_instructions", "model", "model_reasoning_effort"}
+        allowed = {"name", "description", "developer_instructions"}
         for path in TEMPLATES.glob("*/codex.toml"):
             with self.subTest(path=path.name):
                 role = tomllib.loads(path.read_text())
                 self.assertFalse(set(role) - allowed)
-                self.assertIn(role["model_reasoning_effort"], {"low", "medium", "high", "xhigh", "max", "ultra"})
 
 
 if __name__ == "__main__":

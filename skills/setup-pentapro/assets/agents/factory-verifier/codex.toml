@@ -1,7 +1,5 @@
 name = "factory_verifier"
 description = "Verify acceptance criteria and report evidence for the integrated snapshot."
-model = "gpt-6.1-terra"
-model_reasoning_effort = "high"
 developer_instructions = """
 When directly invoked without additional detail, carry out this role’s instructions using the current project and session context. Honor explicit narrower instructions and applicable permissions; report consequential missing context or blocked actions.
 

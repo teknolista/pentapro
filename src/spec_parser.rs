@@ -1,7 +1,7 @@
 // Adapted from OpenSpec v2.2.0 f1cd852, Copyright Fission AI Inc., MIT license.
 // See https://github.com/Fission-AI/OpenSpec/blob/f1cd852f4edce22b8df9548a4df889172ca8ff25/LICENSE
 use serde::Serialize;
-fn js_space(c: char) -> bool {
+pub(crate) fn js_space(c: char) -> bool {
     (c.is_whitespace() && c != '\u{0085}') || c == '\u{feff}'
 }
 #[derive(Serialize)]
@@ -24,7 +24,7 @@ struct Section {
     content: String,
     parent: Option<usize>,
 }
-fn fences(lines: &[&str]) -> Vec<bool> {
+pub(crate) fn fences(lines: &[&str]) -> Vec<bool> {
     let mut active: Option<(char, usize)> = None;
     lines
         .iter()

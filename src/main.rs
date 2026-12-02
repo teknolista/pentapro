@@ -75,7 +75,9 @@ fn main() {
 
 fn compat_cli(args: &[String]) -> i32 {
     if args == ["compat", "--help"] || args == ["compat", "openspec", "--help"] {
-        println!("Usage: pentapro compat openspec <list --specs|show ID --type spec> [--json]");
+        println!(
+            "Usage: pentapro compat openspec <list --specs|show ID --type spec|validate ID --type spec> [--json] [--strict]"
+        );
         return 0;
     }
     if args.len() < 3 || args[1] != "openspec" {
@@ -85,6 +87,7 @@ fn compat_cli(args: &[String]) -> i32 {
     let cmd = &args[2];
     let mut json = false;
     let mut specs = false;
+    let mut strict = false;
     let mut typ = false;
     let mut id = None;
     let mut i = 3;
@@ -92,11 +95,14 @@ fn compat_cli(args: &[String]) -> i32 {
         match args[i].as_str() {
             "--json" if !json => json = true,
             "--specs" if !specs => specs = true,
+            "--strict" if !strict && cmd == "validate" => strict = true,
             "--type" if !typ && i + 1 < args.len() && args[i + 1] == "spec" => {
                 typ = true;
                 i += 1
             }
-            x if cmd == "show" && id.is_none() && !x.starts_with('-') => id = Some(x),
+            x if (cmd == "show" || cmd == "validate") && id.is_none() && !x.starts_with('-') => {
+                id = Some(x)
+            }
             _ => {
                 eprintln!("unsupported compatibility syntax");
                 return 2;
@@ -105,11 +111,16 @@ fn compat_cli(args: &[String]) -> i32 {
         i += 1;
     }
     match cmd.as_str() {
-        "list" if specs && !typ && id.is_none() => compat::run("list", None, json),
-        "show" if typ && !specs && id.is_some() => compat::run("show", id, json),
+        "list" if specs && !typ && id.is_none() => compat::run("list", None, json, false),
+        "show" if typ && !specs && id.is_some() => compat::run("show", id, json, false),
+        "validate" if typ && !specs && id.is_some() => compat::run("validate", id, json, strict),
         _ => {
             eprintln!("unsupported compatibility command or syntax");
             2
         }
     }
 }
+
+mod validation_schema;
+
+mod validation_core;

@@ -38,9 +38,9 @@ class ProfileCheckTests(unittest.TestCase):
         self.assertTrue(all(x['status'] == 'current' for x in result['profiles']))
         self.assertEqual(before, {p: p.read_bytes() for p in self.project.rglob('*') if p.is_file()})
 
-    def test_custom_model_metadata_is_preserved_and_not_workflow_drift(self):
+    def test_custom_description_metadata_is_preserved_and_not_workflow_drift(self):
         p = self.install('codex')
-        p.write_text(p.read_text().replace('gpt-6-luna', 'project-selected-model').replace('"high"', '"medium"'))
+        p.write_text(p.read_text().replace('authorized Git commit', 'project-selected commit'))
         original = p.read_bytes()
         result, code = profiles.check(self.project)
         self.assertEqual(code, 0)

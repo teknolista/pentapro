@@ -1,0 +1,272 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-openspec-validate",
+  "record_version": 32,
+  "objective": "Specify and implement verified read-only validation for one typed OpenSpec spec including strict mode",
+  "contracts": [
+    "pentapro/changes/openspec-validation/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "3ab2841c70a00f118a85ce4daefa3a21c9e42b6e"
+  },
+  "orchestrator": "main-session",
+  "state": "REVIEW",
+  "snapshot": {
+    "fingerprint": "294067d13640a811200c3fa50f39c15484250d94e194e35cce0d9512840de35e",
+    "head": "3ab2841c70a00f118a85ce4daefa3a21c9e42b6e"
+  },
+  "gates": [
+    {
+      "id": "spec-review",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "snapshot": "294067d13640a811200c3fa50f39c15484250d94e194e35cce0d9512840de35e",
+      "evidence": "docs/agents/runs/engine-openspec-validate/spec-confirm-i3-13.md",
+      "reason": null
+    },
+    {
+      "id": "verification",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "snapshot": "294067d13640a811200c3fa50f39c15484250d94e194e35cce0d9512840de35e",
+      "evidence": "docs/agents/runs/engine-openspec-validate/verification-i3-13.md",
+      "reason": null
+    },
+    {
+      "id": "review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "snapshot": "294067d13640a811200c3fa50f39c15484250d94e194e35cce0d9512840de35e",
+      "evidence": "docs/agents/runs/engine-openspec-validate/review-i3-13.md",
+      "reason": null
+    }
+  ],
+  "tasks": [
+    {
+      "id": "implement-i3",
+      "owner": "factory_implementer",
+      "status": "done",
+      "evidence": "src/validation_core.rs BOM correction; test/fixtures/i3-validator-fixtures.json 45 cases; 180-case differential self-check"
+    },
+    {
+      "id": "verify-i3",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-openspec-validate/verification-i3-13.md"
+    },
+    {
+      "id": "review-i3",
+      "owner": "factory_reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-openspec-validate/review-i3-13.md"
+    },
+    {
+      "id": "spec-confirm-i3",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-openspec-validate/spec-confirm-i3-13.md"
+    }
+  ],
+  "operations": [],
+  "blockers": [],
+  "next_action": "All three gates passed at final snapshot 294067d1; re-dispatch shipper under the relaxed session-model gate for authorized commit+push.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "d624c71ba19a3ce667a672dc65e3db2a6fbf4fddcaddc1ab429383d6c9cc30af"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "51792173de188921f3ce8b55c15d638e9b8e323338598b774d97fc2f5a7f7f3c"
+    },
+    {
+      "record_version": 3,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "4199bebb9433f34c6234103f5d4d2cac0d1058c472474079b8998edd2fa2aced"
+    },
+    {
+      "record_version": 4,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "fc9cbafbbfc0eb5934f397d2d05d6d621ba2e31a3657777173fcedd26f6b1fc3"
+    },
+    {
+      "record_version": 5,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "fc9cbafbbfc0eb5934f397d2d05d6d621ba2e31a3657777173fcedd26f6b1fc3"
+    },
+    {
+      "record_version": 6,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "fc9cbafbbfc0eb5934f397d2d05d6d621ba2e31a3657777173fcedd26f6b1fc3"
+    },
+    {
+      "record_version": 7,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "60815fa25248b3590dc42d85f479e7445cfc172efcb41a4f02a7f0b67b242530"
+    },
+    {
+      "record_version": 8,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "60815fa25248b3590dc42d85f479e7445cfc172efcb41a4f02a7f0b67b242530"
+    },
+    {
+      "record_version": 9,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "60815fa25248b3590dc42d85f479e7445cfc172efcb41a4f02a7f0b67b242530"
+    },
+    {
+      "record_version": 10,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "5b235bcb572c56ef3d54cb8a356194ee5e566c5e52fded033b551ab1915fe556"
+    },
+    {
+      "record_version": 11,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "5b235bcb572c56ef3d54cb8a356194ee5e566c5e52fded033b551ab1915fe556"
+    },
+    {
+      "record_version": 12,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "cb395df6dbd2e9f67cd322896333ef8479b4c83d04cb8bf4caec9582de38ba09"
+    },
+    {
+      "record_version": 13,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "b242d821c40e2629ab879a7520a096427a70954ccd9ce822b2342ce47edbe2bf"
+    },
+    {
+      "record_version": 14,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "b242d821c40e2629ab879a7520a096427a70954ccd9ce822b2342ce47edbe2bf"
+    },
+    {
+      "record_version": 15,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "b242d821c40e2629ab879a7520a096427a70954ccd9ce822b2342ce47edbe2bf"
+    },
+    {
+      "record_version": 16,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "df3980e7b5f23b01295d408ae4e508471d096cfe95be73d46b1a31f0dcc7d59c"
+    },
+    {
+      "record_version": 17,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "df3980e7b5f23b01295d408ae4e508471d096cfe95be73d46b1a31f0dcc7d59c"
+    },
+    {
+      "record_version": 18,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "ffb45a84bf41021babaf52e3e311d1533ca579f8ae6742af2842af0f507386fc"
+    },
+    {
+      "record_version": 19,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "423a9e41efe46d0abdbe4c930cc49fe0d551ccf9dead98f7d43ff026262fa6d8"
+    },
+    {
+      "record_version": 20,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "f1d0105806e5441ed1763b7bfa12909cb4e884d046c6b2e1084b3a26ed8ffdae"
+    },
+    {
+      "record_version": 21,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "f1d0105806e5441ed1763b7bfa12909cb4e884d046c6b2e1084b3a26ed8ffdae"
+    },
+    {
+      "record_version": 22,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "f1d0105806e5441ed1763b7bfa12909cb4e884d046c6b2e1084b3a26ed8ffdae"
+    },
+    {
+      "record_version": 23,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "f1d0105806e5441ed1763b7bfa12909cb4e884d046c6b2e1084b3a26ed8ffdae"
+    },
+    {
+      "record_version": 24,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "88781a2de5897ede6b8edc07d626e84a4c02ed4be8245006fdf71b7e751d5af5"
+    },
+    {
+      "record_version": 25,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "88781a2de5897ede6b8edc07d626e84a4c02ed4be8245006fdf71b7e751d5af5"
+    },
+    {
+      "record_version": 26,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "88781a2de5897ede6b8edc07d626e84a4c02ed4be8245006fdf71b7e751d5af5"
+    },
+    {
+      "record_version": 27,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "88781a2de5897ede6b8edc07d626e84a4c02ed4be8245006fdf71b7e751d5af5"
+    },
+    {
+      "record_version": 28,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "82721639b793133ad3702f7f538b587f2a08646a2acfe3487860ac3ff74743e5"
+    },
+    {
+      "record_version": 29,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "294067d13640a811200c3fa50f39c15484250d94e194e35cce0d9512840de35e"
+    },
+    {
+      "record_version": 30,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "294067d13640a811200c3fa50f39c15484250d94e194e35cce0d9512840de35e"
+    },
+    {
+      "record_version": 31,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "294067d13640a811200c3fa50f39c15484250d94e194e35cce0d9512840de35e"
+    },
+    {
+      "record_version": 32,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "294067d13640a811200c3fa50f39c15484250d94e194e35cce0d9512840de35e"
+    }
+  ]
+}

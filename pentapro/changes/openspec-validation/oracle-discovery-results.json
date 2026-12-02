@@ -1,0 +1,600 @@
+{
+  "sha": "f1cd852f4edce22b8df9548a4df889172ca8ff25",
+  "node": "v26.10.0",
+  "uid": 1000,
+  "normalization": "temporary project/home/fixture absolute paths only",
+  "cases": [
+    {
+      "name": "changes_missing-json",
+      "scenario": "changes_missing",
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 16\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": null,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "changes_missing",
+        "unrelated_beta": null
+      }
+    },
+    {
+      "name": "changes_missing-human",
+      "scenario": "changes_missing",
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec"
+      ],
+      "exit": 0,
+      "stdout": "Specification 'alpha' is valid\n",
+      "stderr": "",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": null,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "changes_missing",
+        "unrelated_beta": null
+      }
+    },
+    {
+      "name": "changes_file-json",
+      "scenario": "changes_file",
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"validate_error\",\n      \"message\": \"ENOTDIR: not a directory, scandir '<PROJECT>/openspec/changes'\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": null,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "changes_file",
+        "unrelated_beta": null
+      }
+    },
+    {
+      "name": "changes_file-human",
+      "scenario": "changes_file",
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "✖ Error: ENOTDIR: not a directory, scandir '<PROJECT>/openspec/changes'\n",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": null,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "changes_file",
+        "unrelated_beta": null
+      }
+    },
+    {
+      "name": "changes_mode000-json",
+      "scenario": "changes_mode000",
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"validate_error\",\n      \"message\": \"EACCES: permission denied, scandir '<PROJECT>/openspec/changes'\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": true,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "changes_mode000",
+        "unrelated_beta": null
+      }
+    },
+    {
+      "name": "changes_mode000-human",
+      "scenario": "changes_mode000",
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "✖ Error: EACCES: permission denied, scandir '<PROJECT>/openspec/changes'\n",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": true,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "changes_mode000",
+        "unrelated_beta": null
+      }
+    },
+    {
+      "name": "changes_dangling-json",
+      "scenario": "changes_dangling",
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 14\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": null,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "changes_dangling",
+        "unrelated_beta": null
+      }
+    },
+    {
+      "name": "changes_dangling-human",
+      "scenario": "changes_dangling",
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec"
+      ],
+      "exit": 0,
+      "stdout": "Specification 'alpha' is valid\n",
+      "stderr": "",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": null,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "changes_dangling",
+        "unrelated_beta": null
+      }
+    },
+    {
+      "name": "changes_dir_symlink-json",
+      "scenario": "changes_dir_symlink",
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 17\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": null,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "changes_dir_symlink",
+        "unrelated_beta": null
+      }
+    },
+    {
+      "name": "changes_dir_symlink-human",
+      "scenario": "changes_dir_symlink",
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec"
+      ],
+      "exit": 0,
+      "stdout": "Specification 'alpha' is valid\n",
+      "stderr": "",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": null,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "changes_dir_symlink",
+        "unrelated_beta": null
+      }
+    },
+    {
+      "name": "invalid_change_metadata-json",
+      "scenario": "invalid_change_metadata",
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 17\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": null,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "invalid_change_metadata",
+        "unrelated_beta": null
+      }
+    },
+    {
+      "name": "invalid_change_metadata-human",
+      "scenario": "invalid_change_metadata",
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec"
+      ],
+      "exit": 0,
+      "stdout": "Specification 'alpha' is valid\n",
+      "stderr": "",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": null,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "invalid_change_metadata",
+        "unrelated_beta": null
+      }
+    },
+    {
+      "name": "unrelated_spec_symlink-json",
+      "scenario": "unrelated_spec_symlink",
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"validate_error\",\n      \"message\": \"Path is outside the allowed directory: <PROJECT>/openspec/specs/beta/spec.md\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": null,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "unrelated_spec_symlink",
+        "unrelated_beta": "unrelated_spec_symlink"
+      }
+    },
+    {
+      "name": "unrelated_spec_symlink-human",
+      "scenario": "unrelated_spec_symlink",
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "✖ Error: Path is outside the allowed directory: <PROJECT>/openspec/specs/beta/spec.md\n",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": null,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "unrelated_spec_symlink",
+        "unrelated_beta": "unrelated_spec_symlink"
+      }
+    },
+    {
+      "name": "unrelated_dangling-json",
+      "scenario": "unrelated_dangling",
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 10\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": null,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "unrelated_dangling",
+        "unrelated_beta": "unrelated_dangling"
+      }
+    },
+    {
+      "name": "unrelated_dangling-human",
+      "scenario": "unrelated_dangling",
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec"
+      ],
+      "exit": 0,
+      "stdout": "Specification 'alpha' is valid\n",
+      "stderr": "",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": null,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "unrelated_dangling",
+        "unrelated_beta": "unrelated_dangling"
+      }
+    },
+    {
+      "name": "flags-order-a",
+      "scenario": "normal",
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--strict",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 17\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": null,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "normal",
+        "unrelated_beta": null
+      }
+    },
+    {
+      "name": "flags-order-b",
+      "scenario": "normal",
+      "args": [
+        "validate",
+        "--json",
+        "--type",
+        "spec",
+        "--strict",
+        "alpha"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 17\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": null,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "normal",
+        "unrelated_beta": null
+      }
+    },
+    {
+      "name": "flags-order-c",
+      "scenario": "normal",
+      "args": [
+        "validate",
+        "--type",
+        "spec",
+        "alpha",
+        "--json",
+        "--strict"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 16\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": null,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "normal",
+        "unrelated_beta": null
+      }
+    },
+    {
+      "name": "flags-repeat",
+      "scenario": "normal",
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--json",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 17\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": null,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "normal",
+        "unrelated_beta": null
+      }
+    },
+    {
+      "name": "flags-duplicate-type",
+      "scenario": "normal",
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "change",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 29\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": null,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "normal",
+        "unrelated_beta": null
+      }
+    },
+    {
+      "name": "flags-uppercase-type",
+      "scenario": "normal",
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "SPEC",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 17\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": null,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "normal",
+        "unrelated_beta": null
+      }
+    },
+    {
+      "name": "flags-bad-type",
+      "scenario": "normal",
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "frog",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"alpha\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 17\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"<PROJECT>\",\n    \"source\": \"nearest\"\n  }\n}\n",
+      "stderr": "",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": null,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "normal",
+        "unrelated_beta": null
+      }
+    },
+    {
+      "name": "flags-unsupported-flag",
+      "scenario": "normal",
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--banana",
+        "--json"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "error: unknown option '--banana'\n",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": null,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "normal",
+        "unrelated_beta": null
+      }
+    },
+    {
+      "name": "flags-missing-type",
+      "scenario": "normal",
+      "args": [
+        "validate",
+        "alpha",
+        "--type"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "error: option '--type <type>' argument missing\n",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": null,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "normal",
+        "unrelated_beta": null
+      }
+    },
+    {
+      "name": "flags-no-id",
+      "scenario": "normal",
+      "args": [
+        "validate",
+        "--type",
+        "spec",
+        "--json"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Nothing to validate. Try one of:\n  openspec validate --all\n  openspec validate --changes\n  openspec validate --specs\n  openspec validate <item-name>\nOr run in an interactive terminal.\n",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": null,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "normal",
+        "unrelated_beta": null
+      }
+    },
+    {
+      "name": "flags-bad-report",
+      "scenario": "normal",
+      "args": [
+        "validate",
+        "alpha",
+        "--type",
+        "spec",
+        "--report",
+        "findings",
+        "--json"
+      ],
+      "exit": 1,
+      "stdout": "{\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"invalid_validation_report_request\",\n      \"message\": \"A validation report cannot be combined with an item name.\",\n      \"fix\": \"Use --report full|findings with --all, --changes, --specs, or --archived, without an item name. Do not combine archived and active scopes.\"\n    }\n  ]\n}\n",
+      "stderr": "",
+      "persistent_changes": false,
+      "uid": 1000,
+      "permission_verified": null,
+      "fixture_root": {
+        "alpha_spec": "## Purpose\nThis specification describes a reliable authentication flow for test users.\n\n## Requirements\n### Requirement: Login\nThe system SHALL support login.\n\n#### Scenario: Login succeeds\n- **WHEN** login is requested\n- **THEN** login succeeds\n",
+        "changes_mode": "normal",
+        "unrelated_beta": null
+      }
+    }
+  ]
+}
