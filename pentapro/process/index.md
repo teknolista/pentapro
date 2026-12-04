@@ -35,3 +35,7 @@ The developer approved the reviewed Engine I1 result and its consolidation/archi
 ## OpenSpec reader I2 delivery
 
 The developer approved the reviewed limited OpenSpec reader on 2026-11-27, including consolidation, archival, commit and normal push. The [archived I2 change](../changes/archive/2026-11-27_openspec-reading/change.md) records the accepted scope and explicitly pending broader compatibility. Publication status is recorded separately in the [execution record](../../docs/agents/runs/engine-openspec-read/run.json). Continue future increments as new changes; never infer full parity from I2.
+
+## OpenSpec stores/worksets I4 delivery
+
+The developer approved the reviewed I4 result on 2026-12-04, including consolidation, archival, commit and normal push. The [archived I4 change](../changes/archive/2026-12-04_engine-stores-worksets/change.md) records the accepted noninteractive ENG-010 scope (stores/worksets/root/env/migration binding), explicit deferrals (TTY/open/context/config/init-update), and residual limits. Publication status is recorded separately in the [execution record](../../docs/agents/runs/engine-stores-worksets/run.json). Continue with I5 as a new change; never infer full OpenSpec parity from I4.

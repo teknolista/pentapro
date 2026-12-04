@@ -76,7 +76,7 @@ fn main() {
 fn compat_cli(args: &[String]) -> i32 {
     if args == ["compat", "--help"] || args == ["compat", "openspec", "--help"] {
         println!(
-            "Usage: pentapro compat openspec <list --specs|show ID --type spec|validate ID --type spec> [--json] [--strict]"
+            "Usage: pentapro compat openspec <list --specs|show ID --type spec|validate ID --type spec|store <command>|workset <command>> [--json] [--strict] [--store <id>]"
         );
         return 0;
     }
@@ -85,14 +85,23 @@ fn compat_cli(args: &[String]) -> i32 {
         return 2;
     }
     let cmd = &args[2];
+    if cmd == "store" {
+        return compat::store_cli(&args[3..]);
+    }
+    if cmd == "workset" {
+        return compat::workset_cli(&args[3..]);
+    }
     let mut json = false;
     let mut specs = false;
     let mut strict = false;
     let mut typ = false;
-    let mut id = None;
+    let mut id: Option<String> = None;
+    let mut store: Option<String> = None;
+    let mut store_path: Option<String> = None;
     let mut i = 3;
     while i < args.len() {
-        match args[i].as_str() {
+        let argument = args[i].as_str();
+        match argument {
             "--json" if !json => json = true,
             "--specs" if !specs => specs = true,
             "--strict" if !strict && cmd == "validate" => strict = true,
@@ -100,8 +109,26 @@ fn compat_cli(args: &[String]) -> i32 {
                 typ = true;
                 i += 1
             }
-            x if (cmd == "show" || cmd == "validate") && id.is_none() && !x.starts_with('-') => {
-                id = Some(x)
+            "--store" if store.is_none() && i + 1 < args.len() => {
+                store = Some(args[i + 1].clone());
+                i += 1
+            }
+            "--store-path" if store_path.is_none() && i + 1 < args.len() => {
+                store_path = Some(args[i + 1].clone());
+                i += 1
+            }
+            value if value.starts_with("--store=") && store.is_none() => {
+                store = Some(value["--store=".len()..].to_owned());
+            }
+            value if value.starts_with("--store-path=") && store_path.is_none() => {
+                store_path = Some(value["--store-path=".len()..].to_owned());
+            }
+            value
+                if (cmd == "show" || cmd == "validate")
+                    && id.is_none()
+                    && !value.starts_with('-') =>
+            {
+                id = Some(value.to_owned())
             }
             _ => {
                 eprintln!("unsupported compatibility syntax");
@@ -110,10 +137,17 @@ fn compat_cli(args: &[String]) -> i32 {
         }
         i += 1;
     }
+    let selector = compat::root::Selector { store, store_path };
     match cmd.as_str() {
-        "list" if specs && !typ && id.is_none() => compat::run("list", None, json, false),
-        "show" if typ && !specs && id.is_some() => compat::run("show", id, json, false),
-        "validate" if typ && !specs && id.is_some() => compat::run("validate", id, json, strict),
+        "list" if specs && !typ && id.is_none() => {
+            compat::run("list", None, json, false, &selector)
+        }
+        "show" if typ && !specs && id.is_some() => {
+            compat::run("show", id.as_deref(), json, false, &selector)
+        }
+        "validate" if typ && !specs && id.is_some() => {
+            compat::run("validate", id.as_deref(), json, strict, &selector)
+        }
         _ => {
             eprintln!("unsupported compatibility command or syntax");
             2

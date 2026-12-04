@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-stores-worksets",
+  "record_version": 15,
+  "objective": "Specify and review increment I4 (ENG-010): stores, worksets, root selection, environment paths and preserved legacy layout, with a source-derived behavior matrix against pinned OpenSpec 2.2.0 f1cd852f",
+  "contracts": [
+    "pentapro/changes/engine-stores-worksets/change.md",
+    "pentapro/changes/engine-stores-worksets/product.md",
+    "pentapro/changes/engine-stores-worksets/project.md",
+    "pentapro/changes/engine-stores-worksets/production.md",
+    "pentapro/changes/engine-stores-worksets/proof.md",
+    "pentapro/changes/engine-stores-worksets/process.md",
+    "pentapro/changes/engine-stores-worksets/oracle-matrix.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "5003a266d2f5f87b50e851510ef3f2f229ccfb42"
+  },
+  "orchestrator": "main-session",
+  "state": "RECORDS",
+  "snapshot": {
+    "fingerprint": "5d98a858fe160ea49a8cabd667c35fd267e6c378369823ddc70464ebf372f53c",
+    "head": "5003a266d2f5f87b50e851510ef3f2f229ccfb42"
+  },
+  "gates": [
+    {
+      "id": "G-SPEC",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "snapshot": "5d98a858fe160ea49a8cabd667c35fd267e6c378369823ddc70464ebf372f53c",
+      "evidence": "docs/agents/runs/engine-stores-worksets/spec-review-i4-04.md",
+      "reason": null
+    },
+    {
+      "id": "G-IMPL",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "snapshot": "5d98a858fe160ea49a8cabd667c35fd267e6c378369823ddc70464ebf372f53c",
+      "evidence": "221 tests; 314 differential PASS/0 FAIL; logs /tmp/opencode/i4-orchestrator-diff2.log; reports on 92678f79 plus docs-only reconciliation",
+      "reason": null
+    },
+    {
+      "id": "G-VERIFY",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "snapshot": "5d98a858fe160ea49a8cabd667c35fd267e6c378369823ddc70464ebf372f53c",
+      "evidence": "docs/agents/runs/engine-stores-worksets/verification-i4-02.md (pass with gaps; code snapshot 92678f79)",
+      "reason": null
+    },
+    {
+      "id": "G-REVIEW",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "snapshot": "5d98a858fe160ea49a8cabd667c35fd267e6c378369823ddc70464ebf372f53c",
+      "evidence": "docs/agents/runs/engine-stores-worksets/review-i4-02.md (pass with non-blocking findings; code snapshot 92678f79)",
+      "reason": null
+    },
+    {
+      "id": "G-ACCEPT",
+      "kind": "review",
+      "required": true,
+      "status": "pending",
+      "snapshot": null,
+      "evidence": null,
+      "reason": "Awaiting explicit developer acceptance."
+    },
+    {
+      "id": "G-CLOSE",
+      "kind": "check",
+      "required": true,
+      "status": "pending",
+      "snapshot": null,
+      "evidence": null,
+      "reason": "Consolidation/archive/publication not authorized yet."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "recover-eng-010-matrix",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "oracle-matrix.md + ENG-010 mapping; spec-i4-04 pass"
+    },
+    {
+      "id": "complete-five-pillar-contract",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "five pillars + matrix + yaml evaluation"
+    },
+    {
+      "id": "spec-review",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-stores-worksets/spec-review-i4-04.md"
+    },
+    {
+      "id": "impl-slices-1-4",
+      "owner": "factory_implementer",
+      "status": "done",
+      "evidence": "impl-i4-01..04"
+    },
+    {
+      "id": "differential-evidence",
+      "owner": "factory_implementer",
+      "status": "done",
+      "evidence": "impl-i4-05..07: 314 PASS, 0 FAIL, 24 normalizations"
+    },
+    {
+      "id": "verify-i4",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-stores-worksets/verification-i4-02.md (pass with gaps)"
+    },
+    {
+      "id": "review-i4",
+      "owner": "factory_reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-stores-worksets/review-i4-02.md (pass with non-blocking findings)"
+    }
+  ],
+  "operations": [],
+  "blockers": [],
+  "next_action": "Present the verified/reviewed I4 result to the developer for explicit acceptance; no consolidation/archive/publication before acceptance.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "4015c7a405f0d052e408953b05284d8a00a9ed1b7904498f9d222519f78a6040"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "4015c7a405f0d052e408953b05284d8a00a9ed1b7904498f9d222519f78a6040"
+    },
+    {
+      "record_version": 3,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "54c1ff0e89def796366b9d803d52a0d56699baa7dfc77024ec36a03d3eb0bd3a"
+    },
+    {
+      "record_version": 4,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "072ef3f544fca8099b4c56f802fd3b15cc2dcdcf89c0a71208e5a905cadac9b5"
+    },
+    {
+      "record_version": 5,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "a74900e25d8f750fc91f207961d7493d9410b509e34bf69ba761a973716dd693"
+    },
+    {
+      "record_version": 6,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "661f28eaab4a6a29f13bc061c4ce50e44426ca3a1e2c73179a01c563cf9bb971"
+    },
+    {
+      "record_version": 7,
+      "state": "PLAN",
+      "orchestrator": "main-session",
+      "snapshot": "661f28eaab4a6a29f13bc061c4ce50e44426ca3a1e2c73179a01c563cf9bb971"
+    },
+    {
+      "record_version": 8,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "cf5ee9ae88cebf3d8a6f4d2e48b7723260715f212dea2fbd1ef5e61a6d70048a"
+    },
+    {
+      "record_version": 9,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "ea59b0933c15be789117673df7a527f93d7d59811e7746172978a6408ccdd80f"
+    },
+    {
+      "record_version": 10,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "8305a1288cd849873caba17bc2abdb558a51e566e83d196528a4d2a10d6a973a"
+    },
+    {
+      "record_version": 11,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "8eb6a06909c40cabaf82cabab98b0bffd61d20da578949de4ac2dd183e3174d4"
+    },
+    {
+      "record_version": 12,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "819fea812b193a91323a7fae9e1ba0a0238ac958e4736e4cdb3146919d4ed414"
+    },
+    {
+      "record_version": 13,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "d70e683ceae11771bd910229d958a02d0278ccfa863e3b90ad96d6e6904f97b0"
+    },
+    {
+      "record_version": 14,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "92678f793dd8a5e15121ecc268e9b2defabcf6670c19de6c8048e158a4b86ef3"
+    },
+    {
+      "record_version": 15,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "5d98a858fe160ea49a8cabd667c35fd267e6c378369823ddc70464ebf372f53c"
+    }
+  ]
+}

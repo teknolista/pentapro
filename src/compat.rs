@@ -1,13 +1,37 @@
 use crate::spec_parser;
 use serde::Serialize;
 use std::{
-    env, fs, io,
+    fs, io,
     path::{Path, PathBuf},
 };
+
+// Foundation modules for the I4 store/workset surface.
+pub mod diagnostic;
+pub mod env;
+pub mod git;
+pub mod global_config;
+pub mod openers;
+pub mod root;
+pub mod store;
+pub mod workset;
+pub mod yaml;
+
 #[derive(Serialize)]
 struct Root<'a> {
     path: &'a Path,
     source: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    store_id: Option<&'a str>,
+}
+
+impl<'a> Root<'a> {
+    fn of(root: &'a root::ResolvedRoot) -> Self {
+        Self {
+            path: &root.path,
+            source: root.source.as_str(),
+            store_id: root.store_id.as_deref(),
+        }
+    }
 }
 #[derive(Serialize)]
 struct Item {
@@ -42,7 +66,9 @@ struct Status<'a> {
     code: &'a str,
     message: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    fix: Option<&'a str>,
+    target: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    fix: Option<String>,
 }
 #[derive(Serialize)]
 struct ErrorOut<'a> {
@@ -58,89 +84,6 @@ fn refuse(s: &str) -> i32 {
     eprintln!("{s}");
     2
 }
-fn meta(p: &Path) -> io::Result<Option<fs::Metadata>> {
-    match fs::symlink_metadata(p) {
-        Ok(m) => Ok(Some(m)),
-        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
-        Err(e) => Err(e),
-    }
-}
-fn base(k: &str, fallback: &str) -> Result<PathBuf, ()> {
-    let v = match env::var_os(k) {
-        Some(x) => x,
-        None => env::var_os("HOME").ok_or(())?,
-    };
-    let p = PathBuf::from(&v);
-    if !p.is_absolute() || p.to_str().is_none() {
-        return Err(());
-    }
-    let base = if env::var_os(k).is_some() {
-        p
-    } else {
-        p.join(fallback)
-    };
-    let openspec = base.join("openspec");
-    if meta(&openspec).map_err(|_| ())?.is_some() {
-        return Err(());
-    }
-    Ok(base)
-}
-fn dir(p: &Path) -> Result<bool, ()> {
-    match meta(p).map_err(|_| ())? {
-        None => Ok(false),
-        Some(m) if m.is_dir() && !m.is_symlink() => Ok(true),
-        _ => Err(()),
-    }
-}
-fn root() -> Result<Option<PathBuf>, ()> {
-    if !cfg!(target_os = "linux") {
-        return Err(());
-    }
-    base("XDG_CONFIG_HOME", ".config")?;
-    base("XDG_DATA_HOME", ".local/share")?;
-    let cwd = env::current_dir().map_err(|_| ())?;
-    if cwd.to_str().is_none() {
-        return Err(());
-    }
-    for a in cwd.ancestors() {
-        let o = a.join("openspec");
-        if !dir(&o)? {
-            continue;
-        }
-        let y = o.join("config.yaml");
-        let yy = o.join("config.yml");
-        if meta(&yy).map_err(|_| ())?.is_some() {
-            return Err(());
-        }
-        let y_exists = match meta(&y).map_err(|_| ())? {
-            None => false,
-            Some(m) if m.is_file() && !m.is_symlink() => {
-                if fs::read(&y).map_err(|_| ())? != b"schema: spec-driven\n" {
-                    return Err(());
-                }
-                true
-            }
-            _ => return Err(()),
-        };
-        let mut qualified = y_exists;
-        for x in ["specs", "changes"] {
-            let p = o.join(x);
-            if dir(&p)? {
-                qualified = true;
-                if meta(&p.join(".openspec-store")).map_err(|_| ())?.is_some() {
-                    return Err(());
-                }
-            }
-        }
-        if !qualified && meta(&o.join("project.md")).map_err(|_| ())?.is_some() {
-            return Err(());
-        }
-        if qualified {
-            return Ok(Some(a.to_path_buf()));
-        }
-    }
-    Ok(None)
-}
 fn err(cmd: &str, json: bool, msg: String, fix: Option<&'static str>) -> i32 {
     let status = Status {
         severity: "error",
@@ -152,7 +95,8 @@ fn err(cmd: &str, json: bool, msg: String, fix: Option<&'static str>) -> i32 {
             "show_error"
         },
         message: msg.clone(),
-        fix,
+        target: None,
+        fix: fix.map(str::to_owned),
     };
     if json {
         if cmd == "list" {
@@ -246,51 +190,126 @@ fn safe_ids(ids: &[(String, PathBuf)]) -> bool {
 fn read(p: &Path) -> io::Result<String> {
     Ok(String::from_utf8_lossy(&fs::read(p)?).into_owned())
 }
-pub fn run(cmd: &str, id: Option<&str>, json: bool, strict: bool) -> i32 {
-    let root = match root() {
-        Ok(x) => x,
-        Err(_) => return refuse("unsupported root selection"),
-    };
-    let cwd = env::current_dir().unwrap();
-    if root.is_none() && cmd == "list" {
-        let m = "No OpenSpec root found from the current directory.";
-        let f = "Run openspec init to create a root here.";
-        if json {
-            #[derive(Serialize)]
-            struct NoRootStatus {
-                severity: &'static str,
-                code: &'static str,
-                message: &'static str,
-                target: &'static str,
-                fix: &'static str,
-            }
-            #[derive(Serialize)]
-            struct O {
-                specs: Vec<Item>,
-                root: Option<Root<'static>>,
-                status: Vec<NoRootStatus>,
-            }
+
+fn root_status(error: &root::RootError) -> Status<'_> {
+    Status {
+        severity: "error",
+        code: error.code,
+        message: error.message.clone(),
+        target: Some(error.target),
+        fix: Some(error.fix.clone()),
+    }
+}
+
+fn root_failure(cmd: &str, json: bool, error: &root::RootError) -> i32 {
+    let status = root_status(error);
+    if json {
+        if cmd == "list" {
             println!(
                 "{}",
-                serde_json::to_string_pretty(&O {
+                serde_json::to_string_pretty(&ListError {
                     specs: vec![],
                     root: None,
-                    status: vec![NoRootStatus {
-                        severity: "error",
-                        code: "no_openspec_root",
-                        message: m,
-                        target: "openspec.root",
-                        fix: f
-                    }]
+                    status: vec![status]
                 })
                 .unwrap()
-            )
+            );
         } else {
-            eprintln!("✖ Error: {m}\nFix: {f}")
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&ErrorOut {
+                    status: vec![status]
+                })
+                .unwrap()
+            );
         }
-        return 1;
+    } else {
+        eprintln!("✖ Error: {}", error.message);
+        eprintln!("Fix: {}", error.fix);
     }
-    let project = root.as_ref().unwrap_or(&cwd);
+    1
+}
+
+fn config_failure(json: bool, error: root::ConfigParseError) -> i32 {
+    let (code, message, fix) = match error {
+        root::ConfigParseError::Read { path, message } => (
+            "unreadable_config",
+            format!("Could not read {} ({message}).", path.display()),
+            format!("Make {} a readable file, or remove it.", path.display()),
+        ),
+        root::ConfigParseError::Parse { path, message } => (
+            "unparseable_config",
+            format!("Could not parse {} ({message}).", path.display()),
+            format!("Fix the YAML syntax in {}.", path.display()),
+        ),
+    };
+    if json {
+        let status = Status {
+            severity: "error",
+            code,
+            message,
+            target: None,
+            fix: Some(fix),
+        };
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&ErrorOut {
+                status: vec![status]
+            })
+            .unwrap()
+        );
+    } else {
+        eprintln!("Error: {message}");
+        eprintln!("Fix: {fix}");
+    }
+    1
+}
+
+pub fn store_cli(args: &[String]) -> i32 {
+    store::cli::run(args)
+}
+
+pub fn workset_cli(args: &[String]) -> i32 {
+    workset::cli::run(args)
+}
+
+pub fn run(
+    cmd: &str,
+    id: Option<&str>,
+    json: bool,
+    strict: bool,
+    selector: &root::Selector,
+) -> i32 {
+    let cwd = match std::env::current_dir() {
+        Ok(cwd) => cwd,
+        Err(_) => return refuse("unsupported filesystem error"),
+    };
+    let allow_implicit = match cmd {
+        "list" => cwd.join("openspec/project.md").exists(),
+        _ => true,
+    };
+    let context = root::Context::host();
+    let resolved = match root::resolve(selector, &cwd, allow_implicit, &context) {
+        Ok(resolved) => resolved,
+        Err(error) => {
+            if matches!(error.code, "store_registry_io" | "store_metadata_io") {
+                return err(cmd, json, error.message, None);
+            }
+            return root_failure(cmd, json, &error);
+        }
+    };
+    if !json && let Some(store_id) = &resolved.store_id {
+        eprintln!(
+            "Using OpenSpec root: {store_id} ({})",
+            resolved.path.display()
+        );
+    }
+    let project = resolved.path.as_path();
+    if cmd == "validate"
+        && let Some(error) = root::read_config_parse_error(project)
+    {
+        return config_failure(json, error);
+    }
     let specs = project.join("openspec/specs");
     let mut ids = Vec::new();
     if cmd == "validate" {
@@ -343,10 +362,7 @@ pub fn run(cmd: &str, id: Option<&str>, json: bool, strict: bool) -> i32 {
                 "{}",
                 serde_json::to_string_pretty(&Listing {
                     specs: entries,
-                    root: Root {
-                        path: project,
-                        source: "nearest"
-                    }
+                    root: Root::of(&resolved)
                 })
                 .unwrap()
             )
@@ -363,7 +379,7 @@ pub fn run(cmd: &str, id: Option<&str>, json: bool, strict: bool) -> i32 {
     }
     let id = id.unwrap();
     if cmd == "validate" {
-        return validate(project, &specs, id, json, strict, root.is_some());
+        return validate(&resolved, &specs, id, json, strict);
     }
     if id.starts_with("../") || id == ".." || id.starts_with('/') {
         let mut path = specs.clone();
@@ -469,10 +485,7 @@ pub fn run(cmd: &str, id: Option<&str>, json: bool, strict: bool) -> i32 {
                         version: "1.0.0",
                         format: "openspec"
                     },
-                    root: Root {
-                        path: project,
-                        source: "nearest"
-                    }
+                    root: Root::of(&resolved)
                 })
                 .unwrap()
             );
@@ -483,12 +496,11 @@ pub fn run(cmd: &str, id: Option<&str>, json: bool, strict: bool) -> i32 {
 }
 
 fn validate(
-    project: &Path,
+    resolved: &root::ResolvedRoot,
     specs: &Path,
     id: &str,
     machine: bool,
     strict: bool,
-    nearest: bool,
 ) -> i32 {
     use crate::validation_core;
     use serde::Serialize;
@@ -513,6 +525,7 @@ fn validate(
                             severity: "error",
                             code: "invalid_item",
                             message,
+                            target: None,
                             fix: None
                         }]
                     })
@@ -619,10 +632,7 @@ fn validate(
                     by_type: ByType { spec: totals() }
                 },
                 version: "1.0",
-                root: Root {
-                    path: project,
-                    source: if nearest { "nearest" } else { "implicit" }
-                }
+                root: Root::of(resolved)
             })
             .unwrap()
         );

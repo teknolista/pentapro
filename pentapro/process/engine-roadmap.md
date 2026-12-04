@@ -23,7 +23,7 @@ Referência de base: OpenSpec 2.2.0, commit `f1cd852f4edce22b8df9548a4df889172ca
 
 | Inc. | Nome provisório | Objetivo | Requisitos I1 | Trilha | Dependência | Change | Estado |
 |---|---|---|---|---|---|---|---|
-| I4 | Stores/worksets/root/env/migration | Portabilidade OpenSpec: stores/worksets, paths, markers, precedência de config, seleção de root, fallback XDG, migração e layout legado preservado | ENG-010 (+ partes ENG-006/012 conforme contrato) | OpenSpec parity | I3 | [`engine-stores-worksets`](../changes/engine-stores-worksets/change.md) | **Ativo — especificação em preparação** |
+| I4 | Stores/worksets/root/env/migration | Portabilidade OpenSpec: stores/worksets, paths, markers, precedência de config, seleção de root, fallback XDG, migração e layout legado preservado | ENG-010 (+ partes ENG-006/012 conforme contrato) | OpenSpec parity | I3 | [`2026-12-04_engine-stores-worksets`](../changes/archive/2026-12-04_engine-stores-worksets/change.md) | Aceito/arquivado (2026-12-04) |
 | I5 | Interativo/completions/integrações | View/prompts interativos, completions, version/install/update, matriz de integrações/ferramentas suportadas | ENG-011 (+ ENG-006/012) | OpenSpec parity | I4 | — | Planejado |
 | I6 | Task DAG/estado/eventos/receipts | Próxima tarefa elegível determinística, DAG/deps/ciclos, checkpoint CAS, eventos append-only, receipts/evidência, TDD evidence | ENG-013–016,029 | Automação determinística da fábrica | Fundação nativa; pode ser detalhado após I5 conforme sequência aprovada | — | Planejado |
 | I7 | Consolidação/arquivo/entrega por aprovação | Consolidação/arquivo/entrega vinculados a aprovação; autoridade negada, snapshot stale, efeito incerto | ENG-017/018 | Automação determinística da fábrica | I6 | — | Planejado |
