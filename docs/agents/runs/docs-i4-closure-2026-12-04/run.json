@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "docs-i4-closure-2026-12-04",
-  "record_version": 2,
+  "record_version": 3,
   "objective": "Resolve the post-acceptance I4 documentation pendencies and publish them with factory_shipper.",
   "contracts": [
     "pentapro/changes/archive/2026-12-04_engine-stores-worksets/change.md"
@@ -14,8 +14,8 @@
   "orchestrator": "main-session",
   "state": "RECORDS",
   "snapshot": {
-    "fingerprint": "626640fadbdf481cb5bf8b7addc0906d5f0dd014e379850c118ac832c065b70b",
-    "head": "09c1725db2ac5208f7a2e1c732b46f29fe7ec62a"
+    "fingerprint": "7bbde733f59a90ffe5ac8d00f4d3d2f1b0b78969e10729753754b566a9d01cb1",
+    "head": "308b5e5e39d190379cb2f2d26dccc9f705dc72f0"
   },
   "gates": [
     {
@@ -23,8 +23,8 @@
       "kind": "check",
       "required": true,
       "status": "passed",
-      "snapshot": "626640fadbdf481cb5bf8b7addc0906d5f0dd014e379850c118ac832c065b70b",
-      "evidence": "Published 09c1725db2ac5208f7a2e1c732b46f29fe7ec62a to origin/main; CI run 47429513269 (validate) and 47429513044 (rust) success; collection/inventory/preflight/fmt checks passed.",
+      "snapshot": "7bbde733f59a90ffe5ac8d00f4d3d2f1b0b78969e10729753754b566a9d01cb1",
+      "evidence": "Primary docs publication 09c1725db2ac5208f7a2e1c732b46f29fe7ec62a verified with CI 47429513269 and 47429513044 success. Receipt commit 308b5e5 was rejected by the receipts-only classifier for adding gates; corrective full-scope note published separately. No source behavior changed.",
       "reason": null
     }
   ],
@@ -52,11 +52,17 @@
       "owner": "factory_shipper",
       "status": "done",
       "evidence": "commit 09c1725db2ac5208f7a2e1c732b46f29fe7ec62a pushed; remote verified; CI success"
+    },
+    {
+      "id": "receipt-classifier-corrective",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "Receipts-only closeout rejected (Closeout changed governing gates); full-scope corrective note in pentapro/process/index.md. Tooling follow-up remains for a future factory change."
     }
   ],
   "operations": [],
   "blockers": [],
-  "next_action": "None. Post-I4 documentation pendencies resolved and published at 09c1725db2ac5208f7a2e1c732b46f29fe7ec62a with both CI workflows green. Start I5 as a new change when authorized.",
+  "next_action": "None for I4 documentation. Primary publication 09c1725 verified with CI green; the receipts-only closeout limitation is recorded as a follow-up tooling gap. Start I5 as a new change when authorized.",
   "history": [
     {
       "record_version": 1,
@@ -69,6 +75,12 @@
       "state": "RECORDS",
       "orchestrator": "main-session",
       "snapshot": "626640fadbdf481cb5bf8b7addc0906d5f0dd014e379850c118ac832c065b70b"
+    },
+    {
+      "record_version": 3,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "7bbde733f59a90ffe5ac8d00f4d3d2f1b0b78969e10729753754b566a9d01cb1"
     }
   ]
 }
