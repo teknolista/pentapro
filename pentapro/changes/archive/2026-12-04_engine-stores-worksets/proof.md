@@ -20,7 +20,7 @@ I4 is proven when, on a fixed reviewed snapshot:
 | G-VERIFY | Developer acceptance | `factory_verifier` report on the integrated snapshot with commands/results/limits | Passed with documented gaps (`verification-i4-02.md`; code snapshot `92678f79…`) |
 | G-REVIEW | Developer acceptance | Fresh `factory_reviewer` on the same snapshot; blocking findings resolved or explicitly accepted | Passed with non-blocking findings (`review-i4-02.md`; code snapshot `92678f79…`) |
 | G-ACCEPT | Consolidation/archive/publish | Explicit developer acceptance with scope/snapshot | Pending explicit developer acceptance |
-| G-CLOSE | I5 start | Archive/publication receipts per authority; roadmap/index updated | Pending publication receipt (authorized commit/push in progress) |
+| G-CLOSE | I5 start | Archive/publication receipts per authority; roadmap/index updated | **Passed** (published `7f59e0ca4d62cc7ffc3dea614422a4df25d5d860`; CI observed in progress at handoff) |
 
 A gate cannot be marked passed on a snapshot other than the current fingerprint. Spec review is not result acceptance; passing tests do not imply approval.
 

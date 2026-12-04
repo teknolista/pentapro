@@ -37,7 +37,7 @@ No implementation starts before G-SPEC. A spec review verdict is not developer a
 | G-VERIFY | Developer acceptance | Required checks run on fixed snapshot; `factory_verifier` evidence recorded; coverage/gaps explicit | **Passed with documented gaps** (`verify-i4-02`) |
 | G-REVIEW | Developer acceptance | Fresh independent `factory_reviewer` on fixed snapshot; blocking findings resolved or explicitly accepted by developer | **Passed with non-blocking findings** (`review-i4-02`) |
 | G-ACCEPT | Consolidation/archive/publish | Explicit developer acceptance recorded with scope/snapshot | **Passed** (developer accepted 2026-12-04; authorized consolidate/archive/commit/normal push) |
-| G-CLOSE | I5 start | Consolidation/archive/publication receipts recorded per authority; roadmap/index updated | Pending publication receipt (authorized commit/push in progress) |
+| G-CLOSE | I5 start | Consolidation/archive/publication receipts recorded per authority; roadmap/index updated | **Passed** (published `7f59e0ca4d62cc7ffc3dea614422a4df25d5d860`; CI observed in progress at handoff) |
 
 ## Spec review log
 

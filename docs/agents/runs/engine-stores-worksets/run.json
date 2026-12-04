@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-stores-worksets",
-  "record_version": 15,
+  "record_version": 17,
   "objective": "Specify and review increment I4 (ENG-010): stores, worksets, root selection, environment paths and preserved legacy layout, with a source-derived behavior matrix against pinned OpenSpec 2.2.0 f1cd852f",
   "contracts": [
     "pentapro/changes/engine-stores-worksets/change.md",
@@ -20,8 +20,8 @@
   "orchestrator": "main-session",
   "state": "RECORDS",
   "snapshot": {
-    "fingerprint": "5d98a858fe160ea49a8cabd667c35fd267e6c378369823ddc70464ebf372f53c",
-    "head": "5003a266d2f5f87b50e851510ef3f2f229ccfb42"
+    "fingerprint": "3c3854b447aa5f32bc44d5023e6b5cb7c7acecd740331e97ed4ba6447fcd6582",
+    "head": "7f59e0ca4d62cc7ffc3dea614422a4df25d5d860"
   },
   "gates": [
     {
@@ -29,7 +29,7 @@
       "kind": "spec-review",
       "required": true,
       "status": "passed",
-      "snapshot": "5d98a858fe160ea49a8cabd667c35fd267e6c378369823ddc70464ebf372f53c",
+      "snapshot": "3c3854b447aa5f32bc44d5023e6b5cb7c7acecd740331e97ed4ba6447fcd6582",
       "evidence": "docs/agents/runs/engine-stores-worksets/spec-review-i4-04.md",
       "reason": null
     },
@@ -38,7 +38,7 @@
       "kind": "check",
       "required": true,
       "status": "passed",
-      "snapshot": "5d98a858fe160ea49a8cabd667c35fd267e6c378369823ddc70464ebf372f53c",
+      "snapshot": "3c3854b447aa5f32bc44d5023e6b5cb7c7acecd740331e97ed4ba6447fcd6582",
       "evidence": "221 tests; 314 differential PASS/0 FAIL; logs /tmp/opencode/i4-orchestrator-diff2.log; reports on 92678f79 plus docs-only reconciliation",
       "reason": null
     },
@@ -47,7 +47,7 @@
       "kind": "check",
       "required": true,
       "status": "passed",
-      "snapshot": "5d98a858fe160ea49a8cabd667c35fd267e6c378369823ddc70464ebf372f53c",
+      "snapshot": "3c3854b447aa5f32bc44d5023e6b5cb7c7acecd740331e97ed4ba6447fcd6582",
       "evidence": "docs/agents/runs/engine-stores-worksets/verification-i4-02.md (pass with gaps; code snapshot 92678f79)",
       "reason": null
     },
@@ -56,7 +56,7 @@
       "kind": "review",
       "required": true,
       "status": "passed",
-      "snapshot": "5d98a858fe160ea49a8cabd667c35fd267e6c378369823ddc70464ebf372f53c",
+      "snapshot": "3c3854b447aa5f32bc44d5023e6b5cb7c7acecd740331e97ed4ba6447fcd6582",
       "evidence": "docs/agents/runs/engine-stores-worksets/review-i4-02.md (pass with non-blocking findings; code snapshot 92678f79)",
       "reason": null
     },
@@ -64,19 +64,19 @@
       "id": "G-ACCEPT",
       "kind": "review",
       "required": true,
-      "status": "pending",
-      "snapshot": null,
-      "evidence": null,
-      "reason": "Awaiting explicit developer acceptance."
+      "status": "passed",
+      "snapshot": "3c3854b447aa5f32bc44d5023e6b5cb7c7acecd740331e97ed4ba6447fcd6582",
+      "evidence": "Developer explicit acceptance 2026-12-04 (consolidate/archive/commit/normal push).",
+      "reason": null
     },
     {
       "id": "G-CLOSE",
       "kind": "check",
       "required": true,
-      "status": "pending",
-      "snapshot": null,
-      "evidence": null,
-      "reason": "Consolidation/archive/publication not authorized yet."
+      "status": "passed",
+      "snapshot": "3c3854b447aa5f32bc44d5023e6b5cb7c7acecd740331e97ed4ba6447fcd6582",
+      "evidence": "Archived to pentapro/changes/archive/2026-12-04_engine-stores-worksets; published 7f59e0ca4d62cc7ffc3dea614422a4df25d5d860 to origin/main.",
+      "reason": null
     }
   ],
   "tasks": [
@@ -121,11 +121,17 @@
       "owner": "factory_reviewer",
       "status": "done",
       "evidence": "docs/agents/runs/engine-stores-worksets/review-i4-02.md (pass with non-blocking findings)"
+    },
+    {
+      "id": "ship-i4",
+      "owner": "factory_shipper",
+      "status": "done",
+      "evidence": "commit 7f59e0ca4d62cc7ffc3dea614422a4df25d5d860 pushed to origin/main; remote verified"
     }
   ],
   "operations": [],
   "blockers": [],
-  "next_action": "Present the verified/reviewed I4 result to the developer for explicit acceptance; no consolidation/archive/publication before acceptance.",
+  "next_action": "None. I4 accepted, archived, and published (7f59e0ca4d62cc7ffc3dea614422a4df25d5d860). Start I5 as a new change when authorized.",
   "history": [
     {
       "record_version": 1,
@@ -216,6 +222,18 @@
       "state": "RECORDS",
       "orchestrator": "main-session",
       "snapshot": "5d98a858fe160ea49a8cabd667c35fd267e6c378369823ddc70464ebf372f53c"
+    },
+    {
+      "record_version": 16,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "7335ea8c3477563fd40b3ff615b14c7d7ba9a73ae773e672118e36154b9605e0"
+    },
+    {
+      "record_version": 17,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "3c3854b447aa5f32bc44d5023e6b5cb7c7acecd740331e97ed4ba6447fcd6582"
     }
   ]
 }
