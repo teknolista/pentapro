@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "docs-i4-closure-2026-12-04",
-  "record_version": 1,
+  "record_version": 2,
   "objective": "Resolve the post-acceptance I4 documentation pendencies and publish them with factory_shipper.",
   "contracts": [
     "pentapro/changes/archive/2026-12-04_engine-stores-worksets/change.md"
@@ -12,20 +12,61 @@
     "base_commit": "569bb7f465160c9138a0984b46ff231978467818"
   },
   "orchestrator": "main-session",
-  "state": "INTAKE",
+  "state": "RECORDS",
   "snapshot": {
     "fingerprint": "626640fadbdf481cb5bf8b7addc0906d5f0dd014e379850c118ac832c065b70b",
-    "head": "569bb7f465160c9138a0984b46ff231978467818"
+    "head": "09c1725db2ac5208f7a2e1c732b46f29fe7ec62a"
   },
-  "gates": [],
-  "tasks": [],
+  "gates": [
+    {
+      "id": "G-SHIP",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "snapshot": "626640fadbdf481cb5bf8b7addc0906d5f0dd014e379850c118ac832c065b70b",
+      "evidence": "Published 09c1725db2ac5208f7a2e1c732b46f29fe7ec62a to origin/main; CI run 47429513269 (validate) and 47429513044 (rust) success; collection/inventory/preflight/fmt checks passed.",
+      "reason": null
+    }
+  ],
+  "tasks": [
+    {
+      "id": "docs-status-sync",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "README I1–I4; process/index I5–I9; store cli comment"
+    },
+    {
+      "id": "evidence-errata",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "archived proof evidence artifacts + oracle-matrix label convention and accepted status"
+    },
+    {
+      "id": "differential-preflight-test",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "scripts/tests/test_differential_preflight.py 6/6; inventory manifest updated"
+    },
+    {
+      "id": "ship-docs-i4",
+      "owner": "factory_shipper",
+      "status": "done",
+      "evidence": "commit 09c1725db2ac5208f7a2e1c732b46f29fe7ec62a pushed; remote verified; CI success"
+    }
+  ],
   "operations": [],
   "blockers": [],
-  "next_action": "Define scope, required gates and role packets.",
+  "next_action": "None. Post-I4 documentation pendencies resolved and published at 09c1725db2ac5208f7a2e1c732b46f29fe7ec62a with both CI workflows green. Start I5 as a new change when authorized.",
   "history": [
     {
       "record_version": 1,
       "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "626640fadbdf481cb5bf8b7addc0906d5f0dd014e379850c118ac832c065b70b"
+    },
+    {
+      "record_version": 2,
+      "state": "RECORDS",
       "orchestrator": "main-session",
       "snapshot": "626640fadbdf481cb5bf8b7addc0906d5f0dd014e379850c118ac832c065b70b"
     }
