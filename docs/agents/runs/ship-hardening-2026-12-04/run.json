@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "run_id": "ship-hardening-2026-12-04",
+  "record_version": 2,
+  "objective": "Ship hardening/docs/script-inventory/host-readiness changes to origin/main",
+  "contracts": [
+    "README.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "f0d41ba495d0e9f1b38a894dde2792f4c9ffc0d6"
+  },
+  "orchestrator": "main-session",
+  "state": "DONE",
+  "snapshot": {
+    "fingerprint": "2d8b3e413da467c50bd1dafcc184e577bfcf4ea71e2df3ec5a9e30367e401531",
+    "head": "f0d41ba495d0e9f1b38a894dde2792f4c9ffc0d6"
+  },
+  "gates": [
+    {
+      "id": "shipper-delivery-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "snapshot": "2d8b3e413da467c50bd1dafcc184e577bfcf4ea71e2df3ec5a9e30367e401531",
+      "evidence": "factory-shipper ship-hardening-02: pushed f0d41ba495d0e9f1b38a894dde2792f4c9ffc0d6 to origin/main; git ls-remote verified; local CI-equivalent battery passed before commit.",
+      "reason": null
+    }
+  ],
+  "tasks": [
+    {
+      "id": "ship-hardening",
+      "owner": "factory_shipper",
+      "status": "done",
+      "evidence": "commit f0d41ba495d0e9f1b38a894dde2792f4c9ffc0d6 pushed and verified on origin/main"
+    }
+  ],
+  "operations": [
+    {
+      "id": "ship-push",
+      "kind": "push",
+      "authorization": "developer explicit confirmation 2026-12-04: push via factory_shipper",
+      "status": "confirmed",
+      "expected_revision": "f0d41ba495d0e9f1b38a894dde2792f4c9ffc0d6",
+      "observation": "git push --no-follow-tags origin f0d41ba495d0e9f1b38a894dde2792f4c9ffc0d6:refs/heads/main succeeded; git ls-remote origin main returned same SHA."
+    }
+  ],
+  "blockers": [],
+  "next_action": "Primary publication verified. Perform bounded administrative run-record closeout (validate records, commit/push run record only, then freeze).",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "2d8b3e413da467c50bd1dafcc184e577bfcf4ea71e2df3ec5a9e30367e401531"
+    },
+    {
+      "record_version": 2,
+      "state": "DONE",
+      "orchestrator": "main-session",
+      "snapshot": "2d8b3e413da467c50bd1dafcc184e577bfcf4ea71e2df3ec5a9e30367e401531"
+    }
+  ]
+}
