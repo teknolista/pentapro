@@ -38,3 +38,13 @@ Referência de base: OpenSpec 2.2.0, commit `f1cd852f4edce22b8df9548a4df889172ca
 - **Aceite do dev é explícito**; silêncio, tempo decorrido ou “passou nos testes” não são aceite.
 - **Escopo sequencial:** só iniciar I(n+1) após I(n) aceito/consolidado/arquivado/publicado, salvo decisão explícita do desenvolvedor.
 - Mudanças de roadmap exigem atualização deste doc e, quando aplicável, do `process/index.md`.
+
+## Conformidade e rastreabilidade
+
+- Ver [tabela de conformidade I1–I3](../../docs/engine-conformance-i1-i3.md) (distingue evidência registrada em archive/run de reexecução nesta revisão).
+- Ver [matriz de capacidades da fábrica por host/tooling](../../docs/factory-capability-matrix.md) e [checklist de prontidão por host](../../docs/host-readiness-checklist.md).
+
+## Política de versão do Engine
+
+- `Cargo.toml` declara atualmente `pentapro-engine` **0.1.0** (early development). Isso não implica paridade completa OpenSpec nem automação determinística completa da fábrica.
+- Bumps de versão devem ser deliberados, alinhados a marcos aceitos/fechados (ex.: incrementos I4–I9, critérios de 1.0) e documentados em roadmap/change/release notes conforme aplicável. Não declarar “1.0” antes do fechamento do I9 e evidência correspondente.

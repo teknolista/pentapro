@@ -1,0 +1,218 @@
+{
+  "evals/check_factory_journey.py": {
+    "classification": "check",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "evals/check_mcp_sdk.py": {
+    "classification": "optional-smoke",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "evals/check_receipts.py": {
+    "classification": "check",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "evals/fixtures/receipts/receipts.py": {
+    "classification": "fixture-or-overlay",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "evals/fixtures/receipts/test_receipts.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "evals/fixtures/terminal-journey/app.py": {
+    "classification": "fixture-or-overlay",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "evals/fixtures/test-effect/service.py": {
+    "classification": "fixture-or-overlay",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "evals/overlays/review-clean/receipts.py": {
+    "classification": "fixture-or-overlay",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "plugin/opencode.mjs": {
+    "classification": "helper",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/check_script_inventory.py": {
+    "classification": "helper",
+    "test_status": "direct: scripts/tests/test_check_script_inventory.py"
+  },
+  "scripts/eval_isolation.py": {
+    "classification": "helper",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/eval_outcomes.py": {
+    "classification": "helper",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/package_plugin.py": {
+    "classification": "helper",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/run_skill_evals.py": {
+    "classification": "helper",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_agent_profiles.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_agents_log.mjs": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_check_script_inventory.py": {
+    "classification": "test",
+    "test_status": "self-checking test artifact"
+  },
+  "scripts/tests/test_command_evidence.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_delivery_receipts.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_eval_isolation.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_eval_outcomes.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_factory_agents.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_factory_events.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_factory_journey.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_factory_runs.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_opencode_plugin.mjs": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_optional_mcp_smoke.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_package_plugin.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_receipt_oracle.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_run_skill_evals.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_setup_pentapro_git_templates.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_setup_pentapro_prompt_rule.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_setup_section_plan.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_validate_collection.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/validate_collection.py": {
+    "classification": "helper",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "skills/penta-pro/scripts/init_pentapro.py": {
+    "classification": "helper",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "skills/penta-pro/scripts/tests/test_init_pentapro.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "skills/pr-quiz/scripts/publish_quiz.py": {
+    "classification": "helper",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "skills/pr-quiz/scripts/tests/test_publish_quiz.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "skills/pr-quiz/scripts/tests/workflow.cjs": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "skills/setup-pentapro/assets/prompt-logging/core.mjs": {
+    "classification": "helper",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "skills/setup-pentapro/assets/prompt-logging/log-prompt.mjs": {
+    "classification": "helper",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "skills/setup-pentapro/assets/prompt-logging/opencode.ts": {
+    "classification": "optional-example",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "skills/setup-pentapro/scripts/check_agent_profiles.py": {
+    "classification": "check",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "skills/setup-pentapro/scripts/merge_git_templates.py": {
+    "classification": "helper",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "skills/setup-pentapro/scripts/plan_instruction_sections.py": {
+    "classification": "helper",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "skills/software-factory/scripts/check_delivery_receipts.py": {
+    "classification": "check",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "skills/software-factory/scripts/command_evidence.py": {
+    "classification": "helper",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "skills/software-factory/scripts/run_events.py": {
+    "classification": "helper",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "skills/software-factory/scripts/run_state.py": {
+    "classification": "helper",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "skills/ui-design-web/scripts/prototype_tools.py": {
+    "classification": "helper",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "skills/ui-design-web/scripts/tests/test_prototype_tools.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "test/differential.py": {
+    "classification": "helper",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "test/fixtures/generate-i3-fuzz.mjs": {
+    "classification": "fixture-or-overlay",
+    "test_status": "see docs/factory-script-inventory.md"
+  }
+}

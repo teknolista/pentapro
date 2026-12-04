@@ -27,17 +27,28 @@ User-wide installation requires no changes to skill procedures: resources resolv
 
 Never install both routes for the same host without inspecting effective discovery. No npm publication, release upload, global config mutation or official marketplace submission is performed by the package/export helpers. The root npm metadata is private; OpenCode uses a Git/local package source. Publishing to a registry or store is a separate task.
 
-## Validation record — 2026-11-21
+## Validation status (current + historical)
 
-- Cached `skills` CLI 1.9.0 discovered exactly 24 skills and installed all 24 as project-local copies for `codex`, `github-copilot`, `opencode` and `antigravity-cli` in separate disposable projects. Telemetry was disabled. This exercised the same CLI entrypoint used by npx, without downloading or installing dependencies globally.
+**Current inventory:** 26 skills (see `plugin.json` and `README.md`). The 2026-11-21 snapshots below are **historical** and were recorded when the bundle contained 24 skills; **native revalidation for the current 26-skill inventory is pending**. Do not read the historical counts as current state.
+
+| Host | Current 26-skill status | Last recorded evidence | Fallback / note |
+| --- | --- | --- | --- |
+| Codex | Pending native revalidation | 2026-11-21 historical: discovered bundle from local marketplace (24-skill snapshot) | Use skills CLI or export+marketplace config; inspect effective scope/cache. |
+| GitHub Copilot CLI | Pending native revalidation | 2026-11-21 historical: CLI unavailable on maintenance host (24-skill manifest prepared) | Use `--plugin-dir` or skills CLI fallback. |
+| OpenCode V2 | Pending native revalidation | 2026-11-21 historical: 2.0.31 runtime registry empty for PentaPRO and control (24-skill snapshot) | Use skills CLI fallback until target client discovery is validated. |
+| Antigravity CLI | Pending native revalidation | 2026-11-21 historical: strict validation passed for clean export (24-skill snapshot) | Re-run `agy plugin validate --strict` on a 26-skill export before claiming current native pass. |
+
+## Historical validation record — 2026-11-21 (24-skill snapshot)
+
+- Cached `skills` CLI 1.9.0 discovered exactly 24 skills and installed all 24 as project-local copies for `codex`, `github-copilot`, `opencode` and `antigravity-cli` in separate disposable projects. Telemetry was disabled. This exercised the same CLI entrypoint used by npx, without downloading or installing dependencies globally. **Historical snapshot; current inventory is 26 skills.**
 - Ten offline packaging controls cover all four exports, byte/resource/license retention, preservation of existing destinations, path containment, ignored synthetic secrets, required-resource inventory, auxiliary symlink refusal, stale catalog rejection and reproducibility. Two optional native tests additionally validate Antigravity and Codex discovery when their CLIs are present.
-- Antigravity CLI 1.5.13 strict native validation passed for the clean export with 24 skills and zero hooks. The full multi-tool source checkout has expected warnings about the inactive root maintainer AGENTS.md and overlay precedence; export provides the clean validation target.
+- Antigravity CLI 1.5.13 strict native validation passed for the clean export with 24 skills and zero hooks. The full multi-tool source checkout has expected warnings about the inactive root maintainer AGENTS.md and overlay precedence; export provides the clean validation target. **Historical snapshot; revalidate with 26-skill export.**
 - Codex CLI 0.160.0 discovered `pentapro@teknolista` from the source marketplace and the exported bundle from an explicitly configured temporary local marketplace. It was not installed into the developer's user cache and no model was invoked. Explicit marketplace configuration was necessary for this installed client; a catalog file alone did not make it available.
 - Four Node adapter tests exercise real skill loading, preservation/disposal, an unsupported API and invalid/duplicate paths. No external SDK is needed for these offline tests.
 - OpenCode 2.0.31's runtime registry stayed empty for both PentaPRO and a minimal JavaScript control, using explicit project config and automatic `.opencode/plugins` discovery. An empty session and an explicit deep-object `location[directory]` API query did not change that result. The scoped private server was terminated after each attempt. Native runtime success is not claimed; use the skills CLI fallback until the target client's plugin API/discovery is validated.
 - The Copilot command on this host is a launcher without an installed Copilot CLI. Copilot native install remains unexecuted; the shipped manifest follows its documented legacy format. No user-wide installation or automatic update was performed for any host.
 
-The maintenance run passed 106 Python tests (including the two native probes) and 47 Node tests, the 24-skill collection/link validator, metadata freshness and 15 evaluation-case checks. These ran with Python 3.12.6 and Node.js 27.0.0-alpha.0.0.0 rather than the CI Node.js 24 runtime; CI execution remains pending publication. No live model-based setup or shipping trial was run.
+The maintenance run passed 106 Python tests (including the two native probes) and 47 Node tests, the 24-skill collection/link validator, metadata freshness and 15 evaluation-case checks. These ran with Python 3.12.6 and Node.js 27.0.0-alpha.0.0.0 rather than the CI Node.js 24 runtime; CI execution remains pending publication. No live model-based setup or shipping trial was run. **Historical snapshot counts; current CI and local checks should be re-recorded after 26-skill revalidation.**
 
 Run the full README/CI offline suite after source/package changes. `package_plugin.py --check` guards metadata freshness; existing collection checks guard links, versions and standalone skill portability. Optional native probes are not a six-host workflow trial, a PDSA effectiveness benchmark, or a security certification.
 

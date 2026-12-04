@@ -1,0 +1,21 @@
+# Software Factory Capability Matrix (host/tooling)
+
+**Purpose:** make host/tool assumptions explicit for factory runs. Mark each capability per host/project as `Available`, `Unavailable`, `Partial`, or `Unknown` with evidence. Do not assume capability from templates alone.
+
+| Capability | Needed for | If unavailable | Evidence to capture |
+|---|---|---|---|
+| Subagent delegation / role dispatch | Factory role packets (spec/verifier/reviewer/shipper/etc.) | Orchestrator may do bounded authorized work directly; disclose self-review/independence limits; leave mandatory independent gates incomplete | Host agent list, dispatch result, session IDs |
+| Fresh context / independent reviewer | Independent review gate | Report independence limitation; do not claim fresh independent review | Session/context separation evidence |
+| Filesystem read/write/edit | All roles | Stop or narrow scope; no claim of completion | Tool errors/logs |
+| Shell/command execution | Tests, builds, git, receipts | Mark checks unverified; do not claim pass | Command, exit, output summary |
+| Git (local) | Status/diff/commit prep | No shipping/commit claims | `git status`, `git log` |
+| Git remote push/auth | Publication | Stop at local commit or report blocked; no fake remote verification | push output, `git ls-remote` |
+| CI visibility (GitHub Actions) | Post-push/merge confidence | Use `gh` CLI if MCP lacks Actions; record limitation | run URL/status or explicit gap |
+| GitHub MCP Actions/runs tools | CI inspection via MCP | **Known gap in some environments**: use `gh run list/view` | MCP search/probe result |
+| Durable run records (`docs/agents/runs`) | Substantial factory runs, invocation events, closeout | Use approved equivalent or report recovery gap; do not fake record | `run_state.py check`, file paths |
+| Python/Node/Rust toolchains | Validation/tests as applicable | Skip with explicit “not run” and reason | versions, command output |
+| Bubblewrap/libseccomp | Some eval isolation paths | Skip isolated evals with explicit reason | probe result/test skip |
+
+## Known observed gap (this environment)
+
+- GitHub MCP (`tools.github.*`) exposed repository/PR/issue/file operations but **no Actions workflow run/log/rerun tools**. CI inspection required `gh` CLI. Record this as `Unavailable/Partial` for MCP-based CI operations until re-probed.

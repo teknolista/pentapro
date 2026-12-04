@@ -1,0 +1,48 @@
+# PentaPRO Host Readiness Checklist (Go/No-Go)
+
+Use this checklist before claiming a host/project is ready for PentaPRO skills or factory roles. It is a **readiness aid**, not proof of identical behavior across models, hosts, or versions. Record evidence; do not infer pass from installation alone.
+
+## How to use
+
+- Evaluate **one host + one project + one scope** at a time.
+- Mark each item: `PASS`, `FAIL`, `PENDING`, or `N/A` with evidence (command, log, screenshot reference, date, version).
+- A **Go** decision requires no unresolved FAIL on mandatory items for the selected scope.
+- A **No-Go** or **Conditional** decision must list fallback (usually `npx skills@latest ...` project-local skills install).
+
+## Checklist
+
+| # | Area | Check | Mandatory for | Evidence to record |
+|---|---|---|---:|---|
+| H-01 | Environment | Required runtimes/tools present (Git, Python/Node/Rust as needed by selected workflow). | All | Tool versions, OS, shell. |
+| H-02 | Installation scope | Exactly one effective installation route selected per host/project (plugin or skills CLI copy/link), duplicates inspected. | All | Installed path, discovery output, duplicate check. |
+| H-03 | Skill discovery | Host discovers expected PentaPRO skills; for current inventory expect **26 skills**. | Skills use | Host skill list/screenshot/log; count and missing IDs. |
+| H-04 | Skill invocation | A representative skill loads and reads its own packaged resources. | Skills use | Skill invoked, resource read, no path escape. |
+| H-05 | Setup | `setup-pentapro` ran in target project with project-local scope; existing files/decisions preserved. | Project setup | Files changed, preservation notes, unresolved prompts. |
+| H-06 | Agent/role discovery | If factory roles used: 6 roles visible/resolvable in selected host; logical names map to host identities. | Factory | Host agent list, role IDs, model/effort config. |
+| H-07 | Prompt logging | `AGENTS.md`/`AGENTS.log` policy present as required; log target is local, ignored, non-symlink, append-only behavior verified. | Projects requiring logging | Log path checks, `.gitignore`/index check, append test (no history exposed). |
+| H-08 | Git safety | No destructive git operations without explicit authority; branch/remote identity confirmed. | Delivery | `git status -sb`, remote, branch policy. |
+| H-09 | MCP/externals | Required MCP servers/tools available; known gaps recorded (e.g., GitHub MCP may lack Actions runs). | MCP-dependent tasks | Tool probe result, fallback (`gh`, browser, etc.). |
+| H-10 | Validation | Collection/project checks pass in the target environment (or gaps recorded). | Maintenance | Commands run, outputs, skipped checks. |
+| H-11 | Factory run records | `docs/agents/runs/` writable when needed; run/events helpers available or approved equivalent. | Factory runs | Path check, helper dry-run/check, permissions. |
+| H-12 | Publication path | If publishing: auth, remote ref verification, CI visibility, and closeout path understood. | Delivery | `gh auth status`/git remote, CI access, receipt closeout plan. |
+
+## Known host caveats (record date when revalidating)
+
+- **Codex**: Project-local plugin install may still involve user cache/scope behavior; verify effective scope. Skills CLI is the fully project-contained fallback.
+- **GitHub Copilot CLI**: Native plugin behavior depends on installed CLI; `--plugin-dir` is useful for project-local session testing.
+- **OpenCode V2**: Historical 2026-11-21 snapshot (24-skill bundle) observed empty plugin/skill registry on 2.0.31; treat native discovery as unproven until revalidated on target version. Use skills CLI fallback.
+- **Antigravity CLI**: Historical 2026-11-21 snapshot (24-skill bundle) passed strict validation; revalidate 26-skill export before claiming current pass.
+
+## Evidence template
+
+```text
+Date:
+Host/version:
+Project/repo:
+Scope (skills/setup/factory/delivery):
+Inventory count observed:
+Mandatory FAILs:
+Fallback selected:
+Decision: Go / Conditional / No-Go
+Evidence links/paths:
+```

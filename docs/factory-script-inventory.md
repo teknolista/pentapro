@@ -4,20 +4,21 @@ Inventory: all existing Git-eligible Python, JavaScript, TypeScript and shell fi
 
 | File | Tests / classification | Assessment |
 | --- | --- | --- |
-| [evals/check_mcp_sdk.py](../evals/check_mcp_sdk.py) | scripts/tests/test_optional_mcp_smoke.py; optional real-SDK assertions | Covered for documented local behavior; host/environment limits remain. |
-| [evals/check_receipts.py](../evals/check_receipts.py) | scripts/tests/test_receipt_oracle.py; runner controls | Covered for documented local behavior; host/environment limits remain. |
+| [evals/check_mcp_sdk.py](../evals/check_mcp_sdk.py) | scripts/tests/test_optional_mcp_smoke.py; optional real-SDK assertions | **Optional smoke check**. Diagnostic unit controls exist, but real SDK smoke is environment/host dependent and not a mandatory unit-tested path in every CI run; keep it documented as optional. |
+| [evals/check_receipts.py](../evals/check_receipts.py) | scripts/tests/test_receipt_oracle.py; runner controls; exercised indirectly through eval runner paths | **Indirectly covered**. No dedicated standalone unit test file; coverage comes through receipt oracle/runner tests. Acceptable if logic remains small/orchestration, but add direct tests if logic grows. |
 | [evals/fixtures/receipts/receipts.py](../evals/fixtures/receipts/receipts.py) | Intentionally defective fixture; oracle and fixture controls | Covered for documented local behavior; host/environment limits remain. |
 | [evals/fixtures/receipts/test_receipts.py](../evals/fixtures/receipts/test_receipts.py) | Test artifact / runner; recursive testing is unnecessary | Retain; evaluate its assertions through the owning suite. |
 | [evals/fixtures/test-effect/service.py](../evals/fixtures/test-effect/service.py) | Intentionally defective fixture; side-effect sensitivity controls | Covered for documented local behavior; host/environment limits remain. |
 | [evals/overlays/review-clean/receipts.py](../evals/overlays/review-clean/receipts.py) | Clean control; receipt oracle and runner tests | Covered for documented local behavior; host/environment limits remain. |
 | [plugin/opencode.mjs](../plugin/opencode.mjs) | scripts/tests/test_opencode_plugin.mjs; export suite | Covered for documented local behavior; host/environment limits remain. |
 | [scripts/eval_isolation.py](../scripts/eval_isolation.py) | scripts/tests/test_run_skill_evals.py (containment controls) | Covered for documented local behavior; host/environment limits remain. |
-| [scripts/eval_outcomes.py](../scripts/eval_outcomes.py) | scripts/tests/test_run_skill_evals.py; scripts/tests/test_receipt_oracle.py | Covered for documented local behavior; host/environment limits remain. |
+| [scripts/eval_outcomes.py](../scripts/eval_outcomes.py) | scripts/tests/test_eval_outcomes.py (direct); scripts/tests/test_run_skill_evals.py; scripts/tests/test_receipt_oracle.py (indirect) | Covered by direct unit tests for case validation/scoring/aggregation plus indirect runner/oracle tests; host/environment limits remain. |
 | [scripts/package_plugin.py](../scripts/package_plugin.py) | scripts/tests/test_package_plugin.py | Covered for documented local behavior; host/environment limits remain. |
 | [scripts/run_skill_evals.py](../scripts/run_skill_evals.py) | scripts/tests/test_run_skill_evals.py | Covered for documented local behavior; host/environment limits remain. |
 | [scripts/tests/test_agent_profiles.py](../scripts/tests/test_agent_profiles.py) | Test artifact / runner; recursive testing is unnecessary | Retain; evaluate its assertions through the owning suite. |
 | [scripts/tests/test_agents_log.mjs](../scripts/tests/test_agents_log.mjs) | Test artifact / runner; recursive testing is unnecessary | Retain; evaluate its assertions through the owning suite. |
 | [scripts/tests/test_command_evidence.py](../scripts/tests/test_command_evidence.py) | Test artifact / runner; recursive testing is unnecessary | Retain; evaluate its assertions through the owning suite. |
+| [scripts/tests/test_eval_outcomes.py](../scripts/tests/test_eval_outcomes.py) | Test artifact / runner; recursive testing is unnecessary | Direct unit tests for `scripts/eval_outcomes.py` case validation, scoring, and aggregation. |
 | [scripts/tests/test_factory_agents.py](../scripts/tests/test_factory_agents.py) | Test artifact / runner; recursive testing is unnecessary | Retain; evaluate its assertions through the owning suite. |
 | [scripts/tests/test_factory_events.py](../scripts/tests/test_factory_events.py) | Test artifact / runner; recursive testing is unnecessary | Retain; evaluate its assertions through the owning suite. |
 | [scripts/tests/test_factory_runs.py](../scripts/tests/test_factory_runs.py) | Test artifact / runner; recursive testing is unnecessary | Retain; evaluate its assertions through the owning suite. |

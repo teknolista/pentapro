@@ -1,6 +1,6 @@
 # Project-local factory setup
 
-Run this procedure for a full setup unless the user requested a narrower scope. Work only in the target project. Inspect existing `.codex/`, `.agents/skills/`, `pentapro/`, root instructions and tracked/untracked work first. Preserve existing project decisions, configuration and local edits. Do not change user, global or system configuration. The main session is the orchestrator; its run contract is owned by the installed `software-factory` skill.
+Run this procedure for a full setup unless the user requested a narrower scope. Work only in the target project. Inspect existing `.codex/`, `.agents/skills/`, `pentapro/`, root instructions and tracked/untracked work first. Preserve existing project decisions, configuration and local edits. Do not change user, global or system configuration. The main session is the orchestrator; its run contract is owned by the installed `software-factory` skill. Canonical factory role templates live in `skills/setup-pentapro/assets/agents/`; host-installed copies in project directories (`.codex/agents/`, `.claude/agents/`, `.cursor/agents/`, `.github/agents/`, `.opencode/agents/`, `.agents/agents/`) are project-local state, not canonical collection sources.
 
 ## Native change structure
 

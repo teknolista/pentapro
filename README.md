@@ -127,7 +127,9 @@ enabled = true
 
 The Codex catalog advertises a plugin; availability alone does not establish installation. Restart the app and install PentaPRO from the local Plugins Directory. The host uses its user cache and can save user-level enable choices; inspect those choices before claiming project-only activation. For installation wholly contained in the project, use the recommended skills CLI route. Codex loads project configuration only in trusted projects, subject to managed policy. Inspect availability with `codex plugin list --marketplace pentapro-project --available --json`. This establishes discovery, not agent/model execution. [Codex packaging](https://developers.openai.com/plugins/build/plugins) · [Copilot CLI reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference) · [OpenCode plugins](https://opencode.ai/docs/plugins/) · [Antigravity plugins](https://antigravity.google/docs/plugins)
 
-**Validation status:** the 2026-11-21 distribution snapshot recorded exported Antigravity bundles passing native strict validation with 24 skills; the current bundle contains 26 skills after the UI Design split, so native revalidation for the current inventory is pending (see [Available skills](#available-skills)). Codex discovered the root marketplace and exported local bundle. Copilot CLI is unavailable in the maintenance environment. The installed OpenCode 2.0.31 returned an empty plugin/skill registry even for a minimal control plugin; its runtime discovery is not established here. Use the skills CLI fallback until your client's plugin discovery is confirmed. Offline adapter/export tests do not certify all host versions. See [distribution design and checks](docs/plugin-distribution.md).
+**Validation status (current):** the current bundle contains **26 skills** (see [Available skills](#available-skills)); **native host revalidation for the 26-skill inventory is pending**. Before claiming host readiness, use the [host readiness checklist](docs/host-readiness-checklist.md) and record evidence.
+
+**Historical snapshot (2026-11-21, 24-skill bundle):** exported Antigravity bundles passed native strict validation with 24 skills; Codex discovered the root marketplace and exported local bundle; Copilot CLI was unavailable in the maintenance environment; installed OpenCode 2.0.31 returned an empty plugin/skill registry even for a minimal control plugin. These are historical observations, not current 26-skill certification. Use the skills CLI fallback until your target client's plugin discovery is confirmed. Offline adapter/export tests do not certify all host versions. See [distribution design and checks](docs/plugin-distribution.md).
 
 ## Contents
 
@@ -730,7 +732,7 @@ Use to implement an MCP server or an exposed capability. For example, “Expose 
 
 Describe the desired software outcome to the host main agent with `$software-factory`. It explores with you, creates or resumes a native change, dispatches specification review, plans and implements through specialists, and verifies/reviews the integrated result. You do not need a command or prompt for each stage. When the result is ready, one explicit approval authorizes consolidation, archival, commit and normal push by default; separate/local-only instructions prevail. Feedback returns to the affected specification/tasks and checks. No SDD CLI or configurable schema is required. See the [native lifecycle](skills/software-factory/references/execution.md), [fixed records](skills/software-factory/references/change-records.md) and [closure/recovery](skills/software-factory/references/closure.md).
 
-The [first pilot](docs/retrospectiva-piloto-fabrica-2026-11-19.md) exercised local implementation, separate review, repeated setup verification and archival. Custom-role selection and configured models remain unverified in the tested host. Confirm those capabilities in your client before requiring them as delivery gates. Use the [change checklist](docs/guia-fabrica-changes.md) for adoption.
+The [first pilot](docs/retrospectiva-piloto-fabrica-2026-11-19.md) exercised local implementation, separate review, repeated setup verification and archival. Custom-role selection and configured models remain unverified in the tested host. Confirm those capabilities in your client before requiring them as delivery gates. Use the [change checklist](docs/guia-fabrica-changes.md) for adoption. For host/tool readiness and known capability gaps, see the [host readiness checklist](docs/host-readiness-checklist.md) and [factory capability matrix](docs/factory-capability-matrix.md).
 
 ### Durable execution records
 
@@ -833,7 +835,7 @@ The template supplies rules for native changes, scoped work, implementation, val
 
 ## Guides and case studies
 
-See the [factory quality maintenance assessment](docs/factory-quality-maintenance.md) and [script/test inventory](docs/factory-script-inventory.md) for the current changes and readiness limits. The [2026-11-25 harness review](docs/harness-review-2026-11-25.md) preserves its earlier checked snapshot.
+See the [factory quality maintenance assessment](docs/factory-quality-maintenance.md) and [script/test inventory](docs/factory-script-inventory.md) for the current changes and readiness limits. For host adoption, see the [host readiness checklist](docs/host-readiness-checklist.md) and [factory capability matrix](docs/factory-capability-matrix.md). For Engine traceability, see [I1–I3 conformance](docs/engine-conformance-i1-i3.md) and the [Engine roadmap](pentapro/process/engine-roadmap.md). The [2026-11-25 harness review](docs/harness-review-2026-11-25.md) preserves its earlier checked snapshot.
 
 The PDFs are Portuguese teaching editions dated November 2026. The development guide shows 22 skills and the Castas retrospective shows 21; their five-file PentaPRO examples predate the repository-root topic layout. Follow the current [catalog](#available-skills), [routing map](docs/SKILL-ROUTING.md) and [PentaPRO skill](skills/penta-pro/SKILL.md) for new projects and specification updates. The installed `SKILL.md`, this catalog, and the target tool's documentation govern current commands and versions. These PDFs are historical teaching material; use the native lifecycle and migration guide for current adoption.
 
@@ -939,7 +941,7 @@ pentapro/
         └── scripts/
 ```
 
-The tree is a navigation overview, not a complete inventory. `plugin/catalog.json` is generated by `scripts/package_plugin.py`; canonical agent templates live in `skills/setup-pentapro/assets/agents/`, not the installed host copies.
+The tree is a navigation overview, not a complete inventory. `plugin/catalog.json` is generated by `scripts/package_plugin.py`; canonical agent templates live in `skills/setup-pentapro/assets/agents/`, not the installed host copies. Local `.agents/` and `.opencode/` directories in a checkout/project may be gitignored host-installed copies; treat them as local state, not canonical sources, and reconcile changes back into `skills/` templates/docs when appropriate.
 
 The documentation and maintenance directories serve different readers:
 
@@ -966,6 +968,7 @@ To reproduce the local collection checks, use a POSIX development environment wi
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 scripts/package_plugin.py --check
 PYTHONDONTWRITEBYTECODE=1 python3 scripts/validate_collection.py
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/check_script_inventory.py
 PYTHONDONTWRITEBYTECODE=1 python3 scripts/run_skill_evals.py --check-cases
 PYTHONDONTWRITEBYTECODE=1 python3 evals/check_factory_journey.py
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/tests -v
