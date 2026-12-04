@@ -13,7 +13,7 @@ The collection's skill instructions and reusable artifacts are written in Englis
 
 ## PentaPRO Engine (early development)
 
-The Rust Engine provides a local, noninteractive CLI for native PentaPRO specifications and a read-only OpenSpec compatibility slice. It initializes pending pillar scaffolds, creates and lists changes, shows their files, performs structural validation, and (in the compatibility slice) reads and validates one typed OpenSpec spec. Its results do not establish semantic readiness or approval. Increments I1–I3 are implemented, accepted and archived; the remaining OpenSpec parity and deterministic factory automation are planned in the [Engine roadmap](pentapro/process/engine-roadmap.md).
+The Rust Engine provides a local, noninteractive CLI for native PentaPRO specifications and a read-only OpenSpec compatibility slice. It initializes pending pillar scaffolds, creates and lists changes, shows their files, performs structural validation, and (in the compatibility slice) reads and validates one typed OpenSpec spec. Its results do not establish semantic readiness or approval. Increments I1–I3 are implemented, accepted and archived; the remaining OpenSpec parity and deterministic factory automation are planned in the [Engine roadmap](pentapro/process/engine-roadmap.md). The 2026-12-04 [I1–I3 conformance audit](docs/engine-conformance-i1-i3.md) was static (file and status review); it did not re-run `cargo`, `clippy` or the differential harness.
 
 From the repository root, with Rust 1.100.0 and Cargo installed:
 
@@ -281,7 +281,7 @@ A pilot can begin with a local test and synthetic inputs. Hosted deployment, nat
 
 ### Install with the skills CLI
 
-Install [Node.js 22.20 or later](https://github.com/vercel-labs/skills#install-a-skill), with npm/npx available, and run the command from the project where you want to use the skills. The CLI installs from the published GitHub repository.
+Install [Node.js 22.20 or later](https://github.com/vercel-labs/skills#install-a-skill), with npm/npx available, and run the command from the project where you want to use the skills. The CLI installs from the published GitHub repository. Installing requires 22.20 or later; the collection's own validation and CI checks use Node.js 24 (see [Validation and improvement](#validation-and-improvement)).
 
 To set up a new project for the collection, install `setup-pentapro` first:
 

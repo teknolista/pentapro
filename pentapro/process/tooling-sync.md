@@ -1,6 +1,6 @@
 # PentaPRO tooling synchronization — 2026-11-23
 
-Status: synchronized locally from collection `664e1451b0f1a33dabd80a7b8887024546954e82` (plugin 2.2.0). The Skills shipper confirmed that revision at GitHub main before this maintenance. This is installed tooling provenance, not publication of this consuming project or new product acceptance.
+Status: synchronized locally from collection `664e1451b0f1a33dabd80a7b8887024546954e82` (plugin 2.2.0). The Skills shipper confirmed that revision at GitHub main before this maintenance. This is installed tooling provenance, not publication of this consuming project or new product acceptance. It is a dated 2026-11-23 snapshot; current inventory is in [plugin distribution](../../docs/plugin-distribution.md).
 
 - Installed packages: 24; source package files checked: 234.
 - Existing host definitions reconciled: 24; configured host families: codex, github-copilot, opencode, antigravity.

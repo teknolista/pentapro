@@ -12,7 +12,7 @@ Resume guidance: do not repeat that completed migration. For new work, establish
 
 ## Current workspace maintenance — 2026-11-23
 
-The [documentation reconciliation](documentation-reconciliation.md) and [tooling provenance](tooling-sync.md) record the latest author review and local synchronization. The [factory-invocation-history change](../changes/archive/2026-12-02_factory-invocation-history/change.md) was accepted by the developer and archived on 2026-12-02; its recorded source publication and consumer adoption remain historical facts. The [workspace delivery run](../../docs/agents/runs/workspace-git-delivery/run.json) is historical execution evidence; inspect current Git/source state before repeating any delivery.
+The [documentation reconciliation](documentation-reconciliation.md) and [tooling provenance](tooling-sync.md) record the 2026-11-23 author review and local synchronization; that is a dated snapshot, and later reviews supersede its counts. The [factory-invocation-history change](../changes/archive/2026-12-02_factory-invocation-history/change.md) was accepted by the developer and archived on 2026-12-02; its recorded source publication and consumer adoption remain historical facts. The [workspace delivery run](../../docs/agents/runs/workspace-git-delivery/run.json) is historical execution evidence; inspect current Git/source state before repeating any delivery.
 
 ## Current report-driven maintenance
 
