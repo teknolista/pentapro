@@ -1,9 +1,9 @@
 # PentaPRO — Proposições de melhoria de governança e verificação
 
-**Documento:** `pentapro-governance-improvement-proposals.md`  
-**Data da análise:** 2026-11-30  
-**Estado:** proposta para avaliação técnica — nenhuma implementação autorizada por este documento  
-**Projeto:** [teknolista/pentapro](https://github.com/teknolista/pentapro)  
+**Documento:** `pentapro-governance-improvement-proposals.md`\
+**Data da análise:** 2026-11-30\
+**Estado:** proposta para avaliação técnica — nenhuma implementação autorizada por este documento\
+**Projeto:** [teknolista/pentapro](https://github.com/teknolista/pentapro)\
 **Fonte de inspiração:** [AI Coding Agents — Can You Trust the Code Enough to Ship?](https://www.youtube.com/watch?v=A4mVHSblhXM), transcrição fornecida pelo desenvolvedor.
 
 ## 1. Objetivo e instruções ao agente avaliador
