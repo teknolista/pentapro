@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "run_id": "ship-docs-sync-2026-12-04",
+  "record_version": 3,
+  "objective": "Commit and normally push the verified documentation-sync corrections (P3, P4, P7, P8, P11) to origin/main",
+  "contracts": [
+    "README.md",
+    "docs/plugin-distribution.md",
+    "pentapro/process/index.md",
+    "pentapro/process/tooling-sync.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "0364ab5cc3f418b95193d4f5a7c2750608a2b97e"
+  },
+  "orchestrator": "main-session",
+  "state": "DONE",
+  "snapshot": {
+    "fingerprint": "665ed6f61bf656b9133e4ab50333b25a6665e9a985bccc4d83995c391a0f9725",
+    "head": "79034368173dacdd4f17da07672b8e313984be45"
+  },
+  "gates": [
+    {
+      "id": "full-local-battery",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "snapshot": "665ed6f61bf656b9133e4ab50333b25a6665e9a985bccc4d83995c391a0f9725",
+      "evidence": "2026-12-04 local run: cargo fmt --check OK; cargo clippy --locked --all-targets --offline -D warnings OK; cargo test 7+12+17=36 passed; package_plugin --check OK; validate_collection 0 issues (440 MD/1551 links/26 versions); check_script_inventory 54 OK; run_skill_evals 20 cases; check_factory_journey PASS; python suites 175(1 skip)/14/26/15 OK; node 27/16/4 pass; git diff --check OK.",
+      "reason": null
+    }
+  ],
+  "tasks": [
+    {
+      "id": "ship-docs-sync",
+      "owner": "factory_shipper",
+      "status": "done",
+      "evidence": "factory_shipper ship-docs-sync-01: exactly four docs files committed and pushed as 79034368173dacdd4f17da07672b8e313984be45; remote ref verified."
+    }
+  ],
+  "operations": [
+    {
+      "id": "commit-docs-sync",
+      "kind": "commit",
+      "authorization": "developer explicit 2026-12-04: run full battery, commit and push",
+      "status": "confirmed",
+      "expected_revision": "79034368173dacdd4f17da07672b8e313984be45",
+      "observation": "git rev-parse HEAD = 79034368173dacdd4f17da07672b8e313984be45; git diff --name-only HEAD~1 HEAD shows exactly the four authorized docs files."
+    },
+    {
+      "id": "push-main",
+      "kind": "push",
+      "authorization": "developer explicit 2026-12-04: normal push to origin/main; no force/merge/release",
+      "status": "confirmed",
+      "expected_revision": "79034368173dacdd4f17da07672b8e313984be45",
+      "observation": "git push --no-follow-tags origin 79034368173dacdd4f17da07672b8e313984be45:refs/heads/main succeeded; git ls-remote --heads origin refs/heads/main returned 79034368173dacdd4f17da07672b8e313984be45."
+    }
+  ],
+  "blockers": [],
+  "next_action": "Primary publication and run closeout complete; confirm CI on the pushed revision and record the administrative receipt commit.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "665ed6f61bf656b9133e4ab50333b25a6665e9a985bccc4d83995c391a0f9725"
+    },
+    {
+      "record_version": 2,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "665ed6f61bf656b9133e4ab50333b25a6665e9a985bccc4d83995c391a0f9725"
+    },
+    {
+      "record_version": 3,
+      "state": "DONE",
+      "orchestrator": "main-session",
+      "snapshot": "665ed6f61bf656b9133e4ab50333b25a6665e9a985bccc4d83995c391a0f9725"
+    }
+  ]
+}
