@@ -75,6 +75,10 @@
     "classification": "test",
     "test_status": "see docs/factory-script-inventory.md"
   },
+  "scripts/tests/test_differential_preflight.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
   "scripts/tests/test_eval_isolation.py": {
     "classification": "test",
     "test_status": "see docs/factory-script-inventory.md"

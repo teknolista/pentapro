@@ -1,7 +1,7 @@
 //! Read-only `store list` and `store doctor`, plus the pinned group surface.
 //!
-//! Mutating store commands belong to a later slice and fail explicitly here;
-//! nothing in this module writes.
+//! Mutating subcommands dispatch to `setup` and `operations`; this module keeps
+//! the read-only implementations and the group argument handling.
 
 use super::{StoreRegistry, inspect, read_store_registry};
 use crate::compat::{

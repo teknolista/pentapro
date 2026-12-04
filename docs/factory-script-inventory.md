@@ -53,6 +53,7 @@ Inventory: all existing Git-eligible Python, JavaScript, TypeScript and shell fi
 | [scripts/tests/test_factory_journey.py](../scripts/tests/test_factory_journey.py) | Test artifact / runner | Includes wrong decimal/status, injection diagnostics, viewport and hung-descendant sensitivity controls. |
 | [skills/software-factory/scripts/check_delivery_receipts.py](../skills/software-factory/scripts/check_delivery_receipts.py) | scripts/tests/test_delivery_receipts.py | Actual Git-index/tree classification and schema/identity/append-only/primary-publication controls; recorded remote claims still need external verification. |
 | [scripts/tests/test_delivery_receipts.py](../scripts/tests/test_delivery_receipts.py) | Test artifact / disposable Git histories | Covers source/mixed paths, modes, renames, bad JSON, interrupted runs, preserved operations and read-only validation. |
+| [test/differential.py](../test/differential.py) | scripts/tests/test_differential_preflight.py (identity, SHA, dirty tree, missing build, path and usage refusals); full comparison requires a built pinned OpenSpec checkout | **Preflight-covered; manual integration**. The offline test covers the location identity gate. The comparative harness is not run by CI because it needs the pinned Node oracle build; run records retain its bounded evidence. |
 
 ## Meaningful limits
 

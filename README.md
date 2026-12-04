@@ -13,7 +13,7 @@ The collection's skill instructions and reusable artifacts are written in Englis
 
 ## PentaPRO Engine (early development)
 
-The Rust Engine provides a local, noninteractive CLI for native PentaPRO specifications and a read-only OpenSpec compatibility slice. It initializes pending pillar scaffolds, creates and lists changes, shows their files, performs structural validation, and (in the compatibility slice) reads and validates one typed OpenSpec spec. Its results do not establish semantic readiness or approval. Increments I1–I3 are implemented, accepted and archived; the remaining OpenSpec parity and deterministic factory automation are planned in the [Engine roadmap](pentapro/process/engine-roadmap.md). The 2026-12-04 [I1–I3 conformance audit](docs/engine-conformance-i1-i3.md) was static (file and status review); it did not re-run `cargo`, `clippy` or the differential harness.
+The Rust Engine provides a local, noninteractive CLI for native PentaPRO specifications and a read-only OpenSpec compatibility slice. It initializes pending pillar scaffolds, creates and lists changes, shows their files, performs structural validation, and (in the compatibility slice) reads and validates one typed OpenSpec spec. Its results do not establish semantic readiness or approval. Increments I1–I4 are implemented, accepted and archived; the remaining OpenSpec parity and deterministic factory automation are planned in the [Engine roadmap](pentapro/process/engine-roadmap.md). I4 adds the noninteractive stores/worksets/root/environment surface; its accepted scope, deferrals and evidence are recorded in the [archived I4 change](pentapro/changes/archive/2026-12-04_engine-stores-worksets/change.md). The 2026-12-04 [I1–I3 conformance audit](docs/engine-conformance-i1-i3.md) was static (file and status review); it did not re-run `cargo`, `clippy` or the differential harness.
 
 From the repository root, with Rust 1.100.0 and Cargo installed:
 
@@ -31,6 +31,25 @@ Mutating operations use `.pentapro-engine.lock` in the selected project root. Af
 
 
 The experimental read-only compatibility slice supports `pentapro compat openspec list --specs [--json]`, `pentapro compat openspec show ID --type spec [--json]`, and `pentapro compat openspec validate ID --type spec [--json] [--strict]`. The validator covers one explicitly typed main spec; a warning fails only with `--strict`. Root configuration, operating system and identifier restrictions apply, and other commands or options are rejected. Validation can read through a selected capability directory symlink, including content outside the project; use trusted projects or host filesystem isolation. See the [reader contract](pentapro/changes/archive/2026-11-27_openspec-reading/product.md), [validation change](pentapro/changes/archive/2026-12-02_openspec-validation/product.md) and [OpenSpec license notice](src/OPENSPEC-LICENSE).
+
+### Engine differential harness (manual)
+
+`test/differential.py` compares the built Engine with a pinned OpenSpec checkout. It is a manual maintainer check: neither CI workflow builds the Node oracle or runs this harness.
+
+Prerequisites:
+
+- Build the Engine with `cargo build --locked` (binary at `target/debug/pentapro`).
+- Use an OpenSpec 2.2.0 checkout at commit `f1cd852f4edce22b8df9548a4df889172ca8ff25`, clean (no tracked or untracked changes), with dependencies installed and `dist/cli/index.js` built. The harness resolves the checkout from `bin/openspec.js` and refuses a different SHA, a dirty tree or a missing build.
+- Use Node.js from the CI family (24.x); the recorded I4 run used Node 26.10.0. Record the version with the results.
+
+Run from the repository root:
+
+```sh
+cargo build --locked
+python3 test/differential.py target/debug/pentapro /path/to/oracle/bin/openspec.js "$(command -v node)"
+```
+
+The harness uses separate temporary project and HOME/XDG trees for each side, compares exit status, stdout, stderr and file-tree bytes/modes, prints oracle and Engine identity hashes, and exits 2 before running when the paths or oracle identity are wrong. Normalizations are limited to temporary roots, absolute temp paths, durations and parser-detail text; review every `NORMALIZE I4` line. A run is evidence only for the recorded oracle SHA, Node version and Engine binary, not a general parity proof.
 
 ## Install PentaPRO
 
@@ -950,6 +969,16 @@ The documentation and maintenance directories serve different readers:
 - `scripts/` holds the [collection validator](scripts/validate_collection.py), its dependency list, the [evaluation runner](scripts/run_skill_evals.py), and offline validator/runner tests. Use the [validation instructions](#validation-and-improvement) and [evaluation procedure](docs/SKILL-EVALUATION.md) from a checkout of the collection. A full repository clone includes both directories.
 
 Inside a skill package, `SKILL.md` contains metadata and runtime instructions. Optional `agents/` files adapt host presentation, `assets/` holds output templates, and `references/` holds conditional detail. Some packages also carry their own `evals/` maintenance cases or `scripts/` helpers and tests. These nested directories belong to the package and can accompany its installation. For example, UI Design Web carries its [local prototype helper](skills/ui-design-web/scripts/prototype_tools.py). Create only the directories a skill needs.
+
+## Troubleshooting
+
+- **Rust version or lint mismatch.** CI uses Rust 1.100.0. Reproduce it with `rustup toolchain install 1.100.0 --profile minimal --component rustfmt --component clippy`, then run `cargo fmt --all --check` and `cargo clippy --locked --offline --all-targets -- -D warnings` before `cargo test --locked --offline`.
+- **Stale `.pentapro-engine.lock` or `.pentapro-stage-*`.** Inspect them first and remove them only when no writer is active; the Engine does not remove stale state automatically. Do not use this early version against a root writable by an untrusted concurrent process.
+- **`skills-lock.json` diff.** This repository ignores its own installer lock; it is local provenance, not a tracked deliverable. Do not commit it. In consuming projects, follow the installer's lock semantics.
+- **Duplicate skills or agents.** Install one route per host/project (skills CLI or plugin, not both) and inspect the effective registered path before removing duplicates. Project copies can shadow global skills.
+- **OpenCode plugin not discovered.** Treat native discovery as unverified for the V2 probe; use the project-scoped skills CLI installation described above.
+- **Evaluator isolation skipped.** The isolation cases need Linux with Bubblewrap and libseccomp; probe with `command -v bwrap`. Skips on other platforms are expected, not failures.
+- **Differential harness refuses to start.** It exits 2 when the oracle SHA is not `f1cd852f…`, the checkout is dirty, `dist/cli/index.js` is missing, or a path is not a regular file. See [Engine differential harness (manual)](#engine-differential-harness-manual).
 
 ## Maintenance and new skills
 

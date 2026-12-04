@@ -1,13 +1,14 @@
 # I4 behavior and oracle matrix
 
-Status: **source-derived contract, corrected after differential evidence; verification in progress**. This file is the recovered behavior matrix for ENG-010 (`stores`, `worksets`, root selection, environment paths and preserved legacy layout). It is normative for I4 in the same way the I3 behavior tables were: where this matrix and an implementation convenience disagree, the matrix wins unless the developer accepts a recorded divergence.
+Status: **accepted and archived (2026-12-04); source-derived contract, corrected after differential evidence**. This file is the recovered behavior matrix for ENG-010 (`stores`, `worksets`, root selection, environment paths and preserved legacy layout). It is normative for I4 in the same way the I3 behavior tables were: where this matrix and an implementation convenience disagree, the matrix wins unless the developer accepts a recorded divergence.
 
 ## Oracle identity and recovery method
 
 - Reference: OpenSpec **2.2.0**, commit `f1cd852f4edce22b8df9548a4df889172ca8ff25`, MIT (see [upstream source map](#source-map)).
 - Checkout used for recovery on 2026-12-04: `/tmp/opencode/openspec-oracle`, `git rev-parse HEAD` equal to the pinned commit, `git status --porcelain=v1 --untracked-files=all` empty at inspection.
-- Method: static reading of the pinned TypeScript source and tests. **No upstream binary was built or executed for this specification step**, so every row below is a source-derived obligation, not an observed oracle result. Behavioral goldens (stdout, stderr, exit status, file bytes, JSON key order) will be captured from a built pinned checkout during implementation and stored with the I4 fixtures; a row is not "passing" until that capture exists.
+- Method: static reading of the pinned TypeScript source and tests for the initial contract. The pinned checkout was later built and executed for differential evidence; `test/differential.py` regenerates comparisons live in disposable trees rather than committing fixture files (see [proof.md](proof.md#evidence-artifacts)). A row is not "passing" until that captured comparison exists.
 - Source anchors use `path:line` from the pinned checkout. They identify the owning code, not a claim that the whole file is in scope.
+- Coverage-label convention: the `i4-*` identifiers in the Evidence column are normative coverage labels, not literal harness output. The harness prints command-derived labels such as `PASS I4 root/nearest list json`; map by behavior family, not by string equality.
 
 Legend for the matrix: **S** supported in I4; **D** deferred to a later increment with an explicit refusal (never a silent success); **X** intentional divergence that must be recorded and tested; **O** out of I4 and owned by another increment/change.
 

@@ -25,7 +25,7 @@ The developer explicitly accepted and authorized closure/archive for the remaini
 
 ## Engine program roadmap
 
-The living roadmap for PentaPRO Engine increments is maintained in [engine-roadmap.md](engine-roadmap.md). It records I1–I3 as completed/archived and I4–I9 as planned increments, executed sequentially (I4 first) with one change per increment and the factory flow: open change → spec review → implement in Rust → verify + review → dev acceptance → consolidate/archive/publish.
+The living roadmap for PentaPRO Engine increments is maintained in [engine-roadmap.md](engine-roadmap.md). It records I1–I4 as completed/archived and I5–I9 as planned increments, executed sequentially (I5 next) with one change per increment and the factory flow: open change → spec review → implement in Rust → verify + review → dev acceptance → consolidate/archive/publish.
 
 ## Engine delivery
 

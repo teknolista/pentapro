@@ -121,12 +121,13 @@ Plus the repository's Python/Node helper suites when the snapshot touches them. 
 
 ## Evidence artifacts
 
-- `test/fixtures/i4-*.json` — captured oracle observations (invocation, exit, stdout, stderr, tree effects, normalization).
-- `test/fixtures/i4-*.tree` or harness snapshots — before/after file trees with modes.
-- `test/differential.py` — I4 families and negative controls.
-- `test/compat.rs` / new `test/store.rs`, `test/worksets.rs`, `test/root.rs` — Rust tests mapping to matrix IDs.
+- `test/differential.py` — I4 families and negative controls; oracle observations are regenerated live in disposable project/HOME trees, not stored as committed `test/fixtures/i4-*.json` files.
+- Harness tree snapshots — in-memory before/after path, byte, mode and link-target comparisons; no committed `i4-*.tree` files.
+- `test/compat.rs`, `test/store_setup.rs`, `test/store_mutate.rs`, `test/worksets.rs` — Rust tests mapping to matrix behavior families.
 - `docs/agents/runs/engine-stores-worksets/` — spec/verify/review reports and invocation events.
 - The change's `oracle-matrix.md` — the coverage ledger; implementation must mark each row's evidence.
+
+**Documentation errata (2026-12-04, post-acceptance):** the original list named `test/fixtures/i4-*.json`, `test/fixtures/i4-*.tree`, `test/store.rs` and `test/root.rs`, which do not exist; the actual artifacts are listed above. No behavior, evidence or acceptance changed. The `i4-*` identifiers in `oracle-matrix.md` are coverage labels; `test/differential.py` prints command-derived labels such as `PASS I4 root/nearest list json`, so map by behavior family rather than literal string.
 
 ## Honest limits
 
