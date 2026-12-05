@@ -889,7 +889,9 @@ pentapro/
 ├── Cargo.lock                 Locked Rust dependency graph
 ├── pentapro/                  Baseline, active changes and process status
 │   └── process/engine-roadmap.md  Living Engine increment roadmap
+├── .opencode/agents/          Optional ignored local OpenCode role definitions
 ├── .codex/agents/             Optional ignored local Codex role definitions
+├── .agents/                   Optional ignored local installed skills, agents and plugin
 ├── .github/agents/            Tracked Copilot role definitions
 ├── LICENSE
 ├── THIRD-PARTY-NOTICES.md

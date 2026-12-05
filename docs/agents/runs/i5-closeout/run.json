@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "run_id": "i5-closeout",
+  "record_version": 2,
+  "objective": "Close out I5 review observations and publish the documentation reconciliation",
+  "contracts": [
+    "pentapro/changes/archive/2026-12-05_engine-extended-parity/change.md",
+    "README.md",
+    "docs/factory-script-inventory.md",
+    "pentapro/process/index.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "6c66607b558d9469e851c5aa372a9179d843526d"
+  },
+  "orchestrator": "main-session",
+  "state": "SHIP",
+  "snapshot": {
+    "fingerprint": "36e224add079d96ac450edfb4a778fed41fa344bc178c91355083c788592c77c",
+    "head": "6c66607b558d9469e851c5aa372a9179d843526d"
+  },
+  "gates": [
+    {
+      "id": "G-CHECK",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "snapshot": "36e224add079d96ac450edfb4a778fed41fa344bc178c91355083c788592c77c",
+      "evidence": "Collection validation 503 files/1622 links/26 version checks/0 issues; 20 evaluation cases; 56 in-scope scripts; plugin metadata check; factory journey PASS; cargo fmt/clippy clean; cargo test 477 passed/0 failed; git diff --check clean.",
+      "reason": null
+    },
+    {
+      "id": "G-APPROVAL",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "snapshot": "36e224add079d96ac450edfb4a778fed41fa344bc178c91355083c788592c77c",
+      "evidence": "Developer instruction 2026-12-05 approved the reviewed set and requested I5 closeout plus publication. Prior review observations were rechecked; only the README host-role tree and the missing capture-helper inventory row were confirmed and corrected.",
+      "reason": null
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T-RECONCILE",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "README repository tree now lists the ignored local OpenCode/Codex/.agents role locations; docs/factory-script-inventory.md now classifies scripts/capture_integrations_assets.py. No product/source behavior changed."
+    },
+    {
+      "id": "T-VALIDATE",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "Validators, eval cases, script inventory, plugin metadata, factory journey, cargo fmt/clippy and 477 cargo tests passed on the fixed tree; git diff --check clean."
+    },
+    {
+      "id": "T-SHIP",
+      "owner": "factory-shipper",
+      "status": "running",
+      "evidence": null
+    }
+  ],
+  "operations": [
+    {
+      "id": "SHIP-COMMIT",
+      "kind": "commit",
+      "authorization": "Developer instruction 2026-12-05: approve the set and publish the I5 closeout",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "SHIP-PUSH",
+      "kind": "push",
+      "authorization": "Developer instruction 2026-12-05: approve the set and publish the I5 closeout",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Dispatch factory_shipper for the reviewed documentation closeout, then record the primary commit/push and publish the receipt-only administrative closeout.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "36e224add079d96ac450edfb4a778fed41fa344bc178c91355083c788592c77c"
+    },
+    {
+      "record_version": 2,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "36e224add079d96ac450edfb4a778fed41fa344bc178c91355083c788592c77c"
+    }
+  ]
+}
