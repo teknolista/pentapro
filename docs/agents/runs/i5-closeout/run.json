@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "i5-closeout",
-  "record_version": 2,
+  "record_version": 3,
   "objective": "Close out I5 review observations and publish the documentation reconciliation",
   "contracts": [
     "pentapro/changes/archive/2026-12-05_engine-extended-parity/change.md",
@@ -15,10 +15,10 @@
     "base_commit": "6c66607b558d9469e851c5aa372a9179d843526d"
   },
   "orchestrator": "main-session",
-  "state": "SHIP",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "36e224add079d96ac450edfb4a778fed41fa344bc178c91355083c788592c77c",
-    "head": "6c66607b558d9469e851c5aa372a9179d843526d"
+    "head": "6139497e52aa4f52843a7fbac18685de8d8993c1"
   },
   "gates": [
     {
@@ -56,8 +56,8 @@
     {
       "id": "T-SHIP",
       "owner": "factory-shipper",
-      "status": "running",
-      "evidence": null
+      "status": "done",
+      "evidence": "factory_shipper invocation ship-i5-01 returned success; primary 6139497e52aa4f52843a7fbac18685de8d8993c1; origin/main verified; collection CI 47576418575 and Rust CI 47576418606 success."
     }
   ],
   "operations": [
@@ -65,21 +65,21 @@
       "id": "SHIP-COMMIT",
       "kind": "commit",
       "authorization": "Developer instruction 2026-12-05: approve the set and publish the I5 closeout",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "6139497e52aa4f52843a7fbac18685de8d8993c1",
+      "observation": "Primary commit 6139497e52aa4f52843a7fbac18685de8d8993c1 contains the four reviewed paths; 4 files, 102 insertions; modes 100644."
     },
     {
       "id": "SHIP-PUSH",
       "kind": "push",
       "authorization": "Developer instruction 2026-12-05: approve the set and publish the I5 closeout",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "6139497e52aa4f52843a7fbac18685de8d8993c1",
+      "observation": "origin/main at 6139497e52aa4f52843a7fbac18685de8d8993c1; collection CI 47576418575 and Rust CI 47576418606 success; worktree clean."
     }
   ],
   "blockers": [],
-  "next_action": "Dispatch factory_shipper for the reviewed documentation closeout, then record the primary commit/push and publish the receipt-only administrative closeout.",
+  "next_action": "I5 closeout published at 6139497e52aa4f52843a7fbac18685de8d8993c1; no further I5 implementation work.",
   "history": [
     {
       "record_version": 1,
@@ -90,6 +90,12 @@
     {
       "record_version": 2,
       "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "36e224add079d96ac450edfb4a778fed41fa344bc178c91355083c788592c77c"
+    },
+    {
+      "record_version": 3,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "36e224add079d96ac450edfb4a778fed41fa344bc178c91355083c788592c77c"
     }
