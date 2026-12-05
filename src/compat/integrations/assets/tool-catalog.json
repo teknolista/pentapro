@@ -1,0 +1,1533 @@
+{
+  "commit": "f1cd852f4edce22b8df9548a4df889172ca8ff25",
+  "count": 87,
+  "aliases": {
+    "windsurf": "devin"
+  },
+  "retired": [
+    {
+      "id": "amazon-q",
+      "name": "Amazon Q Developer",
+      "folder": ".amazonq",
+      "reason": "it can't load skills, and AWS is retiring it in favor of Kiro",
+      "successor": "kiro",
+      "successorName": "Kiro"
+    }
+  ],
+  "skillNames": [
+    "openspec-explore",
+    "openspec-new-change",
+    "openspec-continue-change",
+    "openspec-apply-change",
+    "openspec-update-change",
+    "openspec-ff-change",
+    "openspec-sync-specs",
+    "openspec-archive-change",
+    "openspec-bulk-archive-change",
+    "openspec-verify-change",
+    "openspec-onboard",
+    "openspec-propose",
+    "openspec"
+  ],
+  "skillTemplates": [
+    {
+      "dirName": "openspec-explore",
+      "workflowId": "explore"
+    },
+    {
+      "dirName": "openspec-new-change",
+      "workflowId": "new"
+    },
+    {
+      "dirName": "openspec-continue-change",
+      "workflowId": "continue"
+    },
+    {
+      "dirName": "openspec-apply-change",
+      "workflowId": "apply"
+    },
+    {
+      "dirName": "openspec-update-change",
+      "workflowId": "update"
+    },
+    {
+      "dirName": "openspec-ff-change",
+      "workflowId": "ff"
+    },
+    {
+      "dirName": "openspec-sync-specs",
+      "workflowId": "sync"
+    },
+    {
+      "dirName": "openspec-archive-change",
+      "workflowId": "archive"
+    },
+    {
+      "dirName": "openspec-bulk-archive-change",
+      "workflowId": "bulk-archive"
+    },
+    {
+      "dirName": "openspec-verify-change",
+      "workflowId": "verify"
+    },
+    {
+      "dirName": "openspec-onboard",
+      "workflowId": "onboard"
+    },
+    {
+      "dirName": "openspec-propose",
+      "workflowId": "propose"
+    },
+    {
+      "dirName": "openspec",
+      "workflowId": "router"
+    }
+  ],
+  "tools": [
+    {
+      "value": "amp",
+      "name": "Amp",
+      "successLabel": "Amp",
+      "skillsDir": ".agents",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".amp",
+        ".agents/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "amp",
+      "installerGlobalSkillsDirRelative": ".config/agents/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "antigravity",
+      "name": "Antigravity",
+      "successLabel": "Antigravity",
+      "skillsDir": ".agents",
+      "legacySkillsDirs": [
+        ".agent"
+      ],
+      "detectionPaths": [
+        ".agent",
+        ".agents/workflows"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": true,
+      "installerId": "antigravity",
+      "installerGlobalSkillsDirRelative": ".gemini/config/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "atomcode",
+      "name": "AtomCode",
+      "successLabel": "AtomCode",
+      "skillsDir": ".atomcode",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "setupNote": "Skills are in the universal skills folder. If your tool needs its own folder, see https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/reference/supported-tools.md#link-another-tool",
+      "requiresIdeRestart": false,
+      "installerId": "universal",
+      "installerGlobalSkillsDirRelative": ".config/agents/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "auggie",
+      "name": "Auggie (Augment CLI)",
+      "successLabel": "Auggie",
+      "skillsDir": ".augment",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "augment",
+      "installerGlobalSkillsDirRelative": ".augment/skills",
+      "universal": false,
+      "projectSkillsDir": ".augment/skills",
+      "linked": true
+    },
+    {
+      "value": "bob",
+      "name": "IBM Bob",
+      "successLabel": "IBM Bob",
+      "skillsDir": ".bob",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "bob",
+      "installerGlobalSkillsDirRelative": ".bob/skills",
+      "universal": false,
+      "projectSkillsDir": ".bob/skills",
+      "linked": true
+    },
+    {
+      "value": "claude",
+      "name": "Claude Code",
+      "successLabel": "Claude Code",
+      "skillsDir": ".claude",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "claude-code",
+      "installerGlobalSkillsDirRelative": ".claude/skills",
+      "universal": false,
+      "projectSkillsDir": ".claude/skills",
+      "linked": true
+    },
+    {
+      "value": "cline",
+      "name": "Cline",
+      "successLabel": "Cline",
+      "skillsDir": ".cline",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": true,
+      "installerId": "cline",
+      "installerGlobalSkillsDirRelative": ".agents/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "command-code",
+      "name": "Command Code",
+      "successLabel": "Command Code",
+      "skillsDir": ".commandcode",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "command-code",
+      "installerGlobalSkillsDirRelative": ".commandcode/skills",
+      "universal": false,
+      "projectSkillsDir": ".commandcode/skills",
+      "linked": true
+    },
+    {
+      "value": "codeartsagent",
+      "name": "CodeArts",
+      "successLabel": "CodeArts",
+      "skillsDir": ".codeartsdoer",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "codearts-agent",
+      "installerGlobalSkillsDirRelative": ".codeartsdoer/skills",
+      "universal": false,
+      "projectSkillsDir": ".codeartsdoer/skills",
+      "linked": true
+    },
+    {
+      "value": "codex",
+      "name": "Codex",
+      "successLabel": "Codex",
+      "skillsDir": ".agents",
+      "legacySkillsDirs": [
+        ".codex"
+      ],
+      "detectionPaths": [
+        ".agents/skills",
+        ".codex/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "codex",
+      "installerGlobalSkillsDirRelative": ".agents/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "dsh",
+      "name": "DeepSeek Harness",
+      "successLabel": "DeepSeek Harness",
+      "skillsDir": ".dsh",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "setupNote": "Skills are in the universal skills folder. If your tool needs its own folder, see https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/reference/supported-tools.md#link-another-tool",
+      "requiresIdeRestart": false,
+      "installerId": "universal",
+      "installerGlobalSkillsDirRelative": ".config/agents/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "devin",
+      "name": "Devin Desktop (formerly Windsurf)",
+      "successLabel": "Devin Desktop",
+      "skillsDir": ".devin",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".devin",
+        ".windsurf"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": true,
+      "installerId": "devin",
+      "installerGlobalSkillsDirRelative": ".config/devin/skills",
+      "universal": false,
+      "projectSkillsDir": ".devin/skills",
+      "linked": true
+    },
+    {
+      "value": "forgecode",
+      "name": "ForgeCode",
+      "successLabel": "ForgeCode",
+      "skillsDir": ".forge",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "forgecode",
+      "installerGlobalSkillsDirRelative": ".forge/skills",
+      "universal": false,
+      "projectSkillsDir": ".forge/skills",
+      "linked": true
+    },
+    {
+      "value": "codebuddy",
+      "name": "CodeBuddy Code (CLI)",
+      "successLabel": "CodeBuddy Code",
+      "skillsDir": ".codebuddy",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "codebuddy",
+      "installerGlobalSkillsDirRelative": ".codebuddy/skills",
+      "universal": false,
+      "projectSkillsDir": ".codebuddy/skills",
+      "linked": true
+    },
+    {
+      "value": "codestudio",
+      "name": "Code Studio",
+      "successLabel": "Code Studio",
+      "skillsDir": ".codestudio",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": true,
+      "installerId": "codestudio",
+      "installerGlobalSkillsDirRelative": ".codestudio/skills",
+      "universal": false,
+      "projectSkillsDir": ".codestudio/skills",
+      "linked": true
+    },
+    {
+      "value": "continue",
+      "name": "Continue",
+      "successLabel": "Continue (VS Code / JetBrains / Cli)",
+      "skillsDir": ".continue",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": true,
+      "installerId": "continue",
+      "installerGlobalSkillsDirRelative": ".continue/skills",
+      "universal": false,
+      "projectSkillsDir": ".continue/skills",
+      "linked": true
+    },
+    {
+      "value": "costrict",
+      "name": "CoStrict",
+      "successLabel": "CoStrict",
+      "skillsDir": ".cospec",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "setupNote": "Skills are in the universal skills folder. If your tool needs its own folder, see https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/reference/supported-tools.md#link-another-tool",
+      "requiresIdeRestart": true,
+      "installerId": "universal",
+      "installerGlobalSkillsDirRelative": ".config/agents/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "crush",
+      "name": "Crush",
+      "successLabel": "Crush",
+      "skillsDir": ".crush",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "crush",
+      "installerGlobalSkillsDirRelative": ".config/crush/skills",
+      "universal": false,
+      "projectSkillsDir": ".crush/skills",
+      "linked": true
+    },
+    {
+      "value": "cursor",
+      "name": "Cursor",
+      "successLabel": "Cursor",
+      "skillsDir": ".cursor",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": true,
+      "installerId": "cursor",
+      "installerGlobalSkillsDirRelative": ".cursor/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "easycode",
+      "name": "EasyCode",
+      "successLabel": "EasyCode",
+      "skillsDir": ".easycode",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "setupNote": "Skills are in the universal skills folder. If your tool needs its own folder, see https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/reference/supported-tools.md#link-another-tool",
+      "requiresIdeRestart": false,
+      "installerId": "universal",
+      "installerGlobalSkillsDirRelative": ".config/agents/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "factory",
+      "name": "Factory Droid",
+      "successLabel": "Factory Droid",
+      "skillsDir": ".factory",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "droid",
+      "installerGlobalSkillsDirRelative": ".factory/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "gemini",
+      "name": "Gemini CLI",
+      "successLabel": "Gemini CLI",
+      "skillsDir": ".gemini",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "gemini-cli",
+      "installerGlobalSkillsDirRelative": ".gemini/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "github-copilot",
+      "name": "GitHub Copilot",
+      "successLabel": "GitHub Copilot",
+      "skillsDir": ".github",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".github/copilot-instructions.md",
+        ".github/instructions",
+        ".github/workflows/copilot-setup-steps.yml",
+        ".github/prompts",
+        ".github/agents",
+        ".github/skills",
+        ".github/.mcp.json"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": true,
+      "installerId": "github-copilot",
+      "installerGlobalSkillsDirRelative": ".copilot/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "gigacode",
+      "name": "GigaCode",
+      "successLabel": "GigaCode",
+      "skillsDir": ".gigacode",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "setupNote": "Skills are in the universal skills folder. If your tool needs its own folder, see https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/reference/supported-tools.md#link-another-tool",
+      "requiresIdeRestart": false,
+      "installerId": "universal",
+      "installerGlobalSkillsDirRelative": ".config/agents/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "grok",
+      "name": "Grok Build",
+      "successLabel": "Grok Build",
+      "skillsDir": ".grok",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "grok",
+      "installerGlobalSkillsDirRelative": ".grok/skills",
+      "universal": false,
+      "projectSkillsDir": ".grok/skills",
+      "linked": true
+    },
+    {
+      "value": "gsd",
+      "name": "GSD",
+      "successLabel": "GSD",
+      "skillsDir": ".agents",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".gsd"
+      ],
+      "searchAliases": [],
+      "setupNote": "Skills are in the universal skills folder. If your tool needs its own folder, see https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/reference/supported-tools.md#link-another-tool",
+      "requiresIdeRestart": false,
+      "installerId": "universal",
+      "installerGlobalSkillsDirRelative": ".config/agents/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "hermes",
+      "name": "Hermes Agent",
+      "successLabel": "Hermes Agent",
+      "skillsDir": ".hermes",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".hermes",
+        "HERMES.md",
+        ".hermes.md"
+      ],
+      "searchAliases": [],
+      "setupNote": "Hermes loads this project's .hermes/skills only once you trust the repo: run `hermes skills trust` in this project (Hermes v2026.6.5 or later). On older versions, add this project's .hermes/skills directory to skills.external_dirs in ~/.hermes/config.yaml instead.",
+      "requiresIdeRestart": false,
+      "installerId": "hermes-agent",
+      "installerGlobalSkillsDirRelative": ".hermes/skills",
+      "universal": false,
+      "projectSkillsDir": ".hermes/skills",
+      "linked": true
+    },
+    {
+      "value": "iflow",
+      "name": "iFlow",
+      "successLabel": "iFlow",
+      "skillsDir": ".iflow",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "iflow-cli",
+      "installerGlobalSkillsDirRelative": ".iflow/skills",
+      "universal": false,
+      "projectSkillsDir": ".iflow/skills",
+      "linked": true
+    },
+    {
+      "value": "junie",
+      "name": "Junie",
+      "successLabel": "Junie",
+      "skillsDir": ".junie",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": true,
+      "installerId": "junie",
+      "installerGlobalSkillsDirRelative": ".junie/skills",
+      "universal": false,
+      "projectSkillsDir": ".junie/skills",
+      "linked": true
+    },
+    {
+      "value": "kilocode",
+      "name": "Kilo Code",
+      "successLabel": "Kilo Code",
+      "skillsDir": ".kilocode",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": true,
+      "installerId": "kilo",
+      "installerGlobalSkillsDirRelative": ".kilo/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "kimi",
+      "name": "Kimi Code",
+      "successLabel": "Kimi Code",
+      "skillsDir": ".kimi-code",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".kimi-code",
+        ".kimi"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "kimi-code-cli",
+      "installerGlobalSkillsDirRelative": ".agents/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "kiro",
+      "name": "Kiro",
+      "successLabel": "Kiro",
+      "skillsDir": ".kiro",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": true,
+      "installerId": "kiro-cli",
+      "installerGlobalSkillsDirRelative": ".kiro/skills",
+      "universal": false,
+      "projectSkillsDir": ".kiro/skills",
+      "linked": true
+    },
+    {
+      "value": "lingma",
+      "name": "Lingma",
+      "successLabel": "Lingma",
+      "skillsDir": ".lingma",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": true,
+      "installerId": "lingma",
+      "installerGlobalSkillsDirRelative": ".lingma/skills",
+      "universal": false,
+      "projectSkillsDir": ".lingma/skills",
+      "linked": true
+    },
+    {
+      "value": "minimax-code",
+      "name": "MiniMax Code",
+      "successLabel": "MiniMax Code",
+      "skillsDir": ".minimax",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "minimax-code",
+      "installerGlobalSkillsDirRelative": ".minimax/skills",
+      "universal": false,
+      "projectSkillsDir": ".minimax/skills",
+      "linked": true
+    },
+    {
+      "value": "vibe",
+      "name": "Mistral Vibe",
+      "successLabel": "Mistral Vibe",
+      "skillsDir": ".vibe",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "mistral-vibe",
+      "installerGlobalSkillsDirRelative": ".vibe/skills",
+      "universal": false,
+      "projectSkillsDir": ".vibe/skills",
+      "linked": true
+    },
+    {
+      "value": "oh-my-pi",
+      "name": "Oh My Pi",
+      "successLabel": "Oh My Pi",
+      "skillsDir": ".omp",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "setupNote": "Skills are in the universal skills folder. If your tool needs its own folder, see https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/reference/supported-tools.md#link-another-tool",
+      "requiresIdeRestart": false,
+      "installerId": "universal",
+      "installerGlobalSkillsDirRelative": ".config/agents/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "opencode",
+      "name": "OpenCode",
+      "successLabel": "OpenCode",
+      "skillsDir": ".opencode",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "opencode",
+      "installerGlobalSkillsDirRelative": ".config/opencode/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "pi",
+      "name": "Pi",
+      "successLabel": "Pi",
+      "skillsDir": ".pi",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "pi",
+      "installerGlobalSkillsDirRelative": ".agents/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "codeassistant",
+      "name": "SourceCraft Code Assistant",
+      "successLabel": "SourceCraft Code Assistant",
+      "skillsDir": ".codeassistant",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "setupNote": "Skills are in the universal skills folder. If your tool needs its own folder, see https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/reference/supported-tools.md#link-another-tool",
+      "requiresIdeRestart": false,
+      "installerId": "universal",
+      "installerGlobalSkillsDirRelative": ".config/agents/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "qoder",
+      "name": "Qoder",
+      "successLabel": "Qoder",
+      "skillsDir": ".qoder",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": true,
+      "installerId": "qoder",
+      "installerGlobalSkillsDirRelative": ".qoder/skills",
+      "universal": false,
+      "projectSkillsDir": ".qoder/skills",
+      "linked": true
+    },
+    {
+      "value": "qwen",
+      "name": "Qwen Code",
+      "successLabel": "Qwen Code",
+      "skillsDir": ".qwen",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "qwen-code",
+      "installerGlobalSkillsDirRelative": ".qwen/skills",
+      "universal": false,
+      "projectSkillsDir": ".qwen/skills",
+      "linked": true
+    },
+    {
+      "value": "rovodev",
+      "name": "Rovo Dev CLI",
+      "successLabel": "Rovo Dev CLI",
+      "skillsDir": ".rovodev",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".rovodev/skills",
+        ".rovodev"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "rovodev",
+      "installerGlobalSkillsDirRelative": ".rovodev/skills",
+      "universal": false,
+      "projectSkillsDir": ".rovodev/skills",
+      "linked": true
+    },
+    {
+      "value": "roocode",
+      "name": "Zoo Code",
+      "successLabel": "Zoo Code",
+      "skillsDir": ".roo",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": true,
+      "installerId": "roo",
+      "installerGlobalSkillsDirRelative": ".roo/skills",
+      "universal": false,
+      "projectSkillsDir": ".roo/skills",
+      "linked": true
+    },
+    {
+      "value": "trae",
+      "name": "Trae",
+      "successLabel": "Trae",
+      "skillsDir": ".trae",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": true,
+      "installerId": "trae",
+      "installerGlobalSkillsDirRelative": ".trae/skills",
+      "universal": false,
+      "projectSkillsDir": ".trae/skills",
+      "linked": true
+    },
+    {
+      "value": "veai",
+      "name": "Veai",
+      "successLabel": "Veai",
+      "skillsDir": ".veai",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "setupNote": "Skills are in the universal skills folder. If your tool needs its own folder, see https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/reference/supported-tools.md#link-another-tool",
+      "requiresIdeRestart": false,
+      "installerId": "universal",
+      "installerGlobalSkillsDirRelative": ".config/agents/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "warp",
+      "name": "Warp",
+      "successLabel": "Warp",
+      "skillsDir": ".warp",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".warp",
+        "WARP.md"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "warp",
+      "installerGlobalSkillsDirRelative": ".agents/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "zed",
+      "name": "Zed Agent",
+      "successLabel": "Zed Agent",
+      "skillsDir": ".agents",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".zed",
+        ".agents/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "zed",
+      "installerGlobalSkillsDirRelative": ".agents/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "zcode",
+      "name": "ZCode",
+      "successLabel": "ZCode",
+      "skillsDir": ".zcode",
+      "legacySkillsDirs": [],
+      "detectionPaths": [],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "zcode",
+      "installerGlobalSkillsDirRelative": ".zcode/skills",
+      "universal": false,
+      "projectSkillsDir": ".zcode/skills",
+      "linked": true
+    },
+    {
+      "value": "agents",
+      "name": "Other / Universal (shared .agents skills)",
+      "successLabel": "shared .agents skills",
+      "skillsDir": ".agents",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".agents/skills"
+      ],
+      "searchAliases": [
+        "universal",
+        "other",
+        "generic",
+        "custom",
+        "proprietary",
+        "unlisted",
+        "unsupported",
+        "vendor-neutral",
+        "agents.md"
+      ],
+      "requiresIdeRestart": false,
+      "installerId": "universal",
+      "installerGlobalSkillsDirRelative": ".config/agents/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "aider-desk",
+      "name": "AiderDesk",
+      "successLabel": "AiderDesk",
+      "skillsDir": ".aider-desk",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".aider-desk/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "aider-desk",
+      "installerGlobalSkillsDirRelative": ".aider-desk/skills",
+      "universal": false,
+      "projectSkillsDir": ".aider-desk/skills",
+      "linked": true
+    },
+    {
+      "value": "antigravity-cli",
+      "name": "Antigravity CLI",
+      "successLabel": "Antigravity CLI",
+      "skillsDir": ".agents",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".agents/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "antigravity-cli",
+      "installerGlobalSkillsDirRelative": ".gemini/config/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "astrbot",
+      "name": "AstrBot",
+      "successLabel": "AstrBot",
+      "skillsDir": "data",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        "data/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "astrbot",
+      "installerGlobalSkillsDirRelative": ".astrbot/data/skills",
+      "universal": false,
+      "projectSkillsDir": "data/skills",
+      "linked": true
+    },
+    {
+      "value": "autohand-code",
+      "name": "Autohand Code CLI",
+      "successLabel": "Autohand Code CLI",
+      "skillsDir": ".autohand",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".autohand/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "autohand-code",
+      "installerGlobalSkillsDirRelative": ".autohand/skills",
+      "universal": false,
+      "projectSkillsDir": ".autohand/skills",
+      "linked": true
+    },
+    {
+      "value": "openclaw",
+      "name": "OpenClaw",
+      "successLabel": "OpenClaw",
+      "skillsDir": ".",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        "skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "openclaw",
+      "installerGlobalSkillsDirRelative": ".openclaw/skills",
+      "universal": false,
+      "projectSkillsDir": "skills",
+      "linked": true
+    },
+    {
+      "value": "codemaker",
+      "name": "Codemaker",
+      "successLabel": "Codemaker",
+      "skillsDir": ".codemaker",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".codemaker/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "codemaker",
+      "installerGlobalSkillsDirRelative": ".codemaker/skills",
+      "universal": false,
+      "projectSkillsDir": ".codemaker/skills",
+      "linked": true
+    },
+    {
+      "value": "cortex",
+      "name": "Cortex Code",
+      "successLabel": "Cortex Code",
+      "skillsDir": ".cortex",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".cortex/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "cortex",
+      "installerGlobalSkillsDirRelative": ".snowflake/cortex/skills",
+      "universal": false,
+      "projectSkillsDir": ".cortex/skills",
+      "linked": true
+    },
+    {
+      "value": "deepagents",
+      "name": "Deep Agents",
+      "successLabel": "Deep Agents",
+      "skillsDir": ".agents",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".agents/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "deepagents",
+      "installerGlobalSkillsDirRelative": ".deepagents/agent/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "dexto",
+      "name": "Dexto",
+      "successLabel": "Dexto",
+      "skillsDir": ".agents",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".agents/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "dexto",
+      "installerGlobalSkillsDirRelative": ".agents/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "eve",
+      "name": "Eve",
+      "successLabel": "Eve",
+      "skillsDir": "agent",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        "agent/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "eve",
+      "installerGlobalSkillsDirRelative": null,
+      "universal": false,
+      "projectSkillsDir": "agent/skills",
+      "linked": true
+    },
+    {
+      "value": "firebender",
+      "name": "Firebender",
+      "successLabel": "Firebender",
+      "skillsDir": ".agents",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".agents/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "firebender",
+      "installerGlobalSkillsDirRelative": ".firebender/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "fx",
+      "name": "fx",
+      "successLabel": "fx",
+      "skillsDir": ".agents",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".agents/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "fx",
+      "installerGlobalSkillsDirRelative": ".agents/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "goose",
+      "name": "Goose",
+      "successLabel": "Goose",
+      "skillsDir": ".goose",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".goose/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "goose",
+      "installerGlobalSkillsDirRelative": ".config/goose/skills",
+      "universal": false,
+      "projectSkillsDir": ".goose/skills",
+      "linked": true
+    },
+    {
+      "value": "inference-sh",
+      "name": "inference.sh",
+      "successLabel": "inference.sh",
+      "skillsDir": ".inferencesh",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".inferencesh/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "inference-sh",
+      "installerGlobalSkillsDirRelative": ".inferencesh/skills",
+      "universal": false,
+      "projectSkillsDir": ".inferencesh/skills",
+      "linked": true
+    },
+    {
+      "value": "jazz",
+      "name": "Jazz",
+      "successLabel": "Jazz",
+      "skillsDir": ".jazz",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".jazz/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "jazz",
+      "installerGlobalSkillsDirRelative": ".jazz/skills",
+      "universal": false,
+      "projectSkillsDir": ".jazz/skills",
+      "linked": true
+    },
+    {
+      "value": "kimchi",
+      "name": "Kimchi",
+      "successLabel": "Kimchi",
+      "skillsDir": ".kimchi",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".kimchi/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "kimchi",
+      "installerGlobalSkillsDirRelative": ".config/kimchi/harness/skills",
+      "universal": false,
+      "projectSkillsDir": ".kimchi/skills",
+      "linked": true
+    },
+    {
+      "value": "kode",
+      "name": "Kode",
+      "successLabel": "Kode",
+      "skillsDir": ".kode",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".kode/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "kode",
+      "installerGlobalSkillsDirRelative": ".kode/skills",
+      "universal": false,
+      "projectSkillsDir": ".kode/skills",
+      "linked": true
+    },
+    {
+      "value": "loaf",
+      "name": "Loaf",
+      "successLabel": "Loaf",
+      "skillsDir": ".agents",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".agents/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "loaf",
+      "installerGlobalSkillsDirRelative": ".agents/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "mcpjam",
+      "name": "MCPJam",
+      "successLabel": "MCPJam",
+      "skillsDir": ".mcpjam",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".mcpjam/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "mcpjam",
+      "installerGlobalSkillsDirRelative": ".mcpjam/skills",
+      "universal": false,
+      "projectSkillsDir": ".mcpjam/skills",
+      "linked": true
+    },
+    {
+      "value": "moxby",
+      "name": "Moxby",
+      "successLabel": "Moxby",
+      "skillsDir": ".moxby",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".moxby/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "moxby",
+      "installerGlobalSkillsDirRelative": ".moxby/skills",
+      "universal": false,
+      "projectSkillsDir": ".moxby/skills",
+      "linked": true
+    },
+    {
+      "value": "mux",
+      "name": "Mux",
+      "successLabel": "Mux",
+      "skillsDir": ".mux",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".mux/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "mux",
+      "installerGlobalSkillsDirRelative": ".mux/skills",
+      "universal": false,
+      "projectSkillsDir": ".mux/skills",
+      "linked": true
+    },
+    {
+      "value": "openhands",
+      "name": "OpenHands",
+      "successLabel": "OpenHands",
+      "skillsDir": ".openhands",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".openhands/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "openhands",
+      "installerGlobalSkillsDirRelative": ".openhands/skills",
+      "universal": false,
+      "projectSkillsDir": ".openhands/skills",
+      "linked": true
+    },
+    {
+      "value": "ona",
+      "name": "Ona",
+      "successLabel": "Ona",
+      "skillsDir": ".ona",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".ona/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "ona",
+      "installerGlobalSkillsDirRelative": ".ona/skills",
+      "universal": false,
+      "projectSkillsDir": ".ona/skills",
+      "linked": true
+    },
+    {
+      "value": "posit-assistant",
+      "name": "Posit Assistant",
+      "successLabel": "Posit Assistant",
+      "skillsDir": ".posit/assistant",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".posit/assistant/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "posit-assistant",
+      "installerGlobalSkillsDirRelative": ".posit/assistant/skills",
+      "universal": false,
+      "projectSkillsDir": ".posit/assistant/skills",
+      "linked": true
+    },
+    {
+      "value": "qoder-cn",
+      "name": "Qoder CN",
+      "successLabel": "Qoder CN",
+      "skillsDir": ".qoder",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".qoder/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "qoder-cn",
+      "installerGlobalSkillsDirRelative": ".qoder-cn/skills",
+      "universal": false,
+      "projectSkillsDir": ".qoder/skills",
+      "linked": true
+    },
+    {
+      "value": "replit",
+      "name": "Replit",
+      "successLabel": "Replit",
+      "skillsDir": ".agents",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".agents/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "replit",
+      "installerGlobalSkillsDirRelative": ".config/agents/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "reasonix",
+      "name": "Reasonix",
+      "successLabel": "Reasonix",
+      "skillsDir": ".reasonix",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".reasonix/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "reasonix",
+      "installerGlobalSkillsDirRelative": ".reasonix/skills",
+      "universal": false,
+      "projectSkillsDir": ".reasonix/skills",
+      "linked": true
+    },
+    {
+      "value": "sarvam-code",
+      "name": "Sarvam Code",
+      "successLabel": "Sarvam Code",
+      "skillsDir": ".agents",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".agents/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "sarvam-code",
+      "installerGlobalSkillsDirRelative": ".agents/skills",
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "tabnine-cli",
+      "name": "Tabnine CLI",
+      "successLabel": "Tabnine CLI",
+      "skillsDir": ".tabnine/agent",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".tabnine/agent/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "tabnine-cli",
+      "installerGlobalSkillsDirRelative": ".tabnine/agent/skills",
+      "universal": false,
+      "projectSkillsDir": ".tabnine/agent/skills",
+      "linked": true
+    },
+    {
+      "value": "terramind",
+      "name": "Terramind",
+      "successLabel": "Terramind",
+      "skillsDir": ".terramind",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".terramind/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "terramind",
+      "installerGlobalSkillsDirRelative": ".terramind/skills",
+      "universal": false,
+      "projectSkillsDir": ".terramind/skills",
+      "linked": true
+    },
+    {
+      "value": "tinycloud",
+      "name": "Tinycloud",
+      "successLabel": "Tinycloud",
+      "skillsDir": ".tinycloud",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".tinycloud/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "tinycloud",
+      "installerGlobalSkillsDirRelative": ".tinycloud/skills",
+      "universal": false,
+      "projectSkillsDir": ".tinycloud/skills",
+      "linked": true
+    },
+    {
+      "value": "trae-cn",
+      "name": "Trae CN",
+      "successLabel": "Trae CN",
+      "skillsDir": ".trae",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".trae/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "trae-cn",
+      "installerGlobalSkillsDirRelative": ".trae-cn/skills",
+      "universal": false,
+      "projectSkillsDir": ".trae/skills",
+      "linked": true
+    },
+    {
+      "value": "zencoder",
+      "name": "Zencoder",
+      "successLabel": "Zencoder",
+      "skillsDir": ".zencoder",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".zencoder/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "zencoder",
+      "installerGlobalSkillsDirRelative": ".zencoder/skills",
+      "universal": false,
+      "projectSkillsDir": ".zencoder/skills",
+      "linked": true
+    },
+    {
+      "value": "zenflow",
+      "name": "Zenflow",
+      "successLabel": "Zenflow",
+      "skillsDir": ".zencoder",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".zencoder/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "zenflow",
+      "installerGlobalSkillsDirRelative": ".zencoder/skills",
+      "universal": false,
+      "projectSkillsDir": ".zencoder/skills",
+      "linked": true
+    },
+    {
+      "value": "neovate",
+      "name": "Neovate",
+      "successLabel": "Neovate",
+      "skillsDir": ".neovate",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".neovate/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "neovate",
+      "installerGlobalSkillsDirRelative": ".neovate/skills",
+      "universal": false,
+      "projectSkillsDir": ".neovate/skills",
+      "linked": true
+    },
+    {
+      "value": "pochi",
+      "name": "Pochi",
+      "successLabel": "Pochi",
+      "skillsDir": ".pochi",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".pochi/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "pochi",
+      "installerGlobalSkillsDirRelative": ".pochi/skills",
+      "universal": false,
+      "projectSkillsDir": ".pochi/skills",
+      "linked": true
+    },
+    {
+      "value": "promptscript",
+      "name": "PromptScript",
+      "successLabel": "PromptScript",
+      "skillsDir": ".agents",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".agents/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "promptscript",
+      "installerGlobalSkillsDirRelative": null,
+      "universal": true,
+      "projectSkillsDir": ".agents/skills",
+      "linked": false
+    },
+    {
+      "value": "adal",
+      "name": "AdaL",
+      "successLabel": "AdaL",
+      "skillsDir": ".adal",
+      "legacySkillsDirs": [],
+      "detectionPaths": [
+        ".adal/skills"
+      ],
+      "searchAliases": [],
+      "requiresIdeRestart": false,
+      "installerId": "adal",
+      "installerGlobalSkillsDirRelative": ".adal/skills",
+      "universal": false,
+      "projectSkillsDir": ".adal/skills",
+      "linked": true
+    }
+  ]
+}

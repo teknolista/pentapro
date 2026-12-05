@@ -6,7 +6,7 @@
 
 use crate::compat::diagnostic::ModelError;
 use serde_json::{Map, Value};
-use std::path::Path;
+use std::{fs, path::Path};
 
 const DEFAULT_ATTACH_FLAG: &str = "--add-dir";
 
@@ -269,6 +269,191 @@ pub fn cli_opener_disabled(opener: &OpenerDefinition, name: &str) -> ModelError 
         ),
         format!("Open in VS Code or Cursor: openspec workset open {name} --tool code"),
     )
+}
+
+fn is_executable_file(path: &Path) -> bool {
+    let Ok(metadata) = fs::metadata(path) else {
+        return false;
+    };
+    if !metadata.is_file() {
+        return false;
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        metadata.permissions().mode() & 0o111 != 0
+    }
+    #[cfg(not(unix))]
+    {
+        true
+    }
+}
+
+/// PATH availability scan for an opener command (Linux runtime; the
+/// Windows/macOS rules stay modeled, I5-D-07).
+pub fn is_command_available(command: &str) -> bool {
+    if command.contains('/') || command.contains('\\') {
+        return is_executable_file(Path::new(command));
+    }
+    let Some(path) = std::env::var_os("PATH") else {
+        return false;
+    };
+    std::env::split_paths(&path).any(|directory| {
+        !directory.as_os_str().is_empty() && is_executable_file(&directory.join(command))
+    })
+}
+
+#[derive(Debug, Clone)]
+pub struct OpenerChoice {
+    pub opener: OpenerDefinition,
+    pub available: bool,
+    pub note: Option<String>,
+}
+
+/// Enabled tools in table order, available tools first (stable sort).
+pub fn list_opener_choices(
+    table: &[OpenerDefinition],
+    cli_agent_openers_enabled: bool,
+) -> Vec<OpenerChoice> {
+    let mut choices: Vec<OpenerChoice> = table
+        .iter()
+        .filter(|opener| is_opener_enabled(opener, cli_agent_openers_enabled))
+        .map(|opener| {
+            let available = is_command_available(&opener.command);
+            OpenerChoice {
+                opener: opener.clone(),
+                available,
+                note: (!available).then(|| format!("({} not found on PATH)", opener.command)),
+            }
+        })
+        .collect();
+    choices.sort_by_key(|choice| std::cmp::Reverse(choice.available));
+    choices
+}
+
+pub fn first_installed_alternative(
+    table: &[OpenerDefinition],
+    exclude_id: Option<&str>,
+    cli_agent_openers_enabled: bool,
+) -> Option<String> {
+    table
+        .iter()
+        .find(|candidate| {
+            Some(candidate.id.as_str()) != exclude_id
+                && is_opener_enabled(candidate, cli_agent_openers_enabled)
+                && is_command_available(&candidate.command)
+        })
+        .map(|candidate| candidate.id.clone())
+}
+
+pub fn tool_unavailable(
+    opener: &OpenerDefinition,
+    table: &[OpenerDefinition],
+    workset_name: &str,
+    cli_agent_openers_enabled: bool,
+) -> ModelError {
+    let alternative =
+        first_installed_alternative(table, Some(&opener.id), cli_agent_openers_enabled);
+    let fix = match alternative {
+        Some(alternative) => format!(
+            "Install '{}' or run: openspec workset open {workset_name} --tool {alternative}",
+            opener.command
+        ),
+        None => format!(
+            "Install '{}', then rerun: openspec workset open {workset_name}",
+            opener.command
+        ),
+    };
+    ModelError::new(
+        "workset_tool_unavailable",
+        "workset.tool",
+        format!("{} ('{}') is not on PATH.", opener.label, opener.command),
+        fix,
+    )
+}
+
+pub fn no_tool_installed(
+    table: &[OpenerDefinition],
+    workset_name: &str,
+    cli_agent_openers_enabled: bool,
+) -> ModelError {
+    let commands = enabled_tool_ids(table, cli_agent_openers_enabled)
+        .into_iter()
+        .filter_map(|id| find_opener(table, id))
+        .map(|opener| opener.command.clone())
+        .collect::<Vec<_>>()
+        .join(", ");
+    ModelError::new(
+        "workset_tool_unavailable",
+        "workset.tool",
+        "None of the known tools is on PATH.",
+        format!("Install one of: {commands}. Then rerun: openspec workset open {workset_name}"),
+    )
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LaunchCommand {
+    pub executable: String,
+    pub args: Vec<String>,
+    pub cwd: String,
+    pub label: String,
+    pub style: OpenerStyle,
+}
+
+/// Pure argv builder. `workspace-file` appends the generated file; `attach-dirs`
+/// appends one attach flag + member path per surviving member and never a
+/// trailing positional.
+pub fn build_launch_command(
+    opener: &OpenerDefinition,
+    members: &[crate::compat::workset::WorksetMember],
+    code_workspace_path: &Path,
+) -> Result<LaunchCommand, ModelError> {
+    let Some(primary) = members.first() else {
+        return Err(ModelError::new(
+            "workset_launch_failed",
+            "workset.tool",
+            format!(
+                "Could not launch {}: the workset has no available members.",
+                opener.label
+            ),
+            "Recompose the workset with an existing member folder.",
+        ));
+    };
+    if opener.style == OpenerStyle::WorkspaceFile && !code_workspace_path.is_absolute() {
+        return Err(ModelError::new(
+            "workset_launch_failed",
+            "workset.tool",
+            format!(
+                "Could not launch {}: the workspace file path is not absolute.",
+                opener.label
+            ),
+            "Set HOME or XDG_DATA_HOME to an absolute path and rerun.",
+        ));
+    }
+
+    let args = match opener.style {
+        OpenerStyle::WorkspaceFile => {
+            let mut args = opener.args.clone();
+            args.push(code_workspace_path.to_string_lossy().into_owned());
+            args
+        }
+        OpenerStyle::AttachDirs => {
+            let mut args = opener.args.clone();
+            for member in members {
+                args.push(opener.attach_flag.clone());
+                args.push(member.path().to_owned());
+            }
+            args
+        }
+    };
+
+    Ok(LaunchCommand {
+        executable: opener.command.clone(),
+        args,
+        cwd: primary.path().to_owned(),
+        label: opener.label.clone(),
+        style: opener.style,
+    })
 }
 
 #[cfg(test)]

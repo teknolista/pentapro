@@ -5,14 +5,21 @@ use std::{
     path::{Path, PathBuf},
 };
 
-// Foundation modules for the I4 store/workset surface.
+// Foundation modules for the I4 store/workset surface and I5 extensions.
+pub mod completion;
+pub mod config_cmd;
 pub mod diagnostic;
 pub mod env;
 pub mod git;
 pub mod global_config;
+pub mod integrations;
+pub mod interactive;
 pub mod openers;
+pub mod ordered_json;
 pub mod root;
 pub mod store;
+pub mod version;
+pub mod view;
 pub mod workset;
 pub mod yaml;
 

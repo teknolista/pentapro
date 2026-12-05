@@ -5,8 +5,8 @@
 //! state through a 0600 temporary file and rename.
 
 use super::{
-    WORKSETS_FILE_NAME, Workset, WorksetsState, code_workspace_path, parse_worksets_state,
-    workset_exists, workset_not_found, worksets_file_path,
+    WORKSETS_FILE_NAME, Workset, WorksetMember, WorksetsState, code_workspace_path,
+    parse_worksets_state, workset_exists, workset_not_found, worksets_file_path,
 };
 use crate::compat::{
     diagnostic::{ModelError, io_error_code},
@@ -215,6 +215,127 @@ fn write_state_atomic(file_path: &Path, state: &WorksetsState) -> Result<(), Mod
 /// a present but corrupt one is `invalid_workset_file`.
 pub fn read_worksets_state(data_dir: &Path) -> Result<WorksetsState, ModelError> {
     read_state_like_upstream(&worksets_file_path(data_dir))
+}
+
+/// The lock-scoped facts `workset open` needs before releasing the lock.
+#[derive(Debug, Clone)]
+pub struct PreparedOpen {
+    pub workset: Workset,
+    pub surviving: Vec<WorksetMember>,
+    pub skipped: Vec<WorksetMember>,
+    pub code_workspace_path: PathBuf,
+}
+
+/// Load one workset under the lock, partition members by directory existence,
+/// regenerate the derived `.code-workspace` for the survivors and release the
+/// lock before the caller prompts or spawns.
+pub fn prepare_open(data_dir: &Path, name: &str) -> Result<PreparedOpen, ModelError> {
+    let file_path = worksets_file_path(data_dir);
+    let _lock = acquire_lock(&lock_path(&file_path))?;
+    let state = read_state_like_upstream(&file_path)?;
+    let workset = state
+        .get(name)
+        .cloned()
+        .ok_or_else(|| workset_not_found(name, &state))?;
+
+    let mut surviving = Vec::new();
+    let mut skipped = Vec::new();
+    for member in workset.members() {
+        if fs::metadata(member.path()).is_ok_and(|metadata| metadata.is_dir()) {
+            surviving.push(member.clone());
+        } else {
+            skipped.push(member.clone());
+        }
+    }
+
+    if surviving.is_empty() {
+        return Err(ModelError::new(
+            "workset_no_members_available",
+            "workset.member",
+            format!("No member folder of workset '{name}' exists on this machine."),
+            format!(
+                "Recompose it: openspec workset remove {name} --yes && openspec workset create {name} --member <path>"
+            ),
+        ));
+    }
+
+    let code_workspace_path = code_workspace_path(data_dir, name);
+    write_code_workspace_atomic(&code_workspace_path, &surviving)?;
+    Ok(PreparedOpen {
+        workset,
+        surviving,
+        skipped,
+        code_workspace_path,
+    })
+}
+
+fn code_workspace_error(message: impl Into<String>) -> ModelError {
+    ModelError::new(
+        "workset_error",
+        "workset.file",
+        message,
+        "Check permissions on the worksets directory and rerun.",
+    )
+}
+
+fn code_workspace_json(members: &[WorksetMember]) -> Result<String, ModelError> {
+    let folders: Vec<serde_json::Value> = members
+        .iter()
+        .map(|member| serde_json::json!({"name": member.name(), "path": member.path()}))
+        .collect();
+    let payload = serde_json::json!({"folders": folders});
+    let mut text = serde_json::to_string_pretty(&payload).map_err(|error| {
+        code_workspace_error(format!("Could not encode the workspace file: {error}"))
+    })?;
+    text.push('\n');
+    Ok(text)
+}
+
+fn write_code_workspace_atomic(
+    file_path: &Path,
+    members: &[WorksetMember],
+) -> Result<(), ModelError> {
+    assert_managed_path_not_symlink(file_path, "workset.file")?;
+    let parent = file_path.parent().unwrap_or(Path::new("."));
+    fs::create_dir_all(parent).map_err(|error| {
+        code_workspace_error(format!("Could not create the worksets directory: {error}"))
+    })?;
+
+    let text = code_workspace_json(members)?;
+    let file_name = file_path
+        .file_name()
+        .and_then(std::ffi::OsStr::to_str)
+        .unwrap_or(WORKSETS_FILE_NAME);
+    let temp_path = parent.join(format!(
+        ".{file_name}.{}.{}.tmp",
+        process::id(),
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|duration| duration.as_nanos())
+            .unwrap_or_default()
+    ));
+    let result = (|| -> io::Result<()> {
+        let mut options = OpenOptions::new();
+        options.write(true).create_new(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            options.mode(PRIVATE_FILE_MODE);
+        }
+        let mut file = options.open(&temp_path)?;
+        file.write_all(text.as_bytes())?;
+        file.sync_all()?;
+        drop(file);
+        fs::rename(&temp_path, file_path)
+    })();
+
+    if let Err(error) = result {
+        let _ = fs::remove_file(&temp_path);
+        return Err(code_workspace_error(format!(
+            "Could not write the derived workspace file: {error}"
+        )));
+    }
+    Ok(())
 }
 
 fn read_state_like_upstream(file_path: &Path) -> Result<WorksetsState, ModelError> {

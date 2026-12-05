@@ -1,0 +1,614 @@
+[
+  {
+    "toolId": "amazon-q",
+    "invocationPrefix": "@",
+    "commands": {
+      "propose": ".amazonq/prompts/opsx-propose.md",
+      "explore": ".amazonq/prompts/opsx-explore.md",
+      "new": ".amazonq/prompts/opsx-new.md",
+      "continue": ".amazonq/prompts/opsx-continue.md",
+      "apply": ".amazonq/prompts/opsx-apply.md",
+      "update": ".amazonq/prompts/opsx-update.md",
+      "ff": ".amazonq/prompts/opsx-ff.md",
+      "sync": ".amazonq/prompts/opsx-sync.md",
+      "archive": ".amazonq/prompts/opsx-archive.md",
+      "bulk-archive": ".amazonq/prompts/opsx-bulk-archive.md",
+      "verify": ".amazonq/prompts/opsx-verify.md",
+      "onboard": ".amazonq/prompts/opsx-onboard.md"
+    }
+  },
+  {
+    "toolId": "antigravity",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".agents/workflows/opsx-propose.md",
+      "explore": ".agents/workflows/opsx-explore.md",
+      "new": ".agents/workflows/opsx-new.md",
+      "continue": ".agents/workflows/opsx-continue.md",
+      "apply": ".agents/workflows/opsx-apply.md",
+      "update": ".agents/workflows/opsx-update.md",
+      "ff": ".agents/workflows/opsx-ff.md",
+      "sync": ".agents/workflows/opsx-sync.md",
+      "archive": ".agents/workflows/opsx-archive.md",
+      "bulk-archive": ".agents/workflows/opsx-bulk-archive.md",
+      "verify": ".agents/workflows/opsx-verify.md",
+      "onboard": ".agents/workflows/opsx-onboard.md"
+    }
+  },
+  {
+    "toolId": "atomcode",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".atomcode/commands/opsx-propose.md",
+      "explore": ".atomcode/commands/opsx-explore.md",
+      "new": ".atomcode/commands/opsx-new.md",
+      "continue": ".atomcode/commands/opsx-continue.md",
+      "apply": ".atomcode/commands/opsx-apply.md",
+      "update": ".atomcode/commands/opsx-update.md",
+      "ff": ".atomcode/commands/opsx-ff.md",
+      "sync": ".atomcode/commands/opsx-sync.md",
+      "archive": ".atomcode/commands/opsx-archive.md",
+      "bulk-archive": ".atomcode/commands/opsx-bulk-archive.md",
+      "verify": ".atomcode/commands/opsx-verify.md",
+      "onboard": ".atomcode/commands/opsx-onboard.md"
+    }
+  },
+  {
+    "toolId": "auggie",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".augment/commands/opsx-propose.md",
+      "explore": ".augment/commands/opsx-explore.md",
+      "new": ".augment/commands/opsx-new.md",
+      "continue": ".augment/commands/opsx-continue.md",
+      "apply": ".augment/commands/opsx-apply.md",
+      "update": ".augment/commands/opsx-update.md",
+      "ff": ".augment/commands/opsx-ff.md",
+      "sync": ".augment/commands/opsx-sync.md",
+      "archive": ".augment/commands/opsx-archive.md",
+      "bulk-archive": ".augment/commands/opsx-bulk-archive.md",
+      "verify": ".augment/commands/opsx-verify.md",
+      "onboard": ".augment/commands/opsx-onboard.md"
+    }
+  },
+  {
+    "toolId": "bob",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".bob/commands/opsx-propose.md",
+      "explore": ".bob/commands/opsx-explore.md",
+      "new": ".bob/commands/opsx-new.md",
+      "continue": ".bob/commands/opsx-continue.md",
+      "apply": ".bob/commands/opsx-apply.md",
+      "update": ".bob/commands/opsx-update.md",
+      "ff": ".bob/commands/opsx-ff.md",
+      "sync": ".bob/commands/opsx-sync.md",
+      "archive": ".bob/commands/opsx-archive.md",
+      "bulk-archive": ".bob/commands/opsx-bulk-archive.md",
+      "verify": ".bob/commands/opsx-verify.md",
+      "onboard": ".bob/commands/opsx-onboard.md"
+    }
+  },
+  {
+    "toolId": "claude",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".claude/commands/opsx/propose.md",
+      "explore": ".claude/commands/opsx/explore.md",
+      "new": ".claude/commands/opsx/new.md",
+      "continue": ".claude/commands/opsx/continue.md",
+      "apply": ".claude/commands/opsx/apply.md",
+      "update": ".claude/commands/opsx/update.md",
+      "ff": ".claude/commands/opsx/ff.md",
+      "sync": ".claude/commands/opsx/sync.md",
+      "archive": ".claude/commands/opsx/archive.md",
+      "bulk-archive": ".claude/commands/opsx/bulk-archive.md",
+      "verify": ".claude/commands/opsx/verify.md",
+      "onboard": ".claude/commands/opsx/onboard.md"
+    }
+  },
+  {
+    "toolId": "cline",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".clinerules/workflows/opsx-propose.md",
+      "explore": ".clinerules/workflows/opsx-explore.md",
+      "new": ".clinerules/workflows/opsx-new.md",
+      "continue": ".clinerules/workflows/opsx-continue.md",
+      "apply": ".clinerules/workflows/opsx-apply.md",
+      "update": ".clinerules/workflows/opsx-update.md",
+      "ff": ".clinerules/workflows/opsx-ff.md",
+      "sync": ".clinerules/workflows/opsx-sync.md",
+      "archive": ".clinerules/workflows/opsx-archive.md",
+      "bulk-archive": ".clinerules/workflows/opsx-bulk-archive.md",
+      "verify": ".clinerules/workflows/opsx-verify.md",
+      "onboard": ".clinerules/workflows/opsx-onboard.md"
+    }
+  },
+  {
+    "toolId": "command-code",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".commandcode/commands/opsx-propose.md",
+      "explore": ".commandcode/commands/opsx-explore.md",
+      "new": ".commandcode/commands/opsx-new.md",
+      "continue": ".commandcode/commands/opsx-continue.md",
+      "apply": ".commandcode/commands/opsx-apply.md",
+      "update": ".commandcode/commands/opsx-update.md",
+      "ff": ".commandcode/commands/opsx-ff.md",
+      "sync": ".commandcode/commands/opsx-sync.md",
+      "archive": ".commandcode/commands/opsx-archive.md",
+      "bulk-archive": ".commandcode/commands/opsx-bulk-archive.md",
+      "verify": ".commandcode/commands/opsx-verify.md",
+      "onboard": ".commandcode/commands/opsx-onboard.md"
+    }
+  },
+  {
+    "toolId": "devin",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".devin/workflows/opsx-propose.md",
+      "explore": ".devin/workflows/opsx-explore.md",
+      "new": ".devin/workflows/opsx-new.md",
+      "continue": ".devin/workflows/opsx-continue.md",
+      "apply": ".devin/workflows/opsx-apply.md",
+      "update": ".devin/workflows/opsx-update.md",
+      "ff": ".devin/workflows/opsx-ff.md",
+      "sync": ".devin/workflows/opsx-sync.md",
+      "archive": ".devin/workflows/opsx-archive.md",
+      "bulk-archive": ".devin/workflows/opsx-bulk-archive.md",
+      "verify": ".devin/workflows/opsx-verify.md",
+      "onboard": ".devin/workflows/opsx-onboard.md"
+    }
+  },
+  {
+    "toolId": "codebuddy",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".codebuddy/commands/opsx/propose.md",
+      "explore": ".codebuddy/commands/opsx/explore.md",
+      "new": ".codebuddy/commands/opsx/new.md",
+      "continue": ".codebuddy/commands/opsx/continue.md",
+      "apply": ".codebuddy/commands/opsx/apply.md",
+      "update": ".codebuddy/commands/opsx/update.md",
+      "ff": ".codebuddy/commands/opsx/ff.md",
+      "sync": ".codebuddy/commands/opsx/sync.md",
+      "archive": ".codebuddy/commands/opsx/archive.md",
+      "bulk-archive": ".codebuddy/commands/opsx/bulk-archive.md",
+      "verify": ".codebuddy/commands/opsx/verify.md",
+      "onboard": ".codebuddy/commands/opsx/onboard.md"
+    }
+  },
+  {
+    "toolId": "codestudio",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".codestudio/prompts/opsx-propose.prompt.md",
+      "explore": ".codestudio/prompts/opsx-explore.prompt.md",
+      "new": ".codestudio/prompts/opsx-new.prompt.md",
+      "continue": ".codestudio/prompts/opsx-continue.prompt.md",
+      "apply": ".codestudio/prompts/opsx-apply.prompt.md",
+      "update": ".codestudio/prompts/opsx-update.prompt.md",
+      "ff": ".codestudio/prompts/opsx-ff.prompt.md",
+      "sync": ".codestudio/prompts/opsx-sync.prompt.md",
+      "archive": ".codestudio/prompts/opsx-archive.prompt.md",
+      "bulk-archive": ".codestudio/prompts/opsx-bulk-archive.prompt.md",
+      "verify": ".codestudio/prompts/opsx-verify.prompt.md",
+      "onboard": ".codestudio/prompts/opsx-onboard.prompt.md"
+    }
+  },
+  {
+    "toolId": "continue",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".continue/prompts/opsx-propose.prompt",
+      "explore": ".continue/prompts/opsx-explore.prompt",
+      "new": ".continue/prompts/opsx-new.prompt",
+      "continue": ".continue/prompts/opsx-continue.prompt",
+      "apply": ".continue/prompts/opsx-apply.prompt",
+      "update": ".continue/prompts/opsx-update.prompt",
+      "ff": ".continue/prompts/opsx-ff.prompt",
+      "sync": ".continue/prompts/opsx-sync.prompt",
+      "archive": ".continue/prompts/opsx-archive.prompt",
+      "bulk-archive": ".continue/prompts/opsx-bulk-archive.prompt",
+      "verify": ".continue/prompts/opsx-verify.prompt",
+      "onboard": ".continue/prompts/opsx-onboard.prompt"
+    }
+  },
+  {
+    "toolId": "costrict",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".cospec/openspec/commands/opsx-propose.md",
+      "explore": ".cospec/openspec/commands/opsx-explore.md",
+      "new": ".cospec/openspec/commands/opsx-new.md",
+      "continue": ".cospec/openspec/commands/opsx-continue.md",
+      "apply": ".cospec/openspec/commands/opsx-apply.md",
+      "update": ".cospec/openspec/commands/opsx-update.md",
+      "ff": ".cospec/openspec/commands/opsx-ff.md",
+      "sync": ".cospec/openspec/commands/opsx-sync.md",
+      "archive": ".cospec/openspec/commands/opsx-archive.md",
+      "bulk-archive": ".cospec/openspec/commands/opsx-bulk-archive.md",
+      "verify": ".cospec/openspec/commands/opsx-verify.md",
+      "onboard": ".cospec/openspec/commands/opsx-onboard.md"
+    }
+  },
+  {
+    "toolId": "crush",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".crush/commands/opsx/propose.md",
+      "explore": ".crush/commands/opsx/explore.md",
+      "new": ".crush/commands/opsx/new.md",
+      "continue": ".crush/commands/opsx/continue.md",
+      "apply": ".crush/commands/opsx/apply.md",
+      "update": ".crush/commands/opsx/update.md",
+      "ff": ".crush/commands/opsx/ff.md",
+      "sync": ".crush/commands/opsx/sync.md",
+      "archive": ".crush/commands/opsx/archive.md",
+      "bulk-archive": ".crush/commands/opsx/bulk-archive.md",
+      "verify": ".crush/commands/opsx/verify.md",
+      "onboard": ".crush/commands/opsx/onboard.md"
+    }
+  },
+  {
+    "toolId": "cursor",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".cursor/commands/opsx-propose.md",
+      "explore": ".cursor/commands/opsx-explore.md",
+      "new": ".cursor/commands/opsx-new.md",
+      "continue": ".cursor/commands/opsx-continue.md",
+      "apply": ".cursor/commands/opsx-apply.md",
+      "update": ".cursor/commands/opsx-update.md",
+      "ff": ".cursor/commands/opsx-ff.md",
+      "sync": ".cursor/commands/opsx-sync.md",
+      "archive": ".cursor/commands/opsx-archive.md",
+      "bulk-archive": ".cursor/commands/opsx-bulk-archive.md",
+      "verify": ".cursor/commands/opsx-verify.md",
+      "onboard": ".cursor/commands/opsx-onboard.md"
+    }
+  },
+  {
+    "toolId": "easycode",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".easycode/commands/opsx/propose.toml",
+      "explore": ".easycode/commands/opsx/explore.toml",
+      "new": ".easycode/commands/opsx/new.toml",
+      "continue": ".easycode/commands/opsx/continue.toml",
+      "apply": ".easycode/commands/opsx/apply.toml",
+      "update": ".easycode/commands/opsx/update.toml",
+      "ff": ".easycode/commands/opsx/ff.toml",
+      "sync": ".easycode/commands/opsx/sync.toml",
+      "archive": ".easycode/commands/opsx/archive.toml",
+      "bulk-archive": ".easycode/commands/opsx/bulk-archive.toml",
+      "verify": ".easycode/commands/opsx/verify.toml",
+      "onboard": ".easycode/commands/opsx/onboard.toml"
+    }
+  },
+  {
+    "toolId": "factory",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".factory/commands/opsx-propose.md",
+      "explore": ".factory/commands/opsx-explore.md",
+      "new": ".factory/commands/opsx-new.md",
+      "continue": ".factory/commands/opsx-continue.md",
+      "apply": ".factory/commands/opsx-apply.md",
+      "update": ".factory/commands/opsx-update.md",
+      "ff": ".factory/commands/opsx-ff.md",
+      "sync": ".factory/commands/opsx-sync.md",
+      "archive": ".factory/commands/opsx-archive.md",
+      "bulk-archive": ".factory/commands/opsx-bulk-archive.md",
+      "verify": ".factory/commands/opsx-verify.md",
+      "onboard": ".factory/commands/opsx-onboard.md"
+    }
+  },
+  {
+    "toolId": "gemini",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".gemini/commands/opsx/propose.toml",
+      "explore": ".gemini/commands/opsx/explore.toml",
+      "new": ".gemini/commands/opsx/new.toml",
+      "continue": ".gemini/commands/opsx/continue.toml",
+      "apply": ".gemini/commands/opsx/apply.toml",
+      "update": ".gemini/commands/opsx/update.toml",
+      "ff": ".gemini/commands/opsx/ff.toml",
+      "sync": ".gemini/commands/opsx/sync.toml",
+      "archive": ".gemini/commands/opsx/archive.toml",
+      "bulk-archive": ".gemini/commands/opsx/bulk-archive.toml",
+      "verify": ".gemini/commands/opsx/verify.toml",
+      "onboard": ".gemini/commands/opsx/onboard.toml"
+    }
+  },
+  {
+    "toolId": "github-copilot",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".github/prompts/opsx-propose.prompt.md",
+      "explore": ".github/prompts/opsx-explore.prompt.md",
+      "new": ".github/prompts/opsx-new.prompt.md",
+      "continue": ".github/prompts/opsx-continue.prompt.md",
+      "apply": ".github/prompts/opsx-apply.prompt.md",
+      "update": ".github/prompts/opsx-update.prompt.md",
+      "ff": ".github/prompts/opsx-ff.prompt.md",
+      "sync": ".github/prompts/opsx-sync.prompt.md",
+      "archive": ".github/prompts/opsx-archive.prompt.md",
+      "bulk-archive": ".github/prompts/opsx-bulk-archive.prompt.md",
+      "verify": ".github/prompts/opsx-verify.prompt.md",
+      "onboard": ".github/prompts/opsx-onboard.prompt.md"
+    }
+  },
+  {
+    "toolId": "gigacode",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".gigacode/commands/opsx-propose.md",
+      "explore": ".gigacode/commands/opsx-explore.md",
+      "new": ".gigacode/commands/opsx-new.md",
+      "continue": ".gigacode/commands/opsx-continue.md",
+      "apply": ".gigacode/commands/opsx-apply.md",
+      "update": ".gigacode/commands/opsx-update.md",
+      "ff": ".gigacode/commands/opsx-ff.md",
+      "sync": ".gigacode/commands/opsx-sync.md",
+      "archive": ".gigacode/commands/opsx-archive.md",
+      "bulk-archive": ".gigacode/commands/opsx-bulk-archive.md",
+      "verify": ".gigacode/commands/opsx-verify.md",
+      "onboard": ".gigacode/commands/opsx-onboard.md"
+    }
+  },
+  {
+    "toolId": "iflow",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".iflow/commands/opsx-propose.md",
+      "explore": ".iflow/commands/opsx-explore.md",
+      "new": ".iflow/commands/opsx-new.md",
+      "continue": ".iflow/commands/opsx-continue.md",
+      "apply": ".iflow/commands/opsx-apply.md",
+      "update": ".iflow/commands/opsx-update.md",
+      "ff": ".iflow/commands/opsx-ff.md",
+      "sync": ".iflow/commands/opsx-sync.md",
+      "archive": ".iflow/commands/opsx-archive.md",
+      "bulk-archive": ".iflow/commands/opsx-bulk-archive.md",
+      "verify": ".iflow/commands/opsx-verify.md",
+      "onboard": ".iflow/commands/opsx-onboard.md"
+    }
+  },
+  {
+    "toolId": "junie",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".junie/commands/opsx-propose.md",
+      "explore": ".junie/commands/opsx-explore.md",
+      "new": ".junie/commands/opsx-new.md",
+      "continue": ".junie/commands/opsx-continue.md",
+      "apply": ".junie/commands/opsx-apply.md",
+      "update": ".junie/commands/opsx-update.md",
+      "ff": ".junie/commands/opsx-ff.md",
+      "sync": ".junie/commands/opsx-sync.md",
+      "archive": ".junie/commands/opsx-archive.md",
+      "bulk-archive": ".junie/commands/opsx-bulk-archive.md",
+      "verify": ".junie/commands/opsx-verify.md",
+      "onboard": ".junie/commands/opsx-onboard.md"
+    }
+  },
+  {
+    "toolId": "kilocode",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".kilo/command/opsx-propose.md",
+      "explore": ".kilo/command/opsx-explore.md",
+      "new": ".kilo/command/opsx-new.md",
+      "continue": ".kilo/command/opsx-continue.md",
+      "apply": ".kilo/command/opsx-apply.md",
+      "update": ".kilo/command/opsx-update.md",
+      "ff": ".kilo/command/opsx-ff.md",
+      "sync": ".kilo/command/opsx-sync.md",
+      "archive": ".kilo/command/opsx-archive.md",
+      "bulk-archive": ".kilo/command/opsx-bulk-archive.md",
+      "verify": ".kilo/command/opsx-verify.md",
+      "onboard": ".kilo/command/opsx-onboard.md"
+    }
+  },
+  {
+    "toolId": "kiro",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".kiro/prompts/opsx-propose.prompt.md",
+      "explore": ".kiro/prompts/opsx-explore.prompt.md",
+      "new": ".kiro/prompts/opsx-new.prompt.md",
+      "continue": ".kiro/prompts/opsx-continue.prompt.md",
+      "apply": ".kiro/prompts/opsx-apply.prompt.md",
+      "update": ".kiro/prompts/opsx-update.prompt.md",
+      "ff": ".kiro/prompts/opsx-ff.prompt.md",
+      "sync": ".kiro/prompts/opsx-sync.prompt.md",
+      "archive": ".kiro/prompts/opsx-archive.prompt.md",
+      "bulk-archive": ".kiro/prompts/opsx-bulk-archive.prompt.md",
+      "verify": ".kiro/prompts/opsx-verify.prompt.md",
+      "onboard": ".kiro/prompts/opsx-onboard.prompt.md"
+    }
+  },
+  {
+    "toolId": "oh-my-pi",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".omp/commands/opsx-propose.md",
+      "explore": ".omp/commands/opsx-explore.md",
+      "new": ".omp/commands/opsx-new.md",
+      "continue": ".omp/commands/opsx-continue.md",
+      "apply": ".omp/commands/opsx-apply.md",
+      "update": ".omp/commands/opsx-update.md",
+      "ff": ".omp/commands/opsx-ff.md",
+      "sync": ".omp/commands/opsx-sync.md",
+      "archive": ".omp/commands/opsx-archive.md",
+      "bulk-archive": ".omp/commands/opsx-bulk-archive.md",
+      "verify": ".omp/commands/opsx-verify.md",
+      "onboard": ".omp/commands/opsx-onboard.md"
+    }
+  },
+  {
+    "toolId": "opencode",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".opencode/commands/opsx-propose.md",
+      "explore": ".opencode/commands/opsx-explore.md",
+      "new": ".opencode/commands/opsx-new.md",
+      "continue": ".opencode/commands/opsx-continue.md",
+      "apply": ".opencode/commands/opsx-apply.md",
+      "update": ".opencode/commands/opsx-update.md",
+      "ff": ".opencode/commands/opsx-ff.md",
+      "sync": ".opencode/commands/opsx-sync.md",
+      "archive": ".opencode/commands/opsx-archive.md",
+      "bulk-archive": ".opencode/commands/opsx-bulk-archive.md",
+      "verify": ".opencode/commands/opsx-verify.md",
+      "onboard": ".opencode/commands/opsx-onboard.md"
+    }
+  },
+  {
+    "toolId": "pi",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".pi/prompts/opsx-propose.md",
+      "explore": ".pi/prompts/opsx-explore.md",
+      "new": ".pi/prompts/opsx-new.md",
+      "continue": ".pi/prompts/opsx-continue.md",
+      "apply": ".pi/prompts/opsx-apply.md",
+      "update": ".pi/prompts/opsx-update.md",
+      "ff": ".pi/prompts/opsx-ff.md",
+      "sync": ".pi/prompts/opsx-sync.md",
+      "archive": ".pi/prompts/opsx-archive.md",
+      "bulk-archive": ".pi/prompts/opsx-bulk-archive.md",
+      "verify": ".pi/prompts/opsx-verify.md",
+      "onboard": ".pi/prompts/opsx-onboard.md"
+    }
+  },
+  {
+    "toolId": "codeassistant",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".codeassistant/commands/opsx-propose.md",
+      "explore": ".codeassistant/commands/opsx-explore.md",
+      "new": ".codeassistant/commands/opsx-new.md",
+      "continue": ".codeassistant/commands/opsx-continue.md",
+      "apply": ".codeassistant/commands/opsx-apply.md",
+      "update": ".codeassistant/commands/opsx-update.md",
+      "ff": ".codeassistant/commands/opsx-ff.md",
+      "sync": ".codeassistant/commands/opsx-sync.md",
+      "archive": ".codeassistant/commands/opsx-archive.md",
+      "bulk-archive": ".codeassistant/commands/opsx-bulk-archive.md",
+      "verify": ".codeassistant/commands/opsx-verify.md",
+      "onboard": ".codeassistant/commands/opsx-onboard.md"
+    }
+  },
+  {
+    "toolId": "qoder",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".qoder/commands/opsx/propose.md",
+      "explore": ".qoder/commands/opsx/explore.md",
+      "new": ".qoder/commands/opsx/new.md",
+      "continue": ".qoder/commands/opsx/continue.md",
+      "apply": ".qoder/commands/opsx/apply.md",
+      "update": ".qoder/commands/opsx/update.md",
+      "ff": ".qoder/commands/opsx/ff.md",
+      "sync": ".qoder/commands/opsx/sync.md",
+      "archive": ".qoder/commands/opsx/archive.md",
+      "bulk-archive": ".qoder/commands/opsx/bulk-archive.md",
+      "verify": ".qoder/commands/opsx/verify.md",
+      "onboard": ".qoder/commands/opsx/onboard.md"
+    }
+  },
+  {
+    "toolId": "lingma",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".lingma/commands/opsx/propose.md",
+      "explore": ".lingma/commands/opsx/explore.md",
+      "new": ".lingma/commands/opsx/new.md",
+      "continue": ".lingma/commands/opsx/continue.md",
+      "apply": ".lingma/commands/opsx/apply.md",
+      "update": ".lingma/commands/opsx/update.md",
+      "ff": ".lingma/commands/opsx/ff.md",
+      "sync": ".lingma/commands/opsx/sync.md",
+      "archive": ".lingma/commands/opsx/archive.md",
+      "bulk-archive": ".lingma/commands/opsx/bulk-archive.md",
+      "verify": ".lingma/commands/opsx/verify.md",
+      "onboard": ".lingma/commands/opsx/onboard.md"
+    }
+  },
+  {
+    "toolId": "qwen",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".qwen/commands/opsx-propose.md",
+      "explore": ".qwen/commands/opsx-explore.md",
+      "new": ".qwen/commands/opsx-new.md",
+      "continue": ".qwen/commands/opsx-continue.md",
+      "apply": ".qwen/commands/opsx-apply.md",
+      "update": ".qwen/commands/opsx-update.md",
+      "ff": ".qwen/commands/opsx-ff.md",
+      "sync": ".qwen/commands/opsx-sync.md",
+      "archive": ".qwen/commands/opsx-archive.md",
+      "bulk-archive": ".qwen/commands/opsx-bulk-archive.md",
+      "verify": ".qwen/commands/opsx-verify.md",
+      "onboard": ".qwen/commands/opsx-onboard.md"
+    }
+  },
+  {
+    "toolId": "roocode",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".roo/commands/opsx-propose.md",
+      "explore": ".roo/commands/opsx-explore.md",
+      "new": ".roo/commands/opsx-new.md",
+      "continue": ".roo/commands/opsx-continue.md",
+      "apply": ".roo/commands/opsx-apply.md",
+      "update": ".roo/commands/opsx-update.md",
+      "ff": ".roo/commands/opsx-ff.md",
+      "sync": ".roo/commands/opsx-sync.md",
+      "archive": ".roo/commands/opsx-archive.md",
+      "bulk-archive": ".roo/commands/opsx-bulk-archive.md",
+      "verify": ".roo/commands/opsx-verify.md",
+      "onboard": ".roo/commands/opsx-onboard.md"
+    }
+  },
+  {
+    "toolId": "trae",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".trae/commands/opsx-propose.md",
+      "explore": ".trae/commands/opsx-explore.md",
+      "new": ".trae/commands/opsx-new.md",
+      "continue": ".trae/commands/opsx-continue.md",
+      "apply": ".trae/commands/opsx-apply.md",
+      "update": ".trae/commands/opsx-update.md",
+      "ff": ".trae/commands/opsx-ff.md",
+      "sync": ".trae/commands/opsx-sync.md",
+      "archive": ".trae/commands/opsx-archive.md",
+      "bulk-archive": ".trae/commands/opsx-bulk-archive.md",
+      "verify": ".trae/commands/opsx-verify.md",
+      "onboard": ".trae/commands/opsx-onboard.md"
+    }
+  },
+  {
+    "toolId": "zcode",
+    "invocationPrefix": "/",
+    "commands": {
+      "propose": ".zcode/commands/opsx/propose.md",
+      "explore": ".zcode/commands/opsx/explore.md",
+      "new": ".zcode/commands/opsx/new.md",
+      "continue": ".zcode/commands/opsx/continue.md",
+      "apply": ".zcode/commands/opsx/apply.md",
+      "update": ".zcode/commands/opsx/update.md",
+      "ff": ".zcode/commands/opsx/ff.md",
+      "sync": ".zcode/commands/opsx/sync.md",
+      "archive": ".zcode/commands/opsx/archive.md",
+      "bulk-archive": ".zcode/commands/opsx/bulk-archive.md",
+      "verify": ".zcode/commands/opsx/verify.md",
+      "onboard": ".zcode/commands/opsx/onboard.md"
+    }
+  }
+]

@@ -16,7 +16,7 @@ use super::{
 use crate::compat::{
     diagnostic::{Diagnostic, ModelError, Severity, node_style_io_message},
     env::{self, Env},
-    git, root,
+    git, interactive, root,
 };
 use serde::Serialize;
 use std::{
@@ -150,11 +150,6 @@ struct StoreSetupOutput {
     status: Vec<Diagnostic>,
 }
 
-#[derive(Serialize)]
-struct StatusOnly {
-    status: Vec<Diagnostic>,
-}
-
 fn print_json<T: Serialize>(payload: &T) {
     match serde_json::to_string_pretty(payload) {
         Ok(text) => println!("{text}"),
@@ -190,16 +185,23 @@ fn path_required(id: &str) -> SetupError {
     )
 }
 
-fn interactive_refusal() -> SetupError {
+fn setup_cancelled() -> SetupError {
     SetupError::new(
-        "unsupported_interactive_mode",
-        None,
-        "Interactive store setup is not supported by this build.",
-        Some(
-            "Pass a kebab-case id and --path <path> with --json, or run with prompts disabled."
-                .to_owned(),
-        ),
+        "store_setup_cancelled",
+        Some("store.root"),
+        "Store setup cancelled.",
+        Some("Rerun setup when you are ready.".to_owned()),
     )
+}
+
+fn prompt_store_id() -> Result<String, interactive::PromptError> {
+    interactive::required("Store name: ", |value| {
+        validate_store_id(value).map_err(|error| error.message)
+    })
+}
+
+fn prompt_store_path(id: &str) -> Result<String, interactive::PromptError> {
+    interactive::with_default("Where should this store live?", &format!("~/openspec/{id}"))
 }
 
 fn parse_options(args: &[String]) -> (OptionParse, Option<SetupOptions>) {
@@ -283,18 +285,76 @@ fn render_error(json: bool, error: &SetupError, exit: i32) -> i32 {
     exit
 }
 
-fn render_refusal(json: bool, error: &SetupError) -> i32 {
-    if json {
-        print_json(&StatusOnly {
-            status: vec![error.diagnostic.clone()],
-        });
-    } else {
-        eprintln!("Error: {}", error.diagnostic.message);
-        if let Some(fix) = &error.diagnostic.fix {
-            eprintln!("Fix: {fix}");
-        }
+fn preflight_managed(prepared: &PreparedSetup) -> Result<(), SetupError> {
+    if let Some(data_dir) = super::host_global_data_dir() {
+        super::assert_managed_path_not_symlink(
+            &super::store_registry_path(&data_dir),
+            "store.registry",
+        )
+        .map_err(SetupError::from)?;
     }
-    2
+    super::assert_managed_path_not_symlink(&store_metadata_path(&prepared.root), "store.metadata")
+        .map_err(SetupError::from)?;
+    Ok(())
+}
+
+fn confirm_setup(
+    prepared: &PreparedSetup,
+    init_git: bool,
+) -> Result<bool, interactive::PromptError> {
+    println!();
+    println!("OpenSpec will create:");
+    println!();
+    println!("  Store: {}", prepared.id);
+    println!("  Location: {}", format_path_for_human(&prepared.root));
+    println!(
+        "  Git: {}",
+        if init_git {
+            "initialized"
+        } else {
+            "not initialized"
+        }
+    );
+    println!();
+    interactive::confirm("Create this store?", true)
+}
+
+fn run_interactive(options: SetupOptions) -> i32 {
+    let _guard = interactive::InterruptGuard::install();
+    let id = match options.id.as_deref() {
+        Some(id) => match validate_store_id(id) {
+            Ok(()) => id.to_owned(),
+            Err(error) => return render_error(false, &SetupError::from(error), 1),
+        },
+        None => match prompt_store_id() {
+            Ok(id) => id,
+            Err(error) => return interactive::cancellation_exit(error),
+        },
+    };
+    let path = match options.path.clone() {
+        Some(path) => path,
+        None => match prompt_store_path(&id) {
+            Ok(path) => path,
+            Err(error) => return interactive::cancellation_exit(error),
+        },
+    };
+    let prepared = match prepare(&id, Some(&path), options.remote.clone(), options.init_git) {
+        Ok(prepared) => prepared,
+        Err(error) => return render_error(false, &error, 1),
+    };
+    if let Err(error) = preflight_managed(&prepared) {
+        return render_error(false, &error, 1);
+    }
+    let git_enabled = resolve_git_enabled(&prepared, options.init_git);
+    match confirm_setup(&prepared, git_enabled) {
+        Ok(true) => {}
+        Ok(false) => return render_error(false, &setup_cancelled(), 1),
+        Err(error) => return interactive::cancellation_exit(error),
+    }
+    match setup_prepared(prepared, git_enabled) {
+        Ok(result) => render_success(false, &result),
+        Err(error) => render_error(false, &error, 1),
+    }
 }
 
 fn print_usage() {
@@ -331,7 +391,7 @@ pub fn run(args: &[String]) -> i32 {
         return 2;
     };
     if host_prompt_would_occur(options.json) {
-        return render_refusal(options.json, &interactive_refusal());
+        return run_interactive(options);
     }
     match execute(options.clone()) {
         Ok(result) => render_success(options.json, &result),
@@ -357,15 +417,7 @@ fn execute(options: SetupOptions) -> Result<SetupResult, SetupError> {
     // Fail before creating artifacts or a commit when a managed parent is
     // already unsafe. The write paths keep the same check so a path that
     // becomes unsafe between preflight and write still fails late.
-    if let Some(data_dir) = super::host_global_data_dir() {
-        super::assert_managed_path_not_symlink(
-            &super::store_registry_path(&data_dir),
-            "store.registry",
-        )
-        .map_err(SetupError::from)?;
-    }
-    super::assert_managed_path_not_symlink(&store_metadata_path(&prepared.root), "store.metadata")
-        .map_err(SetupError::from)?;
+    preflight_managed(&prepared)?;
     let git_enabled = resolve_git_enabled(&prepared, options.init_git);
     setup_prepared(prepared, git_enabled)
 }

@@ -238,13 +238,17 @@ pub(crate) fn pointer_root_facts(project_root: &Path) -> PointerRootFacts {
     }
 }
 
+fn is_regular_file(path: &Path) -> bool {
+    fs::metadata(path).is_ok_and(|metadata| metadata.is_file())
+}
+
 fn resolve_config_file_path(project_root: &Path) -> Option<PathBuf> {
     let yaml_path = project_root.join("openspec").join("config.yaml");
-    if yaml_path.exists() {
+    if is_regular_file(&yaml_path) {
         return Some(yaml_path);
     }
     let yml_path = project_root.join("openspec").join("config.yml");
-    yml_path.exists().then_some(yml_path)
+    is_regular_file(&yml_path).then_some(yml_path)
 }
 
 fn read_store_pointer(project_root: &Path) -> StorePointer {

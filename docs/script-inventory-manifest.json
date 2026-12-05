@@ -35,6 +35,10 @@
     "classification": "helper",
     "test_status": "see docs/factory-script-inventory.md"
   },
+  "scripts/capture_integrations_assets.py": {
+    "classification": "helper",
+    "test_status": "asset manifest verified by src/compat/integrations/assets.rs"
+  },
   "scripts/check_script_inventory.py": {
     "classification": "helper",
     "test_status": "direct: scripts/tests/test_check_script_inventory.py"

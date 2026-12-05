@@ -1,9 +1,12 @@
+mod support;
+
 use serde_json::Value;
 use std::{
     fs,
     path::{Path, PathBuf},
     process::{Command, Output},
     sync::atomic::{AtomicUsize, Ordering},
+    time::Duration,
 };
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
@@ -1198,4 +1201,97 @@ fn setup_help_and_unknown_option() {
     let output = temp.setup(&["acme", "--path", "/tmp/acme", "--unknown"]);
     assert_eq!(output.status.code(), Some(2));
     assert!(output.stdout.is_empty());
+}
+
+fn setup_pty(temp: &Temp) -> support::Pty {
+    support::Pty::new(env!("CARGO_BIN_EXE_pentapro"))
+        .args(["compat", "openspec", "store", "setup", "--no-init-git"])
+        .current_dir(temp.project())
+        .env("HOME", temp.home())
+        .env("XDG_DATA_HOME", temp.data_base())
+        .env("XDG_CONFIG_HOME", temp.config_base())
+        .env("GIT_CONFIG_GLOBAL", temp.gitconfig())
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env_remove("CI")
+        .env_remove("OPEN_SPEC_INTERACTIVE")
+}
+
+#[test]
+fn interactive_setup_prompts_summary_and_declines_without_writes() {
+    if !support::script_available() {
+        eprintln!("skipping: script(1) unavailable");
+        return;
+    }
+    let temp = Temp::new();
+    let output = setup_pty(&temp).input("acme\n\nn\n").run();
+    let out = support::normalize_pty(&output.stdout);
+    let err = support::normalize_pty(&output.stderr);
+    assert_eq!(
+        output.status.code(),
+        Some(1),
+        "stdout:\n{out}\nstderr:\n{err}"
+    );
+    for line in [
+        "Store name:",
+        "Where should this store live? [~/openspec/acme]",
+        "OpenSpec will create:",
+        "  Store: acme",
+        "  Location: ~/openspec/acme",
+        "  Git: not initialized",
+        "Create this store? (Y/n)",
+    ] {
+        assert!(out.contains(line), "missing {line:?} in:\n{out}");
+    }
+    assert!(out.contains("Error: Store setup cancelled."), "{out}");
+    assert!(
+        out.contains("Fix: Rerun setup when you are ready."),
+        "{out}"
+    );
+    assert!(!temp.home().join("openspec/acme").exists());
+    assert_no_registry(&temp);
+}
+
+#[test]
+fn interactive_setup_accepts_the_defaults() {
+    if !support::script_available() {
+        eprintln!("skipping: script(1) unavailable");
+        return;
+    }
+    let temp = Temp::new();
+    let output = setup_pty(&temp).input("acme\n\n\n").run();
+    let out = support::normalize_pty(&output.stdout);
+    let err = support::normalize_pty(&output.stderr);
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "stdout:\n{out}\nstderr:\n{err}"
+    );
+    let store = temp.home().join("openspec/acme");
+    assert!(store.join("openspec/config.yaml").is_file(), "{out}");
+    assert!(store.join(".openspec-store/store.yaml").is_file());
+    assert!(temp.registry_path().is_file());
+    assert!(out.contains("Store ready: acme"), "{out}");
+    assert!(out.contains("Registry: registered"), "{out}");
+}
+
+#[test]
+fn interactive_setup_ctrl_c_exits_130_without_writes() {
+    if !support::script_available() {
+        eprintln!("skipping: script(1) unavailable");
+        return;
+    }
+    let temp = Temp::new();
+    let output = setup_pty(&temp)
+        .delayed_input(Duration::from_millis(400), "\u{3}")
+        .run();
+    let out = support::normalize_pty(&output.stdout);
+    let err = support::normalize_pty(&output.stderr);
+    assert_eq!(
+        output.status.code(),
+        Some(130),
+        "stdout:\n{out}\nstderr:\n{err}"
+    );
+    assert!(out.contains("Cancelled."), "{out}");
+    assert_no_registry(&temp);
+    assert!(!temp.home().join("openspec").exists());
 }

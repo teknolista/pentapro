@@ -1,5 +1,7 @@
 //! I4 slice 3b: `store register`, `unregister` and `remove` contract tests.
 
+mod support;
+
 use serde_json::Value;
 use std::{
     fs,
@@ -1251,4 +1253,128 @@ fn managed_metadata_symlink_refuses_setup_write() {
         fs::read_to_string(root.join("openspec/config.yaml")).unwrap(),
         "schema: spec-driven\n"
     );
+}
+
+fn mutate_pty(temp: &Temp, args: &[&str]) -> support::Pty {
+    support::Pty::new(env!("CARGO_BIN_EXE_pentapro"))
+        .args(["compat", "openspec", "store"])
+        .args(args)
+        .current_dir(temp.project())
+        .env("HOME", temp.home())
+        .env("XDG_DATA_HOME", temp.data_base())
+        .env("XDG_CONFIG_HOME", temp.0.join("config"))
+        .env("GIT_CONFIG_GLOBAL", temp.0.join("gitconfig"))
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env_remove("CI")
+        .env_remove("OPEN_SPEC_INTERACTIVE")
+}
+
+#[test]
+fn interactive_register_confirms_conversion_and_decline_writes_nothing() {
+    if !support::script_available() {
+        eprintln!("skipping: script(1) unavailable");
+        return;
+    }
+    let temp = Temp::new();
+    let root = temp.root().join("stores/acme");
+    temp.healthy_root(&root, "config.yaml", "schema: spec-driven\n");
+
+    let declined = mutate_pty(&temp, &["register", path_str(&root)])
+        .input("\n")
+        .run();
+    let out = support::normalize_pty(&declined.stdout);
+    let err = support::normalize_pty(&declined.stderr);
+    assert_eq!(
+        declined.status.code(),
+        Some(1),
+        "stdout:\n{out}\nstderr:\n{err}"
+    );
+    assert!(
+        out.contains("Turn this OpenSpec root into store 'acme'? (y/N)"),
+        "{out}"
+    );
+    assert!(out.contains("Error: Store register cancelled."), "{out}");
+    assert!(!root.join(".openspec-store/store.yaml").exists());
+    assert!(!temp.registry_path().exists());
+
+    let accepted = mutate_pty(&temp, &["register", path_str(&root)])
+        .input("y\n")
+        .run();
+    let out = support::normalize_pty(&accepted.stdout);
+    let err = support::normalize_pty(&accepted.stderr);
+    assert_eq!(
+        accepted.status.code(),
+        Some(0),
+        "stdout:\n{out}\nstderr:\n{err}"
+    );
+    assert!(out.contains("Store registered: acme"), "{out}");
+    assert!(root.join(".openspec-store/store.yaml").is_file());
+    assert!(temp.registry_path().is_file());
+    assert!(!root.join(".git").exists());
+}
+
+#[test]
+fn interactive_remove_confirms_after_registration_and_registry_goes_first() {
+    if !support::script_available() {
+        eprintln!("skipping: script(1) unavailable");
+        return;
+    }
+    let temp = Temp::new();
+    let root = temp.root().join("stores/acme");
+    temp.healthy_root(&root, "config.yaml", "schema: spec-driven\n");
+    temp.metadata(&root, "version: 1\nid: acme\n");
+    temp.registry_one("acme", &root);
+
+    let declined = mutate_pty(&temp, &["remove", "acme"]).input("\n").run();
+    let out = support::normalize_pty(&declined.stdout);
+    let err = support::normalize_pty(&declined.stderr);
+    assert_eq!(
+        declined.status.code(),
+        Some(1),
+        "stdout:\n{out}\nstderr:\n{err}"
+    );
+    assert!(
+        out.contains(&format!(
+            "Delete local store folder {}? (y/N)",
+            path_str(&root)
+        )),
+        "{out}"
+    );
+    assert!(out.contains("Error: Store remove cancelled."), "{out}");
+    assert!(root.is_dir());
+    assert!(temp.registry_path().is_file());
+
+    let accepted = mutate_pty(&temp, &["remove", "acme"]).input("y\n").run();
+    let out = support::normalize_pty(&accepted.stdout);
+    let err = support::normalize_pty(&accepted.stderr);
+    assert_eq!(
+        accepted.status.code(),
+        Some(0),
+        "stdout:\n{out}\nstderr:\n{err}"
+    );
+    assert!(out.contains("Removed store: acme"), "{out}");
+    assert!(!root.exists());
+    assert_eq!(
+        fs::read_to_string(temp.registry_path()).unwrap(),
+        "version: 1\nstores: {}\n"
+    );
+}
+
+#[test]
+fn interactive_remove_unknown_id_fails_before_the_prompt() {
+    if !support::script_available() {
+        eprintln!("skipping: script(1) unavailable");
+        return;
+    }
+    let temp = Temp::new();
+    let output = mutate_pty(&temp, &["remove", "missing"]).input("\n").run();
+    let out = support::normalize_pty(&output.stdout);
+    let err = support::normalize_pty(&output.stderr);
+    assert_eq!(
+        output.status.code(),
+        Some(1),
+        "stdout:\n{out}\nstderr:\n{err}"
+    );
+    assert!(!out.contains("Delete local store folder"), "{out}");
+    assert!(out.contains("Unknown store 'missing'"), "{out}");
 }

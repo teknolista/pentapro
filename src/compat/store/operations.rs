@@ -15,7 +15,7 @@ use super::{
 use crate::compat::{
     diagnostic::{Diagnostic, ModelError, Severity, node_style_io_message},
     env::{self, Env},
-    git, root,
+    git, interactive, root,
 };
 use serde::Serialize;
 use std::{
@@ -590,8 +590,35 @@ fn remove_without_yes(id: &str, prompt_would_occur: bool) -> ModelError {
     )
 }
 
-fn register_prompt_refusal(error_code: &str, prompt_would_occur: bool) -> bool {
-    error_code == "store_register_identity_confirmation_required" && prompt_would_occur
+fn remove_cancelled() -> ModelError {
+    ModelError::new(
+        "store_remove_cancelled",
+        "store.root",
+        "Store remove cancelled.",
+        "Run \"openspec store unregister <id>\" if you only want to forget the local registration.",
+    )
+}
+
+fn register_cancelled() -> ModelError {
+    ModelError::new(
+        "store_register_cancelled",
+        "store.metadata",
+        "Store register cancelled.",
+        "Rerun register when you are ready to create store identity metadata.",
+    )
+}
+
+/// The registered root for the interactive remove confirmation; the id must be
+/// registered before we ask.
+pub fn preview_remove_root(id: &str) -> Result<PathBuf, ModelError> {
+    validate_store_id(id)?;
+    let data_dir = data_dir()?;
+    let registry = read_store_registry(Some(&data_dir))?;
+    let backend = registry
+        .as_ref()
+        .and_then(|registry| registry.get(id))
+        .ok_or_else(|| store_not_found(id))?;
+    Ok(PathBuf::from(backend.local_path()))
 }
 
 fn remove(id: &str, yes: bool, prompt_would_occur: bool) -> Result<CleanupOutcome, ModelError> {
@@ -720,11 +747,6 @@ struct StoreCleanupOutput {
     status: Vec<Diagnostic>,
 }
 
-#[derive(Serialize)]
-struct StatusOnly {
-    status: Vec<Diagnostic>,
-}
-
 fn print_json<T: Serialize>(payload: &T) {
     match serde_json::to_string_pretty(payload) {
         Ok(text) => println!("{text}"),
@@ -767,26 +789,6 @@ fn render_cleanup_error(json: bool, error: &ModelError, exit: i32) -> i32 {
         }
     }
     exit
-}
-
-fn render_refusal(json: bool, message: &str, fix: &str) -> i32 {
-    let diagnostic = Diagnostic::error(
-        "unsupported_interactive_mode",
-        None,
-        message,
-        Some(fix.to_owned()),
-    );
-    if json {
-        print_json(&StatusOnly {
-            status: vec![diagnostic],
-        });
-    } else {
-        eprintln!("Error: {}", diagnostic.message);
-        if let Some(fix) = &diagnostic.fix {
-            eprintln!("Fix: {fix}");
-        }
-    }
-    2
 }
 
 fn human_status(status: &[Diagnostic]) {
@@ -1034,16 +1036,25 @@ pub fn run_register(args: &[String]) -> i32 {
 
     match execute_register(&options) {
         Ok(outcome) => render_register_success(options.json, &outcome),
-        Err(error) => {
-            if register_prompt_refusal(error.code, super::host_prompt_would_occur(options.json)) {
-                return render_refusal(
-                    options.json,
-                    "Interactive store register is not supported by this build.",
-                    "Pass --yes to create the store identity metadata, or run with prompts disabled.",
-                );
+        Err(error)
+            if error.code == "store_register_identity_confirmation_required"
+                && super::host_prompt_would_occur(options.json) =>
+        {
+            let _guard = interactive::InterruptGuard::install();
+            match interactive::confirm(&error.message, false) {
+                Ok(true) => {
+                    let mut accepted = options.clone();
+                    accepted.yes = true;
+                    match execute_register(&accepted) {
+                        Ok(outcome) => render_register_success(false, &outcome),
+                        Err(error) => render_register_error(false, &error, 1),
+                    }
+                }
+                Ok(false) => render_register_error(false, &register_cancelled(), 1),
+                Err(error) => interactive::cancellation_exit(error),
             }
-            render_register_error(options.json, &error, 1)
         }
+        Err(error) => render_register_error(options.json, &error, 1),
     }
 }
 
@@ -1086,12 +1097,28 @@ pub fn run_remove(args: &[String]) -> i32 {
         return 2;
     };
 
-    let prompt_would_occur = !options.yes && super::host_prompt_would_occur(options.json);
-    match remove(id, options.yes, prompt_would_occur) {
-        Ok(outcome) => render_cleanup_success(options.json, "Removed store", &outcome),
-        Err(error) if error.code == "unsupported_interactive_mode" => {
-            render_refusal(options.json, &error.message, &error.fix)
+    let mut confirmed = options.yes;
+    if !confirmed && super::host_prompt_would_occur(options.json) {
+        let root = match preview_remove_root(id) {
+            Ok(root) => root,
+            Err(error) => return render_cleanup_error(false, &error, 1),
+        };
+        let _guard = interactive::InterruptGuard::install();
+        let message = format!(
+            "Delete local store folder {}?",
+            super::setup::format_path_for_human(&root)
+        );
+        confirmed = match interactive::confirm(&message, false) {
+            Ok(value) => value,
+            Err(error) => return interactive::cancellation_exit(error),
+        };
+        if !confirmed {
+            return render_cleanup_error(false, &remove_cancelled(), 1);
         }
+    }
+
+    match remove(id, confirmed, false) {
+        Ok(outcome) => render_cleanup_success(options.json, "Removed store", &outcome),
         Err(error) => render_cleanup_error(options.json, &error, 1),
     }
 }
@@ -1211,15 +1238,7 @@ mod tests {
         assert_eq!(interactive.code, "unsupported_interactive_mode");
         let confirmation = remove_without_yes("acme", false);
         assert_eq!(confirmation.code, "store_remove_confirmation_required");
-
-        assert!(register_prompt_refusal(
-            "store_register_identity_confirmation_required",
-            true
-        ));
-        assert!(!register_prompt_refusal(
-            "store_register_identity_confirmation_required",
-            false
-        ));
-        assert!(!register_prompt_refusal("store_path_missing", true));
+        assert_eq!(remove_cancelled().code, "store_remove_cancelled");
+        assert_eq!(register_cancelled().code, "store_register_cancelled");
     }
 }

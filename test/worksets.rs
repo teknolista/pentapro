@@ -1,5 +1,7 @@
 //! I4 slice 4: noninteractive `workset` create/list/remove, opener validation
-//! and the deferred `open` refusal.
+//! and the I5 interactive/open surfaces.
+
+mod support;
 
 use serde_json::Value;
 use std::{
@@ -7,6 +9,7 @@ use std::{
     path::{Path, PathBuf},
     process::{Command, Output},
     sync::atomic::{AtomicUsize, Ordering},
+    time::Duration,
 };
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
@@ -717,22 +720,233 @@ fn remove_requires_yes_reports_unknown_and_deletes_the_derived_file() {
 }
 
 #[test]
-fn open_is_refused_without_writing_or_spawning() {
+fn open_json_is_refused_before_reading_or_writing() {
     let temp = Temp::new();
-    let human = temp.run(&["open", "alpha"]);
-    assert_eq!(human.status.code(), Some(2));
-    assert!(stderr(&human).contains("Error: Opening worksets is not supported"));
-    assert!(stderr(&human).contains("Fix: Inspect worksets with: openspec workset list --json"));
-
     let machine = temp.run(&["open", "alpha", "--json"]);
-    assert_eq!(machine.status.code(), Some(2));
+    assert_eq!(machine.status.code(), Some(1));
     let raw = text(&machine);
     let payload = json(&machine);
     assert_eq!(payload["status"][0]["severity"], "error");
-    assert_eq!(payload["status"][0]["code"], "unsupported_workset_open");
-    assert!(payload["status"][0]["target"].is_null(), "{raw}");
+    assert_eq!(
+        payload["status"][0]["code"],
+        "workset_open_json_unsupported"
+    );
+    assert_eq!(payload["status"][0]["target"], "workset.tool");
+    assert_eq!(
+        payload["status"][0]["fix"],
+        "Inspect worksets with: openspec workset list --json"
+    );
+    assert_key_order(&raw, &["status"]);
     assert!(!temp.data_dir().exists());
     assert!(!temp.worksets_dir().exists());
+}
+
+#[test]
+fn interactive_create_wizard_saves_before_declining_open_now() {
+    if !support::script_available() {
+        eprintln!("skipping: script(1) unavailable");
+        return;
+    }
+    let temp = Temp::new();
+    let bin = temp.root().join("bin");
+    fs::create_dir_all(&bin).unwrap();
+    let code = bin.join("code");
+    fs::write(&code, "#!/bin/sh\nexit 0\n").unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&code, fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    let path = format!("{}:/usr/bin:/bin", bin.display());
+    let output = support::Pty::new(env!("CARGO_BIN_EXE_pentapro"))
+        .args(["compat", "openspec", "workset", "create"])
+        .current_dir(temp.project())
+        .env("HOME", temp.home())
+        .env("XDG_DATA_HOME", temp.root().join("data"))
+        .env("XDG_CONFIG_HOME", temp.root().join("config"))
+        .env("PATH", path)
+        .env_remove("CI")
+        .env_remove("OPEN_SPEC_INTERACTIVE")
+        .input("alpha\n\n1\n1\nn\n")
+        .run();
+    let out = support::normalize_pty(&output.stdout);
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "stdout:\n{out}\nstderr:\n{}",
+        support::normalize_pty(&output.stderr)
+    );
+    for line in [
+        "[1/3] Name the workset",
+        "Workset name:",
+        "[2/3] Add member folders",
+        "Folder path:",
+        "[3/3] Choose your tool",
+        "Open with:",
+        "Saved workset 'alpha' (1 member) to your machine.",
+        "Open it now in VS Code?",
+        "Open it any time with: openspec workset open alpha",
+    ] {
+        assert!(out.contains(line), "missing {line:?} in:\n{out}");
+    }
+    assert!(
+        fs::read_to_string(temp.worksets_file())
+            .unwrap()
+            .contains("    tool: code\n")
+    );
+    assert!(temp.project().is_dir());
+}
+
+#[test]
+fn interactive_create_accepts_a_known_but_disabled_cli_agent_tool() {
+    if !support::script_available() {
+        eprintln!("skipping: script(1) unavailable");
+        return;
+    }
+    let temp = Temp::new();
+    let bin = temp.root().join("bin");
+    fs::create_dir_all(&bin).unwrap();
+    let code = bin.join("code");
+    fs::write(&code, "#!/bin/sh\nexit 0\n").unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&code, fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    let path = format!("{}:/usr/bin:/bin", bin.display());
+    let output = support::Pty::new(env!("CARGO_BIN_EXE_pentapro"))
+        .args([
+            "compat", "openspec", "workset", "create", "--tool", "claude",
+        ])
+        .current_dir(temp.project())
+        .env("HOME", temp.home())
+        .env("XDG_DATA_HOME", temp.root().join("data"))
+        .env("XDG_CONFIG_HOME", temp.root().join("config"))
+        .env("PATH", path)
+        .env_remove("CI")
+        .env_remove("OPEN_SPEC_INTERACTIVE")
+        .env_remove("OPENSPEC_ENABLE_CLI_AGENT_OPENERS")
+        .input("alpha\n\n1\nn\n")
+        .run();
+    let out = support::normalize_pty(&output.stdout);
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "stdout:\n{out}\nstderr:\n{}",
+        support::normalize_pty(&output.stderr)
+    );
+    assert!(
+        fs::read_to_string(temp.worksets_file())
+            .unwrap()
+            .contains("    tool: claude\n")
+    );
+    assert!(out.contains("Open it now in Claude Code?"), "{out}");
+}
+
+#[test]
+fn interactive_remove_confirms_after_showing_members() {
+    if !support::script_available() {
+        eprintln!("skipping: script(1) unavailable");
+        return;
+    }
+    let temp = Temp::new();
+    let app = temp.folder("app");
+    let created = temp.run(&["create", "alpha", "--member", path_str(&app), "--json"]);
+    assert!(created.status.success(), "{}", stderr(&created));
+
+    let declined = support::Pty::new(env!("CARGO_BIN_EXE_pentapro"))
+        .args(["compat", "openspec", "workset", "remove", "alpha"])
+        .current_dir(temp.project())
+        .env("HOME", temp.home())
+        .env("XDG_DATA_HOME", temp.root().join("data"))
+        .env("XDG_CONFIG_HOME", temp.root().join("config"))
+        .env_remove("CI")
+        .env_remove("OPEN_SPEC_INTERACTIVE")
+        .input("\n")
+        .run();
+    let out = support::normalize_pty(&declined.stdout);
+    let err = support::normalize_pty(&declined.stderr);
+    assert_eq!(
+        declined.status.code(),
+        Some(1),
+        "stdout:\n{out}\nstderr:\n{err}"
+    );
+    assert!(out.contains("Workset 'alpha':"), "{out}");
+    assert!(out.contains(&format!("  app  {}", path_str(&app))), "{out}");
+    assert!(
+        out.contains("Remove workset 'alpha'? (member folders are never touched)"),
+        "{out}"
+    );
+    assert!(out.contains("Error: Workset remove cancelled."), "{out}");
+    assert!(
+        fs::read_to_string(temp.worksets_file())
+            .unwrap()
+            .contains("  alpha:")
+    );
+
+    let accepted = support::Pty::new(env!("CARGO_BIN_EXE_pentapro"))
+        .args(["compat", "openspec", "workset", "remove", "alpha"])
+        .current_dir(temp.project())
+        .env("HOME", temp.home())
+        .env("XDG_DATA_HOME", temp.root().join("data"))
+        .env("XDG_CONFIG_HOME", temp.root().join("config"))
+        .env_remove("CI")
+        .env_remove("OPEN_SPEC_INTERACTIVE")
+        .input("y\n")
+        .run();
+    let out = support::normalize_pty(&accepted.stdout);
+    assert_eq!(
+        accepted.status.code(),
+        Some(0),
+        "stdout:\n{out}\nstderr:\n{}",
+        support::normalize_pty(&accepted.stderr)
+    );
+    assert!(
+        out.contains("Removed workset 'alpha'. Member folders were not touched."),
+        "{out}"
+    );
+    assert!(
+        !fs::read_to_string(temp.worksets_file())
+            .unwrap()
+            .contains("  alpha:")
+    );
+    assert!(app.is_dir());
+}
+
+#[test]
+fn interactive_ctrl_c_exits_130_without_mutation() {
+    if !support::script_available() {
+        eprintln!("skipping: script(1) unavailable");
+        return;
+    }
+    let temp = Temp::new();
+    let app = temp.folder("app");
+    let created = temp.run(&["create", "alpha", "--member", path_str(&app), "--json"]);
+    assert!(created.status.success(), "{}", stderr(&created));
+
+    let output = support::Pty::new(env!("CARGO_BIN_EXE_pentapro"))
+        .args(["compat", "openspec", "workset", "remove", "alpha"])
+        .current_dir(temp.project())
+        .env("HOME", temp.home())
+        .env("XDG_DATA_HOME", temp.root().join("data"))
+        .env("XDG_CONFIG_HOME", temp.root().join("config"))
+        .env_remove("CI")
+        .env_remove("OPEN_SPEC_INTERACTIVE")
+        .delayed_input(Duration::from_millis(400), "\u{3}")
+        .run();
+    let out = support::normalize_pty(&output.stdout);
+    let err = support::normalize_pty(&output.stderr);
+    assert_eq!(
+        output.status.code(),
+        Some(130),
+        "stdout:\n{out}\nstderr:\n{err}"
+    );
+    assert!(out.contains("Cancelled."), "{out}");
+    assert!(
+        fs::read_to_string(temp.worksets_file())
+            .unwrap()
+            .contains("  alpha:")
+    );
 }
 
 #[test]

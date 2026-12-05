@@ -63,6 +63,9 @@ pub fn load(env: &Env, platform: Platform) -> GlobalConfig {
     let Some(path) = env::global_config_path(env, platform) else {
         return GlobalConfig::defaults();
     };
+    if !fs::metadata(&path).is_ok_and(|metadata| metadata.is_file()) {
+        return GlobalConfig::defaults();
+    }
     match fs::read(&path) {
         Ok(bytes) => GlobalConfig::parse(&String::from_utf8_lossy(&bytes), &path),
         Err(_) => GlobalConfig::defaults(),

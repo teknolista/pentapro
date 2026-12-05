@@ -16,6 +16,7 @@ path = "test/cli.rs"
 
 [dependencies]
 clap = { version = "4.6", features = ["derive"] }
+globset = "0.4"
 regex = "1.12.2"
 saphyr = { version = "0.4.1", default-features = false }
 serde = { version = "1", features = ["derive"] }
@@ -36,3 +37,27 @@ path = "test/store_mutate.rs"
 [[test]]
 name = "worksets"
 path = "test/worksets.rs"
+
+[[test]]
+name = "workset_open"
+path = "test/workset_open.rs"
+
+[[test]]
+name = "version"
+path = "test/version.rs"
+
+[[test]]
+name = "config_profile"
+path = "test/config_profile.rs"
+
+[[test]]
+name = "completions"
+path = "test/completions.rs"
+
+[[test]]
+name = "view"
+path = "test/view.rs"
+
+[[test]]
+name = "integrations"
+path = "test/integrations.rs"

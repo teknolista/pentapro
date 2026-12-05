@@ -76,7 +76,7 @@ fn main() {
 fn compat_cli(args: &[String]) -> i32 {
     if args == ["compat", "--help"] || args == ["compat", "openspec", "--help"] {
         println!(
-            "Usage: pentapro compat openspec <list --specs|show ID --type spec|validate ID --type spec|store <command>|workset <command>> [--json] [--strict] [--store <id>]"
+            "Usage: pentapro compat openspec <list --specs|show ID --type spec|validate ID --type spec|view|init|update|store <command>|workset <command>|config <command>|completion <command>|version|install> [--json] [--strict] [--store <id>]"
         );
         return 0;
     }
@@ -84,12 +84,45 @@ fn compat_cli(args: &[String]) -> i32 {
         eprintln!("unsupported compatibility syntax");
         return 2;
     }
+    if args.len() >= 4 && args[2] == "--no-color" && args[3] == "view" {
+        let mut view_args = Vec::with_capacity(args.len() - 3);
+        view_args.push("--no-color".to_owned());
+        view_args.extend_from_slice(&args[4..]);
+        return compat::view::cli_view(&view_args);
+    }
     let cmd = &args[2];
+    if cmd == "--version" || cmd == "-V" {
+        return compat::version::cli_version(&[]);
+    }
+    if cmd == "version" {
+        return compat::version::cli_version(&args[3..]);
+    }
+    if cmd == "install" {
+        return compat::version::cli_install(&args[3..]);
+    }
+    if cmd == "init" {
+        return compat::integrations::cli::cli_init(&args[3..]);
+    }
+    if cmd == "update" {
+        return compat::integrations::cli::cli_update(&args[3..]);
+    }
+    if cmd == "config" {
+        return compat::config_cmd::cli(&args[3..]);
+    }
+    if cmd == "completion" {
+        return compat::completion::cli_completion(&args[3..]);
+    }
+    if cmd == "__complete" {
+        return compat::completion::cli_complete(&args[3..]);
+    }
     if cmd == "store" {
         return compat::store_cli(&args[3..]);
     }
     if cmd == "workset" {
         return compat::workset_cli(&args[3..]);
+    }
+    if cmd == "view" {
+        return compat::view::cli_view(&args[3..]);
     }
     let mut json = false;
     let mut specs = false;

@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Capture the pinned OpenSpec 2.2.0 integration assets.
+
+Reads the pinned, built checkout (``--oracle``) and writes the deterministic
+asset tree used by the Rust integrations module, plus a SHA-256 manifest.
+Run from the repository root; assets are generated, never hand-edited.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+PINNED_COMMIT = "f1cd852f4edce22b8df9548a4df889172ca8ff25"
+NODE_CAPTURE = r"""
+import os from 'node:os';
+import { AI_TOOLS, SKILL_LINKED_TOOL_IDS, installerAgent, OPENSPEC_SKILL_NAMES, RETIRED_TOOLS, TOOL_ID_ALIASES } from 'ORACLE/dist/core/config.js';
+import { CommandAdapterRegistry, generateCommands } from 'ORACLE/dist/core/command-generation/index.js';
+import { getCommandContents, getSkillTemplates } from 'ORACLE/dist/core/shared/skill-generation.js';
+import { generateCopilotAgentFile, generateCopilotSetupSteps } from 'ORACLE/dist/core/github-copilot/cloud-agent.js';
+import { serializeConfig } from 'ORACLE/dist/core/config-prompts.js';
+import { ALL_WORKFLOWS } from 'ORACLE/dist/core/profiles.js';
+
+const home = os.homedir();
+const tools = AI_TOOLS.map((tool) => {
+  const agent = installerAgent(tool.value);
+  return {
+    value: tool.value,
+    name: tool.name,
+    successLabel: tool.successLabel,
+    skillsDir: tool.skillsDir,
+    legacySkillsDirs: tool.legacySkillsDirs ?? [],
+    globalSkillsDir: tool.globalSkillsDir,
+    detectionPaths: tool.detectionPaths ?? [],
+    searchAliases: tool.searchAliases ?? [],
+    setupNote: tool.setupNote,
+    requiresIdeRestart: Boolean(tool.requiresIdeRestart),
+    installerId: agent.id,
+    installerGlobalSkillsDirRelative: agent.globalSkillsDir && agent.globalSkillsDir.startsWith(home + '/') ? agent.globalSkillsDir.slice(home.length + 1) : null,
+    universal: Boolean(agent.universal),
+    projectSkillsDir: agent.projectSkillsDir,
+    linked: SKILL_LINKED_TOOL_IDS.has(tool.value),
+  };
+});
+
+const adapters = CommandAdapterRegistry.getAll().map((adapter) => ({
+  toolId: adapter.toolId,
+  invocationPrefix: adapter.invocationPrefix ?? '/',
+  commands: Object.fromEntries(
+    [...new Set([...ALL_WORKFLOWS])].map((id) => [id, adapter.getFilePath(id)])
+  ),
+}));
+
+const commandContents = getCommandContents();
+const currentCommands = {};
+for (const adapter of CommandAdapterRegistry.getAll()) {
+  const generated = {};
+  for (const command of generateCommands(commandContents, adapter)) {
+    generated[command.path] = command.fileContent;
+  }
+  currentCommands[adapter.toolId] = generated;
+}
+
+const skillTemplates = getSkillTemplates().map(({ dirName, workflowId }) => ({ dirName, workflowId }));
+
+console.log(JSON.stringify({
+  commit: 'PINNED',
+  skillNames: OPENSPEC_SKILL_NAMES,
+  retired: RETIRED_TOOLS,
+  aliases: TOOL_ID_ALIASES,
+  tools,
+  adapters,
+  currentCommands,
+  skillTemplates,
+  configTemplate: serializeConfig({ schema: 'spec-driven' }),
+  copilot: {
+    setupSteps: generateCopilotSetupSteps(),
+    agent: generateCopilotAgentFile(),
+  },
+}, null, 0));
+"""
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--oracle", type=Path, default=Path("/tmp/opencode/openspec-oracle"))
+    parser.add_argument("--out", type=Path, default=Path("src/compat/integrations/assets"))
+    args = parser.parse_args()
+
+    oracle = args.oracle.resolve()
+    out = args.out.resolve()
+    if not (oracle / "dist/core/config.js").exists():
+        print(f"oracle build missing under {oracle}", file=sys.stderr)
+        return 2
+
+    script = NODE_CAPTURE.replace("PINNED", PINNED_COMMIT).replace("ORACLE", str(oracle))
+    captured = json.loads(
+        subprocess.run(
+            ["node", "--input-type=module", "-e", script],
+            cwd=oracle,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+    )
+
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+
+    def write_text(rel: str, text: str) -> None:
+        target = out / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8", newline="\n")
+
+    catalog = {
+        "commit": PINNED_COMMIT,
+        "count": len(captured["tools"]),
+        "aliases": captured["aliases"],
+        "retired": captured["retired"],
+        "skillNames": captured["skillNames"],
+        "skillTemplates": captured["skillTemplates"],
+        "tools": captured["tools"],
+    }
+    write_text("tool-catalog.json", json.dumps(catalog, indent=2) + "\n")
+    write_text("adapters.json", json.dumps(captured["adapters"], indent=2) + "\n")
+    write_text("current-commands.json", json.dumps(captured["currentCommands"], indent=2) + "\n")
+    write_text("config-template.yaml", captured["configTemplate"])
+    write_text("global-default.json", '{"featureFlags":{},"profile":"core"}\n')
+    write_text("copilot/setup-steps.yml", captured["copilot"]["setupSteps"])
+    write_text("copilot/openspec.agent.md", captured["copilot"]["agent"])
+
+    # Skills: the published text in the checkout's skills/ directory (after
+    # stripVolatileFrontmatter), not the TypeScript template source.
+    for skill_dir in sorted((oracle / "skills").iterdir()):
+        if not skill_dir.is_dir():
+            continue
+        for root, _dirs, files in os.walk(skill_dir):
+            for name in sorted(files):
+                source = Path(root) / name
+                rel = source.relative_to(oracle / "skills")
+                target = out / "skills" / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, target)
+
+    # Built-in spec-driven schema and templates.
+    schema_dir = oracle / "schemas"
+    for root, _dirs, files in os.walk(schema_dir):
+        for name in sorted(files):
+            source = Path(root) / name
+            rel = source.relative_to(schema_dir)
+            target = out / "schemas" / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+
+    # Released generated fingerprints and paths, extracted from the pinned TS.
+    fp_source = (oracle / "src/core/shared/released-generated-fingerprints.ts").read_text(encoding="utf-8")
+    for export_name, filename in (
+        ("RELEASED_GENERATED_FINGERPRINTS", "released-fingerprints.txt"),
+        ("RELEASED_GENERATED_PATHS", "released-paths.txt"),
+    ):
+        start = fp_source.index(f"export const {export_name}")
+        body = fp_source[fp_source.index("[", start) + 1 : fp_source.index("];", start)]
+        entries = [line.strip().strip(",").strip("'").strip('"') for line in body.splitlines() if line.strip()]
+        entries = [entry for entry in entries if entry and not entry.startswith("//")]
+        write_text(filename, "\n".join(entries) + "\n")
+
+    manifest = {}
+    for path in sorted(out.rglob("*")):
+        if path.is_file():
+            manifest[path.relative_to(out).as_posix()] = sha256(path)
+    write_text("manifest.json", json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+
+    print(f"captured {len(manifest)} assets from {oracle} into {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

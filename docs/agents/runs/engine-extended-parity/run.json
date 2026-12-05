@@ -1,0 +1,364 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-extended-parity",
+  "record_version": 26,
+  "objective": "Specify and later deliver I5 extended OpenSpec parity: view, completions, version/install refusals, config/profiles, init/update integrations, interactive store/workset and workset open.",
+  "contracts": [
+    "pentapro/changes/archive/2026-12-05_engine-extended-parity/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "ea118a7a9e9f7dcad876516be60bf35c634f5558"
+  },
+  "orchestrator": "main-session",
+  "state": "RECORDS",
+  "snapshot": {
+    "fingerprint": "3877d699b0ed0795a0be446cf31d2399baebffbfd9658efe69583239cb03759e",
+    "head": "ea118a7a9e9f7dcad876516be60bf35c634f5558"
+  },
+  "gates": [
+    {
+      "id": "G-SPEC",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "snapshot": "3877d699b0ed0795a0be446cf31d2399baebffbfd9658efe69583239cb03759e",
+      "evidence": "docs/agents/runs/engine-extended-parity/spec-review-i5-07.md (pass; normative review snapshot ee0126ba...; implementation/status changed after review; gate rechecked on current snapshot)",
+      "reason": null
+    },
+    {
+      "id": "G-IMPL",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "snapshot": "3877d699b0ed0795a0be446cf31d2399baebffbfd9658efe69583239cb03759e",
+      "evidence": "477 cargo tests; all config/view/global reads guarded; differential I5; manifests",
+      "reason": "Not authorized before G-SPEC."
+    },
+    {
+      "id": "G-VERIFY",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "snapshot": "3877d699b0ed0795a0be446cf31d2399baebffbfd9658efe69583239cb03759e",
+      "evidence": "verification-i5-09.md (pass; B1/C1/F1 closures; 477 tests; 322 differential; residual non-blocking)",
+      "reason": "Pending implementation."
+    },
+    {
+      "id": "G-REVIEW",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "snapshot": "3877d699b0ed0795a0be446cf31d2399baebffbfd9658efe69583239cb03759e",
+      "evidence": "review-i5-09.md (pass; no blocking findings)",
+      "reason": "Pending implementation."
+    },
+    {
+      "id": "G-ACCEPT",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "snapshot": "3877d699b0ed0795a0be446cf31d2399baebffbfd9658efe69583239cb03759e",
+      "evidence": "Developer instruction 2026-12-05: finalize all pending I5 steps; reviewed result accepted for closure.",
+      "reason": null
+    },
+    {
+      "id": "G-CLOSE",
+      "kind": "check",
+      "required": false,
+      "status": "pending",
+      "snapshot": null,
+      "evidence": null,
+      "reason": "Publication pending; optional for I5 result acceptance."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "recover-i5-matrix",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "oracle-matrix.md source-derived from pinned f1cd852f plus runtime spot checks"
+    },
+    {
+      "id": "complete-five-pillar-contract",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "change/product/project/production/proof/process + matrix"
+    },
+    {
+      "id": "spec-review",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-extended-parity/spec-review-i5-07.md (pass; two non-blocking precision notes)"
+    },
+    {
+      "id": "decisions",
+      "owner": "developer",
+      "status": "done",
+      "evidence": "Developer approved 2026-12-05: I5-D-01..15, globset 0.4.x, pinned asset capture with SHA-256, bounded global side effects, I4-D-01/02 scope. No publication authority."
+    },
+    {
+      "id": "implementation",
+      "owner": "factory_implementer",
+      "status": "done",
+      "evidence": "S1–S8 implemented; 453 cargo tests pass; clippy/fmt clean; I5 differential families pass."
+    },
+    {
+      "id": "slice-s4-version",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "src/compat/version.rs; test/version.rs (7 tests); clippy clean"
+    },
+    {
+      "id": "slice-s5-config-noninteractive",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "src/compat/config_cmd.rs; src/compat/ordered_json.rs; test/config_profile.rs (6 tests); clippy clean"
+    },
+    {
+      "id": "slice-s5-config-interactive",
+      "owner": "factory_implementer",
+      "status": "done",
+      "evidence": "Interactive config profile picker implemented with unit tests."
+    },
+    {
+      "id": "impl-precision-notes",
+      "owner": "factory_implementer",
+      "status": "done",
+      "evidence": "UPD-16/profile key order implemented in profile_config.rs with permutation tests."
+    },
+    {
+      "id": "slice-s2-completions",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "src/compat/completion/{assets,registry,resolver,scripts,cli}.rs; command-registry.json + manifest; test/completions.rs (5 tests); bash/zsh syntax checks"
+    },
+    {
+      "id": "slice-s1-view",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "src/compat/view.rs; test/view.rs (10 tests); differential fixtures match"
+    },
+    {
+      "id": "slice-s3-completions-install",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "src/compat/completion/install.rs; test/completions.rs (10 tests)"
+    },
+    {
+      "id": "slice-s6-s7-integrations",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "src/compat/integrations/*; test/integrations.rs (102 tests); captured assets with SHA-256 manifest"
+    },
+    {
+      "id": "slice-s8-interactive-open",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "src/compat/{interactive,openers,store,workset}*; test/workset_open.rs (10 tests) and PTY tests"
+    },
+    {
+      "id": "slice-s9-sweep",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "I5 differential families in test/differential.py; security/permission and no-network cases; README/roadmap/process updated"
+    },
+    {
+      "id": "verification",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-extended-parity/verification-i5-09.md (pass; 477 tests; 322 differential; frozen 204d86d9)"
+    },
+    {
+      "id": "review",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-extended-parity/review-i5-09.md (pass; no blocking findings; 204d86d9)"
+    },
+    {
+      "id": "asset-provenance",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "Captured from /tmp/opencode/openspec-oracle at f1cd852f4edce22b8df9548a4df889172ca8ff25 with Node v26.14.0; manifests verified by assets tests."
+    }
+  ],
+  "operations": [
+    {
+      "id": "i5-deliver",
+      "kind": "commit",
+      "authorization": "Developer instruction 2026-12-05: finalize todo o I5",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "i5-push",
+      "kind": "push",
+      "authorization": "Developer instruction 2026-12-05: finalize todo o I5",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Commit and push the accepted/archived I5 closure; then report the remote SHA.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "e83d7be30a5695d86c1ddc2064c38adfa06c804b54750b144e1642527084bca3"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "e83d7be30a5695d86c1ddc2064c38adfa06c804b54750b144e1642527084bca3"
+    },
+    {
+      "record_version": 3,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "0f67366ae52164613b57455ff4de3eeba22d1cfbeb110a2255df0199b45e4f2c"
+    },
+    {
+      "record_version": 4,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "3258a3d3c1399ffd8d74a472b321eb0feda30486aea78bd61bb1e47f6565e7d3"
+    },
+    {
+      "record_version": 5,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "b0f56cb02191eb0ea7e09dda8f1b4c8304b79b8cf7654c7c1544fcedf2a4daab"
+    },
+    {
+      "record_version": 6,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "5b11075cdfe1cc8c90df254afdb6ddd8191e4ff7fecc1b8f1edc7415a0205ca6"
+    },
+    {
+      "record_version": 7,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "e9a9db4a051cbac35919c569ba2749fe7255c87753f3ead599549457ad20e9dd"
+    },
+    {
+      "record_version": 8,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "ee0126bac14e71512f477af9367122397ff0732a205dfb6dcc0af6df5deb1eab"
+    },
+    {
+      "record_version": 9,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "ee0126bac14e71512f477af9367122397ff0732a205dfb6dcc0af6df5deb1eab"
+    },
+    {
+      "record_version": 10,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "4cf835b8564fed1ca9ae18c3907116e832d230af0fc8205c73208d7393e23cdb"
+    },
+    {
+      "record_version": 11,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "8f48776741b85cd5196d1a6b82f21f2140d349dd7c4266db5a37da5f096f6995"
+    },
+    {
+      "record_version": 12,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "8bd1b1f66764a4fcd5bc614c77d96d389627f325bc339c8e015dca95b7cfa896"
+    },
+    {
+      "record_version": 13,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "8bd1b1f66764a4fcd5bc614c77d96d389627f325bc339c8e015dca95b7cfa896"
+    },
+    {
+      "record_version": 14,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "7142bf32d85e658d9ca9ac131554ce81e3658f11a257102dc6319c373527ca39"
+    },
+    {
+      "record_version": 15,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "09913d4f651919dcb9a9bcb9da3b906bf57489ee4b0fac53487c29cbf54ef68b"
+    },
+    {
+      "record_version": 16,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "bab785d75dc90a689220a418333b017297eedf471d9baf11f2a75d0a343524d5"
+    },
+    {
+      "record_version": 17,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "f322131bcfef8a18110cb32dc69886dc0b694f754fd65601054cb0c12da42774"
+    },
+    {
+      "record_version": 18,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "9ce80aedf58705f7a9cc44cdfd26c198ff802bdf359207d94175b22160e4dced"
+    },
+    {
+      "record_version": 19,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "2da9e08fb012cf0616c4ccb8650401517d9bfa9af2fd582a9fa0a83eb54129c2"
+    },
+    {
+      "record_version": 20,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "8ad139ab175ba424f434f939494a2296c66ca692ea00b06ae4eb5c72d10e3f90"
+    },
+    {
+      "record_version": 21,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "fa02c31d154ab52ff92959f646fe9cdad23a8235eefb9f4c68ceef8073d5a84f"
+    },
+    {
+      "record_version": 22,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "bd9f000c541091eee0a2ba809abc909667438a0f8fbc82163bbd755657044b41"
+    },
+    {
+      "record_version": 23,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "d2b8b407349366fc87861ecfac835efb8eaaf79f92f58d30ac3ffb1f4ed5bb60"
+    },
+    {
+      "record_version": 24,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "204d86d93e960d9da7016b4f2581b7dd1f5d6395bc8095953e426a0f12ea401e"
+    },
+    {
+      "record_version": 25,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "204d86d93e960d9da7016b4f2581b7dd1f5d6395bc8095953e426a0f12ea401e"
+    },
+    {
+      "record_version": 26,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "3877d699b0ed0795a0be446cf31d2399baebffbfd9658efe69583239cb03759e"
+    }
+  ]
+}

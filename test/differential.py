@@ -1853,28 +1853,23 @@ with tempfile.TemporaryDirectory(prefix="pentapro-diff-") as tmp:
             (sides[idx][1] / "app").mkdir(exist_ok=True)
         i4_compare(arguments, parser=True, label=label)
 
-    # `workset open` is deferred: assert the Engine refusal, absence of
-    # writes and absence of any spawned tool. It is deliberately not compared
-    # with the upstream opener.
+    # I5 replaces the I4 `workset open` refusal. JSON is refused before any
+    # read; a noninteractive run without a saved tool reports tool-required.
+    # Spawn/argv/workspace behavior is covered by test/workset_open.rs.
     i4_reset()
     for idx in range(2):
         (sides[idx][1] / "app").mkdir()
     i4_compare(["workset", "create", "open-me", "--member", "app", "--json"],
                kind="mutate", allow=("home/data",),
-               label="workset/create for open refusal")
-    before = i4_tree(1)
-    for arguments, machine in ((["workset", "open", "open-me"], False),
-                               (["workset", "open", "open-me", "--json"], True)):
-        opened = i4_observe(1, arguments)
-        assert opened.returncode == 2
-        if machine:
-            payload = json.loads(opened.stdout)
-            assert payload["status"][0]["code"] == "unsupported_workset_open"
-        else:
-            assert opened.stdout == b""
-            assert b"Error:" in opened.stderr
-        assert i4_tree(1) == before
-    print("PASS I4 workset/open refused with no spawn or writes (deferred)")
+               label="workset/create for open")
+    opened = i4_observe(1, ["workset", "open", "open-me", "--json"])
+    assert opened.returncode == 1
+    payload = json.loads(opened.stdout)
+    assert payload["status"][0]["code"] == "workset_open_json_unsupported"
+    opened = i4_observe(1, ["workset", "open", "open-me"])
+    assert opened.returncode == 1
+    assert b"workset_tool_required" in opened.stderr or b"tool" in opened.stderr.lower()
+    print("PASS I5 workset/open json refusal and tool-required")
 
     i4_reset()
     i4_compare(["workset"], label="workset/group missing human")
@@ -2310,5 +2305,73 @@ with tempfile.TemporaryDirectory(prefix="pentapro-diff-") as tmp:
     finally:
         for idx in range(2):
             (sides[idx][1] / "openspec/config.yaml").chmod(0o644)
+
+
+    # ------------------- I5 read/plan families ---------------------------
+    def i5_norm_version(idx, data):
+        data = re.sub(rb'"location": "[^"]*"', b'"location": "<BIN>"', data)
+        data = data.replace(b'"scope": "source"', b'"scope": "standalone"')
+        return data.replace(b'(source)', b'(standalone)')
+
+    def i5_norm_plan(idx, data):
+        # I5-D-03: project sets omit the router skill (`openspec`). Drop only
+        # those plan entries; every workflow skill entry remains exact.
+        try:
+            payload = json.loads(data)
+        except ValueError:
+            return i4_norm(idx, data)
+        payload["changes"] = [
+            change for change in payload.get("changes", [])
+            if not change.get("path", "").startswith(".agents/skills/openspec/")
+        ]
+        return json.dumps(payload, indent=2).encode() + b"\n"
+
+    def i5_compare(label, args, norm=None):
+        observations = []
+        for idx in range(2):
+            result = i4_observe(idx, args)
+            normalize = norm or (lambda i, data: i4_norm(i, data))
+            observations.append((result.returncode, normalize(idx, result.stdout),
+                                 normalize(idx, result.stderr)))
+        assert observations[0] == observations[1], (label, observations)
+        print("PASS I5", label)
+
+    def i5_view_fixture(idx):
+        _, project, _ = sides[idx]
+        i4_write(project / "openspec/specs/alpha/spec.md",
+                 "# Alpha\n\n## Purpose\n\nA.\n\n## Requirements\n\n### Requirement: One\n\nA SHALL b.\n\n#### Scenario: s\n\n- **WHEN** x\n- **THEN** y\n")
+        i4_write(project / "openspec/changes/active/tasks.md", "- [x] a\n- [ ] b\n")
+        i4_write(project / "openspec/changes/done/tasks.md", "- [x] a\n")
+        i4_write(project / "openspec/changes/draft/proposal.md", "# draft\n")
+        i4_write(project / "openspec/changes/archive/old/tasks.md", "- [x] a\n")
+
+    def i5_update_fixture(idx):
+        _, project, _ = sides[idx]
+        i4_write(project / "openspec/config.yaml", "schema: spec-driven\n")
+        i4_write(project / ".agents/skills/.openspec-target", "agents\n")
+        for skill in ["openspec-propose", "openspec-explore", "openspec-apply-change",
+                      "openspec-update-change", "openspec-sync-specs", "openspec-archive-change"]:
+            i4_write(project / f".agents/skills/{skill}/SKILL.md", f"# {skill}\n")
+
+    i4_reset()
+    for idx in range(2):
+        i5_view_fixture(idx)
+    i5_compare("view/mixed", ["view"])
+    i5_compare("version/human", ["version"], i5_norm_version)
+    i5_compare("version/json", ["version", "--json"], i5_norm_version)
+    i5_compare("version/check", ["version", "--check"], i5_norm_version)
+    i5_compare("config/path", ["config", "path"])
+    i5_compare("config/list-json", ["config", "list", "--json"])
+
+    i4_reset()
+    for idx in range(2):
+        i5_update_fixture(idx)
+    i5_compare("update/dry-run-json", ["update", "--dry-run", "--json"], i5_norm_plan)
+    # Human plan differs only by the I5-D-03 router omission and is covered by test/integrations.rs.
+
+    i4_reset()
+    for idx in range(2):
+        (sides[idx][1] / "openspec/changes/archive").mkdir(parents=True)
+    i5_compare("view/empty", ["view"])
 
     print("PASS I4 families complete")
