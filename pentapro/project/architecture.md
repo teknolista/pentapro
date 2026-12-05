@@ -19,3 +19,18 @@ The optional Rust Engine lives alongside the skill collection at repository root
 ## OpenSpec read adapter I2
 
 The Rust CLI has a separate read-only compatibility adapter and spec parser. Its limited root preflight, external directory-link behavior, pinned upstream semantics and intended refusal boundaries are in the [accepted architecture](../changes/archive/2026-11-27_openspec-reading/project.md) and [behavior contract](../changes/archive/2026-11-27_openspec-reading/product.md). Native I1 behavior and the skills-only route remain independent.
+
+
+## OpenSpec validation adapter I3
+
+A dedicated validation service reuses the source-compatible parser and conservative root preflight. Its pure core maps parse results and raw content to ordered structured issues; the command layer owns discovery, strict mode and output. JavaScript UTF-16 string semantics are preserved for thresholds, and `regex` is the only runtime crate added by I3. The typed validator's selected-read sequence may follow a capability-directory link and one final `spec.md` link (documented I3-006 divergence from I2 show). No Node runtime, subprocess, dynamic record execution or network is permitted. See the [accepted design](../changes/archive/2026-12-02_openspec-validation/project.md).
+
+
+## Stores, worksets and root resolution I4
+
+The compatibility router grows a store/workset/root subsystem: root precedence with `--store`/`--store-path`, XDG/global path resolution, registry and workset files written with advisory locks plus atomic temp-and-rename, legacy `project.md`/repos preservation, and Git-optional read paths. Mutation is constrained to the selected store root or the resolved global data directory; the only Git-index exception is `store setup`'s own scoped initial commit. See the [accepted design](../changes/archive/2026-12-04_engine-stores-worksets/project.md).
+
+
+## Extended parity and integration surfaces I5
+
+The Engine adds a static view renderer, an embedded completion registry with install/uninstall markers, a local version/install classifier, a global config/profile store with atomic 0600 writes, a pinned integration and tool catalog executed by skills-only `init`/`update` planners, interactive prompt flows, and an opener table for `workset open`. Captured upstream assets are bound by SHA-256 manifests. Existing I1–I4 behavior remains unchanged. See the [accepted design](../changes/archive/2026-12-05_engine-extended-parity/project.md).

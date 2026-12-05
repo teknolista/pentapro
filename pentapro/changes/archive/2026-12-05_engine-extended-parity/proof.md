@@ -18,10 +18,10 @@ I5 is proven when, on a fixed reviewed snapshot:
 |---|---|---|---|
 | G-SPEC | Dependent implementation | Five-pillar contract complete; ENG-011/007/006/012 and I4-deferral mapping; matrix reviewed; developer decisions recorded (I5-D-01..15, globset, asset capture, bounded global side effects, I4-D-01/02 scope confirmation); reviewed contract snapshot | **Passed** (`spec-i5-07`, snapshot `ee0126ba…`) |
 | G-IMPL | Verification/review | Rust slices with RED/GREEN; differential + targeted harness; asset capture; docs/tests updated | **Passed**: 477 cargo tests; clippy/fmt clean; I5 differential families pass; completion/integration manifests verify |
-| G-VERIFY | Developer acceptance | `factory_verifier` report on the integrated snapshot with commands/results/limits | Pending |
-| G-REVIEW | Developer acceptance | Fresh `factory_reviewer` on the same snapshot; blocking findings resolved or explicitly accepted | Pending |
-| G-ACCEPT | Consolidation/archive/publish | Explicit developer acceptance with scope/snapshot | Pending |
-| G-CLOSE | I6 start | Archive/publication receipts per authority; roadmap/index updated | Pending |
+| G-VERIFY | Developer acceptance | `factory_verifier` report on the integrated snapshot with commands/results/limits | **Passed** (`verification-i5-09.md`; snapshot `204d86d9…`; residuals non-blocking) |
+| G-REVIEW | Developer acceptance | Fresh `factory_reviewer` on the same snapshot; blocking findings resolved or explicitly accepted | **Passed** (`review-i5-09.md`; no blocking findings) |
+| G-ACCEPT | Consolidation/archive/publish | Explicit developer acceptance with scope/snapshot | **Passed** (developer instructed finalization on 2026-12-05) |
+| G-CLOSE | I6 start | Archive/publication receipts per authority; roadmap/index updated | **Passed** (archived; published `6e074b61…`; corrective docs `94aec28…`; CI green) |
 
 A gate cannot be marked passed on a snapshot other than the current fingerprint. Spec review is not result acceptance; passing tests do not imply approval.
 
@@ -131,7 +131,7 @@ Plus PTY-specific targeted cases when the environment provides a terminal. Recor
 - `test/differential.py` — I5 families and negative controls; observations regenerate live in disposable trees.
 - `test/view.rs`, `test/completions.rs`, `test/config_profile.rs`, `test/version.rs`, `test/integrations.rs`, `test/workset_open.rs` — Rust tests mapping to matrix families (final names may be split by size).
 - `src/compat/completion/assets/manifest.json` — captured completion registry hash.
-- `src/compat/integrations/assets/manifest.json` — remaining pinned asset hashes (pending).
+- `src/compat/integrations/assets/manifest.json` — pinned integration asset hashes, verified by the manifest tests.
 - `docs/agents/runs/engine-extended-parity/` — spec/verify/review reports and invocation events.
 - `oracle-matrix.md` — the coverage ledger; implementation marks each row's evidence.
 

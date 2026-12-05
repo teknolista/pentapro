@@ -30,3 +30,18 @@ Requirements ENG-001–005, ENG-027 and ENG-028 for the bounded first increment 
 ## OpenSpec read compatibility I2 — accepted 2026-11-27
 
 The Engine provides the limited read-only `compat openspec list --specs [--json]` and `compat openspec show ID --type spec [--json]` forms, with explicit refusals for unsupported commands, root configurations, identifier ordering and operating systems as defined in the [accepted contract](../changes/archive/2026-11-27_openspec-reading/product.md). It does not implement OpenSpec validation or full parity. In the explicitly documented compatibility behavior, a selected capability directory symlink may expose an external `spec.md`; the composed final-file link fallback has additional containment requirements.
+
+
+## OpenSpec validation I3 — accepted 2026-12-02
+
+The Engine provides `pentapro compat openspec validate ID --type spec [--json] [--strict]`: an offline, read-only validator for one explicitly typed main spec against the pinned 2.2.0 rules, covering schema shape, placeholders, requirement/scenario structure and warnings; `--strict` turns a warning into a failed exit. Unsupported forms and malformed inputs fail with typed diagnostics, and the selected capability-directory read may follow links outside the project as documented. See the [accepted contract](../changes/archive/2026-12-02_openspec-validation/product.md). This is bounded rule evidence, not exhaustive parity.
+
+
+## OpenSpec stores and worksets I4 — accepted 2026-12-04
+
+The Engine adds the noninteractive stores/worksets/root/environment surface: global path and config reads, root precedence with `--store`/`--store-path`, `store setup|register|unregister|remove|list|doctor`, `workset create|list|remove`, legacy `project.md` and registry-`repos` preservation, and binding to I2/I3 list/show/validate. TTY prompts, `workset open`, `context`, root `doctor`, config writes and `init`/`update` migrations were explicitly deferred to I5. See the [accepted contract](../changes/archive/2026-12-04_engine-stores-worksets/product.md).
+
+
+## Engine extended parity I5 — accepted 2026-12-05
+
+The Engine delivers the remaining I5 surfaces: the static `view` dashboard, engine-native shell completions and `__complete`, local `version` with offline `--check` and `install` refusal, global `config`/profiles, skills-only `init`/`update` integrations with pinned assets and the supported-tools catalog, interactive store/workset prompts, and real `workset open`/`.code-workspace` generation. Divergences are explicit: no registry upgrade or self-upgrade, no standalone download, project-scoped skills only, no telemetry, host-dependent prompt rendering not byte-identical, and atomic 0600 global config. See the [accepted contract](../changes/archive/2026-12-05_engine-extended-parity/product.md) and [behavior/oracle matrix](../changes/archive/2026-12-05_engine-extended-parity/oracle-matrix.md). Linux is the only exercised runtime; Windows/macOS behavior is modeled only.

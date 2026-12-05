@@ -19,7 +19,7 @@ Status: **ativo**. Este documento é o índice vivo do programa PentaPRO Engine.
 
 Referência de base: OpenSpec 2.2.0, commit `f1cd852f4edce22b8df9548a4df889172ca8ff25`, MIT (conforme notices do repositório).
 
-## Incrementos pendentes
+## Incrementos (concluídos recentes e planejados)
 
 | Inc. | Nome provisório | Objetivo | Requisitos I1 | Trilha | Dependência | Change | Estado |
 |---|---|---|---|---|---|---|---|

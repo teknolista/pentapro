@@ -30,7 +30,7 @@ Mutating operations use `.pentapro-engine.lock` in the selected project root. Af
 
 
 
-The experimental read-only compatibility slice supports `pentapro compat openspec list --specs [--json]`, `pentapro compat openspec show ID --type spec [--json]`, and `pentapro compat openspec validate ID --type spec [--json] [--strict]`. The validator covers one explicitly typed main spec; a warning fails only with `--strict`. Root configuration, operating system and identifier restrictions apply, and other commands or options are rejected. Validation can read through a selected capability directory symlink, including content outside the project; use trusted projects or host filesystem isolation. See the [reader contract](pentapro/changes/archive/2026-11-27_openspec-reading/product.md), [validation change](pentapro/changes/archive/2026-12-02_openspec-validation/product.md) and [OpenSpec license notice](src/OPENSPEC-LICENSE).
+The offline compatibility adapter (`pentapro compat openspec …`) supports `list --specs [--json]`, `show ID --type spec [--json]`, `validate ID --type spec [--json] [--strict]`, the static `view` dashboard, `init`/`update` integrations, `store`/`workset` commands (including interactive prompts and `workset open` when a TTY is present), global `config`/profile operations, shell `completion` generation/install, `__complete`, local `version`, and an explicit `install` refusal. The validator covers one explicitly typed main spec; a warning fails only with `--strict`. Root configuration, operating system and identifier restrictions apply, and unsupported commands or options are rejected. Validation can read through a selected capability directory symlink, including content outside the project; use trusted projects or host filesystem isolation. See the [reader contract](pentapro/changes/archive/2026-11-27_openspec-reading/product.md), [validation change](pentapro/changes/archive/2026-12-02_openspec-validation/product.md), [extended-parity change](pentapro/changes/archive/2026-12-05_engine-extended-parity/change.md) and [OpenSpec license notice](src/OPENSPEC-LICENSE).
 
 ### Engine differential harness (manual)
 
@@ -155,7 +155,11 @@ The Codex catalog advertises a plugin; availability alone does not establish ins
 - [PentaPRO — AI software development collection](#pentapro--ai-software-development-collection)
   - [Contents](#contents)
   - [PentaPRO Engine (early development)](#pentapro-engine-early-development)
+    - [Engine differential harness (manual)](#engine-differential-harness-manual)
   - [Install PentaPRO](#install-pentapro)
+    - [1. Choose the installation scope](#1-choose-the-installation-scope)
+    - [2. Run setup once in each target project](#2-run-setup-once-in-each-target-project)
+    - [Project-local native plugin recipes](#project-local-native-plugin-recipes)
   - [Available skills](#available-skills)
   - [Quick start](#quick-start)
   - [Choose a workflow](#choose-a-workflow)
@@ -202,6 +206,7 @@ The Codex catalog advertises a plugin; availability alone does not establish ins
   - [Software Delivery](#software-delivery)
   - [Software Factory](#software-factory)
     - [Durable execution records](#durable-execution-records)
+    - [Invocation history and efficiency](#invocation-history-and-efficiency)
     - [Continuous improvement with PDSA](#continuous-improvement-with-pdsa)
   - [Production Operations](#production-operations)
   - [Technical Research](#technical-research)
@@ -212,11 +217,15 @@ The Codex catalog advertises a plugin; availability alone does not establish ins
   - [Project agent instructions template](#project-agent-instructions-template)
   - [Guides and case studies](#guides-and-case-studies)
   - [Repository structure](#repository-structure)
+  - [Troubleshooting](#troubleshooting)
   - [Maintenance and new skills](#maintenance-and-new-skills)
     - [Validation and improvement](#validation-and-improvement)
     - [Adding a new skill](#adding-a-new-skill)
   - [License and attribution](#license-and-attribution)
   - [Data privacy](#data-privacy)
+  - [AI development workflow](#ai-development-workflow)
+    - [Optional maintenance helpers](#optional-maintenance-helpers)
+    - [Finite shipping closeout](#finite-shipping-closeout)
 
 ## Available skills
 

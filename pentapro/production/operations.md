@@ -19,3 +19,18 @@ Build and run the local Engine using the Rust commands in the [repository README
 ## OpenSpec read compatibility I2
 
 The [accepted operating contract](../changes/archive/2026-11-27_openspec-reading/production.md) covers the local offline read-only slice. Evidence is limited to Linux and exercised cases; other platforms and complete compatibility are not certified. The CLI may read content outside the project via an explicitly selected capability directory symlink, matching the observed OpenSpec behavior; evaluate project trust before use.
+
+
+## OpenSpec validation I3 operation
+
+`pentapro compat openspec validate` is synchronous, offline and read-only; it performs no install, global config, self-update, analytics, model call or process spawn. An explicitly selected capability-directory link may read content outside the project, so use trusted projects or host filesystem isolation. Failures identify a remediable issue; the user edits files and retries. Linux and the exercised Node/version matrix are the only evidence; other platforms remain unverified. See the [accepted operating contract](../changes/archive/2026-12-02_openspec-validation/production.md).
+
+
+## Stores and worksets I4 operation
+
+The slice stays offline, local and deterministic. Git is optional for read-only roots and `--no-init-git`; default `store setup` requires Git identity and creates only its own scoped initial commit. No global config, shell profile, skill bundle, agent file or unrelated repository content is modified. Shared-state writes use advisory locks and atomic replacement; a refusal leaves the tree unchanged, and interrupted lock or staging state requires inspection. Linux is the exercised platform; Windows/macOS rules are modeled only. See the [accepted operating contract](../changes/archive/2026-12-04_engine-stores-worksets/production.md).
+
+
+## Extended parity I5 operation
+
+Completion install/uninstall writes a marked script and edits the user's shell profile; global `config` writes to the XDG config path with mode 0600; skills-only `init`/`update` write project skills and the bounded global side effects (`projects.json`, profile migration); `workset open` launches an external editor/agent and writes a `.code-workspace` when required. Only Linux has been exercised. Residual limits: prompt rendering is not byte-identical to the pinned oracle (I5-D-05), metadata-to-open TOCTOU remains, and `cargo audit` was unavailable. See the [accepted operating contract](../changes/archive/2026-12-05_engine-extended-parity/production.md).

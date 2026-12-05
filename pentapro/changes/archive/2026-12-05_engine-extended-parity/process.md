@@ -40,9 +40,9 @@ Each slice is not done because unit tests pass; its matrix rows need differentia
 | I5-P5 | Capture pinned assets + hashes | Done | `src/compat/completion/assets/manifest.json` and `src/compat/integrations/assets/manifest.json`; hash tests pass |
 | I5-P6 | Implement S1–S9 | Done | S1–S8 landed with tests; 477 cargo tests pass; clippy/fmt clean; assets captured with SHA-256 manifests (`test/view.rs`, `test/completions.rs`, `test/version.rs`, `test/config_profile.rs`, `test/integrations.rs`, `test/workset_open.rs`) |
 | I5-P7 | Differential/targeted capture and negative/security sweep | Done | I5 families in `test/differential.py` pass; PTY/workset-open targeted tests; security cases in the Rust suites |
-| I5-P8 | Verification gate | Pending | `factory_verifier` report |
-| I5-P9 | Independent review gate | Pending | `factory_reviewer` report |
-| I5-P10 | Developer acceptance, consolidation, archive, publication | Pending | Receipts |
+| I5-P8 | Verification gate | Done | `verification-i5-09.md` pass on frozen `204d86d9…`; 477 tests, 322 differential, probes and gate; F1 view guard confirmed |
+| I5-P9 | Independent review gate | Done | `review-i5-09.md` pass; no blocking findings; F1/F2/F3 closures confirmed |
+| I5-P10 | Developer acceptance, consolidation, archive, publication | Done | Developer instruction 2026-12-05; archived; published `6e074b61…`; corrective docs `94aec28…`; CI green; run record `DONE` |
 
 ## Gates
 
@@ -50,14 +50,14 @@ Each slice is not done because unit tests pass; its matrix rows need differentia
 |---|---|---|---|
 | G-SPEC | Dependent implementation | Five-pillar contract complete; ENG-011/007/006/012 and I4-deferral mapping; matrix reviewed; decisions recorded; reviewed contract snapshot | **Passed** (`spec-i5-07`, snapshot `ee0126ba…`; two non-blocking wording notes) |
 | G-IMPL | Verification/review | S1–S9 implemented with RED/GREEN; differential/targeted evidence; assets captured; docs/tests updated | **Passed**: 477 cargo tests; differential 322/322; manifests verify |
-| G-VERIFY | Developer acceptance | Required checks on fixed snapshot; independent verifier report; gaps explicit | Pending |
-| G-REVIEW | Developer acceptance | Fresh independent reviewer on the same snapshot; blocking findings resolved or accepted | Pending |
-| G-ACCEPT | Consolidation/archive/publish | Explicit developer acceptance with scope/snapshot | Pending |
-| G-CLOSE | I6 start | Archive/publication receipts per authority; roadmap/index updated | Pending |
+| G-VERIFY | Developer acceptance | Required checks on fixed snapshot; independent verifier report; gaps explicit | **Passed** (`verification-i5-09.md`; snapshot `204d86d9…`; residuals non-blocking) |
+| G-REVIEW | Developer acceptance | Fresh independent reviewer on the same snapshot; blocking findings resolved or accepted | **Passed** (`review-i5-09.md`; no blocking findings) |
+| G-ACCEPT | Consolidation/archive/publish | Explicit developer acceptance with scope/snapshot | **Passed** (developer instructed finalization on 2026-12-05 after scope presentation) |
+| G-CLOSE | I6 start | Archive/publication receipts per authority; roadmap/index updated | **Passed** (archived `2026-12-05_engine-extended-parity`; published `6e074b61…`; corrective docs `94aec28…`; CI Rust 47537275792/47537564415 and collection 47537275797/47537564461 green) |
 
 ## Decisions before implementation
 
-Uniform approval set; none is authorized until the developer explicitly approves it.
+Approved by the developer on 2026-12-05 (I5-D-01..15, `globset`, pinned asset capture, bounded global side effects, I4-D-01/02 scope confirmation); see the run record.
 
 1. **I5-D-01** No networked `version --check`/self-upgrade; return `disabled`, exit 0. Owner I9.
 2. **I5-D-02** `install [version]` validates then refuses with `install_requires_network` before side effects. Owner I9.

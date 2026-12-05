@@ -19,3 +19,18 @@ The independent [verification](../../docs/agents/runs/engine-foundation/verifica
 ## OpenSpec read compatibility I2 verification
 
 The independent [verification](../../docs/agents/runs/engine-openspec-read/verification-reconciled.md) and [review](../../docs/agents/runs/engine-openspec-read/review-reconciled.md) cover the verified candidate snapshot `bcc12d2a4fefc6fa009286f9acdb1bc58d7caa45c7bdaa17413d65dd8369f3ad`: 23 Rust integration tests, 43 executable differential comparisons plus an intentional refusal, formatting, Clippy and collection checks on Linux. The [permission follow-up](../../docs/agents/runs/engine-openspec-read/eacces-followup.md) was inherited as recorded. This does not establish full parser equivalence, OpenSpec parity, all permission cases or non-Linux behavior.
+
+
+## OpenSpec validation I3 verification
+
+The independent spec, verification and review gates passed on snapshot `294067d13640a811200c3fa50f39c15484250d94e194e35cce0d9512840de35e`; see the [run record](../../docs/agents/runs/engine-openspec-validate/run.json). Evidence includes 36 Rust tests, formatting and Clippy, 180 differential comparisons on Node 26.10.0 and 24.22.3, the 450-case generated matrix, the 24 supported option permutations, the collection validator and plugin checks. A BOM-strip defect was observed failing before correction and matching the pinned oracle after it. Limits: Linux/Node only; differential permission cases are oracle-only; no source-branch equivalence or non-Linux claim.
+
+
+## OpenSpec stores and worksets I4 verification
+
+The independent [verification](../../docs/agents/runs/engine-stores-worksets/verification-i4-02.md) and [review](../../docs/agents/runs/engine-stores-worksets/review-i4-02.md) cover the fixed candidate snapshot `92678f79…`: 221 Rust tests, 314 differential PASS/0 FAIL with 24 declared normalizations, formatting, Clippy, collection validators and plugin checks on Linux. Documented gaps and residual limits are inherited as recorded; the evidence does not establish Windows/macOS runtime, upstream version breadth or full OpenSpec parity.
+
+
+## Engine extended parity I5 verification
+
+The independent [verification](../../docs/agents/runs/engine-extended-parity/verification-i5-09.md) and [review](../../docs/agents/runs/engine-extended-parity/review-i5-09.md) cover the frozen snapshot `204d86d93e960d9da7016b4f2581b7dd1f5d6395bc8095953e426a0f12ea401e`: 477 Rust tests, 322 differential PASS/0 FAIL with 24 declared normalizations, formatting and Clippy, the collection validators, evaluation cases and script inventory on Linux. Residual limits remain explicit: Windows/macOS modeled only, prompt rendering not byte-identical (I5-D-05), metadata-to-open TOCTOU, no `cargo audit`, FIFO tests are non-hang assertions, and the differential harness does not exercise FIFOs. This evidence does not establish full OpenSpec parity or non-Linux behavior.

@@ -177,3 +177,21 @@ Dated persistence/publication notes below describe each entry's original observa
 - Correction/result: bound confirmations to recomputed fingerprints before/after, stated dispatched vs current versions, and carried engine hashes; no false continuity claimed.
 - Proposed prevention: record superseded hashes before replacement and state regenerate-from-oracle as the decisive check. Status: proposed; next check: retain the predecessor hash on the next evidence regeneration.
 - Limits: inapplicable if the oracle or generator itself changed.
+
+## LL-017 — Add the negative test in the exact trigger state after a duplicate resolver is found
+
+- Date: 2026-12-05. Source: Engine extended-parity run, verification `verify-i5-09` and review `review-i5-09`.
+- Context/evidence: [review-i5-08](runs/engine-extended-parity/review-i5-08.md) found a second, unguarded project-config reader in `view.rs`; the fix routed every config/schema/tasks/`.openspec.yaml` read through `read_regular`. [Verification-i5-09](runs/engine-extended-parity/verification-i5-09.md) confirmed with `strace` that the FIFO fixture reached six `statx` calls and zero `openat`, proving the test exercised the guarded path rather than passing without touching the read.
+- Cause/confidence: two resolvers existed and the first regression test did not enter the duplicate branch; confirmed by the reviewer's line anchors and the strace probe.
+- Correction/result: guarded both resolvers; added the negative FIFO case in the exact trigger state (active change without `.openspec.yaml`, plus the no-project global-config fallback); re-verified no hang and no `openat`.
+- Proposed prevention: after a review finds a duplicate resolver, add the negative non-regular-file test in the exact trigger state and probe both in-project and fallback branches; confirm the fixture reaches the read with `strace` or equivalent. Status: proposed; next check: apply on the next guarded-read change.
+- Limits: Linux/POSIX FIFO behavior; does not cover the metadata-to-open TOCTOU window.
+
+## LL-018 — Keep recorded suite counts synchronized across every artifact
+
+- Date: 2026-12-05. Source: Engine extended-parity run, verification `verify-i5-09` finding F4.
+- Context/evidence: `proof.md`, `process.md` and `index.md` still stated 473 cargo tests while the expanded suite had 477; the final verification found the drift and the artifacts were reconciled.
+- Cause/confidence: the count was updated in one owner and not the others; confirmed by comparing the recorded number with the gate output.
+- Correction/result: all three artifacts now state 477; the gate remains bound to the actual suite output.
+- Proposed prevention: after a suite-size change, grep every artifact for the previous count before closing; treat the gate output, not prose, as the authority. Status: proposed; next check: reuse on the next test-count update.
+- Limits: single project; counts change with every added test.
