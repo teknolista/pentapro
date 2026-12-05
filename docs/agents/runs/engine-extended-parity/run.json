@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-extended-parity",
-  "record_version": 26,
+  "record_version": 27,
   "objective": "Specify and later deliver I5 extended OpenSpec parity: view, completions, version/install refusals, config/profiles, init/update integrations, interactive store/workset and workset open.",
   "contracts": [
     "pentapro/changes/archive/2026-12-05_engine-extended-parity/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "ea118a7a9e9f7dcad876516be60bf35c634f5558"
   },
   "orchestrator": "main-session",
-  "state": "RECORDS",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "3877d699b0ed0795a0be446cf31d2399baebffbfd9658efe69583239cb03759e",
-    "head": "ea118a7a9e9f7dcad876516be60bf35c634f5558"
+    "head": "6e074b61e04a953419ce76937c4d387d171291d3"
   },
   "gates": [
     {
@@ -67,10 +67,10 @@
       "id": "G-CLOSE",
       "kind": "check",
       "required": false,
-      "status": "pending",
-      "snapshot": null,
-      "evidence": null,
-      "reason": "Publication pending; optional for I5 result acceptance."
+      "status": "passed",
+      "snapshot": "3877d699b0ed0795a0be446cf31d2399baebffbfd9658efe69583239cb03759e",
+      "evidence": "Archived pentapro/changes/archive/2026-12-05_engine-extended-parity; pushed 6e074b61 to origin/main; CI Rust 47537275792 and collection 47537275797 success.",
+      "reason": null
     }
   ],
   "tasks": [
@@ -188,21 +188,21 @@
       "id": "i5-deliver",
       "kind": "commit",
       "authorization": "Developer instruction 2026-12-05: finalize todo o I5",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "6e074b61e04a953419ce76937c4d387d171291d3",
+      "observation": "origin/main at 6e074b61e04a953419ce76937c4d387d171291d3; CI Rust 47537275792 and collection 47537275797 success."
     },
     {
       "id": "i5-push",
       "kind": "push",
       "authorization": "Developer instruction 2026-12-05: finalize todo o I5",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "6e074b61e04a953419ce76937c4d387d171291d3",
+      "observation": "origin/main at 6e074b61e04a953419ce76937c4d387d171291d3; CI Rust 47537275792 and collection 47537275797 success."
     }
   ],
   "blockers": [],
-  "next_action": "Commit and push the accepted/archived I5 closure; then report the remote SHA.",
+  "next_action": "I5 complete and published at 6e074b61e04a953419ce76937c4d387d171291d3; start I6 only under a new change.",
   "history": [
     {
       "record_version": 1,
@@ -357,6 +357,12 @@
     {
       "record_version": 26,
       "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "3877d699b0ed0795a0be446cf31d2399baebffbfd9658efe69583239cb03759e"
+    },
+    {
+      "record_version": 27,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "3877d699b0ed0795a0be446cf31d2399baebffbfd9658efe69583239cb03759e"
     }
