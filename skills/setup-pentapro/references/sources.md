@@ -21,13 +21,15 @@ These files are original to this collection, not adaptations of the upstream pac
 
 | Local file | Origin and purpose |
 | --- | --- |
-| [../assets/agents.md](../assets/agents.md) | The project root instruction template formerly maintained at the repository root as `AGENTS-template.md`. Used as an adaptable template for new project guidance or an explicitly requested broader setup; existing instructions remain authoritative. It contains the complete prompt-persistence rule, which is also present in the skill entrypoint so setup does not depend on a separate policy document. |
+| [../assets/AGENTS.md](../assets/AGENTS.md) | The project root instruction template formerly maintained at the repository root as `AGENTS-template.md`. Used as an adaptable template for new project guidance or an explicitly requested broader setup; existing instructions remain authoritative. It includes empty `## Project Overview` and `## Coding Styles` sections for `$penta-pro` to fill after the consolidated specification. |
 
-The files under `../assets/prompt-logging/` and `../assets/prompt-logging.md` are legacy hook implementation materials. The current setup flow does not reference, install, or require them; prompt logging uses the self-contained rule in `SKILL.md`.
+| [../assets/CLAUDE.md](../assets/CLAUDE.md) | The Claude Code entrypoint template. It contains only `@AGENTS.md`, so `AGENTS.md` remains the single source of truth and rules are not duplicated. |
+
+
 
 ## Current scope
 
-Full setup includes purpose-driven README and license choices, issue-tracker selection, optional triage mappings, domain-document guidance, the project instruction template, project-fact assessment and an appropriate PentaPRO handoff. The complete prompt rule remains inline in the entrypoint. Repository setup details are in [repository-setup.md](repository-setup.md). Existing authoritative domain records are preserved unless migration is authorized; external tracker writes require actual authorization. A narrower user request remains narrow. The original hook implementation and host recipes are retained as legacy assets and are not installed by setup.
+Full setup includes purpose-driven README and license choices, issue-tracker selection, optional triage mappings, domain-document guidance, the project instruction templates, project-fact assessment and an appropriate PentaPRO handoff. Repository setup details are in [repository-setup.md](repository-setup.md). Existing authoritative domain records are preserved unless migration is authorized; external tracker writes require actual authorization. A narrower user request remains narrow. The original hook implementation and host recipes were removed from the package in 2.6.0.
 
 The change reverses the entrypoint narrowing in commit `5fe20c9` while adapting upstream behavior to current project authority, existing records and the collection's owners. It does not copy the upstream mandatory confirmation workflow, or assume all consumer skills are installed. The upstream MIT notice is included in [the package's third-party notices](../THIRD-PARTY-NOTICES.md).
 
@@ -47,10 +49,22 @@ The [OpenCode agent documentation](https://opencode.ai/docs/agents/) defines pat
 
 ## PentaPRO plugin packaging — 2026-11-21
 
-PentaPRO is the collection identity; setup remains project-scoped regardless of package scope. Resolve the plugin-qualified installed skill and the target checkout separately, preserving generated project records through package updates. Root package metadata and per-host adapters do not change the complete prompt rule or install hooks.
+PentaPRO is the collection identity; setup remains project-scoped regardless of package scope. Resolve the plugin-qualified installed skill and the target checkout separately, preserving generated project records through package updates. Root package metadata and per-host adapters do not install hooks or global configuration.
 
 Setup PentaPRO 2.2.0 adds the maintainer-requested motivational experiment note to the README template and per-run invocation-history guidance to factory assets. Earlier template hashes above describe historical checkpoints, not the modified current file.
 
 ## Installed-profile diagnostics — 2.3.0
 
 The developer-requested harness review added an optional read-only profile comparator, safe refresh guidance and explicit preservation of custom model/effort/host settings. Templates retain their existing role contracts. The helper does not establish native discovery, enforce permissions or overwrite installed profiles.
+
+## Token-reduction template change — 2.6.0
+
+Setup PentaPRO 2.6.0 renames the instruction template to `assets/AGENTS.md`, adds an `assets/CLAUDE.md` import template for Claude Code, removes the prompt-logging rule and the motivational manifesto, and adds empty `## Project Overview` and `## Coding Styles` sections for `$penta-pro` reconciliation. It also adds a concise `## Token Efficiency` section. The legacy prompt-logging hook assets and their host recipes were removed from the package. Earlier notes describe their historical versions.
+
+## Factory reference pointer — 2.7.0
+
+Setup PentaPRO 2.7.0 replaces the inline `## Factory execution persistence` and `## Factory continuous improvement` template sections with a short `## Factory execution` pointer to the installed `software-factory` contracts. The orchestrator-write authority remains inline. The full procedure stays in the owning software-factory references, avoiding a second copy in every project request.
+
+## Routing and document compression — 2.8.0
+
+Setup PentaPRO 2.8.0 compresses the routing and document-resumption guidance. It keeps the core skill table, one-primary-owner rule, proposal-versus-baseline boundary, explicit-approval rule and pillar paths; detailed procedures stay in the installed owners' references. The template drops from 22.5 KB to 18.9 KB. PentaPRO 4.1.2 adds the rerun/reconciliation instruction for projects that still carry the older long factory sections. The template also adds read discipline, verification levels, a generic Definition of Done and a preferred single verification command. Authored cases cover matching, ambiguous and non-matching routing plus correct placement; a bounded two-model trial was run separately, and structural checks alone do not prove model behavior.

@@ -53,7 +53,7 @@ Depois de revisar os arquivos criados pelo setup:
 
 Esse prompt é opcional. Ele produz um checkpoint de configuração; a implementação da aplicação virá depois.
 
-O `factory_shipper` deve revisar o conjunto exato, executar os checks aplicáveis, criar o commit, fazer o push e confirmar a referência remota. Não deve incluir `AGENTS.log`, arquivos ignorados ou alterações alheias.
+O `factory_shipper` deve revisar o conjunto exato, executar os checks aplicáveis, criar o commit, fazer o push e confirmar a referência remota. Não deve incluir arquivos ignorados ou alterações alheias.
 
 ---
 

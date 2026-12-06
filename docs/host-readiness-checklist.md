@@ -19,7 +19,7 @@ Use this checklist before claiming a host/project is ready for PentaPRO skills o
 | H-04 | Skill invocation | A representative skill loads and reads its own packaged resources. | Skills use | Skill invoked, resource read, no path escape. |
 | H-05 | Setup | `setup-pentapro` ran in target project with project-local scope; existing files/decisions preserved. | Project setup | Files changed, preservation notes, unresolved prompts. |
 | H-06 | Agent/role discovery | If factory roles used: 6 roles visible/resolvable in selected host; logical names map to host identities. | Factory | Host agent list, role IDs, model/effort config. |
-| H-07 | Prompt logging | `AGENTS.md`/`AGENTS.log` policy present as required; log target is local, ignored, non-symlink, append-only behavior verified. | Projects requiring logging | Log path checks, `.gitignore`/index check, append test (no history exposed). |
+| H-07 | Legacy prompt log (optional) | If the project still carries a historical `AGENTS.log`, verify it is local, ignored, non-symlink and append-only. Current Setup PentaPRO no longer creates one. | Projects with a legacy log | Log path checks, `.gitignore`/index check, append test (no history exposed). |
 | H-08 | Git safety | No destructive git operations without explicit authority; branch/remote identity confirmed. | Delivery | `git status -sb`, remote, branch policy. |
 | H-09 | MCP/externals | Required MCP servers/tools available; known gaps recorded (e.g., GitHub MCP may lack Actions runs). | MCP-dependent tasks | Tool probe result, fallback (`gh`, browser, etc.). |
 | H-10 | Validation | Collection/project checks pass in the target environment (or gaps recorded). | Maintenance | Commands run, outputs, skipped checks. |

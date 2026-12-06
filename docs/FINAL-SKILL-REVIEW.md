@@ -2,6 +2,8 @@
 
 Latest assessment: see [review-report follow-up](review-followup-2026-11-22.md). Earlier sections are dated maintenance records, not the current catalog.
 
+Historical note: prompt logging, the permanent manifesto and the setup section planner were removed in Setup PentaPRO 2.6.0; the dated sections below describe their evaluated snapshots.
+
 This record contains successive reviews. Earlier dates, counts and versions describe their original snapshots. See the [current collection review](#current-collection-review) for the latest pass. The [README catalog](../README.md#available-skills) owns current package versions.
 
 Date: 2026-11-09. Scope: the current working collection of 21 packages, including the preceding maintenance changes on top of `95abba607180cda548749edb76034efe5dbcac32`. This is a maintainer self-review, not an independent approval or a claim of globally optimal skills.
@@ -73,7 +75,7 @@ Reviewed on 2026-11-10 against `a910ca37f86ef48b6cb0a09b9569933249534346` and th
 
 - [Software Delivery 1.2.0](../skills/software-delivery/SKILL.md) keeps its dependent-task trigger. Its [change contract guide](../skills/software-delivery/references/change-contracts.md) addresses readiness, escalation, experiment adoption, authoritative generation sources and reconciliation of implementation with the agreed contract.
 - [PentaPRO 2.7.0](../skills/penta-pro/SKILL.md) distinguishes readiness for an increment from a requirement to specify the entire selected scope before coding. The PROCESS template and document maintenance guidance make the handoff reconstructible from the saved artifacts and recognize governed schemas, policies and checks.
-- The [README](../README.md#choose-a-workflow), [routing guide](SKILL-ROUTING.md#choose-the-depth-of-the-workflow) and [project template](../skills/setup-pentapro/assets/agents.md#skill-selection-and-coordination) expose the same decisions for direct edits, exploration and specified work. Existing domain skills continue to own their checks. The [evaluation procedure](SKILL-EVALUATION.md#score-the-outputs) includes cases for the new boundaries.
+- The [README](../README.md#choose-a-workflow), [routing guide](SKILL-ROUTING.md#choose-the-depth-of-the-workflow) and [project template](../skills/setup-pentapro/assets/AGENTS.md#skill-selection-and-coordination) expose the same decisions for direct edits, exploration and specified work. Existing domain skills continue to own their checks. The [evaluation procedure](SKILL-EVALUATION.md#score-the-outputs) includes cases for the new boundaries.
 
 The review adopted the analyses' separation of agent authority, specification depth and verification. Numeric autonomy levels and a fixed risk score would not establish authority or cover cases where one consequence determines the workflow. Persistent contracts fit maintained behavior. Spec-as-source applies where the project already has a governing input and regeneration process. Automatic pipeline autonomy and universal code generation remain outside the demonstrated scope. [Berkeley position paper and overview](https://rdi.berkeley.edu/blog/auto-software-dev/) · [Böckeler's SDD taxonomy](https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html) · [NCSC guidance on oversight](https://www.ncsc.gov.uk/blogs/the-vibe-coding-spectrum-approach-to-ai-assisted-software-development)
 
@@ -225,7 +227,7 @@ The candidate supports local adoption using the documented tools and prerequisit
 | Android UI Testing | Preserve resolved Compose factory/scheduler choices and use supported automated accessibility checks with device evidence when required. |
 | PR Quiz | Reviewed the explicitly requested educational workflow, eligibility, revision binding, and the limits of its informational status. The current code and offline grader behavior meet that scope. |
 
-The [routing guide](SKILL-ROUTING.md), [project template](../skills/setup-pentapro/assets/agents.md), [maintenance procedure](SKILL-EVALUATION.md) and [Portuguese development guide](guia-consolidado-desenvolvimento-com-agentes.pdf) share the same project-owned contract and verification workflow. The earlier [Castas case study](relatorio-retrospectiva-castas-android.pdf) remains a dated record of that project.
+The [routing guide](SKILL-ROUTING.md), [project template](../skills/setup-pentapro/assets/AGENTS.md), [maintenance procedure](SKILL-EVALUATION.md) and [Portuguese development guide](guia-consolidado-desenvolvimento-com-agentes.pdf) share the same project-owned contract and verification workflow. The earlier [Castas case study](relatorio-retrospectiva-castas-android.pdf) remains a dated record of that project.
 
 The revised 112-page guide preserves the existing labs and adds OpenSpec 2.0 setup and troubleshooting, project-native SDD, vibe coding and prototype promotion, platform-specific verification, and a comparative pilot exercise. All nine extracted OpenSpec deltas validated and archived with simulated task completion, and all eight consolidated capability specs passed strict validation. The CLI lab passed six subprocess checks and rejected a deliberate negative-value regression. The current PDF's 22 catalog versions, page count, 165 internal destinations and 51 bookmarks were checked. The pages were rendered for inspection.
 

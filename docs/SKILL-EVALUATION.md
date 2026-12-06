@@ -97,6 +97,23 @@ For a manual workflow comparison, give the model only the task and fixture, then
 
 For a project pilot, compare changes of similar consequence. Track time spent clarifying, drafting, implementing and reviewing, plus follow-up rework and escaped defects in a defined observation window. Inspect unsupported assumptions, unnecessary artifacts and unmet gates alongside time and cost.
 
+## Token and request accounting
+
+Use the same task, project state, model and configuration for both arms. Record only observed values; leave unavailable metrics unknown rather than substituting zero. Invocation events accept optional `input_tokens`, `output_tokens` and `cost_usd`; record cache-read, cache-write and request counts from the host or evaluation runner when those values are actually available.
+
+| Metric | Baseline | Candidate |
+| --- | ---: | ---: |
+| Model requests | | |
+| Input tokens | | |
+| Cache-read tokens | | |
+| Cache-write tokens | | |
+| Output tokens | | |
+| Estimated cost | | |
+| Elapsed time | | |
+| Correct outcome / required checks | | |
+
+Compare quality and gate results before claiming an efficiency gain. Fewer requests or tokens with a missed requirement, weaker review or unverified behavior is not an improvement. Sums of overlapping invocations are not wall time; a single synthetic trial does not establish a universal saving.
+
 ## Reproduce the MCP SDK smoke test
 
 In an isolated Python development environment, install the optional pinned SDK with `python3 -m pip install -r evals/requirements-mcp.txt` and run `python3 evals/check_mcp_sdk.py`. The [fixture](../evals/check_mcp_sdk.py) uses the official server and a modern SDK client through in-process ASGI, with explicit legacy wire requests and a simulated lost response. Its synthetic principals, in-memory effects, and JSON response mode exercise routing and application checks in that fixture. Deployments still need their actual authentication, persistence, transports, and clients verified.

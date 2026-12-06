@@ -1,5 +1,7 @@
 # Review-report follow-up — 2026-11-22
 
+> Historical planning or review snapshot. Prompt logging, the permanent manifesto and related setup assets were removed in Setup PentaPRO 2.6.0; references below describe the planning context.
+
 ## Assessment and scope
 
 The supplied pentapro-review.md was treated as review evidence, not execution authority. Its three concrete observations were confirmed against the working tree based on a012b2b76453d6736ad474eebf8f72d8e274895d. This follow-up uses the proportionate direct-maintenance path for bounded documentation corrections; it does not reopen the completed native migration, create a fictional active feature, or claim a new independent multi-agent review.

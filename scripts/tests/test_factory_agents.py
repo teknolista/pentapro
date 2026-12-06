@@ -42,7 +42,7 @@ class FactoryAgentTests(unittest.TestCase):
     def test_native_workflow_does_not_depend_on_external_sdd_tool(self):
         entrypoint = (ROOT / "skills/setup-pentapro/SKILL.md").read_text()
         guidance = (ROOT / "skills/setup-pentapro/references/factory-setup.md").read_text()
-        project_instructions = (ROOT / "skills/setup-pentapro/assets/agents.md").read_text()
+        project_instructions = (ROOT / "skills/setup-pentapro/assets/AGENTS.md").read_text()
         for text in (entrypoint, guidance, project_instructions):
             self.assertNotIn("openspec", text.lower())
         self.assertIn("pentapro/changes/archive/", guidance)

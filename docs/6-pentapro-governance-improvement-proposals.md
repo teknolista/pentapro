@@ -1,5 +1,7 @@
 # PentaPRO — Proposições de melhoria de governança e verificação
 
+> Historical planning or review snapshot. Prompt logging, the permanent manifesto and related setup assets were removed in Setup PentaPRO 2.6.0; references below describe the planning context.
+
 **Documento:** `pentapro-governance-improvement-proposals.md`\
 **Data da análise:** 2026-11-30\
 **Estado:** proposta para avaliação técnica — nenhuma implementação autorizada por este documento\

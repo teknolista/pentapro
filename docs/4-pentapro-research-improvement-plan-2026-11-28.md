@@ -1,5 +1,7 @@
 # PentaPRO — Research-driven evolution plan
 
+> Historical planning or review snapshot. Prompt logging, the permanent manifesto and related setup assets were removed in Setup PentaPRO 2.6.0; references below describe the planning context.
+
 **Data:** 2026-11-28 · **Estado:** estudo e propostas para revisão do mantenedor, não autorização de implementação.
 
 **Escopo:** fábrica de software, coleção de skills, ciclo SDD e desenvolvimento direto, Engine Rust, engenharia de contexto e garantias de qualidade. **Idioma:** relatório em português; nomes de contratos, código e artefatos reutilizáveis propostos em inglês.

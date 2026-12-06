@@ -24,7 +24,7 @@ For a first project pilot, follow the [pilot setup](../README.md#start-a-pilot).
 
 | Requested result | Primary owner | Boundary |
 | --- | --- | --- |
-| A fresh repository to configure for the collection, once per project | [Setup PentaPRO](../skills/setup-pentapro/SKILL.md) | Configures prompt persistence, README and license choices, tracker, domain, native changes and factory roles, and PentaPRO handoff |
+| A fresh repository to configure for the collection, once per project | [Setup PentaPRO](../skills/setup-pentapro/SKILL.md) | Configures project instruction files, README and license choices, tracker, domain, native changes and factory roles, and PentaPRO handoff |
 | Requirements, architecture proposal, verification plan or review of specification artifacts | [PentaPRO](../skills/penta-pro/SKILL.md) | Five pillars, including their coherence and implementation readiness |
 | Browser screen/flow/accessibility design or authorized implementation | [UI Design Web](../skills/ui-design-web/SKILL.md) | Browser interaction and rendered task evidence |
 | Native Android screen/flow design or authorized implementation | [UI Design Android](../skills/ui-design-android/SKILL.md) | Native interaction/lifecycle; test authoring remains separate |
@@ -39,7 +39,7 @@ For a first project pilot, follow the [pilot setup](../README.md#start-a-pilot).
 
 The earlier closure round added four portable owners and brought the collection to **21**. Production Operations brought it to **22**, Setup PentaPRO to **23**, and Software Factory to the then **24**. See [upstream dispositions](COLLECTION-REVIEW.md).
 
-- [Setup PentaPRO](../skills/setup-pentapro/SKILL.md) — Configure prompt persistence, README and license choices, tracker and domain guidance, native changes and factory roles, and a PentaPRO handoff.
+- [Setup PentaPRO](../skills/setup-pentapro/SKILL.md) — Configure project instruction files, README and license choices, tracker and domain guidance, native changes and factory roles, and a PentaPRO handoff.
 
 - [Software Delivery](../skills/software-delivery/SKILL.md) — Coordinate dependent implementation tasks or increments and verify their integrated result.
 - [Software Factory](../skills/software-factory/SKILL.md) — Coordinate an explicitly requested multi-agent delivery run across existing owners, authorized publication, archival and retrospective.
@@ -89,7 +89,7 @@ The Android integration stage brought the collection to **13 discoverable skills
 - “Configure a staging pipeline and deploy the accepted API revision” → Production Operations for infrastructure, release and runtime evidence. PentaPRO owns the intended operating contract when specification is requested. Git Ship owns any separately requested Git publication.
 - “Restore service after a failed rollout” → Production Operations for mitigation and recovery. Diagnose Defect owns causal investigation and Cybersecurity handles security assessment where applicable.
 - “Create a PR” alone → no quiz. “Add a comprehension quiz to this PR” → PR Quiz. Drafting, publishing, workflow installation and branch-rule changes retain their distinct authorization scopes.
-- “Set up this fresh repository for the skills” → Setup PentaPRO. It configures prompt persistence, README and license choices, and appropriate tracker/domain setup, and invokes or hands off to `$penta-pro` when specification work is authorized.
+- “Set up this fresh repository for the skills” → Setup PentaPRO. It configures project instruction files, README and license choices, and appropriate tracker/domain setup, and invokes or hands off to `$penta-pro` when specification work is authorized.
 
 The links in this collection-level map help developers find packages. Each installed skill keeps its relative resource links inside its own directory and refers to optional companions by name. An individual installation uses its packaged instructions and the project's commands and contracts. Install a companion when its distinct workflow is useful.
 

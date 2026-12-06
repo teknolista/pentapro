@@ -1,5 +1,7 @@
 # PentaPRO — Proposta de manutenção evolutiva de agentes, skills e Engine
 
+> Historical planning or review snapshot. Prompt logging, the permanent manifesto and related setup assets were removed in Setup PentaPRO 2.6.0; references below describe the planning context.
+
 **Data:** 2026-11-27  
 **Status:** proposta para análise e implementação futura; não executada  
 **Destino:** mantenedor e Codex, no repositório [teknolista/pentapro](https://github.com/teknolista/pentapro) e no projeto do PentaPRO Engine  

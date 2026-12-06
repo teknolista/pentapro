@@ -1,5 +1,7 @@
 # PentaPRO future plan — proposals requiring deeper compatibility study
 
+> Historical planning or review snapshot. Prompt logging, the permanent manifesto and related setup assets were removed in Setup PentaPRO 2.6.0; references below describe the planning context.
+
 Created: 2026-11-25; updated: 2026-11-27 (America/Sao_Paulo). Status: **study backlog; no implementation approval or efficacy claim**.
 
 ## Purpose and relationship to the current plan

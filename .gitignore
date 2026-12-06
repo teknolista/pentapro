@@ -63,7 +63,6 @@ $RECYCLE.BIN/
 # some of these files may legitimately need to be version-controlled.
 # ==============================================================================
 # AI development artifacts: skills, context, prompts, and agent-specific files
-# Local append-only prompt log and its log-file rotated variants (see AGENTS.md)
 
 # Python Byte-compiled / optimized / DLL files
 __pycache__/
@@ -275,8 +274,7 @@ prettierignore.txt
 .windsurfrules
 .opencode/
 skills-lock.json
-
-# Local append-only prompt log (mandatory) and its log-file rotated variants (see AGENTS.md)
+# Historical local prompt logs; current setup does not create them.
 /AGENTS.log
 /AGENTS.log.*
 

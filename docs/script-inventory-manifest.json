@@ -63,10 +63,6 @@
     "classification": "test",
     "test_status": "see docs/factory-script-inventory.md"
   },
-  "scripts/tests/test_agents_log.mjs": {
-    "classification": "test",
-    "test_status": "see docs/factory-script-inventory.md"
-  },
   "scripts/tests/test_check_script_inventory.py": {
     "classification": "test",
     "test_status": "self-checking test artifact"
@@ -107,6 +103,10 @@
     "classification": "test",
     "test_status": "see docs/factory-script-inventory.md"
   },
+  "scripts/tests/test_instruction_ownership.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
   "scripts/tests/test_opencode_plugin.mjs": {
     "classification": "test",
     "test_status": "see docs/factory-script-inventory.md"
@@ -131,11 +131,7 @@
     "classification": "test",
     "test_status": "see docs/factory-script-inventory.md"
   },
-  "scripts/tests/test_setup_pentapro_prompt_rule.py": {
-    "classification": "test",
-    "test_status": "see docs/factory-script-inventory.md"
-  },
-  "scripts/tests/test_setup_section_plan.py": {
+  "scripts/tests/test_setup_pentapro_template.py": {
     "classification": "test",
     "test_status": "see docs/factory-script-inventory.md"
   },
@@ -146,6 +142,10 @@
   "scripts/validate_collection.py": {
     "classification": "helper",
     "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/verify.sh": {
+    "classification": "check",
+    "test_status": "orchestrates existing validated checks; CI equivalent"
   },
   "skills/penta-pro/scripts/init_pentapro.py": {
     "classification": "helper",
@@ -167,27 +167,11 @@
     "classification": "test",
     "test_status": "see docs/factory-script-inventory.md"
   },
-  "skills/setup-pentapro/assets/prompt-logging/core.mjs": {
-    "classification": "helper",
-    "test_status": "see docs/factory-script-inventory.md"
-  },
-  "skills/setup-pentapro/assets/prompt-logging/log-prompt.mjs": {
-    "classification": "helper",
-    "test_status": "see docs/factory-script-inventory.md"
-  },
-  "skills/setup-pentapro/assets/prompt-logging/opencode.ts": {
-    "classification": "optional-example",
-    "test_status": "see docs/factory-script-inventory.md"
-  },
   "skills/setup-pentapro/scripts/check_agent_profiles.py": {
     "classification": "check",
     "test_status": "see docs/factory-script-inventory.md"
   },
   "skills/setup-pentapro/scripts/merge_git_templates.py": {
-    "classification": "helper",
-    "test_status": "see docs/factory-script-inventory.md"
-  },
-  "skills/setup-pentapro/scripts/plan_instruction_sections.py": {
     "classification": "helper",
     "test_status": "see docs/factory-script-inventory.md"
   },

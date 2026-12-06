@@ -1,5 +1,7 @@
 # Native SDD maintenance review — 2026-11-22
 
+> Historical planning or review snapshot. Prompt logging, the permanent manifesto and related setup assets were removed in Setup PentaPRO 2.6.0; references below describe the planning context.
+
 ## Result and reviewed scope
 
 The native migration is implemented locally and accepted by the developer on 2026-11-22 and locally consolidated/archived. Independent review reported no blocking findings after rechecking the corrections; final handoff freshness is recorded in the checkpoint. Local archive is complete; the separate run record owns commit/push receipts. Under the new default, explicit acceptance of this reviewed result will authorize consolidation, archival, commit and normal push for this change, unless the developer asks for separate/local-only steps. Approval of that policy was not acceptance of the implementation.

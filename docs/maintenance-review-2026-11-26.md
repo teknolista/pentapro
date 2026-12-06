@@ -1,5 +1,7 @@
 # Final maintenance review — 2026-11-26
 
+> Historical planning or review snapshot. Prompt logging, the permanent manifesto and related setup assets were removed in Setup PentaPRO 2.6.0; references below describe the planning context.
+
 ## Verdict and snapshot
 
 The source collection is suitable for scoped developer use within its documented host/runtime limits after the corrections below. Universal readiness for every developer, model, software domain or host is not established. This review includes 26 skill entrypoints, six logical factory roles and 36 packaged host adapters; ownership, authority, setup/preservation, execution/closure/recovery, packaging, automated evidence and documentation were assessed. Supporting references and assertions were traced by risk; this is not line-by-line semantic certification of every historical document or compilation of every example.

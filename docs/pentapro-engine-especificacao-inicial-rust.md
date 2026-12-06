@@ -179,7 +179,7 @@ Normalizar somente campos realmente não determinísticos (timestamps, paths tem
 
 | ID | Requisito | Critério de aceite resumido |
 |---|---|---|
-| PP-01 | Setup, doctor e upgrade | Inicializar projeto, detectar host, skills e perfis; preservar AGENTS.md, manifesto, escolhas e arquivos existentes; segunda execução idempotente; preview antes de atualização que modifique configuração. |
+| PP-01 | Setup, doctor e upgrade | Inicializar projeto, detectar host, skills e perfis; preservar AGENTS.md existente, escolhas e arquivos do projeto; não exigir manifesto nem criar prompt log; segunda execução idempotente; preview antes de atualização que modifique configuração. |
 | PP-02 | Registro de skills e agentes | Descobrir versão, hash, origem, escopo, caminhos efetivos, duplicatas, dependências e capacidades; lock de instalação distinto da evidência de execução. |
 | PP-03 | Bundle de cinco pilares | Ler, gerar scaffolds, validar cobertura, IDs e referências de PRODUCT/PROJECT/PRODUCTION/PROOF/PROCESS; manter Markdown e recursos legíveis; formato atual preservado ou migração autorizada. |
 | PP-04 | Change lifecycle nativo | Seis arquivos, identidade, baseline e estados; mudança greenfield/brownfield, aceitar, rejeitar, cancelar, retomar, reconciliar e arquivar sem perda de requisito. |
@@ -201,7 +201,7 @@ Normalizar somente campos realmente não determinísticos (timestamps, paths tem
 | PP-20 | Segurança e privacidade | Contenção de raiz, proteção contra comandos maliciosos, segredos e prompt injection indireta; logs locais redigidos, exportação explícita e mínimo privilégio. |
 | PP-21 | Migração e interoperabilidade | Importação OpenSpec e PentaPRO antigo com preview, conflitos, manifest de migração, preservação de IDs e backup; formato nativo e legado sem dupla autoridade. |
 | PP-22 | Gestão multiprojeto | Stores, worksets e contratos compartilhados com seleção explícita, dependências e contexto cross-repo; sem execução/publicação automática em repositório apenas referenciado. |
-| PP-23 | Prompt logging | Preservar a política AGENTS.log e a ordem de persistir antes de executar nos pontos controlados; diferenciar prompt de usuário, invocação de role e tool event; reportar lacunas de captura. |
+| PP-23 | Prompt logging (legacy) | Para projetos históricos que ainda mantenham `AGENTS.log`, preservar a política existente e a ordem de persistir antes de executar nos pontos controlados; o Setup PentaPRO 2.6.0+ não cria log novo. Diferenciar prompt de usuário, invocação de role e tool event; reportar lacunas de captura. |
 | PP-24 | Avaliação e melhoria de skills | Validadores estáticos, empacotamento, testes de contratos, evals com fixtures, controles negativos, regressões, métricas e comparação de perfis/modelos sem certificar comportamento não testado. |
 | PP-25 | Operações e entrega contínua | Hooks para gates de produção, deploy e rollback sob autoridade própria, evidências de ambiente e runtime; commit não equivale a release ou deploy. |
 | PP-26 | Extensibilidade | Contratos de adapters e runners versionados, perfis próprios, workflows configuráveis sem execução arbitrária implícita e APIs de extensão documentadas. |
@@ -327,7 +327,7 @@ Preservar formatos existentes em primeiro lugar; não criar arquivo concorrente 
 ```text
 project/
 ├── AGENTS.md
-├── AGENTS.log                         # local, excluído do Git conforme política
+├── AGENTS.log                         # optional historical log; current setup does not create it
 ├── pentapro/
 │   ├── product/ project/ production/ proof/ process/  # confirmar casing/layout real
 │   ├── assets/
@@ -571,7 +571,7 @@ Testar paths com Unicode, espaços, case sensitivity, letras de drive, UNC quand
 | Ações externas repetidas após falha | Journal intent/result, idempotency key quando suportada, observar efeito real antes de retry, bloqueio de estado incerto |
 | Vazamento entre projetos | Identidade e roots explícitos, segregação de cache, stores read-only por default e autorização de exportação |
 
-Política de prompt logging: preservar AGENTS.log conforme projeto; não expor prompt bruto em receipts/eventos. O Engine pode exigir persistência antes de dispatch nas entradas que controla. Para entradas diretas em Desktop/IDE/host que não fornece hook suficiente, declarar a lacuna, nunca afirmar captura total. Respeitar escolhas de retenção e redaction; se escrita obrigatória falhar, parar o dispatch gerenciado e permitir recuperação autorizada. Sem telemetry remota por default.
+Política de prompt logging (legacy): se o projeto ainda mantiver `AGENTS.log`, preservar a política existente e não expor prompt bruto em receipts/eventos. O Setup PentaPRO 2.6.0+ não cria log novo; o Engine não deve exigi-lo. O Engine pode preservar a ordem de persistência antes de dispatch nas entradas que controla quando o projeto já adotou essa política. Para entradas diretas em Desktop/IDE/host que não fornece hook suficiente, declarar a lacuna, nunca afirmar captura total. Respeitar escolhas de retenção e redaction; se escrita obrigatória falhar, parar o dispatch gerenciado e permitir recuperação autorizada. Sem telemetry remota por default.
 
 ### 8.4. Operação e suporte
 

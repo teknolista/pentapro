@@ -55,8 +55,8 @@ class GitTemplateTests(unittest.TestCase):
         self.assertEqual(merged.splitlines().count(b".env"), 1)
         self.assertEqual(merged.splitlines().count(b"*.tmp"), 2)
         self.assertTrue((self.repo / ".gitattributes").read_bytes().endswith(attrs))
-        ignored = self.git("check-ignore", "--no-index", "--", ".env.private", "AGENTS.log", "AGENTS.log.1")
-        self.assertEqual(set(ignored.splitlines()), {".env.private", "AGENTS.log", "AGENTS.log.1"})
+        ignored = self.git("check-ignore", "--no-index", "--", ".env.private")
+        self.assertEqual(set(ignored.splitlines()), {".env.private"})
         for name in (".env.keep", "important.log", "keep.tmp"):
             result = subprocess.run(["git", "-C", str(self.repo), "check-ignore", "--no-index", "--", name], capture_output=True)
             self.assertEqual(result.returncode, 1, name)

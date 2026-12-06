@@ -1,5 +1,7 @@
 # Report-driven harness maintenance — 2026-11-23
 
+> Historical snapshot. Prompt logging and its legacy assets were removed in Setup PentaPRO 2.6.0; references below describe the evaluated snapshot.
+
 Status: implemented and maintainer self-review complete for the bounded changes; ready for developer result review. This assessment belongs to [the active change](../pentapro/changes/archive/2026-12-02_harness-review-hardening/change.md). Result acceptance, baseline consolidation, archival and publication have not been inferred. Pre-existing late workspace-delivery receipts are outside this maintenance's implementation scope.
 
 ## Sources and method

@@ -1,5 +1,7 @@
 # PentaPRO — Product Discovery and Specification Improvement Plan
 
+> Historical planning or review snapshot. Prompt logging, the permanent manifesto and related setup assets were removed in Setup PentaPRO 2.6.0; references below describe the planning context.
+
 **Data:** 2026-11-28  
 **Status:** Proposed — manutenção evolutiva futura, aguardando autorização.  
 **Escopo:** skill `penta-pro`, exploração inicial, especificação de PRODUCT e seus pontos de integração com os demais pilares e agentes da fábrica.  

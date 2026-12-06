@@ -68,6 +68,7 @@ Dated persistence/publication notes below describe each entry's original observa
 - Limits/status: local correction validated; prevention across future templates remains proposed. No model-compliance or motivational benefit measured.
 - Next verification: apply these destination-context controls to the next template insertion and compare the resulting section before delivery.
 - Persistence/publication: local post-publication lesson; do not recommit/push solely to include it.
+- Historical note: the manifesto sections referenced here were removed in Setup PentaPRO 2.6.0; this entry remains as dated evidence.
 
 
 ## LL-005 — Establish installation provenance before replacing package files

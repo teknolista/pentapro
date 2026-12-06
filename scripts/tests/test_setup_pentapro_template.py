@@ -1,0 +1,131 @@
+"""Keep Setup PentaPRO's instruction templates and checkout guidance consistent."""
+from pathlib import Path
+import json
+import re
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[2]
+SKILL_DIR = ROOT / "skills" / "setup-pentapro"
+TEMPLATE = SKILL_DIR / "assets" / "AGENTS.md"
+CLAUDE_TEMPLATE = SKILL_DIR / "assets" / "CLAUDE.md"
+REMOVED_MARKERS = (
+    "## Prompt Logging",
+    "AGENTS.log",
+    "## Software Excellence Manifesto",
+)
+
+
+class SetupPentaProTemplateTests(unittest.TestCase):
+    def test_template_and_checkout_drop_prompt_logging_and_manifesto(self):
+        for path in (TEMPLATE, ROOT / "AGENTS.md"):
+            with self.subTest(path=str(path)):
+                text = path.read_text(encoding="utf-8")
+                for marker in REMOVED_MARKERS:
+                    self.assertNotIn(marker, text)
+
+    def test_skill_and_references_use_the_renamed_template(self):
+        files = [SKILL_DIR / "SKILL.md", *SKILL_DIR.glob("references/*.md"), *SKILL_DIR.glob("*.md")]
+        for path in files:
+            with self.subTest(path=str(path)):
+                text = path.read_text(encoding="utf-8")
+                self.assertNotIn("assets/agents.md", text)
+
+    def test_template_has_empty_project_sections(self):
+        text = TEMPLATE.read_text(encoding="utf-8")
+        for heading in ("## Project Overview", "## Coding Styles"):
+            with self.subTest(heading=heading):
+                start = text.index(heading + "\n")
+                end = text.index("\n## ", start + 1)
+                self.assertIn("[FILL IN", text[start:end])
+        self.assertIn("## Token Efficiency", text)
+
+    def test_claude_template_only_imports_agents(self):
+        self.assertEqual(CLAUDE_TEMPLATE.read_text(encoding="utf-8").strip(), "@AGENTS.md")
+
+    def test_factory_detail_points_to_the_installed_skill(self):
+        text = TEMPLATE.read_text(encoding="utf-8")
+        self.assertIn("## Factory execution\n", text)
+        self.assertNotIn("## Factory execution persistence", text)
+        self.assertNotIn("## Factory continuous improvement", text)
+        section = text[text.index("## Factory execution\n"):]
+        self.assertIn("`software-factory` skill", section)
+        self.assertIn("Only the orchestrator writes", section)
+        self.assertNotIn("skills/software-factory/references", section)
+
+    def test_template_routes_only_to_shipped_skill_owners(self):
+        shipped = {Path(p).name for p in json.loads((ROOT / 'plugin.json').read_text())['skills']}
+        routed = set()
+        for row in TEMPLATE.read_text().splitlines():
+            if row.startswith('| `'):
+                routed.update(re.findall(r'`([a-z][a-z0-9-]+)`', row.split('|')[1]))
+        self.assertTrue(routed)
+        self.assertFalse(routed - shipped, 'Template routes to missing skill owners')
+        self.assertEqual({n for n in routed if n.startswith('ui-design-')},
+                         {n for n in shipped if n.startswith('ui-design-')})
+
+    def test_definition_of_done_and_verification_levels(self):
+        text = TEMPLATE.read_text(encoding="utf-8")
+        self.assertIn("## Definition of Done", text)
+        self.assertIn("| Local |", text)
+        self.assertIn("| Module |", text)
+        self.assertIn("| Full |", text)
+        self.assertIn("Single verification command (preferred)", text)
+        self.assertIn("Search with grep or glob before reading", text)
+
+    def test_checkout_factory_guidance_stays_compact(self):
+        text = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("## PentaPRO factory guidance", text)
+        section = text[text.index("## PentaPRO factory guidance"):]
+        self.assertLessEqual(len(section.encode()), 1800)
+        self.assertIn("`software-factory`", section)
+        self.assertIn("Only the orchestrator writes", section)
+
+    def test_routing_and_document_sections_keep_authority_rules(self):
+        text = TEMPLATE.read_text(encoding="utf-8")
+        for required in (
+            "one primary owner",
+            "Record proposed change intent",
+            "After explicit developer approval",
+            "Never infer approval",
+            "unexecuted checks remain `Unverified`",
+            "do not claim to have executed it",
+            "Findings, checks and next actions for active work stay in `pentapro/changes/<name>/`",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, text)
+
+    def test_routing_and_document_sections_stay_within_budget(self):
+        text = TEMPLATE.read_text(encoding="utf-8")
+        limits = {
+            "## Skill Selection and Coordination": 2500,
+            "## Project Documents and Resumption": 2500,
+        }
+        for heading, limit in limits.items():
+            with self.subTest(heading=heading):
+                start = text.index(heading)
+                end = text.index("\n## ", start + 1)
+                size = len(text[start:end].encode())
+                self.assertLessEqual(size, limit, f"{heading} is {size} bytes")
+        self.assertLessEqual(len(text.encode()), 19500)
+
+    def test_setup_installs_claude_import_only_for_claude_code(self):
+        skill = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+        setup = (SKILL_DIR / "references" / "repository-setup.md").read_text(encoding="utf-8")
+        for text in (skill, setup):
+            self.assertIn("Claude Code", text)
+            self.assertIn("`@AGENTS.md`", text)
+
+    def test_deferred_setup_facts_have_an_explicit_consumer(self):
+        setup = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+        consumer = (ROOT / "skills" / "penta-pro" / "SKILL.md").read_text(encoding="utf-8")
+        maintenance = (ROOT / "skills" / "penta-pro" / "references" / "document-maintenance.md").read_text(encoding="utf-8")
+        self.assertIn("`docs/agents/setup-notes.md`", setup)
+        self.assertIn("read `docs/agents/setup-notes.md` when present", consumer)
+        self.assertIn("preserving sources, dates", consumer)
+        self.assertIn("mark reconciled notes with canonical links", maintenance)
+        self.assertIn("Remove the `Setup status: temporary` marker only", maintenance)
+
+
+if __name__ == "__main__":
+    unittest.main()

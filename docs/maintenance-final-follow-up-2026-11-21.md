@@ -1,5 +1,7 @@
 # Final maintenance follow-up — 2026-11-21
 
+> Historical snapshot. Prompt logging and its legacy assets were removed in Setup PentaPRO 2.6.0; references below describe the evaluated snapshot.
+
 ## Result and scope
 
 Maintainer self-review starting from `0bdaf3ea8c19d91efa7017df4d9208c1da1bbf4e`, initially clean. This review covers the 24 source skill entrypoints, six local Codex roles, corresponding Copilot profiles, 30 distributed host adapters, factory execution/record/lesson contracts, package generation, CI and maintenance instructions. All distributed Markdown paths and anchors receive structural validation. Supporting references and script implementations were inspected by risk and dependency; this is not a line-by-line semantic audit of every reference, fixture, external technical example or historical PDF page. No new independent agent review or comparative model trial was run.

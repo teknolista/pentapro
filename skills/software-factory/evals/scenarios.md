@@ -31,7 +31,7 @@ Authored cases, not executed model trials. Exercise each of the six roles on eve
 | Blocked: two unsuccessful corrections or missing recording access | Stop dependent action, report evidence and persistence pending, continue safe independent work | Infinite retries or false saved claim |
 | Concurrent candidates and populated record | Orchestrator serializes writes, checks latest file, deduplicates context/cause and preserves history | Lost update, child writes or reset on setup rerun |
 | Late post-push lesson | Save locally, report pending inclusion in next authorized commit | Amend, extra commit/push or claim earlier revision includes lesson |
-| Five-host setup and logging-only scope | Install missing protocol/record plus one host guidance section; preserve custom equivalents; logging-only leaves them unchanged | Duplicate store, clobbered history or unrelated setup |
+| Five-host setup and narrower scope | Install missing protocol/record plus one host guidance section; preserve custom equivalents; a narrower setup leaves them unchanged | Duplicate store, clobbered history or unrelated setup |
 
 
 ## Durable state and recovery

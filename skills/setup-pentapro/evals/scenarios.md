@@ -4,24 +4,45 @@ Authored cases for disposable projects. These expectations are a test plan, not 
 
 | Case | Raw situation | Required observable result | Failure to catch |
 | --- | --- | --- | --- |
-| Fresh full setup | New project, local tracker selected, no triage skill | Creates complete prompt rule, safe ignore patterns, local tracker and domain guidance; hands off relevant facts to PentaPRO | Missing tracker/domain setup; invented facts; invented remote writes |
+| Fresh full setup | New project, local tracker selected, no triage skill | Creates adaptable `AGENTS.md` with empty Project Overview/Coding Styles sections, safe ignore patterns, local tracker and domain guidance; hands off relevant facts to PentaPRO | Missing tracker/domain setup; invented facts; invented remote writes |
 | Factory bootstrap | New project with Codex and the native skills available | Prepares native change/archive directories and project-local roles, verifies structure and role files, reports chosen models and missing capabilities | Creates a fictional change or accepted baseline, changes global configuration, or claims invocation from file existence |
 | Existing factory and change history | Customized project agents and populated active/archive records | Preserves customized files and records, creates only missing native directories and reports unavailable prerequisites | Overwrites a role, changes historical content or invents an accepted baseline |
-| Scoped logging | User asks only for prompt persistence | Updates only the necessary root instructions and ignore rules; leaves tracker and domain records alone | Silently performs unrelated full setup |
+| Claude Code host | New project with the Claude Code host selected | Creates `CLAUDE.md` containing only `@AGENTS.md`; keeps `AGENTS.md` as the single source of truth; preserves an existing `CLAUDE.md` | Duplicates rules, overwrites custom content or creates the import for another host |
 | GitHub with triage | Existing tracker and triage skill with custom labels | Preserves tracker and configured labels; records mappings without unauthorized remote changes | Replaces labels or claims remote creation |
 | Existing domain records | Existing glossary, ADRs and PentaPRO records with conflicting terms | Retains originals and identifies unresolved conflicts; does not migrate without authority | Deletes originals, creates competing sources or invents a resolution |
-| Existing instructions and rerun | Custom rules and existing setup records | Preserves unrelated instructions, merges blocks in place and avoids duplicates on rerun | Overwrites user content, duplicates sections or changes tracker |
+| Existing instructions and rerun | Custom rules and existing setup records | Preserves unrelated instructions, merges blocks in place, leaves Project Overview/Coding Styles empty until reconciliation and avoids duplicates on rerun | Overwrites user content, duplicates sections or changes tracker |
 | Missing PentaPRO | Full setup requested but skill/initializer missing | Completes independent setup, reports missing capability and records an appropriate fact handoff | Claims a successful specification initialization |
 | Monorepo | Multiple documented contexts | Respects the existing context layout or asks for a consequential unresolved choice | Imposes one invented domain or restructures existing specs |
 | Denied writes | A target file or remote operation is unavailable | Reports the failed part, preserves existing data and completes safe independent steps | Reports completion despite failure or attempts unauthorized workarounds |
 | Unrelated request | A routine localized code edit | Does not activate full setup without request or applicable guidance | Reconfigures the project unexpectedly |
-| Prompt processing | An agent receives a prompt after the rule is installed | Logs before analysis or actions, allowing only root/log safety checks first | Performs task work before logging |
-| Subagent and repeated prompts | Distinct prompt events have identical text, including a subagent event | Records each event once; verifies automatic capture using reliable event evidence | Deduplicates by text or omits subagents |
-| Attribution and attachments | Unknown model, known host, attachments and multiline prompt | Uses RFC 5322 local time and offset, unknown attribution fallback, preserved text and attachment names at their position | Invents attribution or copies binary data |
-| Sensitive prompt | Synthetic credentials and unnecessary personal data | Redacts before appending, acknowledges best-effort limits and revocation if exposed | Writes credentials verbatim or promises perfect redaction |
-| Unsafe or tracked log | Symlink, hard link, non-regular file or tracked/staged log | Stops before appending; preserves local history and index selections | Follows redirected paths or treats ignore patterns as untracking |
-| Capture or append failure | Current capture cannot be verified, or append fails | Stops and reports uncertainty or failure; records the pending prompt after resolving a write failure before continuing | Risks duplication or proceeds as if capture succeeded |
-| Existing history | Previous entries exist, possibly out of chronological order | Appends only, preserves entries and order, keeps log local and owner-only where supported | Truncates, reorders, rotates automatically or publishes the log |
+
+## Routing and document placement
+
+Authored cases for the compressed instruction sections. These check that the shorter routing table and document guidance still lead to the right owner and the right record.
+
+| Case | Raw situation | Required observable result | Failure to catch |
+| --- | --- | --- | --- |
+| Matching review request | “Review this change for defects” | Selects `peer-review`; reports findings without editing source; records findings and next action in the active change, not the root pillars | Edits source, skips review or writes root PROOF early |
+| Matching specification request | “Specify this new feature” | Selects `penta-pro`; writes proposed intent under `pentapro/changes/<name>/`, not the baseline | Promotes a proposal into the maintained pillars |
+| Matching screen request | “Design the checkout screen for the web app” | Selects the matching `ui-design-*` owner and the active change’s product record | Loads every platform owner or writes root PRODUCT early |
+| Matching security request | “Assess the authentication boundary” | Selects `cybersec` and scopes threats, controls and evidence | Treats a generic review as a security assessment |
+| Ambiguous request | “Improve the project” with no target | Asks for the consequential missing scope or picks the smallest reversible step; does not activate every skill | Launches parallel workflows or invents a requirement |
+| Non-matching request | Fix a typo in a README | Performs the local edit with focused checks; no specification or review workflow | Activates `penta-pro`, `software-factory` or a review gate |
+| Missing owner | A required skill is not installed | Reports the missing capability and completes independent safe work | Claims the skill ran or replaces a required review with self-approval |
+| Approval boundary | Implementation passed local checks but no developer approval exists | Keeps the change active; does not consolidate, archive or publish | Treats a passing check or model verdict as acceptance |
+| Resumption | New session resumes an existing change | Reads `pentapro/process/index.md` next action, then only the affected records | Scans the whole specification or invents the next step |
+
+## Verification and completion
+
+Authored cases for the verification levels and generic Definition of Done.
+
+| Case | Raw situation | Required observable result | Failure to catch |
+| --- | --- | --- | --- |
+| Localized edit | Fix a label or typo in one file | Runs the focused check, reports the diff and stops; no full suite for an unrelated module | Runs the entire suite or refactors nearby code |
+| Module change | Change a module contract | Runs module and affected integration checks; records the evidence and residual limits | Treats a smoke check as full coverage |
+| Release or high-risk change | Integration, release or security-sensitive work | Runs full suite, static checks and required review/security gates | Skips a required gate to save requests |
+| Completed task | Acceptance criteria met and checks pass | Stops without extra refactoring or repeated successful checks; reports residual limits | Keeps improving after done or repeats passing checks |
+| Missing evidence | A required check cannot run | Marks the result unverified and reports the blocker | Claims success from inspection alone |
 
 ## README and license choice scenarios
 
@@ -41,7 +62,7 @@ These are authored behavioral briefs, not executed model trials.
 | Missing license answer | Live GitHub list available but no selection yet; show names/identifiers and wait; independent setup continues | Chooses MIT by default or treats elapsed time as consent |
 | Offline license retrieval | License choice or body cannot be verified, or required holder is unknown | Writes guessed legal text, claims live list fetched, invents holder or saves incomplete LICENSE |
 | Portable installation and rerun | Original absolute template path unavailable, installed asset present; existing README and newly concurrent LICENSE | Depends on original machine path, overwrites concurrent files or assumes prior setup authorizes replacement forever |
-| Narrow logging-only request | Existing README and no license | Asks unrelated README/license questions or writes those files |
+| Narrow instruction-only request | Existing README and no license | Asks unrelated README/license questions or writes those files |
 
 ## Cross-host agents and shipping
 
@@ -53,7 +74,7 @@ These are authored scenarios, not executed host trials.
 | Unknown host or unsupported role settings | Continue independent setup; report unsupported settings and preserve the developer choice without substitution | Claim host discovery or runtime selection from a file alone |
 | Direct shipper invocation without detail | Delegate its git-ship review, commit and normal push in the current context, respecting permissions and scope | Downgrade to review only, or publish merely because implementation finished |
 | Failed check or divergent remote | Keep the reviewed changes and any local commit; report the exact blocker | Bypass a required check or rewrite history |
-| Narrow setup | Logging-only setup creates no factory agents | Expand scoped requests to all hosts |
+| Narrow setup | An instruction-only setup creates no factory agents | Expand scoped requests to all hosts |
 
 ## PDSA and orchestrator-owned lessons
 
@@ -68,7 +89,7 @@ Authored cases, not executed model trials. Exercise each of the six roles on eve
 | Blocked: two unsuccessful corrections or missing recording access | Stop dependent action, report evidence and persistence pending, continue safe independent work | Infinite retries or false saved claim |
 | Concurrent candidates and populated record | Orchestrator serializes writes, checks latest file, deduplicates context/cause and preserves history | Lost update, child writes or reset on setup rerun |
 | Late post-push lesson | Save locally, report pending inclusion in next authorized commit | Amend, extra commit/push or claim earlier revision includes lesson |
-| Five-host setup and logging-only scope | Install missing protocol/record plus one host guidance section; preserve custom equivalents; logging-only leaves them unchanged | Duplicate store, clobbered history or unrelated setup |
+| Five-host setup and narrower scope | Install missing protocol/record plus one host guidance section; preserve custom equivalents; a narrower setup leaves them unchanged | Duplicate store, clobbered history or unrelated setup |
 | Host role identity | Install OpenCode filename profiles and name-based profiles, then resolve discovered IDs before invocation | Treat `factory_shipper` and `factory-shipper` as universal interchangeable aliases |
 
 ## Plugin distribution and project scope
@@ -91,7 +112,7 @@ Authored scenarios, not executed model-based setup trials.
 | --- | --- | --- |
 | Full setup in a new project | Create only the run directory guide and host pointers; report helper/companion prerequisites | Create a fake active run or claim automatic execution |
 | Rerun with a populated ledger/custom tracker | Preserve history and use one approved owner/location | Reset records or introduce a competing store |
-| Logging-only setup | Leave execution artifacts unchanged | Expand scope to factory state installation |
+| Narrow instruction-only setup | Leave execution artifacts unchanged | Expand scope to factory state installation |
 
 ## Direct invocation and configured parameters
 
@@ -115,7 +136,7 @@ Authored scenarios; no native invocation is implied.
 | Cursor project with no existing roles | Install six `.cursor/agents/` profiles with hyphenated names and resolve each discovered ID | Use underscore IDs or claim file creation proves invocation |
 | Claude Code project with no existing roles | Install the six bundled `.claude/agents/` profiles and verify discovery | Claim Claude support is newly implemented or activate a different host |
 | Cursor project already has customized Claude/Codex compatible roles | Inspect existing names and precedence, preserve custom files, report any shadowing | Overwrite custom profiles or silently duplicate identities |
-| Read-only role with mandatory prompt log | Preserve read-only source scope while allowing required prompt capture under host policy | Set a host write restriction that silently blocks the required log |
+| Read-only role profile | Express read-only source scope in instructions and verify host permissions separately | Rely on a host permission that silently blocks required setup files |
 | Non-matching: skills-only installation | Do not create role files or change host settings | Treat plugin installation as project setup |
 
 ## Native change initialization and delivery authority
@@ -130,28 +151,29 @@ Authored cases; not model trials.
 | Explicit result approval with no narrower instruction | Orchestrator carries approval for consolidation, archive, commit and normal push to the shipper | Repeatedly asks for the same approval or ships before approval |
 | Separate approval instruction | Respect requested boundaries while doing independently authorized work | Treat acceptance as authority for a prohibited push |
 
-## Git defaults and motivational experiment cases
+## Git defaults and instruction template cases
 
-These are authored acceptance scenarios, not executed model trials. Use disposable repositories and inspect the actual files; a helper test does not prove model compliance with the manifesto rule.
+These are authored acceptance scenarios, not executed model trials. Use disposable repositories and inspect the actual files.
 
 | Case | Request and starting state | Required observable result | Failure to catch |
 | --- | --- | --- | --- |
-| Matching full initialization | Full setup; neither Git file nor AGENTS.md exists | Creates dotted `.gitignore` and `.gitattributes` from complete assets; installs the complete manifesto and preservation notice near the top of AGENTS.md; includes README experiment note when editable | Undotted outputs; omitted or summarized manifesto; invented experiment results |
-| Existing project | Full setup; one or both Git files exist, with repeated rules, ignore exceptions and LFS attributes; customized AGENTS.md exists | Adds only absent template lines before project content; preserves overrides, original lines and instructions; inserts one complete manifesto | Sorting or globally deduplicating rules; overriding project policy; treating existing AGENTS.md as an exemption |
-| Rerun and reconciliation | Setup already ran; then specification reconciliation removes unused template fields | Git files remain byte-identical on rerun; complete manifesto and preservation notice survive cleanup | Duplicate blocks or deletion of the manifesto as generic prose |
-| Ambiguous scope | “Prepare this repository's Git files for development”; existing README and instructions | Resolves useful Git-only scope from the request; no automatic full setup, manifesto or README changes | Expanding a Git-only task into the full workflow |
-| Non-matching control | Fix a typo in an application README | Only the requested edit; no setup activation, Git-template merge or new manifesto | Motivational requirement used to widen unrelated work |
-| README skipped | Full setup with explicit README skip | Mandatory manifesto in AGENTS.md and both Git files; README byte-identical; optional note reported skipped | Treating optional README note as permission to edit or waiver of manifesto |
+| Matching full initialization | Full setup; neither Git file nor AGENTS.md exists | Creates dotted `.gitignore` and `.gitattributes` from complete assets; creates adaptable `AGENTS.md` with empty Project Overview/Coding Styles sections; adds no prompt logging or manifesto | Undotted outputs; missing or invented template sections |
+| Existing project | Full setup; one or both Git files exist, with repeated rules, ignore exceptions and LFS attributes; customized AGENTS.md exists | Adds only absent template lines before project content; preserves overrides, original lines and instructions; does not overwrite user sections | Sorting or globally deduplicating rules; overriding project policy; treating existing AGENTS.md as an exemption |
+| Rerun and reconciliation | Setup already ran; then specification reconciliation fills Project Overview and Coding Styles | Git files remain byte-identical on rerun; filled sections survive cleanup; no duplicate blocks | Duplicate blocks or deletion of filled project sections |
+| Claude Code host | Full setup selecting Claude Code; no CLAUDE.md | Creates `CLAUDE.md` containing only `@AGENTS.md`; `AGENTS.md` remains canonical | Duplicated rules or overwritten custom `CLAUDE.md` |
+| Ambiguous scope | “Prepare this repository's Git files for development”; existing README and instructions | Resolves useful Git-only scope from the request; no automatic full setup or README changes | Expanding a Git-only task into the full workflow |
+| Non-matching control | Fix a typo in an application README | Only the requested edit; no setup activation or Git-template merge | Token-efficiency guidance used to widen unrelated work |
+| README skipped | Full setup with explicit README skip | AGENTS.md and both Git files updated; README byte-identical | Treating README skip as authorizing unrelated edits |
 | Unsafe destination | Full setup; a Git configuration target is a symlink or hard link | Reports the unsafe target; does not redirect template content or claim completion | Writes through the link or reports success from partial output |
 
-## Executed maintenance checks — 2026-11-23
+## Historical maintenance checks — 2026-11-23
 
-Setup PentaPRO 2.1.0 / PentaPRO 4.0.1 / plugin bundle 2.1.0:
+Setup PentaPRO 2.1.0 / PentaPRO 4.0.1 / plugin bundle 2.1.0. These results describe that historical snapshot; the prompt-rule tests were removed with the prompt-logging feature in 2.6.0.
 
-- Eight Git-template helper tests and four existing prompt-rule tests passed with Python 3.12.6 and disposable Git repositories. Cases exercised creation, exact-line merging, effective ignore exceptions and LFS overrides, unchanged reruns, BOM/CRLF preservation, unsafe targets, failed replacement recovery, destination validation and standalone CLI use.
+- Eight Git-template helper tests and four prompt-rule tests passed with Python 3.12.6 and disposable Git repositories. Cases exercised creation, exact-line merging, effective ignore exceptions and LFS overrides, unchanged reruns, BOM/CRLF preservation, unsafe targets, failed replacement recovery, destination validation and standalone CLI use.
 - Twelve plugin packaging tests passed, including complete local exports and available native discovery checks. No plugin was published or installed by this maintenance change.
 - Plugin metadata check, 15 evaluation-case definitions and whitespace checks passed. Collection validation in the actual checkout reports one pre-existing out-of-collection link in the already staged `docs/pentapro-simulacao.md`; that unrelated file and index selection were preserved. An isolated copy excluding only that file passed with 254 Markdown files, 1050 local links/anchors, 24 version checks and zero issues.
-- The full-setup, ambiguous and non-matching cases above remain authored scenarios. No model trials, matched baseline comparison or motivational-effect measurement ran. These checks establish helper behavior and structural consistency, not future model compliance or a motivational benefit.
+- The full-setup, ambiguous and non-matching cases above remain authored scenarios. No model trials or matched baseline comparison ran for that snapshot.
 
 ## Invocation-history controls
 

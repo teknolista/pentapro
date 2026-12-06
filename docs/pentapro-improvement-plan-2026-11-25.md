@@ -1,5 +1,7 @@
 # PentaPRO improvement plan and resumption context
 
+> Historical planning or review snapshot. Prompt logging, the permanent manifesto and related setup assets were removed in Setup PentaPRO 2.6.0; references below describe the planning context.
+
 Date: 2026-11-25 (America/Sao_Paulo). Status: **proposals consolidated; implementation deferred**.
 
 This document preserves the complete substance of the improvement proposals discussed after the ChuteGo retrospective, including their descriptions and the subsequent cross-project lessons review. It is a consolidated plan, not a verbatim conversation transcript or evidence that the changes already work. It is intended to support a new session without requiring the old chat to fit in context.

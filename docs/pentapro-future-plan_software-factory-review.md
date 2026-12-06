@@ -1,3 +1,5 @@
+> Historical planning or review snapshot. Prompt logging, the permanent manifesto and related setup assets were removed in Setup PentaPRO 2.6.0; references below describe the planning context.
+
 --------------------------------------------------------------------------------
 
 PROMPT:
@@ -43,7 +45,7 @@ Este projeto "/home/dever/workspace/teknolista/skills" possui uma coleção de s
 | Governança de produto | Cinco pilares, revisão de especificação, critérios de aceitação, decisões com consequências e gatilho de revisão | `penta-pro/SKILL.md`, `penta-pro/assets/project.md`, `process.md` |
 | Métricas | First-pass gate rate, retrabalho, defeitos escapados, cobertura de runtime, frescor de evidência, cycle time, intervenções humanas, custo por tarefa | `docs/software-factory-workflow.md` (seção Metrics) |
 | Aprendizado | PDSA por papel, lições com evidência/confiança/limites, retrospectiva read-only, orquestrador como único escritor | `docs/agents/continuous-improvement.md`, `software-factory/references/retrospective.md` |
-| Conteúdo não confiável | Instruções embutidas em fixtures/logs/páginas são dados, não autoridade; segurança de agentes e MCP | `setup-pentapro/assets/agents.md`, `cybersec/references/ai-agentic.md` |
+| Conteúdo não confiável | Instruções embutidas em fixtures/logs/páginas são dados, não autoridade; segurança de agentes e MCP | `setup-pentapro/assets/AGENTS.md`, `cybersec/references/ai-agentic.md` |
 | Isolamento conceitual | “Instrução read-only não é fronteira de segurança”; filesystem compartilhado não é worktree isolado | `software-factory/references/execution.md` |
 
 Ou seja: não precisamos importar o modelo de estado, a aceitação humana, as métricas ou o aprendizado. Já temos versões mais ricas.

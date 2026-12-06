@@ -53,7 +53,7 @@ Choose the project's retention and sanitized Git versioning policy explicitly. N
 
 ## Using the evidence
 
-At change completion, the retrospective can inspect repeated assignments, rework, handoff waits, overlapping scope and available cost per verified result. Required independent checks retain their purpose even with no findings; fewer calls alone is not greater efficiency. Link useful observations into proposed lessons with context, cause confidence, correction, limits and a next experiment. A successful helper test or synthetic pilot does not establish a motivational effect, all-host capture completeness or a universal process improvement.
+At change completion, the retrospective can inspect repeated assignments, rework, handoff waits, overlapping scope and available cost per verified result. Required independent checks retain their purpose even with no findings; fewer calls alone is not greater efficiency. Link useful observations into proposed lessons with context, cause confidence, correction, limits and a next experiment. A successful helper test or synthetic pilot does not establish a universal process improvement.
 
 ## Final receipt boundary
 

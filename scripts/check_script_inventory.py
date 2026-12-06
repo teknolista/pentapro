@@ -16,8 +16,6 @@ PATTERNS = [
     "scripts/*.py", "scripts/tests/*.py", "scripts/tests/*.mjs",
     "evals/*.py", "evals/**/*.py",
     "skills/*/scripts/*.py", "skills/*/scripts/tests/*", "skills/*/scripts/tests/*/*",
-    "skills/setup-pentapro/assets/prompt-logging/*.mjs",
-    "skills/setup-pentapro/assets/prompt-logging/*.ts",
     "plugin/opencode.mjs", "test/differential.py", "test/fixtures/*.mjs",
     "scripts/**/*.sh", "skills/**/*.sh", "skills/**/*.cjs", "skills/**/*.mjs", "skills/**/*.js", "skills/**/*.ts",
 ]

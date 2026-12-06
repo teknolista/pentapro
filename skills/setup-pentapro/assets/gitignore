@@ -82,7 +82,6 @@ $RECYCLE.BIN/
 
 # ==============================================================================
 # AI development artifacts: skills, context, prompts, and agent-specific files
-# Local append-only prompt log and its log-file rotated variants (see AGENTS.md)
 # ==============================================================================
 .ai/
 .ai-context/
@@ -95,5 +94,6 @@ $RECYCLE.BIN/
 .windsurfrules
 .opencode/
 skills-lock.json
+# Historical local prompt logs; current setup does not create them.
 /AGENTS.log
 /AGENTS.log.*

@@ -1,5 +1,7 @@
 # PentaPRO harness maintenance review — 2026-11-25
 
+> Historical snapshot. Prompt logging and its legacy assets were removed in Setup PentaPRO 2.6.0; references below describe the evaluated snapshot.
+
 ## Verdict and scope
 
 The local maintenance candidate passes the executed collection and helper gates. No additional blocking implementation defect was demonstrated in the inspected paths. It is **not certified as 100% ready for every developer, host, model, operating system or product**. Universal readiness cannot be inferred from these checks. Publication, the Codex desktop project binding, optional legacy hook integration and several platform/model trials remain separate concerns.

@@ -19,7 +19,9 @@ class PluginPackagingTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.source = self.root / 'source'
-        shutil.copytree(ROOT, self.source, ignore=shutil.ignore_patterns('.git', 'AGENTS.log*', '__pycache__', 'node_modules'))
+        shutil.copytree(ROOT, self.source, ignore=shutil.ignore_patterns(
+            '.git', 'AGENTS.log*', '__pycache__', 'node_modules', 'target', 'dist', 'coverage',
+            '.pytest_cache', '.mypy_cache'))
         subprocess.run(['git', 'init', '-q', str(self.source)], check=True)
 
     def test_all_four_exports_are_complete_and_contained(self):

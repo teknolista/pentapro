@@ -8,7 +8,7 @@ Current locations and format are defined in [run persistence](../skills/software
 
 ## Deterministic controls and limits
 
-The original stdlib Python helper captures the inventoried source fingerprint, refuses stale passed gates and unfinished required work before SHIP/DONE, checks project/run/branch identity, and preserves previous checkpoints with version comparison and an exclusive writer lock. Saves use an atomic replacement after file flush; this is not distributed consensus or a guarantee against power loss. Only metadata and root prompt logs are excluded from source hashing; Gitignored untracked outputs and external inputs require separate evidence.
+The original stdlib Python helper captures the inventoried source fingerprint, refuses stale passed gates and unfinished required work before SHIP/DONE, checks project/run/branch identity, and preserves previous checkpoints with version comparison and an exclusive writer lock. Saves use an atomic replacement after file flush; this is not distributed consensus or a guarantee against power loss. Only metadata and a historical root prompt log are excluded from source hashing; Gitignored untracked outputs and external inputs require separate evidence.
 
 A local passing record does not verify that a review happened, establish agent isolation, query remote publication or certify semantic correctness. Owning skills still execute acceptance and Git/operations gates. The helper does not execute commands embedded in JSON, alter Git/index/host configuration or access the network. It cannot prevent a writer that ignores the contract from fabricating evidence. Preserve those verification limits in every handoff.
 
