@@ -70,6 +70,17 @@ class FactoryAgentTests(unittest.TestCase):
                 if path.parent.name in {"factory-spec", "factory-reviewer", "factory-verifier", "factory-retrospective"}:
                     self.assertIn("Read-only roles report required fixes", body)
 
+    def test_review_roles_request_one_batched_finding_set(self):
+        for role in ("factory-spec", "factory-reviewer", "factory-verifier"):
+            for path in (TEMPLATES / role).iterdir():
+                with self.subTest(role=role, host=path.name):
+                    text = path.read_text()
+                    self.assertIn("non-blocking", text)
+                    self.assertTrue(
+                        any(clause in text for clause in ("one response", "one return", "at once")),
+                        str(path),
+                    )
+
     def test_setup_bundles_protocol_and_empty_record_separately(self):
         assets = ROOT / "skills/setup-pentapro/assets"
         protocol = (assets / "continuous-improvement.md").read_text()

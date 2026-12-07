@@ -20,6 +20,9 @@ jobs:
         run: |
           rustup toolchain install 1.100.0 --profile minimal --component rustfmt --component clippy
           rustup default 1.100.0
+      - name: Confirm clean-checkout independence
+        run: |
+          test ! -e .agents/skills
       - name: Check formatting
         run: cargo fmt --check
       - name: Check lints

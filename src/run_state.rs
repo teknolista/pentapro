@@ -129,6 +129,8 @@ pub(crate) fn branch(project: &Path) -> Result<String> {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Snapshot {
     pub fingerprint: String,
+    pub source: String,
+    pub change: String,
     pub head: String,
 }
 
@@ -144,6 +146,19 @@ fn excluded(relative: &[u8]) -> bool {
         return false;
     }
     relative == b"AGENTS.log".as_slice() || relative.starts_with(b"AGENTS.log.")
+}
+
+fn in_changes(relative: &[u8]) -> bool {
+    relative == b"pentapro/changes".as_slice() || relative.starts_with(b"pentapro/changes/")
+}
+
+fn in_archive(relative: &[u8]) -> bool {
+    relative == b"pentapro/changes/archive".as_slice()
+        || relative.starts_with(b"pentapro/changes/archive/")
+}
+
+fn in_agents(relative: &[u8]) -> bool {
+    relative == b"docs/agents".as_slice() || relative.starts_with(b"docs/agents/")
 }
 
 pub(crate) fn fingerprint(project: &Path) -> Result<Snapshot> {
@@ -165,7 +180,9 @@ pub(crate) fn fingerprint(project: &Path) -> Result<Snapshot> {
         .collect();
     paths.sort();
     paths.dedup();
-    let mut hasher = Sha256::new();
+    let mut all = Sha256::new();
+    let mut source = Sha256::new();
+    let mut change = Sha256::new();
     for raw in paths {
         if excluded(&raw) {
             continue;
@@ -236,7 +253,14 @@ pub(crate) fn fingerprint(project: &Path) -> Result<Snapshot> {
             mode,
             hex(digest)
         );
-        hasher.update(item.as_bytes());
+        all.update(item.as_bytes());
+        if in_changes(&raw) {
+            if !in_archive(&raw) {
+                change.update(item.as_bytes());
+            }
+        } else if !in_agents(&raw) {
+            source.update(item.as_bytes());
+        }
     }
     let head = git(&root, &["rev-parse", "HEAD"])?;
     let head = String::from_utf8(head)
@@ -246,9 +270,10 @@ pub(crate) fn fingerprint(project: &Path) -> Result<Snapshot> {
     if !is_head(&head) {
         return Err(error("invalid_content", "Invalid HEAD"));
     }
-    let digest = hasher.finalize();
     Ok(Snapshot {
-        fingerprint: hex(digest.as_slice()),
+        fingerprint: hex(all.finalize().as_slice()),
+        source: hex(source.finalize().as_slice()),
+        change: hex(change.finalize().as_slice()),
         head,
     })
 }
@@ -292,12 +317,22 @@ pub(crate) fn text(value: Option<&Value>) -> Option<&str> {
 }
 
 pub(crate) fn fields(value: &Value, required: &[&str], label: &str) -> Result<()> {
+    fields_with_optional(value, required, &[], label)
+}
+
+fn fields_with_optional(
+    value: &Value,
+    required: &[&str],
+    optional: &[&str],
+    label: &str,
+) -> Result<()> {
     let object = value
         .as_object()
         .ok_or_else(|| error("invalid_content", format!("Invalid fields: {label}")))?;
     let keys: HashSet<&str> = object.iter().map(|(k, _)| k.as_str()).collect();
     let required: HashSet<&str> = required.iter().copied().collect();
-    if keys != required {
+    let allowed: HashSet<&str> = required.iter().chain(optional.iter()).copied().collect();
+    if !required.is_subset(&keys) || !keys.is_subset(&allowed) {
         return Err(error("invalid_content", format!("Invalid fields: {label}")));
     }
     Ok(())
@@ -425,13 +460,21 @@ pub(crate) fn validate(record: &Value, current: Option<&Snapshot>) -> Result<()>
     }
     let gates = record.get("gates").and_then(Value::as_array).unwrap();
     for gate in gates {
-        fields(
+        fields_with_optional(
             gate,
             &[
                 "id", "kind", "required", "status", "snapshot", "evidence", "reason",
             ],
+            &["basis"],
             "gate",
         )?;
+        let basis = match gate.get("basis") {
+            None => "all",
+            Some(Value::String(value)) if ["source", "change", "all"].contains(&value.as_str()) => {
+                value
+            }
+            _ => return Err(error("invalid_content", "Invalid gate basis")),
+        };
         let kind = text(gate.get("kind")).unwrap_or("");
         require(
             ["check", "review", "spec-review"].contains(&kind),
@@ -468,14 +511,29 @@ pub(crate) fn validate(record: &Value, current: Option<&Snapshot>) -> Result<()>
             "Invalid gate reason",
         )?;
         if status == "passed" {
+            let gate_snapshot = gate.get("snapshot").and_then(Value::as_str);
             require(
-                gate.get("snapshot").and_then(Value::as_str) == Some(fingerprint_value)
-                    && text(gate.get("evidence")).is_some(),
+                gate_snapshot.is_some_and(is_hash) && text(gate.get("evidence")).is_some(),
                 format!(
-                    "Passed gate has stale snapshot or missing evidence: {}",
+                    "Passed gate has invalid snapshot or missing evidence: {}",
                     text(gate.get("id")).unwrap_or("")
                 ),
             )?;
+            if let Some(current) = current {
+                let expected = match basis {
+                    "source" => &current.source,
+                    "change" => &current.change,
+                    _ => &current.fingerprint,
+                };
+                require(
+                    gate_snapshot == Some(expected.as_str()),
+                    format!(
+                        "Passed gate has stale snapshot ({}): {}",
+                        basis,
+                        text(gate.get("id")).unwrap_or("")
+                    ),
+                )?;
+            }
         }
         if status == "not-applicable" {
             require(
@@ -1008,6 +1066,20 @@ pub(crate) fn status(
         })
         .map(|g| text(g.get("id")).unwrap_or("").to_owned())
         .collect();
+    let stale_gates: Vec<String> = gates
+        .iter()
+        .filter(|g| {
+            g.get("required").and_then(Value::as_bool) == Some(true)
+                && text(g.get("status")) == Some("passed")
+                && text(g.get("snapshot"))
+                    != Some(match text(g.get("basis")).unwrap_or("all") {
+                        "source" => current.source.as_str(),
+                        "change" => current.change.as_str(),
+                        _ => current.fingerprint.as_str(),
+                    })
+        })
+        .map(|g| text(g.get("id")).unwrap_or("").to_owned())
+        .collect();
     let uncertain: Vec<String> = operations
         .iter()
         .filter(|o| text(o.get("status")) == Some("uncertain"))
@@ -1058,6 +1130,7 @@ pub(crate) fn status(
     let findings = stale
         || !blockers.is_empty()
         || !pending_gates.is_empty()
+        || !stale_gates.is_empty()
         || !uncertain.is_empty()
         || open_invocations > 0
         || plan_invalid
@@ -1070,6 +1143,7 @@ pub(crate) fn status(
         "snapshot_stale": stale,
         "blockers": blockers,
         "pending_required_gates": pending_gates,
+        "stale_required_gates": stale_gates,
         "uncertain_operations": uncertain,
         "unfinished_tasks": unfinished,
         "open_invocations": open_invocations,
@@ -1280,6 +1354,10 @@ fn print_status(data: &serde_json::Value, reconcile: bool, findings: bool) {
     println!(
         "Pending required gates: {}",
         human_list(data.get("pending_required_gates"))
+    );
+    println!(
+        "Stale required gates: {}",
+        human_list(data.get("stale_required_gates"))
     );
     println!(
         "Uncertain operations: {}",

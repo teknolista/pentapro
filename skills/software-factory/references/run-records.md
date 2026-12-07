@@ -16,19 +16,34 @@ Keep one execution identity for the same ongoing assignment across prompts, sess
 
 Keep append-only `events.jsonl` alongside `run.json` under the same existing run directory. [Invocation events](invocation-events.md) owns that separate versioned format, recording/recovery procedure and summary helper. The state/checkpoint format below remains version 1; never add event fields to its strict envelope or rewrite completed historical records. Events describe dispatches and observed outcomes; `run.json` still owns execution state, and lessons retain long-lived learning. Both helpers are optional conveniences; an approved equivalent must preserve the same guarantees and disclose missing automatic checks.
 
+## Scoped gate evidence
+
+`snapshot` returns the whole-project identity stored in `record.snapshot`. `scope` returns the same fingerprint plus three gate hashes: `all` (everything outside factory run logs), `source` (everything except `pentapro/changes/` and `docs/agents/` process records), and `change` (active change records only), with a per-file map of active contract hashes. A gate may declare an optional `basis`:
+
+| Basis | Use for | Contract-only edit |
+| --- | --- | --- |
+| `all` | Repository-wide links, metadata and validation; legacy gates without a basis | Invalidates |
+| `source` | Implementation, tests, runtime checks, code review and other evidence outside change and process records | Preserves |
+| `change` | Specification review, requirement traceability and contract consistency | Invalidates |
+
+This separates editorial contract work from executable evidence. Reviewing a contract edit reruns the `change` gates; code and review gates stamped with `source` remain valid when no source file changed. The helper cannot judge whether wording changed behavior, so a normative contract or baseline-requirement edit still requires explicitly resetting the affected source gates, plus the specification gate when the baseline it reviewed changed. Never stamp a gate with a scope it did not actually exercise.
+
+Keep one stable gate per required check for the whole run. A retry updates that gate's status, snapshot, evidence and reason in place; it does not create a new gate per attempt. Put historical failures in the evidence reference or the conversation, and create optional gates with `required: false` from the start instead of rewriting requirement flags at closeout.
+
 ## Start, checkpoint and resume
 
 1. Initialize before the first delegation. Use a unique lowercase hyphenated ID. Confirm scope, required gates, owners, pending tasks and separately authorized operations. Add a gate for each required check/review; an empty initial record cannot enter SHIP or DONE.
 2. Save before dispatch, after validating a returned result, before an external effect and after observing its outcome. Persist only at these boundaries or when blocked; do not record every interaction. Serialize overlapping integrations. Use a separate candidate JSON and compare-and-save version to detect outdated writers.
-3. On any source change, capture the new snapshot. Recheck affected gates; conservatively reset previously passed gates to pending if their fingerprint differs. Retain old evidence and its old fingerprint on pending gates or link historical evidence separately. The helper rejects a passed gate associated with a different fingerprint.
+3. On any source change, capture the new snapshot. Recheck affected gates and reset only the scopes that changed. A passing gate must match the current hash for its declared basis; retain old evidence on the pending gate or link it separately. The helper rejects a passed gate associated with a different hash for that basis. A normative contract change can still invalidate code evidence through its meaning even when the source hash is unchanged: reset those source gates explicitly and record why.
 4. Before resuming, reread the latest record and inspect actual source, branch, checks and operation effects. `check` compares local identity; it does not query remotes, read evidence targets or certify reviews. Unknown push/archive/deploy outcomes remain `uncertain` until inspected under actual authority. A successful effect followed by a failed record write must be reconciled before any retry.
-5. Before SHIP or DONE, inspect the current record/identity and required owning-skill gates; when using the optional helper, also run `check`; required checks must pass against the current fingerprint. DONE also requires completed tasks and confirmed requested operations. A confirmed push needs the exact expected revision and a reference to a remote query showing that revision. Compare remote identity in git-ship; this local helper cannot verify it. Record completion and publication separately.
+5. Before SHIP or DONE, inspect the current record/identity and required owning-skill gates; when using the optional helper, also run `check`; required checks must pass against the current hash for their declared basis. DONE also requires completed tasks and confirmed requested operations. A confirmed push needs the exact expected revision and a reference to a remote query showing that revision. Compare remote identity in git-ship; this local helper cannot verify it. Record completion and publication separately.
 
 Example (replace installed paths and placeholders; never execute placeholders):
 
 ```sh
 python3 /installed/software-factory/scripts/run_state.py init --project /project --run-id checkout-fix --objective "Repair checkout retries" --contract "issues/42"
 python3 /installed/software-factory/scripts/run_state.py snapshot --project /project
+python3 /installed/software-factory/scripts/run_state.py scope --project /project
 # Copy the saved record to a separate candidate; edit facts and references there.
 # Keep record_version and history unchanged: save advances both.
 python3 /installed/software-factory/scripts/run_state.py save --project /project --run-id checkout-fix --input /temporary/candidate.json --expect-version 1
@@ -50,8 +65,8 @@ A completed run remains evidence for its recorded source and publication, not a 
 | `schema_version`, `run_id`, `record_version` | Format 1, unique execution ID, monotonically increasing record version. |
 | `objective`, `contracts`, `repository`, `orchestrator` | English objective, canonical references, Git root/branch/base commit, sole writer identity. A clone/move or branch switch needs explicit identity reconciliation; do not silently repoint a run. |
 | `state` | Existing execution states, from INTAKE through DONE/BLOCKED; phase order follows project requirements. The helper validates gates at SHIP/DONE, not every workflow-specific transition. |
-| `snapshot` | `fingerprint` of inventoried source and `head` observed at capture. Re-capture HEAD after commit; unchanged source retains its fingerprint and matching check evidence. |
-| `gates` | `id`, `kind` (`check`, `review`, `spec-review`), boolean `required`, `status` (`pending`, `passed`, `failed`, `unavailable`, `not-applicable`), `snapshot`, `evidence`, `reason`. Snapshot/evidence/reason can initially be null. Passing requires a matching fingerprint and nonempty evidence reference. Only optional gates can be not applicable, with a reason. |
+| `snapshot` | Whole-project `fingerprint` and `head` observed at capture. Re-capture HEAD after commit; unchanged source retains its fingerprint. Gates use a separate scope hash for their basis. |
+| `gates` | `id`, `kind` (`check`, `review`, `spec-review`), boolean `required`, `status` (`pending`, `passed`, `failed`, `unavailable`, `not-applicable`), optional `basis` (`source`, `change`, `all`), `snapshot`, `evidence`, `reason`. Snapshot/evidence/reason can initially be null; an absent basis means `all` for compatibility. Passing requires the current hash for its basis and a nonempty evidence reference. Only optional gates can be not applicable, with a reason. Keep one gate per required check across retries. |
 | `tasks` | `id`, `owner`, `status` (`pending`, `running`, `done`, `blocked`), `evidence` (null until available). Completed tasks require evidence. Link canonical task lists instead of reproducing them wholesale. |
 | `operations` | `id`, `kind` (`commit`, `push`, `pr`, `merge`, `archive`, `release`, `deploy`), `authorization` reference, `status` (`planned`, `uncertain`, `confirmed`, `failed`), `expected_revision`, `observation`. Last two can initially be null; Git confirmation requires a revision and all confirmations need observation evidence. |
 | `blockers`, `next_action`, `history` | Concrete blockers, next authorized action (or completion handoff), helper-maintained checkpoint history. |
@@ -75,7 +90,7 @@ Changing requirements, gate applicability or authority needs an owning decision 
 
 ## Source identity and safe persistence
 
-The SHA-256 fingerprint covers Git-inventoried tracked and unignored untracked files, their relative paths, executable bit and bytes (or symlink target without following it). Deleted files are absent so committing a deletion preserves identity. Gitignored untracked outputs, submodule contents, external services, environment variables and model context are outside it; capture those identities in evidence or stop if required inputs cannot be established. Unsupported inventory entries fail explicitly. A whole-project fingerprint is deliberately conservative and may invalidate checks after unrelated documentation changes. An affected-scope analysis can inform which checks need rerunning, but cannot re-stamp an old passing gate: the current helper still requires a current fingerprint and fresh qualifying gate evidence. Preserve the original receipt and provenance; optimize the guard only through a separately evaluated helper change.
+The SHA-256 hashes cover Git-inventoried tracked and unignored untracked files, their relative paths, executable bit and bytes (or symlink target without following it). Deleted files are absent so committing a deletion preserves identity. Gitignored untracked outputs, submodule contents, external services, environment variables and model context are outside it; capture those identities in evidence or stop if required inputs cannot be established. Unsupported inventory entries fail explicitly. The `all` hash remains deliberately conservative; `source` and `change` narrow invalidation without restamping evidence. A gate still needs a fresh hash for its declared basis, and a changed basis is a requirement change, not a bookkeeping shortcut. Preserve the original receipt and provenance.
 
 Only `docs/agents/runs/` and a historical root `AGENTS.log`/`AGENTS.log.*` are excluded from the fingerprint. Current setup no longer creates prompt logs; the exclusion remains for projects that still carry an ignored historical log. Keep executable source or acceptance criteria out of that record directory. Record integrity changes do not demonstrate source changes. Hashing exclusion is not permission to publish a log.
 

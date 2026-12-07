@@ -3,7 +3,7 @@ name: setup-pentapro
 description: Configure a repository for the PentaPRO skill collection and software factory. Set up project instruction files, Git defaults, a project README and missing license, tracker and domain guidance, native change directories and agent roles, and a PentaPRO handoff while preserving existing decisions.
 license: MIT
 metadata:
-  version: "2.8.0"
+  version: "2.9.0"
 ---
 
 # Setup PentaPRO

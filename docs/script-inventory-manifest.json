@@ -206,5 +206,9 @@
   "test/fixtures/generate-i3-fuzz.mjs": {
     "classification": "fixture-or-overlay",
     "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_clean_checkout_paths.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
   }
 }

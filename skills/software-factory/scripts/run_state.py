@@ -13,8 +13,12 @@ import tempfile
 STATES = {'INTAKE', 'CONTRACT', 'PLAN', 'BUILD', 'VERIFY', 'REVIEW', 'RECORDS',
           'SHIP', 'ARCHIVE', 'RETROSPECTIVE', 'DONE', 'BLOCKED'}
 RUNS = Path('docs/agents/runs')
+CHANGES = Path('pentapro/changes')
+ARCHIVE = CHANGES / 'archive'
+AGENTS = Path('docs/agents')
 HASH = re.compile(r'^[0-9a-f]{64}$')
 IDENTIFIER = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
+BASES = {'source', 'change', 'all'}
 
 
 def git(project, *args):
@@ -42,15 +46,25 @@ def branch(project):
     return name
 
 
-def snapshot(project):
+def active_change(relative):
+    return relative.is_relative_to(CHANGES) and not relative.is_relative_to(ARCHIVE)
+
+
+def inventory(project):
     """Hash path, kind, mode and bytes of every Git-inventoried source file.
 
-    Excludes only factory records and root prompt logs. Ignored untracked files
-    are outside this identity; owners must record external/generated inputs separately.
+    `all` covers everything except factory run records and root prompt logs.
+    `source` excludes change records and the `docs/agents/` process records:
+    editing intended behavior or lessons does not invalidate code checks.
+    `change` covers active change records only, so a contract edit invalidates
+    specification checks without touching code gates. Ignored untracked files
+    are outside this identity; owners must record external/generated inputs
+    separately.
     """
     project = project_root(project)
     paths = sorted(set(git(project, 'ls-files', '--cached', '--others', '--exclude-standard', '-z').split(b'\0')) - {b''})
-    digest = hashlib.sha256()
+    digests = {'all': hashlib.sha256(), 'source': hashlib.sha256(), 'change': hashlib.sha256()}
+    contracts = {}
     for raw in paths:
         relative = Path(os.fsdecode(raw))
         if relative.is_relative_to(RUNS) or (len(relative.parts) == 1 and (relative.name == 'AGENTS.log' or relative.name.startswith('AGENTS.log.'))):
@@ -75,9 +89,30 @@ def snapshot(project):
             kind, mode = 'file', 'executable' if before.st_mode & 0o111 else 'regular'
         else:
             raise ValueError('Unsupported source input: ' + str(relative))
-        item = [os.fsdecode(raw), kind, mode, hashlib.sha256(payload).hexdigest()]
-        digest.update(json.dumps(item, ensure_ascii=True, separators=(',', ':')).encode() + b'\n')
-    return {'fingerprint': digest.hexdigest(), 'head': os.fsdecode(git(project, 'rev-parse', 'HEAD')).strip()}
+        payload_hash = hashlib.sha256(payload).hexdigest()
+        item = [os.fsdecode(raw), kind, mode, payload_hash]
+        line = json.dumps(item, ensure_ascii=True, separators=(',', ':')).encode() + b'\n'
+        digests['all'].update(line)
+        if relative.is_relative_to(CHANGES):
+            if active_change(relative):
+                digests['change'].update(line)
+                contracts[os.fsdecode(raw)] = payload_hash
+        elif not relative.is_relative_to(AGENTS):
+            digests['source'].update(line)
+    return {'all': digests['all'].hexdigest(), 'source': digests['source'].hexdigest(),
+            'change': digests['change'].hexdigest(), 'contracts': contracts,
+            'head': os.fsdecode(git(project, 'rev-parse', 'HEAD')).strip()}
+
+
+def snapshot(project):
+    scan = inventory(project)
+    return {'fingerprint': scan['all'], 'head': scan['head']}
+
+
+def scopes(project):
+    scan = inventory(project)
+    return {'source': scan['source'], 'change': scan['change'], 'all': scan['all'],
+            'head': scan['head'], 'contracts': scan['contracts']}
 
 
 def unique_object(items):
@@ -106,7 +141,12 @@ def fields(value, required, label):
     require(isinstance(value, dict) and set(value) == set(required.split()), 'Invalid fields: ' + label)
 
 
-def validate(record, current=None):
+def gate_fields(gate):
+    required = {'id', 'kind', 'required', 'status', 'snapshot', 'evidence', 'reason'}
+    require(isinstance(gate, dict) and required <= set(gate) <= required | {'basis'}, 'Invalid fields: gate')
+
+
+def validate(record, current=None, scope=None):
     fields(record, 'schema_version run_id record_version objective contracts repository orchestrator state snapshot gates tasks operations blockers next_action history', 'run')
     require(type(record['schema_version']) is int and record['schema_version'] == 1, 'Unsupported schema')
     require(type(record['record_version']) is int and record['record_version'] >= 1, 'Invalid record version')
@@ -130,15 +170,20 @@ def validate(record, current=None):
             require(item['id'] not in seen, 'Duplicate ' + group + ' ID')
             seen.add(item['id'])
     for gate in record['gates']:
-        fields(gate, 'id kind required status snapshot evidence reason', 'gate')
+        gate_fields(gate)
         require(gate['kind'] in {'check', 'review', 'spec-review'}, 'Invalid gate kind')
         require(type(gate['required']) is bool, 'Gate required must be boolean')
         require(gate['status'] in {'pending', 'passed', 'failed', 'unavailable', 'not-applicable'}, 'Invalid gate status')
+        basis = gate.get('basis', 'all')
+        require(basis in BASES, 'Invalid gate basis')
         require(gate['snapshot'] is None or (isinstance(gate['snapshot'], str) and HASH.fullmatch(gate['snapshot'])), 'Invalid gate snapshot')
         require(gate['evidence'] is None or text(gate['evidence']), 'Invalid evidence reference')
         require(gate['reason'] is None or text(gate['reason']), 'Invalid gate reason')
         if gate['status'] == 'passed':
-            require(gate['snapshot'] == record['snapshot']['fingerprint'] and text(gate['evidence']), 'Passed gate has stale snapshot or missing evidence: ' + gate['id'])
+            require(text(gate['evidence']), 'Passed gate has missing evidence: ' + gate['id'])
+            require(isinstance(gate['snapshot'], str) and HASH.fullmatch(gate['snapshot']), 'Passed gate has invalid snapshot: ' + gate['id'])
+            if scope is not None:
+                require(gate['snapshot'] == scope[basis], 'Passed gate has stale snapshot (' + basis + '): ' + gate['id'])
         if gate['status'] == 'not-applicable':
             require(not gate['required'] and text(gate['reason']), 'Required gate cannot be marked not applicable')
     for task in record['tasks']:
@@ -224,13 +269,14 @@ def atomic_write(target, record):
 def initialize(project, run_id, objective, contracts, orchestrator='main-session'):
     project = project_root(project)
     target = record_path(project, run_id)
-    identity = snapshot(project)
+    scan = inventory(project)
+    identity = {'fingerprint': scan['all'], 'head': scan['head']}
     record = dict(schema_version=1, run_id=run_id, record_version=1, objective=objective,
                   contracts=contracts, repository={'root': str(project), 'branch': branch(project), 'base_commit': identity['head']},
                   orchestrator=orchestrator, state='INTAKE', snapshot=identity,
                   gates=[], tasks=[], operations=[], blockers=[], next_action='Define scope, required gates and role packets.', history=[])
     record['history'] = [history_entry(record)]
-    validate(record, identity)
+    validate(record, identity, scan)
     # mkdir is exclusive for each run: reruns never replace an existing record.
     target.parent.parent.mkdir(parents=True, exist_ok=True)
     target.parent.mkdir()
@@ -242,7 +288,8 @@ def initialize(project, run_id, objective, contracts, orchestrator='main-session
 def verify(project, run_id):
     project = project_root(project)
     record = read_json(record_path(project, run_id))
-    validate(record, snapshot(project))
+    scan = inventory(project)
+    validate(record, {'fingerprint': scan['all'], 'head': scan['head']}, scan)
     require(record['run_id'] == run_id and record['repository']['root'] == str(project), 'Record project/run identity mismatch')
     require(record['repository']['branch'] == branch(project), 'Branch changed; reconcile execution identity')
     return record
@@ -262,14 +309,15 @@ def save(project, run_id, candidate, expected_version):
         candidate = json.loads(json.dumps(candidate))
         candidate['record_version'] += 1
         candidate['history'].append(history_entry(candidate))
-        validate(candidate, snapshot(project))
+        scan = inventory(project)
+        validate(candidate, {'fingerprint': scan['all'], 'head': scan['head']}, scan)
         atomic_write(target, candidate)
     return candidate
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['init', 'snapshot', 'check', 'save'])
+    parser.add_argument('command', choices=['init', 'snapshot', 'scope', 'check', 'save'])
     parser.add_argument('--project', type=Path, default=Path.cwd())
     parser.add_argument('--run-id')
     parser.add_argument('--objective')
@@ -280,6 +328,8 @@ def main():
     try:
         if args.command == 'snapshot':
             result = snapshot(args.project)
+        elif args.command == 'scope':
+            result = scopes(args.project)
         else:
             require(args.run_id is not None, '--run-id required')
             if args.command == 'init':

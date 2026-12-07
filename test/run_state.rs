@@ -96,6 +96,88 @@ fn python_snapshot(dir: &Path) -> Value {
     serde_json::from_slice(&output.stdout).unwrap()
 }
 
+fn python_scope(dir: &Path) -> Value {
+    let helper =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("skills/software-factory/scripts/run_state.py");
+    let output = Command::new("python3")
+        .arg(helper)
+        .args(["scope", "--project"])
+        .arg(dir)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "python helper failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    serde_json::from_slice(&output.stdout).unwrap()
+}
+
+#[test]
+fn scoped_gates_keep_code_evidence_after_a_contract_only_edit() {
+    let temp = Temp::new();
+    temp.seed();
+    let change = temp.0.join("pentapro/changes/demo/change.md");
+    fs::create_dir_all(change.parent().unwrap()).unwrap();
+    fs::write(&change, "First contract wording\n").unwrap();
+    ok(
+        &temp.0,
+        &[
+            "run",
+            "init",
+            "--run-id",
+            "scoped-run",
+            "--objective",
+            "Scoped gate fixture",
+            "--json",
+        ],
+    );
+    let record_path = temp.0.join("docs/agents/runs/scoped-run/run.json");
+    let scope = python_scope(&temp.0);
+    let mut record: Value = serde_json::from_slice(&fs::read(&record_path).unwrap()).unwrap();
+    record["gates"] = serde_json::json!([
+        {"id": "code-review", "kind": "review", "required": true, "status": "passed",
+         "snapshot": scope["source"], "evidence": "review.txt", "reason": null, "basis": "source"},
+        {"id": "contract-review", "kind": "spec-review", "required": true, "status": "passed",
+         "snapshot": scope["change"], "evidence": "spec.txt", "reason": null, "basis": "change"}
+    ]);
+    fs::write(&record_path, serde_json::to_vec_pretty(&record).unwrap()).unwrap();
+    assert!(
+        run(
+            &temp.0,
+            &["run", "check", "--run-id", "scoped-run", "--json"]
+        )
+        .status
+        .success()
+    );
+
+    fs::write(&change, "Non-normative contract wording\n").unwrap();
+    let snapshot = ok(&temp.0, &["run", "snapshot", "--json"]);
+    record["snapshot"] = snapshot["data"].clone();
+    record["history"][0]["snapshot"] = snapshot["data"]["fingerprint"].clone();
+    fs::write(&record_path, serde_json::to_vec_pretty(&record).unwrap()).unwrap();
+    let stale = run(
+        &temp.0,
+        &["run", "check", "--run-id", "scoped-run", "--json"],
+    );
+    assert!(!stale.status.success());
+
+    record["gates"][1] = serde_json::json!({
+        "id": "contract-review", "kind": "spec-review", "required": true, "status": "pending",
+        "snapshot": null, "evidence": null, "reason": null, "basis": "change"
+    });
+    fs::write(&record_path, serde_json::to_vec_pretty(&record).unwrap()).unwrap();
+    let checked = run(
+        &temp.0,
+        &["run", "check", "--run-id", "scoped-run", "--json"],
+    );
+    assert!(
+        checked.status.success(),
+        "{}",
+        String::from_utf8_lossy(&checked.stderr)
+    );
+}
+
 #[test]
 fn snapshot_matches_python_and_accepts_detached_head() {
     let temp = Temp::new();

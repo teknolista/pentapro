@@ -2,6 +2,8 @@
 
 A direct `factory_shipper` request includes the reviewed source delivery and one optional administrative commit/push by its invoking orchestrator. Explicit local-only, source-only or narrower authority prevails. This policy supplies no merge, release, deploy, force-push or history-rewrite authority. The orchestrator owns records; the shipper owns its git-ship task.
 
+The receipt-only lane requires a completed primary `factory_shipper` invocation. If the orchestrator delivered the source directly because no shipper was available or configured, there is no receipt-only lane: the record/archive commit is an ordinary commit and must pass the full checks. Do not fabricate a shipper event or classify a direct delivery as administrative closeout.
+
 ## Two stages, one invocation
 
 1. Before source delivery, record current evidence, necessary lessons, required gates and the shipper dispatch in the selected existing run. Include the sanitized record files in the reviewed primary commit. Before that commit, the shipper returns its local check results/snapshot to the orchestrator if record gates need updating; the orchestrator saves the ready source gates and acknowledges internally, without another user approval. The shipper rechecks/stages those updated bytes before committing. Final remote/CI observations belong in operations evidence; changes to governing gates require ordinary checked reconciliation outside the light exception. The shipper reviews/publishes the source and confirms its exact remote ref and applicable CI, then returns the primary SHA, ref, checks, invocation ID and outcome. If the source is already published and unchanged, verify that state instead of creating an empty primary commit.

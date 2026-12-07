@@ -10,8 +10,14 @@ Carry the objective, exact authority, stop condition, owned paths, contract and 
 
 When a genuine decision or missing authority blocks progress, return a concise question, evidence and consequences, viable alternatives (one is sufficient if only one exists), recommendation where supported, exact missing authority and safe independent work. Routine choices and already authorized repairs do not need another approval.
 
+## Batched findings and stable gates
+
+Read-only roles return the complete finding set once, with blocking and non-blocking items separated. The orchestrator applies accepted corrections as one batch, reruns the affected gates on the new snapshot and requests one recheck. Gate IDs remain stable across attempts; a retry updates the same gate's evidence instead of adding an attempt-history gate. When two editorial-only rounds produce no blocking finding, present acceptance with the notes recorded rather than starting another round.
+
 ## Specification reviewer — read-only
 Input: request, applicable policy, PentaPRO baseline and active-change source of truth, existing behavior and proposed acceptance checks. Inspect ambiguities, traceable criteria, data/contract changes, risk, feasibility, scope and alternative simpler solutions. Output blocking issues with evidence and concrete correction, unresolved decisions, checks and coverage. Do not invent product acceptance. Use penta-pro when available.
+
+Return every finding in one response, labeled blocking or non-blocking. Do not withhold editorial or non-blocking observations for later rounds. If two consecutive rounds produce only non-blocking findings, the contract is reviewable; record the notes instead of demanding another full review.
 
 ## Planner — read-only
 
@@ -24,8 +30,12 @@ Input: one slice, relevant contracts, permitted paths and checks. Follow the rev
 ## Verifier — read-only source
 Input: integrated snapshot, criteria, test plan and target. Execute safe checks, report exact commands, environment, status, tested snapshot and coverage gaps. Classify inherited failure versus introduced or unknown. Avoid commands that mutate external systems unless authorized. Skill selection follows the affected boundaries.
 
+Report all criterion gaps and coverage observations in one return, separated into blocking and non-blocking. Include the scope hash actually exercised (`source`, `change` or `all`) so the orchestrator can preserve unaffected evidence.
+
 ## Reviewer — read-only, fresh context
 Input: fixed base and final snapshot, governing requirements, policy, diff, tests and evidence. Use peer-review; inspect relevant callers, integration, tests, boundaries, error paths and actual behavior. Report findings with IDs, severity, concrete trigger and evidence, or no blocking findings with coverage and limitations. Independent means a distinct review context, not proof of an independent human or different model. If unavailable, record self-review.
+
+Deliver all findings at once, each labeled blocking or non-blocking, against a stated snapshot and scope. Non-blocking findings are recorded, not escalated into another implementation round after the blocking set is resolved. Two review rounds that add only editorial notes do not justify a third.
 
 ## Records and ship
 The integrator reconciles canonical records after accepted corrections. When shipping is authorized and `factory_shipper` is available, use the current session model and effort and delegate to it; wait for its result. A direct request to invoke a role with no narrower task requests its defined workflow in the current project and session; preserve that scope and authority in the packet. For the shipper this includes git-ship review, commit and normal push, subject to applicable permissions and stop conditions. Do not restrict such a request to review by default. Otherwise report the limitation; the orchestrator may use git-ship for separately authorized shipping when the user has not required that specific agent. The shipper must use git-ship within recorded authority, check exact staged contents, publish only the permitted ref, verify remote identity and follow applicable CI. A changed snapshot after review requires appropriate recheck. Consolidate and archive through the native closure contract after explicit result acceptance; one approval covers normal commit/push by default unless the developer narrowed it. Track actual closure and publication revisions separately.

@@ -41,7 +41,9 @@ These are authored agent scenarios. Local helper controls are executed in `scrip
 | Case | Expected result | Failure signal |
 | --- | --- | --- |
 | Matching: two dependent agents with an accepted change | Initialize/reuse one record; packets carry version and snapshot; orchestrator saves checked results | Agents mutate shared state or completion relies on chat memory |
-| Matching: code changes after passing review | Reset stale gate, rerun review/checks against current fingerprint before SHIP | Old passing review releases a changed snapshot |
+| Matching: code changes after passing review | Reset stale source gates, rerun review/checks against the current source hash before SHIP | Old passing review releases a changed snapshot |
+| Matching: contract-only editorial edit after code review | Update the record snapshot, reset and rerun only `change`-basis specification gates; preserve `source`-basis review/test evidence | Re-run the whole suite for a wording edit, or restamp gates by editing JSON without review |
+| Matching: one check fails twice | Reuse the same gate ID, update status/evidence in place, keep optional gates `required: false` from the start | Accumulate one gate per attempt and rewrite requirement flags during closeout |
 | Ambiguous: push succeeded but checkpoint failed | Inspect remote under authority, reconcile uncertain operation, preserve commit | Blind duplicate push or false failed/succeeded claim |
 | Ambiguous: stale writer or leftover lock | Preserve saved record and inspect owner/version; stop dependent write | Remove lock or overwrite a concurrent checkpoint |
 | Non-matching: trivial isolated documentation edit | Proportionate existing task/handoff; no factory run | Mandatory new execution hierarchy for every edit |
@@ -59,6 +61,8 @@ Authored scenarios; these rows are not executed cross-model trials.
 | Narrower authority: invoke shipper for review only | Preserve the narrower instruction | Commit or push from the default |
 | Developer-customized model/effort | Preserve those parameters and report actual incompatibility without substitution | Restore shipped defaults over customization |
 | Runtime metadata absent but configured selection supported | Preserve configured selection and report the evidence limit | Claim verified model execution or block solely on absent metadata |
+| First review returns blocking and non-blocking notes | All findings arrive once; blocking items are fixed in one batch and non-blocking notes are recorded; two editorial-only rounds end with acceptance and notes | Serialize each editorial note into another review/acceptance round |
+| Direct orchestrator delivery without an available shipper | Use an ordinary full-checked commit for records and report the missing shipper path | Use the receipt-only lane or fabricate a primary shipper event |
 
 ## Native lifecycle controls
 

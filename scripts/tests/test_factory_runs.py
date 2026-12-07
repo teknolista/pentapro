@@ -205,6 +205,64 @@ class FactoryRunTests(unittest.TestCase):
         self.assertFalse((self.path.parent / '.run.lock').exists())
         self.assertEqual(sorted(p.name for p in self.path.parent.iterdir()), ['run.json'])
 
+    def test_scope_separates_active_contracts_from_source_and_archive(self):
+        before = runs.scopes(self.root)
+        change = self.root / 'pentapro/changes/demo/change.md'
+        change.parent.mkdir(parents=True)
+        change.write_text('Intended behavior\n')
+        active = runs.scopes(self.root)
+        self.assertEqual(active['source'], before['source'])
+        self.assertNotEqual(active['change'], before['change'])
+        self.assertNotEqual(active['all'], before['all'])
+        self.assertEqual(list(active['contracts']), ['pentapro/changes/demo/change.md'])
+        archive = self.root / 'pentapro/changes/archive/2026-01-01_demo'
+        archive.mkdir(parents=True)
+        change.rename(archive / 'change.md')
+        archived = runs.scopes(self.root)
+        self.assertEqual(archived['source'], active['source'])
+        self.assertNotEqual(archived['change'], active['change'])
+        self.assertNotEqual(archived['all'], active['all'])
+        self.assertEqual(archived['contracts'], {})
+        lesson = self.root / 'docs/agents/lessons-learned.md'
+        lesson.parent.mkdir(parents=True, exist_ok=True)
+        lesson.write_text('LL-001: retain the source hash\n')
+        learned = runs.scopes(self.root)
+        self.assertEqual(learned['source'], archived['source'])
+        self.assertNotEqual(learned['all'], archived['all'])
+
+    def test_source_gate_survives_contract_only_edit(self):
+        change = self.root / 'pentapro/changes/demo/change.md'
+        change.parent.mkdir(parents=True)
+        change.write_text('First contract wording\n')
+        scope = runs.scopes(self.root)
+        record = self.load()
+        record['state'] = 'RECORDS'
+        record['snapshot'] = runs.snapshot(self.root)
+        record['gates'] = [
+            dict(id='code-review', kind='review', required=True, status='passed',
+                 snapshot=scope['source'], evidence='review.txt', reason=None, basis='source'),
+            dict(id='contract-review', kind='spec-review', required=True, status='passed',
+                 snapshot=scope['change'], evidence='spec.txt', reason=None, basis='change'),
+        ]
+        runs.save(self.root, 'sample-run', record, 1)
+
+        change.write_text('Non-normative contract wording\n')
+        edited = self.load()
+        edited['snapshot'] = runs.snapshot(self.root)
+        with self.assertRaisesRegex(ValueError, r'stale snapshot \(change\)'):
+            runs.save(self.root, 'sample-run', edited, 2)
+
+        edited['gates'][1].update(status='pending', snapshot=None, evidence=None)
+        saved = runs.save(self.root, 'sample-run', edited, 2)
+        self.assertEqual(saved['gates'][0]['status'], 'passed')
+        self.assertEqual(saved['gates'][0]['snapshot'], scope['source'])
+
+    def test_invalid_gate_basis_is_rejected(self):
+        record = self.ready()
+        record['gates'][0]['basis'] = 'workspace'
+        with self.assertRaisesRegex(ValueError, 'Invalid gate basis'):
+            runs.save(self.root, 'sample-run', record, 1)
+
     def test_source_symlink_hashes_target_text_without_reading_external_bytes(self):
         external = Path(self.temp.name) / 'external'
         external.write_text('synthetic private input')
@@ -232,6 +290,9 @@ class FactoryRunTests(unittest.TestCase):
         captured = subprocess.run(args + ['snapshot', '--project', str(self.root)], capture_output=True, text=True)
         self.assertEqual(captured.returncode, 0, captured.stderr)
         self.assertEqual(json.loads(captured.stdout), runs.snapshot(self.root))
+        scoped = subprocess.run(args + ['scope', '--project', str(self.root)], capture_output=True, text=True)
+        self.assertEqual(scoped.returncode, 0, scoped.stderr)
+        self.assertEqual(json.loads(scoped.stdout), runs.scopes(self.root))
         result = subprocess.run(args + ['check', '--project', str(self.root), '--run-id', 'sample-run'], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         candidate = Path(self.temp.name) / 'candidate.json'
