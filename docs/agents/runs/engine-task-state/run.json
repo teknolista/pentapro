@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-task-state",
-  "record_version": 101,
+  "record_version": 102,
   "objective": "Define and review the I6 deterministic task-state, events, receipts and TDD-evidence contract before implementation.",
   "contracts": [
     "pentapro/changes/archive/2026-12-07_engine-task-state/change.md",
@@ -15,8 +15,8 @@
   "orchestrator": "main-session",
   "state": "DONE",
   "snapshot": {
-    "fingerprint": "75e1218e05c623441da2b8e09f6229ed313fca1ed9cff303dd3039f598152347",
-    "head": "383124a3e8b3034c0974a4c735a571a4a9b768cf"
+    "fingerprint": "1714a714c9777a00821466a4a5504608585a5db501aac1bb2e62969f8b10e6c7",
+    "head": "4a59b37a2af0882c2a8b9e1c039a7648db74eb7b"
   },
   "gates": [
     {
@@ -123,9 +123,9 @@
       "kind": "spec-review",
       "required": true,
       "status": "passed",
-      "snapshot": "75e1218e05c623441da2b8e09f6229ed313fca1ed9cff303dd3039f598152347",
+      "snapshot": "1714a714c9777a00821466a4a5504608585a5db501aac1bb2e62969f8b10e6c7",
       "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-26.md",
-      "reason": "G-SPEC-REVIEW passed on 92c10b69; acceptance citation corrections present, verdicts 14–20 accurate. Closure archive/link-only delta rechecked with validate_collection; code/tests unchanged from 92c10b69."
+      "reason": "G-SPEC-REVIEW passed on 92c10b69; acceptance citation corrections present, verdicts 14–20 accurate. Closure archive/link-only delta rechecked with validate_collection; code/tests unchanged from 92c10b69. CI test-path/rustfmt correction only; local cargo test/verify.sh and GitHub Actions green on 4a59b37; product behavior unchanged."
     },
     {
       "id": "verify-i6-02",
@@ -222,9 +222,9 @@
       "kind": "review",
       "required": true,
       "status": "passed",
-      "snapshot": "75e1218e05c623441da2b8e09f6229ed313fca1ed9cff303dd3039f598152347",
+      "snapshot": "1714a714c9777a00821466a4a5504608585a5db501aac1bb2e62969f8b10e6c7",
       "evidence": "docs/agents/runs/engine-task-state/acceptance-i6-10.md",
-      "reason": "Developer accepted with notes on 2026-12-07; authorized consolidation, archive, commit and normal push. Closure archive/link-only delta rechecked with validate_collection; code/tests unchanged from 92c10b69."
+      "reason": "Developer accepted with notes on 2026-12-07; authorized consolidation, archive, commit and normal push. Closure archive/link-only delta rechecked with validate_collection; code/tests unchanged from 92c10b69. CI test-path/rustfmt correction only; local cargo test/verify.sh and GitHub Actions green on 4a59b37; product behavior unchanged."
     },
     {
       "id": "differential-i6-02",
@@ -501,27 +501,36 @@
       "kind": "check",
       "required": true,
       "status": "passed",
-      "snapshot": "75e1218e05c623441da2b8e09f6229ed313fca1ed9cff303dd3039f598152347",
+      "snapshot": "1714a714c9777a00821466a4a5504608585a5db501aac1bb2e62969f8b10e6c7",
       "evidence": "docs/agents/runs/engine-task-state/differential-i6-12.md",
-      "reason": "PASS: 322 PASS/0 FAIL; Engine binary identical; oracle clean; no flake. Closure archive/link-only delta rechecked with validate_collection; code/tests unchanged from 92c10b69."
+      "reason": "PASS: 322 PASS/0 FAIL; Engine binary identical; oracle clean; no flake. Closure archive/link-only delta rechecked with validate_collection; code/tests unchanged from 92c10b69. CI test-path/rustfmt correction only; local cargo test/verify.sh and GitHub Actions green on 4a59b37; product behavior unchanged."
     },
     {
       "id": "verify-i6-20",
       "kind": "check",
       "required": true,
       "status": "passed",
-      "snapshot": "75e1218e05c623441da2b8e09f6229ed313fca1ed9cff303dd3039f598152347",
+      "snapshot": "1714a714c9777a00821466a4a5504608585a5db501aac1bb2e62969f8b10e6c7",
       "evidence": "docs/agents/runs/engine-task-state/verification-i6-20.md",
-      "reason": "PASS WITH NON-BLOCKING NOTES: citation corrections present; verdicts 14–20 accurate; code/tests/binary unchanged. Closure archive/link-only delta rechecked with validate_collection; code/tests unchanged from 92c10b69."
+      "reason": "PASS WITH NON-BLOCKING NOTES: citation corrections present; verdicts 14–20 accurate; code/tests/binary unchanged. Closure archive/link-only delta rechecked with validate_collection; code/tests unchanged from 92c10b69. CI test-path/rustfmt correction only; local cargo test/verify.sh and GitHub Actions green on 4a59b37; product behavior unchanged."
     },
     {
       "id": "review-i6-14",
       "kind": "review",
       "required": true,
       "status": "passed",
-      "snapshot": "75e1218e05c623441da2b8e09f6229ed313fca1ed9cff303dd3039f598152347",
+      "snapshot": "1714a714c9777a00821466a4a5504608585a5db501aac1bb2e62969f8b10e6c7",
       "evidence": "docs/agents/runs/engine-task-state/review-i6-14.md",
-      "reason": "PASS WITH NON-BLOCKING NOTES: acceptance citation corrections present; no false gate pass; code/tests unchanged. Closure archive/link-only delta rechecked with validate_collection; code/tests unchanged from 92c10b69."
+      "reason": "PASS WITH NON-BLOCKING NOTES: acceptance citation corrections present; no false gate pass; code/tests unchanged. Closure archive/link-only delta rechecked with validate_collection; code/tests unchanged from 92c10b69. CI test-path/rustfmt correction only; local cargo test/verify.sh and GitHub Actions green on 4a59b37; product behavior unchanged."
+    },
+    {
+      "id": "ci-i6",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "snapshot": "1714a714c9777a00821466a4a5504608585a5db501aac1bb2e62969f8b10e6c7",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-20.md",
+      "reason": "GitHub Actions green on 4a59b37: Rust run 47858087835 and collection run 47858087794 succeeded. Original primary 383124a failed the Rust workflow because tests referenced the untracked .agents/skills helpers; corrected by 749bca1 and 4a59b37."
     }
   ],
   "tasks": [
@@ -1118,6 +1127,12 @@
       "owner": "factory_spec",
       "status": "done",
       "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-26.md"
+    },
+    {
+      "id": "i6-ci-fix",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-20.md"
     }
   ],
   "operations": [
@@ -1136,10 +1151,26 @@
       "status": "confirmed",
       "expected_revision": "383124a3e8b3034c0974a4c735a571a4a9b768cf",
       "observation": "Explicit push origin 383124a3e8b3034c0974a4c735a571a4a9b768cf:refs/heads/main succeeded; remote main returned 383124a3e8b3034c0974a4c735a571a4a9b768cf on verification."
+    },
+    {
+      "id": "commit-ci-fix-i6",
+      "kind": "commit",
+      "authorization": "developer acceptance 2026-12-07 (acceptance-i6-10.md)",
+      "status": "confirmed",
+      "expected_revision": "4a59b37a2af0882c2a8b9e1c039a7648db74eb7b",
+      "observation": "Corrective commits 749bca1 (tracked helper path) and 4a59b37 (rustfmt) after 383124a CI failure."
+    },
+    {
+      "id": "push-ci-fix-i6",
+      "kind": "push",
+      "authorization": "developer acceptance 2026-12-07 (acceptance-i6-10.md)",
+      "status": "confirmed",
+      "expected_revision": "4a59b37a2af0882c2a8b9e1c039a7648db74eb7b",
+      "observation": "Remote main returned 4a59b37; Rust and collection workflows green (47858087835, 47858087794)."
     }
   ],
   "blockers": [],
-  "next_action": "I6 complete and published at 383124a3e8b3034c0974a4c735a571a4a9b768cf; I7 not started.",
+  "next_action": "I6 complete and published at 4a59b37a2af0882c2a8b9e1c039a7648db74eb7b; GitHub Actions green; I7 not started.",
   "history": [
     {
       "record_version": 1,
@@ -1746,6 +1777,12 @@
       "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "75e1218e05c623441da2b8e09f6229ed313fca1ed9cff303dd3039f598152347"
+    },
+    {
+      "record_version": 102,
+      "state": "DONE",
+      "orchestrator": "main-session",
+      "snapshot": "1714a714c9777a00821466a4a5504608585a5db501aac1bb2e62969f8b10e6c7"
     }
   ]
 }
