@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-task-state",
-  "record_version": 100,
+  "record_version": 101,
   "objective": "Define and review the I6 deterministic task-state, events, receipts and TDD-evidence contract before implementation.",
   "contracts": [
     "pentapro/changes/archive/2026-12-07_engine-task-state/change.md",
@@ -13,10 +13,10 @@
     "base_commit": "77958ec23c73294faf0f3a8248fb28503dd7f66f"
   },
   "orchestrator": "main-session",
-  "state": "SHIP",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "75e1218e05c623441da2b8e09f6229ed313fca1ed9cff303dd3039f598152347",
-    "head": "77958ec23c73294faf0f3a8248fb28503dd7f66f"
+    "head": "383124a3e8b3034c0974a4c735a571a4a9b768cf"
   },
   "gates": [
     {
@@ -702,7 +702,7 @@
     {
       "id": "i6-accept-close",
       "owner": "developer",
-      "status": "running",
+      "status": "done",
       "evidence": "docs/agents/runs/engine-task-state/acceptance-i6-10.md"
     },
     {
@@ -1125,21 +1125,21 @@
       "id": "commit-i6",
       "kind": "commit",
       "authorization": "developer acceptance 2026-12-07 (acceptance-i6-10.md)",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "383124a3e8b3034c0974a4c735a571a4a9b768cf",
+      "observation": "Commit created and pushed; git ls-remote --heads origin refs/heads/main returned 383124a3e8b3034c0974a4c735a571a4a9b768cf."
     },
     {
       "id": "push-i6",
       "kind": "push",
       "authorization": "developer acceptance 2026-12-07 (acceptance-i6-10.md)",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "383124a3e8b3034c0974a4c735a571a4a9b768cf",
+      "observation": "Explicit push origin 383124a3e8b3034c0974a4c735a571a4a9b768cf:refs/heads/main succeeded; remote main returned 383124a3e8b3034c0974a4c735a571a4a9b768cf on verification."
     }
   ],
   "blockers": [],
-  "next_action": "Commit the reviewed I6 snapshot and push main; then record the confirmed receipts and mark the run done.",
+  "next_action": "I6 complete and published at 383124a3e8b3034c0974a4c735a571a4a9b768cf; I7 not started.",
   "history": [
     {
       "record_version": 1,
@@ -1738,6 +1738,12 @@
     {
       "record_version": 100,
       "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "75e1218e05c623441da2b8e09f6229ed313fca1ed9cff303dd3039f598152347"
+    },
+    {
+      "record_version": 101,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "75e1218e05c623441da2b8e09f6229ed313fca1ed9cff303dd3039f598152347"
     }
