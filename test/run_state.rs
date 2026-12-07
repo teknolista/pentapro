@@ -1,0 +1,770 @@
+use serde_json::Value;
+use std::fs;
+use std::os::unix::ffi::OsStringExt;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
+use std::sync::atomic::{AtomicU64, Ordering};
+
+static NEXT: AtomicU64 = AtomicU64::new(0);
+
+struct Temp(PathBuf);
+
+impl Temp {
+    fn new() -> Self {
+        let path = std::env::temp_dir().join(format!(
+            "pentapro-run-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir(&path).unwrap();
+        Self(path)
+    }
+
+    fn git(&self, args: &[&str]) {
+        let output = Command::new("git")
+            .args(args)
+            .current_dir(&self.0)
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "git {:?}: {}",
+            args,
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+
+    fn seed(&self) {
+        self.git(&["init", "-q"]);
+        self.git(&["config", "user.email", "test@example.com"]);
+        self.git(&["config", "user.name", "Test"]);
+        fs::write(self.0.join("README.md"), "seed\n").unwrap();
+        self.git(&["add", "README.md"]);
+        self.git(&["commit", "-qm", "seed"]);
+    }
+}
+
+impl Drop for Temp {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn run(dir: &Path, args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_pentapro"))
+        .current_dir(dir)
+        .args(args)
+        .output()
+        .unwrap()
+}
+
+fn json(output: &Output) -> Value {
+    serde_json::from_slice(&output.stdout).unwrap_or_else(|_| {
+        panic!(
+            "stdout is not JSON: {}; stderr: {}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        )
+    })
+}
+
+fn ok(dir: &Path, args: &[&str]) -> Value {
+    let output = run(dir, args);
+    assert!(
+        output.status.success(),
+        "command {:?} failed: {}",
+        args,
+        String::from_utf8_lossy(&output.stderr)
+    );
+    json(&output)
+}
+
+fn python_snapshot(dir: &Path) -> Value {
+    let helper = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join(".agents/skills/software-factory/scripts/run_state.py");
+    let output = Command::new("python3")
+        .arg(helper)
+        .args(["snapshot", "--project"])
+        .arg(dir)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "python helper failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    serde_json::from_slice(&output.stdout).unwrap()
+}
+
+#[test]
+fn snapshot_matches_python_and_accepts_detached_head() {
+    let temp = Temp::new();
+    temp.seed();
+    fs::create_dir_all(temp.0.join("nested/deep")).unwrap();
+    fs::write(temp.0.join("nested/deep/file.txt"), "content\n").unwrap();
+    fs::create_dir_all(temp.0.join("docs/agents/runs/example")).unwrap();
+    fs::write(temp.0.join("docs/agents/runs/example/run.json"), "{}\n").unwrap();
+    fs::write(temp.0.join("AGENTS.log"), "ignored\n").unwrap();
+
+    let native = ok(&temp.0, &["run", "snapshot", "--json"]);
+    let python = python_snapshot(&temp.0);
+    assert_eq!(native["data"]["fingerprint"], python["fingerprint"]);
+    assert_eq!(native["data"]["head"], python["head"]);
+
+    temp.git(&["checkout", "-q", "--detach", "HEAD"]);
+    let detached = ok(&temp.0, &["run", "snapshot", "--json"]);
+    assert_eq!(detached["data"]["head"], python["head"]);
+}
+
+#[test]
+fn init_check_save_and_cas() {
+    let temp = Temp::new();
+    temp.seed();
+    let initialized = ok(
+        &temp.0,
+        &[
+            "run",
+            "init",
+            "--run-id",
+            "sample-run",
+            "--objective",
+            "Exercise the native run record",
+            "--contract",
+            "README.md",
+            "--json",
+        ],
+    );
+    assert_eq!(initialized["data"]["run_id"], "sample-run");
+    let record_path = temp.0.join("docs/agents/runs/sample-run/run.json");
+    assert!(record_path.is_file());
+
+    let checked = ok(
+        &temp.0,
+        &["run", "check", "--run-id", "sample-run", "--json"],
+    );
+    assert_eq!(checked["data"]["run_id"], "sample-run");
+
+    let mut record: Value = serde_json::from_slice(&fs::read(&record_path).unwrap()).unwrap();
+    record["state"] = Value::String("CONTRACT".into());
+    record["next_action"] = Value::String("Review the contract".into());
+    let candidate = temp.0.join("docs/agents/runs/sample-run/candidate.json");
+    fs::write(&candidate, serde_json::to_vec_pretty(&record).unwrap()).unwrap();
+    let saved = ok(
+        &temp.0,
+        &[
+            "run",
+            "save",
+            "--run-id",
+            "sample-run",
+            "--input",
+            candidate.to_str().unwrap(),
+            "--expect-version",
+            "1",
+            "--json",
+        ],
+    );
+    assert_eq!(saved["data"]["run_id"], "sample-run");
+    let stored: Value = serde_json::from_slice(&fs::read(&record_path).unwrap()).unwrap();
+    assert_eq!(stored["record_version"], 2);
+    assert_eq!(stored["state"], "CONTRACT");
+
+    let stale = run(
+        &temp.0,
+        &[
+            "run",
+            "save",
+            "--run-id",
+            "sample-run",
+            "--input",
+            candidate.to_str().unwrap(),
+            "--expect-version",
+            "1",
+            "--json",
+        ],
+    );
+    assert!(!stale.status.success());
+    let error: Value = serde_json::from_slice(&stale.stderr).unwrap();
+    assert_eq!(error["error"]["code"], "run_version_conflict");
+}
+
+#[test]
+fn duplicate_candidate_key_is_rejected() {
+    let temp = Temp::new();
+    temp.seed();
+    ok(
+        &temp.0,
+        &[
+            "run",
+            "init",
+            "--run-id",
+            "duplicate-key",
+            "--objective",
+            "Reject duplicate JSON",
+            "--json",
+        ],
+    );
+    let candidate = temp.0.join("candidate.json");
+    fs::write(&candidate, br#"{"schema_version":1,"schema_version":1}"#).unwrap();
+    let output = run(
+        &temp.0,
+        &[
+            "run",
+            "save",
+            "--run-id",
+            "duplicate-key",
+            "--input",
+            candidate.to_str().unwrap(),
+            "--expect-version",
+            "1",
+            "--json",
+        ],
+    );
+    assert!(!output.status.success());
+    let error: Value = serde_json::from_slice(&output.stderr).unwrap();
+    assert_eq!(error["error"]["code"], "invalid_content");
+}
+
+#[test]
+fn init_refuses_existing_run() {
+    let temp = Temp::new();
+    temp.seed();
+    ok(
+        &temp.0,
+        &[
+            "run",
+            "init",
+            "--run-id",
+            "once-only",
+            "--objective",
+            "Create once",
+            "--json",
+        ],
+    );
+    let output = run(
+        &temp.0,
+        &[
+            "run",
+            "init",
+            "--run-id",
+            "once-only",
+            "--objective",
+            "Create twice",
+            "--json",
+        ],
+    );
+    assert!(!output.status.success());
+    let error: Value = serde_json::from_slice(&output.stderr).unwrap();
+    assert_eq!(error["error"]["code"], "already_exists");
+}
+
+#[test]
+fn init_bytes_match_python_helper() {
+    let temp = Temp::new();
+    temp.seed();
+    let helper = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join(".agents/skills/software-factory/scripts/run_state.py");
+    let python = Command::new("python3")
+        .arg(&helper)
+        .args([
+            "init",
+            "--project",
+            temp.0.to_str().unwrap(),
+            "--run-id",
+            "diff-run",
+            "--objective",
+            "Differential run record",
+            "--contract",
+            "README.md",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        python.status.success(),
+        "python init failed: {}",
+        String::from_utf8_lossy(&python.stderr)
+    );
+    let record = temp.0.join("docs/agents/runs/diff-run/run.json");
+    let expected = fs::read(&record).unwrap();
+    fs::remove_dir_all(temp.0.join("docs/agents/runs/diff-run")).unwrap();
+    ok(
+        &temp.0,
+        &[
+            "run",
+            "init",
+            "--run-id",
+            "diff-run",
+            "--objective",
+            "Differential run record",
+            "--contract",
+            "README.md",
+            "--json",
+        ],
+    );
+    let actual = fs::read(&record).unwrap();
+    assert_eq!(
+        String::from_utf8_lossy(&actual),
+        String::from_utf8_lossy(&expected)
+    );
+}
+
+#[test]
+fn status_and_reconcile_use_data_with_expected_exits() {
+    let temp = Temp::new();
+    temp.seed();
+    ok(
+        &temp.0,
+        &[
+            "run",
+            "init",
+            "--run-id",
+            "status-run",
+            "--objective",
+            "Status and reconcile",
+            "--json",
+        ],
+    );
+    let status = ok(
+        &temp.0,
+        &["run", "status", "--run-id", "status-run", "--json"],
+    );
+    assert_eq!(status["data"]["snapshot_stale"], false);
+
+    fs::write(temp.0.join("README.md"), "changed\n").unwrap();
+    let reconcile = run(
+        &temp.0,
+        &["run", "reconcile", "--run-id", "status-run", "--json"],
+    );
+    assert_eq!(reconcile.status.code(), Some(1));
+    let data: Value = serde_json::from_slice(&reconcile.stdout).unwrap();
+    assert_eq!(data["data"]["snapshot_stale"], true);
+    assert!(reconcile.stderr.is_empty());
+}
+
+#[test]
+fn reconcile_reports_a_malformed_plan() {
+    let temp = Temp::new();
+    temp.seed();
+    ok(
+        &temp.0,
+        &[
+            "run",
+            "init",
+            "--run-id",
+            "plan-report-run",
+            "--objective",
+            "Plan report",
+            "--json",
+        ],
+    );
+    fs::write(
+        temp.0.join("docs/agents/runs/plan-report-run/plan.json"),
+        "{not-json\n",
+    )
+    .unwrap();
+    let status = ok(
+        &temp.0,
+        &["run", "status", "--run-id", "plan-report-run", "--json"],
+    );
+    assert_eq!(status["data"]["plan_present"], true);
+    assert_eq!(status["data"]["plan_invalid"], true);
+    let reconcile = run(
+        &temp.0,
+        &["run", "reconcile", "--run-id", "plan-report-run", "--json"],
+    );
+    assert_eq!(reconcile.status.code(), Some(1));
+    let data: Value = serde_json::from_slice(&reconcile.stdout).unwrap();
+    assert_eq!(data["data"]["plan_present"], true);
+    assert_eq!(data["data"]["plan_invalid"], true);
+    assert!(reconcile.stderr.is_empty());
+}
+
+#[test]
+fn fingerprint_edge_cases_match_python() {
+    let temp = Temp::new();
+    temp.seed();
+    std::os::unix::fs::symlink("README.md", temp.0.join("link.md")).unwrap();
+    fs::create_dir_all(temp.0.join("sub")).unwrap();
+    fs::write(temp.0.join("sub/AGENTS.log"), "nested\n").unwrap();
+    let name = std::ffi::OsString::from_vec(b"bad-\xff.txt".to_vec());
+    fs::write(temp.0.join(&name), "bytes\n").unwrap();
+    temp.git(&["add", "-A"]);
+    temp.git(&["commit", "-qm", "edges"]);
+    let native = ok(&temp.0, &["run", "snapshot", "--json"]);
+    let python = python_snapshot(&temp.0);
+    assert_eq!(native["data"]["fingerprint"], python["fingerprint"]);
+    assert_eq!(native["data"]["head"], python["head"]);
+}
+
+#[test]
+fn fingerprint_ascii_metacharacter_paths_match_python() {
+    let temp = Temp::new();
+    temp.seed();
+    // Every ASCII JSON metacharacter and a valid non-ASCII name must hash like
+    // the Python helper's `json.dumps(ensure_ascii=True)` canonicalization.
+    for name in [
+        "a\"b.txt",
+        "back\\slash.txt",
+        "new\nline.txt",
+        "tab\tchar.txt",
+        "ctrl\u{01}.txt",
+        "del\u{7f}.txt",
+        "has space.txt",
+        "café.txt",
+        "日本.txt",
+    ] {
+        fs::write(temp.0.join(name), b"content\n").unwrap();
+    }
+    temp.git(&["add", "-A"]);
+    temp.git(&["commit", "-qm", "metacharacter names"]);
+    let native = ok(&temp.0, &["run", "snapshot", "--json"]);
+    let python = python_snapshot(&temp.0);
+    assert_eq!(native["data"]["fingerprint"], python["fingerprint"]);
+    assert_eq!(native["data"]["head"], python["head"]);
+}
+
+#[test]
+fn leading_global_json_before_run_subcommand() {
+    let temp = Temp::new();
+    temp.seed();
+    let output = run(&temp.0, &["--json", "run", "snapshot"]);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let value: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(value["schema_version"], 1);
+    assert_eq!(value["command"], "run snapshot");
+}
+
+#[test]
+fn corrupt_record_status_returns_error_without_panic() {
+    let temp = Temp::new();
+    temp.seed();
+    ok(
+        &temp.0,
+        &[
+            "run",
+            "init",
+            "--run-id",
+            "corrupt-run",
+            "--objective",
+            "Corrupt",
+            "--json",
+        ],
+    );
+    let record = temp.0.join("docs/agents/runs/corrupt-run/run.json");
+    fs::write(&record, "{}").unwrap();
+    let output = run(
+        &temp.0,
+        &["run", "status", "--run-id", "corrupt-run", "--json"],
+    );
+    assert_eq!(output.status.code(), Some(1));
+    let error: Value = serde_json::from_slice(&output.stderr).unwrap();
+    assert_eq!(error["error"]["code"], "invalid_content");
+}
+
+#[test]
+fn save_missing_run_returns_run_not_found_without_side_effects() {
+    let temp = Temp::new();
+    temp.seed();
+    let candidate = temp.0.join("candidate.json");
+    fs::write(&candidate, br#"{"schema_version":1}"#).unwrap();
+    let output = run(
+        &temp.0,
+        &[
+            "run",
+            "save",
+            "--run-id",
+            "never-created",
+            "--input",
+            candidate.to_str().unwrap(),
+            "--expect-version",
+            "1",
+            "--json",
+        ],
+    );
+    assert_eq!(output.status.code(), Some(1));
+    let error: Value = serde_json::from_slice(&output.stderr).unwrap();
+    assert_eq!(error["error"]["code"], "run_not_found");
+    let run_dir = temp.0.join("docs/agents/runs/never-created");
+    assert!(
+        !run_dir.exists(),
+        "missing run must not create the run directory"
+    );
+    assert!(!run_dir.join(".run.lock").exists());
+}
+
+#[test]
+fn status_and_reconcile_refuse_unsafe_plan_files() {
+    let temp = Temp::new();
+    temp.seed();
+    ok(
+        &temp.0,
+        &[
+            "run",
+            "init",
+            "--run-id",
+            "unsafe-plan-run",
+            "--objective",
+            "Unsafe plan",
+            "--json",
+        ],
+    );
+    let plan_path = temp.0.join("docs/agents/runs/unsafe-plan-run/plan.json");
+    let outside = temp.0.join("plan-outside.json");
+    fs::write(
+        &outside,
+        br#"{"schema_version":1,"run_id":"unsafe-plan-run","plan_version":1,"tasks":[]}"#,
+    )
+    .unwrap();
+    let check = || {
+        for command in [["run", "status"], ["run", "reconcile"]] {
+            let output = run(
+                &temp.0,
+                &[
+                    command[0],
+                    command[1],
+                    "--run-id",
+                    "unsafe-plan-run",
+                    "--json",
+                ],
+            );
+            assert_eq!(output.status.code(), Some(1), "command {command:?}");
+            let error: Value = serde_json::from_slice(&output.stderr).unwrap();
+            assert_eq!(error["error"]["code"], "unsafe_path", "command {command:?}");
+            assert!(
+                output.stdout.is_empty(),
+                "command {command:?} must not report through the plan link"
+            );
+        }
+    };
+
+    std::os::unix::fs::symlink(&outside, &plan_path).unwrap();
+    check();
+    fs::remove_file(&plan_path).unwrap();
+
+    std::os::unix::fs::symlink(temp.0.join("missing-plan.json"), &plan_path).unwrap();
+    check();
+    fs::remove_file(&plan_path).unwrap();
+
+    fs::hard_link(&outside, &plan_path).unwrap();
+    check();
+    fs::remove_file(&plan_path).unwrap();
+
+    fs::create_dir(&plan_path).unwrap();
+    check();
+    fs::remove_dir(&plan_path).unwrap();
+}
+
+#[test]
+fn status_and_reconcile_refuse_unsafe_event_files() {
+    let temp = Temp::new();
+    temp.seed();
+    ok(
+        &temp.0,
+        &[
+            "run",
+            "init",
+            "--run-id",
+            "unsafe-events-run",
+            "--objective",
+            "Unsafe events",
+            "--json",
+        ],
+    );
+    let events_path = temp
+        .0
+        .join("docs/agents/runs/unsafe-events-run/events.jsonl");
+    let outside = temp.0.join("events-outside.jsonl");
+    fs::write(
+        &outside,
+        b"{\"event_type\":\"dispatch_requested\",\"invocation_id\":\"i1\"}\n",
+    )
+    .unwrap();
+    let check = || {
+        for command in [["run", "status"], ["run", "reconcile"]] {
+            let output = run(
+                &temp.0,
+                &[
+                    command[0],
+                    command[1],
+                    "--run-id",
+                    "unsafe-events-run",
+                    "--json",
+                ],
+            );
+            assert_eq!(output.status.code(), Some(1), "command {command:?}");
+            let error: Value = serde_json::from_slice(&output.stderr).unwrap();
+            assert_eq!(error["error"]["code"], "unsafe_path", "command {command:?}");
+            assert!(
+                output.stdout.is_empty(),
+                "command {command:?} must not report through the events link"
+            );
+        }
+    };
+
+    std::os::unix::fs::symlink(&outside, &events_path).unwrap();
+    check();
+    fs::remove_file(&events_path).unwrap();
+
+    std::os::unix::fs::symlink(temp.0.join("missing-events.jsonl"), &events_path).unwrap();
+    check();
+    fs::remove_file(&events_path).unwrap();
+
+    fs::hard_link(&outside, &events_path).unwrap();
+    check();
+    fs::remove_file(&events_path).unwrap();
+
+    fs::create_dir(&events_path).unwrap();
+    check();
+    fs::remove_dir(&events_path).unwrap();
+
+    // A regular file still reports open invocations.
+    fs::write(
+        &events_path,
+        b"{\"event_type\":\"dispatch_requested\",\"invocation_id\":\"i1\"}\n",
+    )
+    .unwrap();
+    let status = ok(
+        &temp.0,
+        &["run", "status", "--run-id", "unsafe-events-run", "--json"],
+    );
+    assert_eq!(status["data"]["open_invocations"], 1);
+}
+
+#[test]
+fn wrong_typed_record_status_returns_error_and_compat_value_is_not_blocked() {
+    let temp = Temp::new();
+    temp.seed();
+    ok(
+        &temp.0,
+        &[
+            "run",
+            "init",
+            "--run-id",
+            "typed-run",
+            "--objective",
+            "Typed",
+            "--json",
+        ],
+    );
+    let record = temp.0.join("docs/agents/runs/typed-run/run.json");
+    let mut value: Value = serde_json::from_slice(&fs::read(&record).unwrap()).unwrap();
+    value["snapshot"] = Value::Number(42.into());
+    fs::write(&record, serde_json::to_vec(&value).unwrap()).unwrap();
+    let output = run(
+        &temp.0,
+        &["run", "status", "--run-id", "typed-run", "--json"],
+    );
+    assert_eq!(output.status.code(), Some(1));
+    let error: Value = serde_json::from_slice(&output.stderr).unwrap();
+    assert_eq!(error["error"]["code"], "invalid_content");
+
+    // A non-leading `compat` value reaches its command instead of the old guard.
+    let compat = run(&temp.0, &["show", "compat", "--json"]);
+    assert!(!compat.status.success());
+    let error: Value = serde_json::from_slice(&compat.stderr).unwrap();
+    assert_eq!(error["error"]["code"], "project-not-found");
+}
+
+fn assert_plain(output: &Output, needles: &[&str]) {
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        serde_json::from_slice::<Value>(&output.stdout).is_err(),
+        "human output must not be JSON: {text}"
+    );
+    for needle in needles {
+        assert!(text.contains(needle), "missing {needle:?} in {text:?}");
+    }
+    assert!(
+        output.stderr.is_empty(),
+        "unexpected stderr: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn human_output_is_plain_text_for_run_commands() {
+    let temp = Temp::new();
+    temp.seed();
+
+    let snapshot = run(&temp.0, &["run", "snapshot"]);
+    assert!(snapshot.status.success());
+    assert_plain(&snapshot, &["Snapshot:", "at HEAD"]);
+
+    let init = run(
+        &temp.0,
+        &[
+            "run",
+            "init",
+            "--run-id",
+            "human-run",
+            "--objective",
+            "Human output",
+        ],
+    );
+    assert!(init.status.success());
+    assert_plain(
+        &init,
+        &[
+            "Initialized run human-run",
+            "record version 1",
+            "state INTAKE",
+        ],
+    );
+
+    let check = run(&temp.0, &["run", "check", "--run-id", "human-run"]);
+    assert!(check.status.success());
+    assert_plain(&check, &["Checked run human-run", "record version 1"]);
+
+    let status = run(&temp.0, &["run", "status", "--run-id", "human-run"]);
+    assert!(status.status.success());
+    assert_plain(
+        &status,
+        &[
+            "Run human-run: record version 1",
+            "Snapshot: current",
+            "Plan: absent",
+            "Open invocations: 0",
+        ],
+    );
+
+    let record_path = temp.0.join("docs/agents/runs/human-run/run.json");
+    let mut record: Value = serde_json::from_slice(&fs::read(&record_path).unwrap()).unwrap();
+    record["state"] = Value::String("CONTRACT".into());
+    record["next_action"] = Value::String("Review the contract".into());
+    let candidate = temp.0.join("docs/agents/runs/human-run/candidate.json");
+    fs::write(&candidate, serde_json::to_vec_pretty(&record).unwrap()).unwrap();
+
+    let saved = run(
+        &temp.0,
+        &[
+            "run",
+            "save",
+            "--run-id",
+            "human-run",
+            "--input",
+            candidate.to_str().unwrap(),
+            "--expect-version",
+            "1",
+        ],
+    );
+    assert!(saved.status.success());
+    assert_plain(
+        &saved,
+        &["Saved run human-run", "record version 2", "state CONTRACT"],
+    );
+
+    let reconcile_ok = run(&temp.0, &["run", "reconcile", "--run-id", "human-run"]);
+    assert!(reconcile_ok.status.success());
+    assert_plain(&reconcile_ok, &["Reconcile: consistent"]);
+
+    fs::write(temp.0.join("README.md"), "changed\n").unwrap();
+    let reconcile = run(&temp.0, &["run", "reconcile", "--run-id", "human-run"]);
+    assert_eq!(reconcile.status.code(), Some(1));
+    assert_plain(
+        &reconcile,
+        &["Snapshot: stale", "Reconcile: findings present"],
+    );
+}

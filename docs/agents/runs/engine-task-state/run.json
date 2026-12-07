@@ -1,0 +1,1745 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-task-state",
+  "record_version": 100,
+  "objective": "Define and review the I6 deterministic task-state, events, receipts and TDD-evidence contract before implementation.",
+  "contracts": [
+    "pentapro/changes/archive/2026-12-07_engine-task-state/change.md",
+    "pentapro/process/engine-roadmap.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "77958ec23c73294faf0f3a8248fb28503dd7f66f"
+  },
+  "orchestrator": "main-session",
+  "state": "SHIP",
+  "snapshot": {
+    "fingerprint": "75e1218e05c623441da2b8e09f6229ed313fca1ed9cff303dd3039f598152347",
+    "head": "77958ec23c73294faf0f3a8248fb28503dd7f66f"
+  },
+  "gates": [
+    {
+      "id": "spec-review-01",
+      "kind": "spec-review",
+      "required": false,
+      "status": "failed",
+      "snapshot": "09d8fbe3a04ea0925262da61e7edcb1469e786cb0c0d4ecd2542665d44bec5dc",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-01.md",
+      "reason": "FAIL: blocking B1-B13 plus non-blocking N1-N22. Historical attempt; superseded by final gate spec-review-12; retained as evidence."
+    },
+    {
+      "id": "spec-review-02",
+      "kind": "spec-review",
+      "required": false,
+      "status": "failed",
+      "snapshot": "d66a5f9707fc183da97ff0cc42ec58f2198dad957be442c6f0b8e5a15c641400",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-02.md",
+      "reason": "FAIL: residual RB1-RB4 plus NN1-NN12. Historical attempt; superseded by final gate spec-review-12; retained as evidence."
+    },
+    {
+      "id": "spec-review-03",
+      "kind": "spec-review",
+      "required": false,
+      "status": "failed",
+      "snapshot": "b8bef12c63dd1207e192f3d358c63744805f43584841083b22885200562e1f90",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-03.md",
+      "reason": "FAIL: SB1-SB2 plus N1-N9. Historical attempt; superseded by final gate spec-review-12; retained as evidence."
+    },
+    {
+      "id": "spec-review-04",
+      "kind": "spec-review",
+      "required": false,
+      "status": "pending",
+      "snapshot": "081366b27ac9e15ec486a41feb26caf5ae66b1d900406ba3e444fb5306205e46",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-04.md",
+      "reason": "Passed on snapshot 081366b2; stale after NB1-NB5 editorial edits; superseded by review 05. Historical attempt; superseded by final gate spec-review-12; retained as evidence."
+    },
+    {
+      "id": "spec-review-05",
+      "kind": "spec-review",
+      "required": false,
+      "status": "failed",
+      "snapshot": "04e318aca7b218c6facace869b6922b7d99db3af80ab979a89f48cbf962b6613",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-05.md",
+      "reason": "FAIL: B1 overlap-status contradiction plus N1-N5. Historical attempt; superseded by final gate spec-review-12; retained as evidence."
+    },
+    {
+      "id": "spec-review-06",
+      "kind": "spec-review",
+      "required": false,
+      "status": "pending",
+      "snapshot": "9e255dc982bdc2f5d2c1488928541dfce5b51daff68192152c753af2e5068d04",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-06.md",
+      "reason": "Passed on 9e255dc9; stale after review-06 notes/audit pendências; superseded by review 07. Historical attempt; superseded by final gate spec-review-12; retained as evidence."
+    },
+    {
+      "id": "spec-review-07",
+      "kind": "spec-review",
+      "required": false,
+      "status": "failed",
+      "snapshot": "ec2273e040d93070cbc6b720bc01bd51dc5554f88194fc0e0aea61254569242e",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-07.md",
+      "reason": "FAIL: B1-B2 stale approval metadata plus N1-N7. Historical attempt; superseded by final gate spec-review-12; retained as evidence."
+    },
+    {
+      "id": "spec-review-08",
+      "kind": "spec-review",
+      "required": false,
+      "status": "failed",
+      "snapshot": "f8040f64a7cac470c24603c7db228121ab44e70e381499282e59524283241672",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-08.md",
+      "reason": "FAIL: B3 dependency authority plus N8-N10. Historical attempt; superseded by final gate spec-review-12; retained as evidence."
+    },
+    {
+      "id": "spec-review-09",
+      "kind": "spec-review",
+      "required": false,
+      "status": "failed",
+      "snapshot": "df47899b4e69cbe011757284a22633b91e10cdabe41ce451c40d8b89135a0644",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-09.md",
+      "reason": "FAIL: B4 residual authority-timing line. Historical attempt; superseded by final gate spec-review-12; retained as evidence."
+    },
+    {
+      "id": "spec-review-10",
+      "kind": "spec-review",
+      "required": false,
+      "status": "failed",
+      "snapshot": "3d5c5d8804889c9de6b60a87f2433a7f5ec201919ac20c4ed3be17bee7ddc97f",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-10.md",
+      "reason": "FAIL: B1-B2 review-state propagation and review-09 link. Historical attempt; superseded by final gate spec-review-12; retained as evidence."
+    },
+    {
+      "id": "spec-review-11",
+      "kind": "spec-review",
+      "required": false,
+      "status": "failed",
+      "snapshot": "ffdaeace00ded117a2f1370a31663148478b73579c10a2822577b261d633ee70",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-11.md",
+      "reason": "FAIL: gate-table status one review behind. Historical attempt; superseded by final gate spec-review-12; retained as evidence."
+    },
+    {
+      "id": "spec-review-12",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "snapshot": "75e1218e05c623441da2b8e09f6229ed313fca1ed9cff303dd3039f598152347",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-26.md",
+      "reason": "G-SPEC-REVIEW passed on 92c10b69; acceptance citation corrections present, verdicts 14–20 accurate. Closure archive/link-only delta rechecked with validate_collection; code/tests unchanged from 92c10b69."
+    },
+    {
+      "id": "verify-i6-02",
+      "kind": "check",
+      "required": false,
+      "status": "failed",
+      "snapshot": "75f3a780454bed7b66d5b9f4352aad4632a4a8f458fd8a5c2699d55c139c3c71",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-02.md",
+      "reason": "FAIL: B1-B10; all corrected before verify-i6-03. Historical attempt; superseded by final gate verify-i6-20; retained as evidence."
+    },
+    {
+      "id": "verify-i6-03",
+      "kind": "check",
+      "required": false,
+      "status": "failed",
+      "snapshot": null,
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-03.md",
+      "reason": "FAIL: B11-B13; corrected before verify-i6-04. Historical attempt; superseded by final gate verify-i6-20; retained as evidence."
+    },
+    {
+      "id": "verify-i6-05",
+      "kind": "check",
+      "required": false,
+      "status": "failed",
+      "snapshot": "61c0e54dddd1beafab96dea541fe1d4aa536153fce296ec6c252507198e500f8",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-05.md",
+      "reason": "FAIL: B14-B22 blocking defects; B11-B13 resolved. Historical attempt; superseded by final gate verify-i6-20; retained as evidence."
+    },
+    {
+      "id": "verify-i6-06",
+      "kind": "check",
+      "required": false,
+      "status": "failed",
+      "snapshot": "587634d4fd404f0107a0125984685dc87d8508f4ce8f81a59bc479fa8eb18080",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-06.md",
+      "reason": "FAIL: B23 final-symlink evidence; B14-B22/B11-B13 pass; snapshot drifted during parallel contract corrections. Historical attempt; superseded by final gate verify-i6-20; retained as evidence."
+    },
+    {
+      "id": "verify-i6-07",
+      "kind": "check",
+      "required": false,
+      "status": "pending",
+      "snapshot": "2e67320e84c1d6c9ca15d6d179eb1fe28a5bac3dae090e55be9da4f933f35e4a",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-07.md",
+      "reason": "Passed on 2e67320e; superseded by fix-i6-07 code changes; verify-i6-08 pending. Historical attempt; superseded by final gate verify-i6-20; retained as evidence."
+    },
+    {
+      "id": "review-i6-01",
+      "kind": "review",
+      "required": false,
+      "status": "failed",
+      "snapshot": "2e67320e84c1d6c9ca15d6d179eb1fe28a5bac3dae090e55be9da4f933f35e4a",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-01.md",
+      "reason": "FAIL: B1-B6 blocking contract divergences; verifier PASS did not cover them. Historical attempt; superseded by final gate review-i6-14; retained as evidence."
+    },
+    {
+      "id": "verify-i6-08",
+      "kind": "check",
+      "required": false,
+      "status": "failed",
+      "snapshot": "26421213ce769294e01766916373ffea51ae1e3e50d0926111f5163adc35daae",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-08.md",
+      "reason": "FAIL: B4-R1 run save missing run returns io_error; all other assigned probes pass; SL6 partial. Historical attempt; superseded by final gate verify-i6-20; retained as evidence."
+    },
+    {
+      "id": "review-i6-02",
+      "kind": "review",
+      "required": false,
+      "status": "pending",
+      "snapshot": "26421213ce769294e01766916373ffea51ae1e3e50d0926111f5163adc35daae",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-02.md",
+      "reason": "Passed on 26421213; superseded by fix-i6-08; review-i6-03 pending. Historical attempt; superseded by final gate review-i6-14; retained as evidence."
+    },
+    {
+      "id": "verify-i6-09",
+      "kind": "check",
+      "required": false,
+      "status": "pending",
+      "snapshot": "ae3ce291f32b3e3eb4aa2c27b80a5f2edc5cbdabd2981f6bc9d56898ca7a1344",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-09.md",
+      "reason": "Passed on ae3ce291; superseded by fix-i6-09; verify-i6-10 pending. Historical attempt; superseded by final gate verify-i6-20; retained as evidence."
+    },
+    {
+      "id": "review-i6-03",
+      "kind": "review",
+      "required": false,
+      "status": "pending",
+      "snapshot": "ae3ce291f32b3e3eb4aa2c27b80a5f2edc5cbdabd2981f6bc9d56898ca7a1344",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-03.md",
+      "reason": "Passed on ae3ce291; superseded by fix-i6-09; review-i6-04 pending. Historical attempt; superseded by final gate review-i6-14; retained as evidence."
+    },
+    {
+      "id": "accept-i6",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "snapshot": "75e1218e05c623441da2b8e09f6229ed313fca1ed9cff303dd3039f598152347",
+      "evidence": "docs/agents/runs/engine-task-state/acceptance-i6-10.md",
+      "reason": "Developer accepted with notes on 2026-12-07; authorized consolidation, archive, commit and normal push. Closure archive/link-only delta rechecked with validate_collection; code/tests unchanged from 92c10b69."
+    },
+    {
+      "id": "differential-i6-02",
+      "kind": "check",
+      "required": false,
+      "status": "pending",
+      "snapshot": "150dcd48b2df2313d9d04aa192cb8cdb457379bc0a0e09341d926eca16b35a3b",
+      "evidence": "docs/agents/runs/engine-task-state/differential-i6-02.md",
+      "reason": "Passed on 150dcd48; superseded by fix-i6-10; differential-i6-03 pending. Historical attempt; superseded by final gate differential-i6-12; retained as evidence."
+    },
+    {
+      "id": "verify-i6-10",
+      "kind": "check",
+      "required": false,
+      "status": "pending",
+      "snapshot": "150dcd48b2df2313d9d04aa192cb8cdb457379bc0a0e09341d926eca16b35a3b",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-10.md",
+      "reason": "Passed on 150dcd48; superseded by fix-i6-10; verify-i6-11 pending. Historical attempt; superseded by final gate verify-i6-20; retained as evidence."
+    },
+    {
+      "id": "review-i6-04",
+      "kind": "review",
+      "required": false,
+      "status": "failed",
+      "snapshot": "150dcd48b2df2313d9d04aa192cb8cdb457379bc0a0e09341d926eca16b35a3b",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-04.md",
+      "reason": "FAIL: scope-overlap guard bypass with trailing-slash parent/child scopes; human-output change passes. Historical attempt; superseded by final gate review-i6-14; retained as evidence."
+    },
+    {
+      "id": "differential-i6-03",
+      "kind": "check",
+      "required": false,
+      "status": "pending",
+      "snapshot": "acfdb787d55e282cce403a10c6b83b3026743e04fe16a737dcea5af56a883c45",
+      "evidence": "docs/agents/runs/engine-task-state/differential-i6-03.md",
+      "reason": "Passed on acfdb787; superseded by fix-i6-11; differential-i6-04 pending. Historical attempt; superseded by final gate differential-i6-12; retained as evidence."
+    },
+    {
+      "id": "verify-i6-11",
+      "kind": "check",
+      "required": false,
+      "status": "pending",
+      "snapshot": "acfdb787d55e282cce403a10c6b83b3026743e04fe16a737dcea5af56a883c45",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-11.md",
+      "reason": "Passed on acfdb787; superseded by fix-i6-11; verify-i6-12 pending. Historical attempt; superseded by final gate verify-i6-20; retained as evidence."
+    },
+    {
+      "id": "review-i6-05",
+      "kind": "review",
+      "required": false,
+      "status": "pending",
+      "snapshot": "acfdb787d55e282cce403a10c6b83b3026743e04fe16a737dcea5af56a883c45",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-05.md",
+      "reason": "Passed on acfdb787; superseded by fix-i6-11; review-i6-06 pending. Historical attempt; superseded by final gate review-i6-14; retained as evidence."
+    },
+    {
+      "id": "differential-i6-04",
+      "kind": "check",
+      "required": false,
+      "status": "pending",
+      "snapshot": "75e93bc69e8a7012cfcd3af177a0b0212c644d2e6caeebe20cdb01692650b4da",
+      "evidence": "docs/agents/runs/engine-task-state/differential-i6-04.md",
+      "reason": "Passed on 75e93bc6; superseded by traceability edit; differential-i6-05 pending. Historical attempt; superseded by final gate differential-i6-12; retained as evidence."
+    },
+    {
+      "id": "verify-i6-12",
+      "kind": "check",
+      "required": false,
+      "status": "pending",
+      "snapshot": "75e93bc69e8a7012cfcd3af177a0b0212c644d2e6caeebe20cdb01692650b4da",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-12.md",
+      "reason": "Passed on 75e93bc6; superseded by traceability edit; verify-i6-13 pending. Historical attempt; superseded by final gate verify-i6-20; retained as evidence."
+    },
+    {
+      "id": "review-i6-06",
+      "kind": "review",
+      "required": false,
+      "status": "pending",
+      "snapshot": "75e93bc69e8a7012cfcd3af177a0b0212c644d2e6caeebe20cdb01692650b4da",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-06.md",
+      "reason": "Passed on 75e93bc6; superseded by traceability edit; review-i6-07 pending. Historical attempt; superseded by final gate review-i6-14; retained as evidence."
+    },
+    {
+      "id": "differential-i6-05",
+      "kind": "check",
+      "required": false,
+      "status": "pending",
+      "snapshot": "a2ab56fa5cfd1b832507181080d87c7be5dff29c95264f1940c8c7dadb1027a2",
+      "evidence": "docs/agents/runs/engine-task-state/differential-i6-05.md",
+      "reason": "Passed on a2ab56fa; superseded by wording edit; differential-i6-06 pending. Historical attempt; superseded by final gate differential-i6-12; retained as evidence."
+    },
+    {
+      "id": "verify-i6-13",
+      "kind": "check",
+      "required": false,
+      "status": "pending",
+      "snapshot": "a2ab56fa5cfd1b832507181080d87c7be5dff29c95264f1940c8c7dadb1027a2",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-13.md",
+      "reason": "Passed on a2ab56fa; superseded by wording edit; verify-i6-14 pending. Historical attempt; superseded by final gate verify-i6-20; retained as evidence."
+    },
+    {
+      "id": "review-i6-07",
+      "kind": "review",
+      "required": false,
+      "status": "pending",
+      "snapshot": "a2ab56fa5cfd1b832507181080d87c7be5dff29c95264f1940c8c7dadb1027a2",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-07.md",
+      "reason": "Passed on a2ab56fa; superseded by wording edit; review-i6-08 pending. Historical attempt; superseded by final gate review-i6-14; retained as evidence."
+    },
+    {
+      "id": "differential-i6-06",
+      "kind": "check",
+      "required": false,
+      "status": "pending",
+      "snapshot": "802f31f255a36b2902ab5fbb3c0b877e55c363c9d302e46945e8305b87ec236f",
+      "evidence": "docs/agents/runs/engine-task-state/differential-i6-06.md",
+      "reason": "Passed on 802f31f2; superseded by qualifier edit; differential-i6-07 pending. Historical attempt; superseded by final gate differential-i6-12; retained as evidence."
+    },
+    {
+      "id": "verify-i6-14",
+      "kind": "check",
+      "required": false,
+      "status": "pending",
+      "snapshot": "802f31f255a36b2902ab5fbb3c0b877e55c363c9d302e46945e8305b87ec236f",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-14.md",
+      "reason": "Passed on 802f31f2; superseded by qualifier edit; verify-i6-15 pending. Historical attempt; superseded by final gate verify-i6-20; retained as evidence."
+    },
+    {
+      "id": "review-i6-08",
+      "kind": "review",
+      "required": false,
+      "status": "pending",
+      "snapshot": "802f31f255a36b2902ab5fbb3c0b877e55c363c9d302e46945e8305b87ec236f",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-08.md",
+      "reason": "Passed on 802f31f2; superseded by qualifier edit; review-i6-09 pending. Historical attempt; superseded by final gate review-i6-14; retained as evidence."
+    },
+    {
+      "id": "differential-i6-07",
+      "kind": "check",
+      "required": false,
+      "status": "pending",
+      "snapshot": "962aa1a46bde8ceeb86be0c53bf6607efdc880d54811e1e12a0a51ab1f278622",
+      "evidence": "docs/agents/runs/engine-task-state/differential-i6-07.md",
+      "reason": "Passed on 962aa1a4; superseded by status-cell edit; differential-i6-08 pending. Historical attempt; superseded by final gate differential-i6-12; retained as evidence."
+    },
+    {
+      "id": "verify-i6-15",
+      "kind": "check",
+      "required": false,
+      "status": "pending",
+      "snapshot": "962aa1a46bde8ceeb86be0c53bf6607efdc880d54811e1e12a0a51ab1f278622",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-15.md",
+      "reason": "Passed on 962aa1a4; superseded by status-cell edit; verify-i6-16 pending. Historical attempt; superseded by final gate verify-i6-20; retained as evidence."
+    },
+    {
+      "id": "review-i6-09",
+      "kind": "review",
+      "required": false,
+      "status": "pending",
+      "snapshot": "962aa1a46bde8ceeb86be0c53bf6607efdc880d54811e1e12a0a51ab1f278622",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-09.md",
+      "reason": "Passed on 962aa1a4; superseded by status-cell edit; review-i6-10 pending. Historical attempt; superseded by final gate review-i6-14; retained as evidence."
+    },
+    {
+      "id": "differential-i6-08",
+      "kind": "check",
+      "required": false,
+      "status": "pending",
+      "snapshot": "fb6aecba2b39fb559c38735dfef3407f5e2c943729403e3e9453637f3a15a8cf",
+      "evidence": "docs/agents/runs/engine-task-state/differential-i6-08.md",
+      "reason": "Passed on fb6aecba; superseded by wording edit; differential-i6-09 pending. Historical attempt; superseded by final gate differential-i6-12; retained as evidence."
+    },
+    {
+      "id": "verify-i6-16",
+      "kind": "check",
+      "required": false,
+      "status": "pending",
+      "snapshot": "fb6aecba2b39fb559c38735dfef3407f5e2c943729403e3e9453637f3a15a8cf",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-16.md",
+      "reason": "Passed on fb6aecba; superseded by wording edit; verify-i6-17 pending. Historical attempt; superseded by final gate verify-i6-20; retained as evidence."
+    },
+    {
+      "id": "review-i6-10",
+      "kind": "review",
+      "required": false,
+      "status": "pending",
+      "snapshot": "fb6aecba2b39fb559c38735dfef3407f5e2c943729403e3e9453637f3a15a8cf",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-10.md",
+      "reason": "Passed on fb6aecba; superseded by wording edit; review-i6-11 pending. Historical attempt; superseded by final gate review-i6-14; retained as evidence."
+    },
+    {
+      "id": "differential-i6-09",
+      "kind": "check",
+      "required": false,
+      "status": "pending",
+      "snapshot": "2914b1871675ff0180bbea2dc295e62528ea655c8d298edf711f01b92424b484",
+      "evidence": "docs/agents/runs/engine-task-state/differential-i6-09.md",
+      "reason": "Passed on 2914b187; superseded by precision-note edit; differential-i6-10 pending. Historical attempt; superseded by final gate differential-i6-12; retained as evidence."
+    },
+    {
+      "id": "verify-i6-17",
+      "kind": "check",
+      "required": false,
+      "status": "pending",
+      "snapshot": "2914b1871675ff0180bbea2dc295e62528ea655c8d298edf711f01b92424b484",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-17.md",
+      "reason": "Passed on 2914b187; superseded by precision-note edit; verify-i6-18 pending. Historical attempt; superseded by final gate verify-i6-20; retained as evidence."
+    },
+    {
+      "id": "review-i6-11",
+      "kind": "review",
+      "required": false,
+      "status": "pending",
+      "snapshot": "2914b1871675ff0180bbea2dc295e62528ea655c8d298edf711f01b92424b484",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-11.md",
+      "reason": "Passed on 2914b187; superseded by precision-note edit; review-i6-12 pending. Historical attempt; superseded by final gate review-i6-14; retained as evidence."
+    },
+    {
+      "id": "differential-i6-10",
+      "kind": "check",
+      "required": false,
+      "status": "pending",
+      "snapshot": "fb64e0ac898dae437e332132a2122070c0177f387a68237a028eaedb2b5feae0",
+      "evidence": "docs/agents/runs/engine-task-state/differential-i6-10.md",
+      "reason": "Passed on fb64e0ac; superseded by literal/history edit; differential-i6-11 pending. Historical attempt; superseded by final gate differential-i6-12; retained as evidence."
+    },
+    {
+      "id": "verify-i6-18",
+      "kind": "check",
+      "required": false,
+      "status": "pending",
+      "snapshot": "fb64e0ac898dae437e332132a2122070c0177f387a68237a028eaedb2b5feae0",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-18.md",
+      "reason": "Passed on fb64e0ac; superseded by literal/history edit; verify-i6-19 pending. Historical attempt; superseded by final gate verify-i6-20; retained as evidence."
+    },
+    {
+      "id": "review-i6-12",
+      "kind": "review",
+      "required": false,
+      "status": "pending",
+      "snapshot": "fb64e0ac898dae437e332132a2122070c0177f387a68237a028eaedb2b5feae0",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-12.md",
+      "reason": "Passed on fb64e0ac; superseded by literal/history edit; review-i6-13 pending. Historical attempt; superseded by final gate review-i6-14; retained as evidence."
+    },
+    {
+      "id": "differential-i6-11",
+      "kind": "check",
+      "required": false,
+      "status": "pending",
+      "snapshot": "25e1448005e11f7c7ca2286ca6a91e137e31441e865e04fd74937e44e1235f16",
+      "evidence": "docs/agents/runs/engine-task-state/differential-i6-11.md",
+      "reason": "Passed on 25e14480; superseded by citation edit; differential-i6-12 pending. Historical attempt; superseded by final gate differential-i6-12; retained as evidence."
+    },
+    {
+      "id": "verify-i6-19",
+      "kind": "check",
+      "required": false,
+      "status": "pending",
+      "snapshot": "25e1448005e11f7c7ca2286ca6a91e137e31441e865e04fd74937e44e1235f16",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-19.md",
+      "reason": "Passed on 25e14480; superseded by citation edit; verify-i6-20 pending. Historical attempt; superseded by final gate verify-i6-20; retained as evidence."
+    },
+    {
+      "id": "review-i6-13",
+      "kind": "review",
+      "required": false,
+      "status": "pending",
+      "snapshot": "25e1448005e11f7c7ca2286ca6a91e137e31441e865e04fd74937e44e1235f16",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-13.md",
+      "reason": "Passed on 25e14480; superseded by citation edit; review-i6-14 pending. Historical attempt; superseded by final gate review-i6-14; retained as evidence."
+    },
+    {
+      "id": "differential-i6-12",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "snapshot": "75e1218e05c623441da2b8e09f6229ed313fca1ed9cff303dd3039f598152347",
+      "evidence": "docs/agents/runs/engine-task-state/differential-i6-12.md",
+      "reason": "PASS: 322 PASS/0 FAIL; Engine binary identical; oracle clean; no flake. Closure archive/link-only delta rechecked with validate_collection; code/tests unchanged from 92c10b69."
+    },
+    {
+      "id": "verify-i6-20",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "snapshot": "75e1218e05c623441da2b8e09f6229ed313fca1ed9cff303dd3039f598152347",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-20.md",
+      "reason": "PASS WITH NON-BLOCKING NOTES: citation corrections present; verdicts 14–20 accurate; code/tests/binary unchanged. Closure archive/link-only delta rechecked with validate_collection; code/tests unchanged from 92c10b69."
+    },
+    {
+      "id": "review-i6-14",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "snapshot": "75e1218e05c623441da2b8e09f6229ed313fca1ed9cff303dd3039f598152347",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-14.md",
+      "reason": "PASS WITH NON-BLOCKING NOTES: acceptance citation corrections present; no false gate pass; code/tests unchanged. Closure archive/link-only delta rechecked with validate_collection; code/tests unchanged from 92c10b69."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "i6-contract",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "pentapro/changes/archive/2026-12-07_engine-task-state/change.md"
+    },
+    {
+      "id": "i6-spec-review",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-01.md"
+    },
+    {
+      "id": "i6-spec-findings",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-findings-i6-01.md"
+    },
+    {
+      "id": "i6-spec-review-02",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-02.md"
+    },
+    {
+      "id": "i6-spec-findings-02",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-findings-i6-02.md"
+    },
+    {
+      "id": "i6-spec-review-03",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-03.md"
+    },
+    {
+      "id": "i6-spec-findings-03",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-findings-i6-03.md"
+    },
+    {
+      "id": "i6-spec-review-04",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-04.md"
+    },
+    {
+      "id": "i6-spec-findings-04",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-findings-i6-04.md"
+    },
+    {
+      "id": "i6-spec-review-05",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-05.md"
+    },
+    {
+      "id": "i6-spec-findings-05",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-findings-i6-05.md"
+    },
+    {
+      "id": "i6-spec-review-06",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-06.md"
+    },
+    {
+      "id": "i6-spec-findings-06",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-findings-i6-06.md"
+    },
+    {
+      "id": "i6-spec-review-07",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-07.md"
+    },
+    {
+      "id": "i6-spec-findings-07",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-findings-i6-07.md"
+    },
+    {
+      "id": "i6-spec-review-08",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-08.md"
+    },
+    {
+      "id": "i6-spec-findings-08",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-findings-i6-08.md"
+    },
+    {
+      "id": "i6-spec-review-09",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-09.md"
+    },
+    {
+      "id": "i6-spec-findings-09",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-findings-i6-09.md"
+    },
+    {
+      "id": "i6-spec-review-10",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-10.md"
+    },
+    {
+      "id": "i6-spec-findings-10",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-findings-i6-10.md"
+    },
+    {
+      "id": "i6-spec-review-11",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-11.md"
+    },
+    {
+      "id": "i6-spec-findings-11",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-findings-i6-11.md"
+    },
+    {
+      "id": "i6-spec-review-12",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-12.md"
+    },
+    {
+      "id": "i6-decisions",
+      "owner": "developer",
+      "status": "done",
+      "evidence": "developer message 2026-12-06: approve the specification set and start implementation after pendências"
+    },
+    {
+      "id": "i6-implement",
+      "owner": "factory_implementer",
+      "status": "done",
+      "evidence": "src/{run_state,strict_json,time_util,events,receipts,plan,tdd}.rs; test/{run_state,events,receipts,plan,tdd}.rs; cargo test rc=0; clippy/fmt clean"
+    },
+    {
+      "id": "i6-sl1",
+      "owner": "factory_implementer",
+      "status": "done",
+      "evidence": "run state + fingerprint byte parity with Python; status/reconcile tests"
+    },
+    {
+      "id": "i6-verify",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-09.md"
+    },
+    {
+      "id": "i6-review",
+      "owner": "factory_reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-01.md"
+    },
+    {
+      "id": "i6-accept-close",
+      "owner": "developer",
+      "status": "running",
+      "evidence": "docs/agents/runs/engine-task-state/acceptance-i6-10.md"
+    },
+    {
+      "id": "i6-sl2",
+      "owner": "factory_implementer",
+      "status": "done",
+      "evidence": "events append/summary; idempotency/conflict/transition tests; Python byte differential"
+    },
+    {
+      "id": "i6-sl3",
+      "owner": "factory_implementer",
+      "status": "done",
+      "evidence": "receipt exec/verify; timeout/exit2/127/no-overwrite tests; Python field differential"
+    },
+    {
+      "id": "i6-sl4",
+      "owner": "factory_implementer",
+      "status": "done",
+      "evidence": "plan/DAG/next/status/evidence; cycle/scope/no-exec tests"
+    },
+    {
+      "id": "i6-sl5",
+      "owner": "factory_implementer",
+      "status": "done",
+      "evidence": "TDD record/verify; red/green/environment/ordering tests; plan done gating"
+    },
+    {
+      "id": "i6-sl6",
+      "owner": "factory_implementer",
+      "status": "done",
+      "evidence": "full cargo suite, clippy, fmt, collection verify, differential fixtures"
+    },
+    {
+      "id": "i6-fix-05",
+      "owner": "factory_implementer",
+      "status": "done",
+      "evidence": "B14-B22 corrected in src/{strict_json,run_state,time_util,receipts,plan,tdd}.rs and test/{run_state,events,receipts,plan,tdd}.rs; fmt/clippy/522 tests/verify.sh pass."
+    },
+    {
+      "id": "i6-spec-reconcile",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-13.md"
+    },
+    {
+      "id": "i6-contract-fix",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "Developer approved I6-D-22; change/process/proof/production/index/roadmap/oracle-matrix reconciled; new snapshot 4b37be3e."
+    },
+    {
+      "id": "i6-spec-review-14",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-14.md"
+    },
+    {
+      "id": "i6-fix-06",
+      "owner": "factory_implementer",
+      "status": "done",
+      "evidence": "B23 fixed in src/plan.rs and test/plan.rs; final symlink receipt/document evidence rejected; 524 tests and verify.sh pass."
+    },
+    {
+      "id": "i6-spec-review-15",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-15.md"
+    },
+    {
+      "id": "i6-fix-07",
+      "owner": "factory_implementer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/fix-i6-07.md"
+    },
+    {
+      "id": "i6-review-02",
+      "owner": "factory_reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-02.md"
+    },
+    {
+      "id": "i6-fix-08",
+      "owner": "factory_implementer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/fix-i6-08.md"
+    },
+    {
+      "id": "i6-review-03",
+      "owner": "factory_reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-03.md"
+    },
+    {
+      "id": "i6-spec-review-16",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-16.md"
+    },
+    {
+      "id": "i6-fix-09",
+      "owner": "factory_implementer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/fix-i6-09.md"
+    },
+    {
+      "id": "i6-differential-01",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/differential-i6-01.md"
+    },
+    {
+      "id": "i6-differential-02",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/differential-i6-02.md"
+    },
+    {
+      "id": "i6-verify-10",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-10.md"
+    },
+    {
+      "id": "i6-review-04",
+      "owner": "factory_reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-04.md"
+    },
+    {
+      "id": "i6-fix-10",
+      "owner": "factory_implementer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/fix-i6-10.md"
+    },
+    {
+      "id": "i6-differential-03",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/differential-i6-03.md"
+    },
+    {
+      "id": "i6-review-05",
+      "owner": "factory_reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-05.md"
+    },
+    {
+      "id": "i6-verify-11",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-11.md"
+    },
+    {
+      "id": "i6-fix-11",
+      "owner": "factory_implementer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/fix-i6-11.md"
+    },
+    {
+      "id": "i6-differential-04",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/differential-i6-04.md"
+    },
+    {
+      "id": "i6-review-06",
+      "owner": "factory_reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-06.md"
+    },
+    {
+      "id": "i6-verify-12",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-12.md"
+    },
+    {
+      "id": "i6-contract-traceability",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/traceability-i6-01.md"
+    },
+    {
+      "id": "i6-differential-05",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/differential-i6-05.md"
+    },
+    {
+      "id": "i6-verify-13",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-13.md"
+    },
+    {
+      "id": "i6-review-07",
+      "owner": "factory_reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-07.md"
+    },
+    {
+      "id": "i6-spec-review-19",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-19.md"
+    },
+    {
+      "id": "i6-contract-wording",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/traceability-i6-02.md"
+    },
+    {
+      "id": "i6-differential-06",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/differential-i6-06.md"
+    },
+    {
+      "id": "i6-verify-14",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-14.md"
+    },
+    {
+      "id": "i6-review-08",
+      "owner": "factory_reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-08.md"
+    },
+    {
+      "id": "i6-spec-review-20",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-20.md"
+    },
+    {
+      "id": "i6-contract-qualifier",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/traceability-i6-03.md"
+    },
+    {
+      "id": "i6-differential-07",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/differential-i6-07.md"
+    },
+    {
+      "id": "i6-verify-15",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-15.md"
+    },
+    {
+      "id": "i6-review-09",
+      "owner": "factory_reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-09.md"
+    },
+    {
+      "id": "i6-spec-review-21",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-21.md"
+    },
+    {
+      "id": "i6-status-cells",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/traceability-i6-04.md"
+    },
+    {
+      "id": "i6-differential-08",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/differential-i6-08.md"
+    },
+    {
+      "id": "i6-verify-16",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-16.md"
+    },
+    {
+      "id": "i6-review-10",
+      "owner": "factory_reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-10.md"
+    },
+    {
+      "id": "i6-spec-review-22",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-22.md"
+    },
+    {
+      "id": "i6-review-history",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/traceability-i6-05.md"
+    },
+    {
+      "id": "i6-differential-09",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/differential-i6-09.md"
+    },
+    {
+      "id": "i6-verify-17",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-17.md"
+    },
+    {
+      "id": "i6-review-11",
+      "owner": "factory_reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-11.md"
+    },
+    {
+      "id": "i6-spec-review-23",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-23.md"
+    },
+    {
+      "id": "i6-precision-notes",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/traceability-i6-06.md"
+    },
+    {
+      "id": "i6-differential-10",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/differential-i6-10.md"
+    },
+    {
+      "id": "i6-verify-18",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-18.md"
+    },
+    {
+      "id": "i6-review-12",
+      "owner": "factory_reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-12.md"
+    },
+    {
+      "id": "i6-spec-review-24",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-24.md"
+    },
+    {
+      "id": "i6-literal-fix",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/traceability-i6-07.md"
+    },
+    {
+      "id": "i6-differential-11",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/differential-i6-11.md"
+    },
+    {
+      "id": "i6-verify-19",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-19.md"
+    },
+    {
+      "id": "i6-review-13",
+      "owner": "factory_reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-13.md"
+    },
+    {
+      "id": "i6-spec-review-25",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-25.md"
+    },
+    {
+      "id": "i6-acceptance-citation",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/traceability-i6-08.md"
+    },
+    {
+      "id": "i6-differential-12",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/differential-i6-12.md"
+    },
+    {
+      "id": "i6-verify-20",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/verification-i6-20.md"
+    },
+    {
+      "id": "i6-review-14",
+      "owner": "factory_reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/review-i6-14.md"
+    },
+    {
+      "id": "i6-spec-review-26",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-task-state/spec-review-i6-26.md"
+    }
+  ],
+  "operations": [
+    {
+      "id": "commit-i6",
+      "kind": "commit",
+      "authorization": "developer acceptance 2026-12-07 (acceptance-i6-10.md)",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "push-i6",
+      "kind": "push",
+      "authorization": "developer acceptance 2026-12-07 (acceptance-i6-10.md)",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Commit the reviewed I6 snapshot and push main; then record the confirmed receipts and mark the run done.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "09d8fbe3a04ea0925262da61e7edcb1469e786cb0c0d4ecd2542665d44bec5dc"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "09d8fbe3a04ea0925262da61e7edcb1469e786cb0c0d4ecd2542665d44bec5dc"
+    },
+    {
+      "record_version": 3,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "09d8fbe3a04ea0925262da61e7edcb1469e786cb0c0d4ecd2542665d44bec5dc"
+    },
+    {
+      "record_version": 4,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "d66a5f9707fc183da97ff0cc42ec58f2198dad957be442c6f0b8e5a15c641400"
+    },
+    {
+      "record_version": 5,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "a6e598dd2db16e960f1666e178d49dfa150be05b8cf79413629b89d853d85675"
+    },
+    {
+      "record_version": 6,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "b8bef12c63dd1207e192f3d358c63744805f43584841083b22885200562e1f90"
+    },
+    {
+      "record_version": 7,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "081366b27ac9e15ec486a41feb26caf5ae66b1d900406ba3e444fb5306205e46"
+    },
+    {
+      "record_version": 8,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "081366b27ac9e15ec486a41feb26caf5ae66b1d900406ba3e444fb5306205e46"
+    },
+    {
+      "record_version": 9,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "04e318aca7b218c6facace869b6922b7d99db3af80ab979a89f48cbf962b6613"
+    },
+    {
+      "record_version": 10,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "9e255dc982bdc2f5d2c1488928541dfce5b51daff68192152c753af2e5068d04"
+    },
+    {
+      "record_version": 11,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "9e255dc982bdc2f5d2c1488928541dfce5b51daff68192152c753af2e5068d04"
+    },
+    {
+      "record_version": 12,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "ec2273e040d93070cbc6b720bc01bd51dc5554f88194fc0e0aea61254569242e"
+    },
+    {
+      "record_version": 13,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "f8040f64a7cac470c24603c7db228121ab44e70e381499282e59524283241672"
+    },
+    {
+      "record_version": 14,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "df47899b4e69cbe011757284a22633b91e10cdabe41ce451c40d8b89135a0644"
+    },
+    {
+      "record_version": 15,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "3d5c5d8804889c9de6b60a87f2433a7f5ec201919ac20c4ed3be17bee7ddc97f"
+    },
+    {
+      "record_version": 16,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "ffdaeace00ded117a2f1370a31663148478b73579c10a2822577b261d633ee70"
+    },
+    {
+      "record_version": 17,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "1c352acffe3c05cec80708da986fbd9b56b87535e403805e853ae967688fa5ac"
+    },
+    {
+      "record_version": 18,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "1c352acffe3c05cec80708da986fbd9b56b87535e403805e853ae967688fa5ac"
+    },
+    {
+      "record_version": 19,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "659d49444accd9341812d7fd8bb7061023b93abd57a775d5ea752ccd4d4ba97c"
+    },
+    {
+      "record_version": 20,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "659d49444accd9341812d7fd8bb7061023b93abd57a775d5ea752ccd4d4ba97c"
+    },
+    {
+      "record_version": 21,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "e95059bd49549ae8a36509e3f4a833745200bd7d9f9691b7035e19d39b87b72e"
+    },
+    {
+      "record_version": 22,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "75f3a780454bed7b66d5b9f4352aad4632a4a8f458fd8a5c2699d55c139c3c71"
+    },
+    {
+      "record_version": 23,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "a364cbc3e3b0b446e852b90d31c3f795fda5bcf52a21830d6e32d023947777c4"
+    },
+    {
+      "record_version": 24,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "61c0e54dddd1beafab96dea541fe1d4aa536153fce296ec6c252507198e500f8"
+    },
+    {
+      "record_version": 25,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "61c0e54dddd1beafab96dea541fe1d4aa536153fce296ec6c252507198e500f8"
+    },
+    {
+      "record_version": 26,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "61c0e54dddd1beafab96dea541fe1d4aa536153fce296ec6c252507198e500f8"
+    },
+    {
+      "record_version": 27,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "587634d4fd404f0107a0125984685dc87d8508f4ce8f81a59bc479fa8eb18080"
+    },
+    {
+      "record_version": 28,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "587634d4fd404f0107a0125984685dc87d8508f4ce8f81a59bc479fa8eb18080"
+    },
+    {
+      "record_version": 29,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "4b37be3edcae39189d815a83617d201beff2968a7bbfc1ccb51380432a36f9b0"
+    },
+    {
+      "record_version": 30,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "4b37be3edcae39189d815a83617d201beff2968a7bbfc1ccb51380432a36f9b0"
+    },
+    {
+      "record_version": 31,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "bb99cab328eabcfae0ae432fe5561eb079d7f8be909e4fc5efab8618a7b5d80a"
+    },
+    {
+      "record_version": 32,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "2e67320e84c1d6c9ca15d6d179eb1fe28a5bac3dae090e55be9da4f933f35e4a"
+    },
+    {
+      "record_version": 33,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "2e67320e84c1d6c9ca15d6d179eb1fe28a5bac3dae090e55be9da4f933f35e4a"
+    },
+    {
+      "record_version": 34,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "2e67320e84c1d6c9ca15d6d179eb1fe28a5bac3dae090e55be9da4f933f35e4a"
+    },
+    {
+      "record_version": 35,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "2e67320e84c1d6c9ca15d6d179eb1fe28a5bac3dae090e55be9da4f933f35e4a"
+    },
+    {
+      "record_version": 36,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "26421213ce769294e01766916373ffea51ae1e3e50d0926111f5163adc35daae"
+    },
+    {
+      "record_version": 37,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "26421213ce769294e01766916373ffea51ae1e3e50d0926111f5163adc35daae"
+    },
+    {
+      "record_version": 38,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "26421213ce769294e01766916373ffea51ae1e3e50d0926111f5163adc35daae"
+    },
+    {
+      "record_version": 39,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "ae3ce291f32b3e3eb4aa2c27b80a5f2edc5cbdabd2981f6bc9d56898ca7a1344"
+    },
+    {
+      "record_version": 40,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "ae3ce291f32b3e3eb4aa2c27b80a5f2edc5cbdabd2981f6bc9d56898ca7a1344"
+    },
+    {
+      "record_version": 41,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "ae3ce291f32b3e3eb4aa2c27b80a5f2edc5cbdabd2981f6bc9d56898ca7a1344"
+    },
+    {
+      "record_version": 42,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "ae3ce291f32b3e3eb4aa2c27b80a5f2edc5cbdabd2981f6bc9d56898ca7a1344"
+    },
+    {
+      "record_version": 43,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "ae3ce291f32b3e3eb4aa2c27b80a5f2edc5cbdabd2981f6bc9d56898ca7a1344"
+    },
+    {
+      "record_version": 44,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "150dcd48b2df2313d9d04aa192cb8cdb457379bc0a0e09341d926eca16b35a3b"
+    },
+    {
+      "record_version": 45,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "150dcd48b2df2313d9d04aa192cb8cdb457379bc0a0e09341d926eca16b35a3b"
+    },
+    {
+      "record_version": 46,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "150dcd48b2df2313d9d04aa192cb8cdb457379bc0a0e09341d926eca16b35a3b"
+    },
+    {
+      "record_version": 47,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "150dcd48b2df2313d9d04aa192cb8cdb457379bc0a0e09341d926eca16b35a3b"
+    },
+    {
+      "record_version": 48,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "acfdb787d55e282cce403a10c6b83b3026743e04fe16a737dcea5af56a883c45"
+    },
+    {
+      "record_version": 49,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "acfdb787d55e282cce403a10c6b83b3026743e04fe16a737dcea5af56a883c45"
+    },
+    {
+      "record_version": 50,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "acfdb787d55e282cce403a10c6b83b3026743e04fe16a737dcea5af56a883c45"
+    },
+    {
+      "record_version": 51,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "acfdb787d55e282cce403a10c6b83b3026743e04fe16a737dcea5af56a883c45"
+    },
+    {
+      "record_version": 52,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "acfdb787d55e282cce403a10c6b83b3026743e04fe16a737dcea5af56a883c45"
+    },
+    {
+      "record_version": 53,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "acfdb787d55e282cce403a10c6b83b3026743e04fe16a737dcea5af56a883c45"
+    },
+    {
+      "record_version": 54,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "75e93bc69e8a7012cfcd3af177a0b0212c644d2e6caeebe20cdb01692650b4da"
+    },
+    {
+      "record_version": 55,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "75e93bc69e8a7012cfcd3af177a0b0212c644d2e6caeebe20cdb01692650b4da"
+    },
+    {
+      "record_version": 56,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "75e93bc69e8a7012cfcd3af177a0b0212c644d2e6caeebe20cdb01692650b4da"
+    },
+    {
+      "record_version": 57,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "75e93bc69e8a7012cfcd3af177a0b0212c644d2e6caeebe20cdb01692650b4da"
+    },
+    {
+      "record_version": 58,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "75e93bc69e8a7012cfcd3af177a0b0212c644d2e6caeebe20cdb01692650b4da"
+    },
+    {
+      "record_version": 59,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "75e93bc69e8a7012cfcd3af177a0b0212c644d2e6caeebe20cdb01692650b4da"
+    },
+    {
+      "record_version": 60,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "a2ab56fa5cfd1b832507181080d87c7be5dff29c95264f1940c8c7dadb1027a2"
+    },
+    {
+      "record_version": 61,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "a2ab56fa5cfd1b832507181080d87c7be5dff29c95264f1940c8c7dadb1027a2"
+    },
+    {
+      "record_version": 62,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "a2ab56fa5cfd1b832507181080d87c7be5dff29c95264f1940c8c7dadb1027a2"
+    },
+    {
+      "record_version": 63,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "a2ab56fa5cfd1b832507181080d87c7be5dff29c95264f1940c8c7dadb1027a2"
+    },
+    {
+      "record_version": 64,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "a2ab56fa5cfd1b832507181080d87c7be5dff29c95264f1940c8c7dadb1027a2"
+    },
+    {
+      "record_version": 65,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "a2ab56fa5cfd1b832507181080d87c7be5dff29c95264f1940c8c7dadb1027a2"
+    },
+    {
+      "record_version": 66,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "802f31f255a36b2902ab5fbb3c0b877e55c363c9d302e46945e8305b87ec236f"
+    },
+    {
+      "record_version": 67,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "802f31f255a36b2902ab5fbb3c0b877e55c363c9d302e46945e8305b87ec236f"
+    },
+    {
+      "record_version": 68,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "802f31f255a36b2902ab5fbb3c0b877e55c363c9d302e46945e8305b87ec236f"
+    },
+    {
+      "record_version": 69,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "802f31f255a36b2902ab5fbb3c0b877e55c363c9d302e46945e8305b87ec236f"
+    },
+    {
+      "record_version": 70,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "962aa1a46bde8ceeb86be0c53bf6607efdc880d54811e1e12a0a51ab1f278622"
+    },
+    {
+      "record_version": 71,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "962aa1a46bde8ceeb86be0c53bf6607efdc880d54811e1e12a0a51ab1f278622"
+    },
+    {
+      "record_version": 72,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "962aa1a46bde8ceeb86be0c53bf6607efdc880d54811e1e12a0a51ab1f278622"
+    },
+    {
+      "record_version": 73,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "962aa1a46bde8ceeb86be0c53bf6607efdc880d54811e1e12a0a51ab1f278622"
+    },
+    {
+      "record_version": 74,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "962aa1a46bde8ceeb86be0c53bf6607efdc880d54811e1e12a0a51ab1f278622"
+    },
+    {
+      "record_version": 75,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "fb6aecba2b39fb559c38735dfef3407f5e2c943729403e3e9453637f3a15a8cf"
+    },
+    {
+      "record_version": 76,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "fb6aecba2b39fb559c38735dfef3407f5e2c943729403e3e9453637f3a15a8cf"
+    },
+    {
+      "record_version": 77,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "fb6aecba2b39fb559c38735dfef3407f5e2c943729403e3e9453637f3a15a8cf"
+    },
+    {
+      "record_version": 78,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "fb6aecba2b39fb559c38735dfef3407f5e2c943729403e3e9453637f3a15a8cf"
+    },
+    {
+      "record_version": 79,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "fb6aecba2b39fb559c38735dfef3407f5e2c943729403e3e9453637f3a15a8cf"
+    },
+    {
+      "record_version": 80,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "2914b1871675ff0180bbea2dc295e62528ea655c8d298edf711f01b92424b484"
+    },
+    {
+      "record_version": 81,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "2914b1871675ff0180bbea2dc295e62528ea655c8d298edf711f01b92424b484"
+    },
+    {
+      "record_version": 82,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "2914b1871675ff0180bbea2dc295e62528ea655c8d298edf711f01b92424b484"
+    },
+    {
+      "record_version": 83,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "2914b1871675ff0180bbea2dc295e62528ea655c8d298edf711f01b92424b484"
+    },
+    {
+      "record_version": 84,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "2914b1871675ff0180bbea2dc295e62528ea655c8d298edf711f01b92424b484"
+    },
+    {
+      "record_version": 85,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "fb64e0ac898dae437e332132a2122070c0177f387a68237a028eaedb2b5feae0"
+    },
+    {
+      "record_version": 86,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "fb64e0ac898dae437e332132a2122070c0177f387a68237a028eaedb2b5feae0"
+    },
+    {
+      "record_version": 87,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "fb64e0ac898dae437e332132a2122070c0177f387a68237a028eaedb2b5feae0"
+    },
+    {
+      "record_version": 88,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "fb64e0ac898dae437e332132a2122070c0177f387a68237a028eaedb2b5feae0"
+    },
+    {
+      "record_version": 89,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "fb64e0ac898dae437e332132a2122070c0177f387a68237a028eaedb2b5feae0"
+    },
+    {
+      "record_version": 90,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "25e1448005e11f7c7ca2286ca6a91e137e31441e865e04fd74937e44e1235f16"
+    },
+    {
+      "record_version": 91,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "25e1448005e11f7c7ca2286ca6a91e137e31441e865e04fd74937e44e1235f16"
+    },
+    {
+      "record_version": 92,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "25e1448005e11f7c7ca2286ca6a91e137e31441e865e04fd74937e44e1235f16"
+    },
+    {
+      "record_version": 93,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "25e1448005e11f7c7ca2286ca6a91e137e31441e865e04fd74937e44e1235f16"
+    },
+    {
+      "record_version": 94,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "92c10b69e82faccf5ea6a0750e3727ff629b12e29cd3dca33af6cb3cf531eaa0"
+    },
+    {
+      "record_version": 95,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "92c10b69e82faccf5ea6a0750e3727ff629b12e29cd3dca33af6cb3cf531eaa0"
+    },
+    {
+      "record_version": 96,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "92c10b69e82faccf5ea6a0750e3727ff629b12e29cd3dca33af6cb3cf531eaa0"
+    },
+    {
+      "record_version": 97,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "92c10b69e82faccf5ea6a0750e3727ff629b12e29cd3dca33af6cb3cf531eaa0"
+    },
+    {
+      "record_version": 98,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "92c10b69e82faccf5ea6a0750e3727ff629b12e29cd3dca33af6cb3cf531eaa0"
+    },
+    {
+      "record_version": 99,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "92c10b69e82faccf5ea6a0750e3727ff629b12e29cd3dca33af6cb3cf531eaa0"
+    },
+    {
+      "record_version": 100,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "75e1218e05c623441da2b8e09f6229ed313fca1ed9cff303dd3039f598152347"
+    }
+  ]
+}

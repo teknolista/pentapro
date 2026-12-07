@@ -1,6 +1,13 @@
 mod compat;
+mod events;
 mod native;
+mod plan;
+mod receipts;
+mod run_state;
 mod spec_parser;
+mod strict_json;
+mod tdd;
+mod time_util;
 use clap::{Parser, Subcommand};
 use serde_json::json;
 use std::path::PathBuf;
@@ -28,13 +35,56 @@ enum Command {
     Validate { name: Option<String> },
 }
 fn main() {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let raw: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
+    if raw.first().and_then(|value| value.to_str()) == Some("receipt") {
+        std::process::exit(receipts::cli_os(&raw[1..]));
+    }
+    let mut args: Vec<String> = raw
+        .iter()
+        .map(|value| value.to_string_lossy().into_owned())
+        .collect();
+    // Normalize leading global options for the native run-scoped commands.
+    let mut leading = Vec::new();
+    loop {
+        match args.first().map(String::as_str) {
+            Some("--json") => {
+                leading.push(args.remove(0));
+            }
+            Some("--project") if args.len() >= 2 => {
+                leading.push(args.remove(0));
+                leading.push(args.remove(0));
+            }
+            _ => break,
+        }
+    }
+    if !leading.is_empty()
+        && args.first().is_some_and(|value| {
+            ["run", "events", "receipt", "task", "tdd"].contains(&value.as_str())
+        })
+    {
+        let mut normalized = Vec::new();
+        normalized.push(args.remove(0));
+        normalized.extend(args);
+        normalized.extend(leading);
+        args = normalized;
+    }
+    if args.first().is_some_and(|x| x == "run") {
+        std::process::exit(run_state::cli(&args[1..]));
+    }
+    if args.first().is_some_and(|x| x == "events") {
+        std::process::exit(events::cli(&args[1..]));
+    }
+    if args.first().is_some_and(|x| x == "receipt") {
+        std::process::exit(receipts::cli(&args[1..]));
+    }
+    if args.first().is_some_and(|x| x == "task") {
+        std::process::exit(plan::cli(&args[1..]));
+    }
+    if args.first().is_some_and(|x| x == "tdd") {
+        std::process::exit(tdd::cli(&args[1..]));
+    }
     if args.first().is_some_and(|x| x == "compat") {
         std::process::exit(compat_cli(&args));
-    }
-    if args.iter().any(|x| x == "compat") {
-        eprintln!("unsupported compatibility syntax");
-        std::process::exit(2);
     }
     let cli = Cli::parse();
     let command = match &cli.command {

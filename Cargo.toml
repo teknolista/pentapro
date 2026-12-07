@@ -21,6 +21,7 @@ regex = "1.12.2"
 saphyr = { version = "0.4.1", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sha2 = "0.10"
 
 [[test]]
 name = "compat"
@@ -61,3 +62,26 @@ path = "test/view.rs"
 [[test]]
 name = "integrations"
 path = "test/integrations.rs"
+
+[[test]]
+name = "run_state"
+path = "test/run_state.rs"
+
+[[test]]
+name = "events"
+path = "test/events.rs"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[[test]]
+name = "receipts"
+path = "test/receipts.rs"
+
+[[test]]
+name = "plan"
+path = "test/plan.rs"
+
+[[test]]
+name = "tdd"
+path = "test/tdd.rs"
