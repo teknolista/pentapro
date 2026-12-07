@@ -237,7 +237,7 @@ fn receipt_fields_match_python_helper() {
     let temp = Temp::new();
     temp.seed();
     let helper = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join(".agents/skills/software-factory/scripts/command_evidence.py");
+        .join("skills/software-factory/scripts/command_evidence.py");
     let python_receipt = temp.0.join(".git/python-receipt.json");
     let python = Command::new("python3")
         .arg(&helper)
@@ -307,7 +307,7 @@ fn argv_with_json_metacharacters_matches_python() {
     );
     let python_receipt = temp.0.join(".git/python-metachar.json");
     let helper = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join(".agents/skills/software-factory/scripts/command_evidence.py");
+        .join("skills/software-factory/scripts/command_evidence.py");
     let python = Command::new("python3")
         .arg(&helper)
         .args([
@@ -524,7 +524,7 @@ fn relative_pre_spawn_and_non_utf8_argv_match_python() {
     );
     let python_receipt = temp.0.join(".git/python-bad.json");
     let helper = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join(".agents/skills/software-factory/scripts/command_evidence.py");
+        .join("skills/software-factory/scripts/command_evidence.py");
     let python = Command::new("python3")
         .arg(&helper)
         .args([

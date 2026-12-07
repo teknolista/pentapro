@@ -81,7 +81,7 @@ fn ok(dir: &Path, args: &[&str]) -> Value {
 
 fn python_snapshot(dir: &Path) -> Value {
     let helper = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join(".agents/skills/software-factory/scripts/run_state.py");
+        .join("skills/software-factory/scripts/run_state.py");
     let output = Command::new("python3")
         .arg(helper)
         .args(["snapshot", "--project"])
@@ -262,7 +262,7 @@ fn init_bytes_match_python_helper() {
     let temp = Temp::new();
     temp.seed();
     let helper = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join(".agents/skills/software-factory/scripts/run_state.py");
+        .join("skills/software-factory/scripts/run_state.py");
     let python = Command::new("python3")
         .arg(&helper)
         .args([

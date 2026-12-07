@@ -330,7 +330,7 @@ fn summary_usage_skips_explicit_null_like_python() {
         }),
     ];
     let helper = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join(".agents/skills/software-factory/scripts/run_events.py");
+        .join("skills/software-factory/scripts/run_events.py");
     for (index, event) in events.iter().enumerate() {
         let input = temp.0.join(format!("usage-{index}.json"));
         fs::write(&input, serde_json::to_vec(event).unwrap()).unwrap();
@@ -398,7 +398,7 @@ fn event_bytes_match_python_helper() {
     let input = temp.0.join("event.json");
     fs::write(&input, serde_json::to_vec(&event).unwrap()).unwrap();
     let helper = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join(".agents/skills/software-factory/scripts/run_events.py");
+        .join("skills/software-factory/scripts/run_events.py");
     let python = Command::new("python3")
         .arg(&helper)
         .args([
@@ -505,7 +505,7 @@ fn float_usage_bytes_match_python_helper() {
     let input = temp.0.join("float.json");
     fs::write(&input, raw).unwrap();
     let helper = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join(".agents/skills/software-factory/scripts/run_events.py");
+        .join("skills/software-factory/scripts/run_events.py");
     let python = Command::new("python3")
         .arg(&helper)
         .args([
