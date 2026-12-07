@@ -37,4 +37,4 @@ The developer requested this reconciliation on 2026-12-07 and pre-approved the r
 | G-RECONCILE | Genuine gaps classified; no accepted limit silently “fixed” | Passed 2026-12-07 |
 | G-VERIFY | Collection checks and link/whitespace checks | Passed 2026-12-07 |
 | G-ACCEPT | Developer pre-approval for archive/commit/push | Passed 2026-12-07 |
-| G-SHIP | `factory_shipper` reviewed delivery | Requested 2026-12-07 |
+| G-SHIP | `factory_shipper` reviewed delivery | Published 2026-12-07 — `2496d3a8521ba1ebc3ac5cd4a7d40931991e31b9`; remote and CI verified (Rust 47925209785, collection 47925209800). No durable `run.json`/`events.jsonl` was created for this invocation; see the dated note. |

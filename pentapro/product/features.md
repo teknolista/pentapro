@@ -2,7 +2,7 @@
 
 Status: accepted scoped collection baseline, 2026-11-22. Source acceptance: the owner approved the reviewed migration result with “sim, prossiga” after the consolidation/archive/commit/normal-push scope was presented.
 
-The collection supports a five-dimensional specification and an agent-guided change lifecycle. The 24 skill packages remain reusable independently; the native factory coordinates requested end-to-end work without requiring a prompt for every stage. Exploration-only and narrower requests retain their scope.
+The collection supports a five-dimensional specification and an agent-guided change lifecycle. The current collection has 26 reusable skill packages (24 at the 2026-11-22 baseline); the native factory coordinates requested end-to-end work without requiring a prompt for every stage. Exploration-only and narrower requests retain their scope.
 
 ## Requirements and scenarios
 

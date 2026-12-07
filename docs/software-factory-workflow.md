@@ -30,7 +30,7 @@ The factory layer makes those boundaries explicit and repeatable.
 | [Castas Android retrospective](relatorio-retrospectiva-castas-android.pdf) | Seven journeys, environment failures, parity defects, review findings, release limits and a first seven-gate model. Historical snapshot: Android `9ce150a`, web `791ef01`, collection `95abba6`, 2026-11-09. |
 | Castas Codex history | 24 recorded sessions across the Castas working directories, including 9 primary user sessions and their review/guardian subagents. Shows task shape, model changes, compaction and repeated publication prompts. |
 | [Castas repository](https://github.com/55area/castas) | Monorepo consolidation, GitHub Flow, CI repair, JDK 25/Gradle 9 migration, API 36 device test, current `main` at `6e3ef53`. |
-| This collection's history at proposal time | Setup PentaPRO iterations, a project-scoped logging hook followed by a temporary narrow rule-only version, 23 skills, version and link maintenance. The full repository setup was restored later; the current catalog has 24 skills. |
+| This collection's history at proposal time | Setup PentaPRO iterations, a project-scoped logging hook followed by a temporary narrow rule-only version, 23 skills, version and link maintenance. The full repository setup was restored later; the catalog at that time had 24 skills, and the current catalog has 26. |
 | [SDD walkthrough notes](SDD_step-by-step.md) and the [engineering guide](guia-consolidado-desenvolvimento-com-agentes.pdf) | Existing guidance for discovery, change contracts, implementation gates, verification and release. |
 
 The retrospective is a historical record. Later Castas commits changed the build, documentation, CI and PentaPRO structure. Reuse its lessons, not its exact revision claims.

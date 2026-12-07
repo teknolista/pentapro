@@ -2,7 +2,7 @@
 
 Status: accepted scoped baseline, 2026-11-22.
 
-Bundle 2.0.0 contains Setup PentaPRO 2.0.0, PentaPRO 4.0.0, Software Delivery 2.0.0, Software Factory 1.0.0 and UI Design 2.0.0 alongside unchanged packages. The [collection catalog](../../README.md#available-skills) owns current versions and supported installation routes.
+At the 2026-11-22 baseline, bundle 2.0.0 contained Setup PentaPRO 2.0.0, PentaPRO 4.0.0, Software Delivery 2.0.0, Software Factory 1.0.0 and UI Design 2.0.0. The current bundle is 3.5.0 with 26 skills; the [collection catalog](../../README.md#available-skills) owns current versions and supported installation routes.
 
 Adopt updates deliberately at project scope. Preserve customized guidance/profiles, logs, historical records, active contracts and staged selections. Map prior work into native records with provenance rather than fabricating a baseline. No global tool uninstall, hooks, permission weakening or application deployment is part of this migration. See the [adoption guide](../../docs/native-sdd-migration.md).
 
