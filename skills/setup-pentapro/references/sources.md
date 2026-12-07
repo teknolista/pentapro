@@ -22,7 +22,6 @@ These files are original to this collection, not adaptations of the upstream pac
 | Local file | Origin and purpose |
 | --- | --- |
 | [../assets/AGENTS.md](../assets/AGENTS.md) | The project root instruction template formerly maintained at the repository root as `AGENTS-template.md`. Used as an adaptable template for new project guidance or an explicitly requested broader setup; existing instructions remain authoritative. It includes empty `## Project Overview` and `## Coding Styles` sections for `$penta-pro` to fill after the consolidated specification. |
-
 | [../assets/CLAUDE.md](../assets/CLAUDE.md) | The Claude Code entrypoint template. It contains only `@AGENTS.md`, so `AGENTS.md` remains the single source of truth and rules are not duplicated. |
 
 
