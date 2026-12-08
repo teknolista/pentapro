@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-approved-delivery",
-  "record_version": 11,
+  "record_version": 12,
   "objective": "Review the I7 approval-bound, loss-aware closeout contract before implementation",
   "contracts": [
     "pentapro/changes/archive/2026-12-08_engine-approved-delivery/change.md"
@@ -14,8 +14,8 @@
   "orchestrator": "main-session",
   "state": "DONE",
   "snapshot": {
-    "fingerprint": "55c820a699088e28030327a4ede2501a91691f9d0dcfdc7d8bc5f717a93e4f20",
-    "head": "63dd8a27648c83cf14f25cdbce9cda7c69767181"
+    "fingerprint": "bf074903d5b4c50534b618252f41f282060aa00eff069bb1161fea0f5b6f4094",
+    "head": "1dbcb9c39997bcab685006171b9a14e860ed097c"
   },
   "gates": [
     {
@@ -23,7 +23,7 @@
       "kind": "spec-review",
       "required": true,
       "status": "passed",
-      "snapshot": "55c820a699088e28030327a4ede2501a91691f9d0dcfdc7d8bc5f717a93e4f20",
+      "snapshot": "bf074903d5b4c50534b618252f41f282060aa00eff069bb1161fea0f5b6f4094",
       "evidence": "docs/agents/runs/engine-approved-delivery/spec-review-i7-03.md",
       "reason": "Spec review evidence produced at spec-i7-03 on the contract snapshot; re-stamped at closure because consolidation/archive changed the all-scope fingerprint.",
       "basis": "all"
@@ -33,7 +33,7 @@
       "kind": "review",
       "required": true,
       "status": "passed",
-      "snapshot": "55c820a699088e28030327a4ede2501a91691f9d0dcfdc7d8bc5f717a93e4f20",
+      "snapshot": "bf074903d5b4c50534b618252f41f282060aa00eff069bb1161fea0f5b6f4094",
       "evidence": "docs/agents/runs/engine-approved-delivery/decisions-i7-approval.md",
       "reason": "Developer approved I7-D-01..17, authorized implementation, accepted the corrected result and authorized consolidation/archive/commit/push; re-stamped at closure.",
       "basis": "all"
@@ -43,7 +43,7 @@
       "kind": "check",
       "required": true,
       "status": "passed",
-      "snapshot": "55c820a699088e28030327a4ede2501a91691f9d0dcfdc7d8bc5f717a93e4f20",
+      "snapshot": "bf074903d5b4c50534b618252f41f282060aa00eff069bb1161fea0f5b6f4094",
       "evidence": "docs/agents/runs/engine-approved-delivery/implementation-i7.md",
       "reason": "Implementation evidence on source snapshot 05ccf488; 35 closeout journeys, 588 tests, fmt/clippy/verify.sh pass; re-stamped at closure.",
       "basis": "all"
@@ -53,7 +53,7 @@
       "kind": "check",
       "required": true,
       "status": "passed",
-      "snapshot": "55c820a699088e28030327a4ede2501a91691f9d0dcfdc7d8bc5f717a93e4f20",
+      "snapshot": "bf074903d5b4c50534b618252f41f282060aa00eff069bb1161fea0f5b6f4094",
       "evidence": "docs/agents/runs/engine-approved-delivery/verification-i7.md",
       "reason": "Independent verifier PASS WITH NOTES on source snapshot 05ccf488; TX-07/TX-09 gaps explicit; re-stamped at closure.",
       "basis": "all"
@@ -63,7 +63,7 @@
       "kind": "review",
       "required": true,
       "status": "passed",
-      "snapshot": "55c820a699088e28030327a4ede2501a91691f9d0dcfdc7d8bc5f717a93e4f20",
+      "snapshot": "bf074903d5b4c50534b618252f41f282060aa00eff069bb1161fea0f5b6f4094",
       "evidence": "docs/agents/runs/engine-approved-delivery/review-i7.md",
       "reason": "Independent reviewer PASS on source snapshot 05ccf488 after three rounds; blocking findings corrected; re-stamped at closure.",
       "basis": "all"
@@ -73,7 +73,7 @@
       "kind": "review",
       "required": true,
       "status": "passed",
-      "snapshot": "55c820a699088e28030327a4ede2501a91691f9d0dcfdc7d8bc5f717a93e4f20",
+      "snapshot": "bf074903d5b4c50534b618252f41f282060aa00eff069bb1161fea0f5b6f4094",
       "evidence": "docs/agents/runs/engine-approved-delivery/decisions-i7-approval.md",
       "reason": "Developer acceptance of the corrected result on 2026-12-08 with consolidation/archive/commit/normal-push scope; re-stamped at closure.",
       "basis": "all"
@@ -83,7 +83,7 @@
       "kind": "check",
       "required": true,
       "status": "passed",
-      "snapshot": "55c820a699088e28030327a4ede2501a91691f9d0dcfdc7d8bc5f717a93e4f20",
+      "snapshot": "bf074903d5b4c50534b618252f41f282060aa00eff069bb1161fea0f5b6f4094",
       "evidence": "docs/agents/runs/engine-approved-delivery/verification-i7.md; docs/agents/runs/engine-approved-delivery/closure-notes.md",
       "reason": "Published as commit 63dd8a2 to origin/main and remote-verified; archive and run receipt recorded; invocation-event gap documented.",
       "basis": "all"
@@ -233,6 +233,12 @@
       "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "55c820a699088e28030327a4ede2501a91691f9d0dcfdc7d8bc5f717a93e4f20"
+    },
+    {
+      "record_version": 12,
+      "state": "DONE",
+      "orchestrator": "main-session",
+      "snapshot": "bf074903d5b4c50534b618252f41f282060aa00eff069bb1161fea0f5b6f4094"
     }
   ]
 }

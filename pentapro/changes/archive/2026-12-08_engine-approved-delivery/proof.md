@@ -24,7 +24,7 @@ I7 is proven when, on a fixed reviewed snapshot:
 | G-VERIFY | Developer acceptance | `factory_verifier` report on the fixed snapshot with commands/results/limits | **Passed** (2026-12-08) |
 | G-REVIEW | Developer acceptance | Fresh `factory_reviewer` on the same snapshot; blocking findings resolved | **Passed** (2026-12-08) |
 | G-ACCEPT | Consolidation/archive/publish | Explicit developer acceptance with scope/snapshot | **Passed** (2026-12-08) |
-| G-CLOSE | I8 start | Archive/publication receipts per authority; roadmap/index updated | **Pending** |
+| G-CLOSE | I8 start | Archive/publication receipts per authority; roadmap/index updated | **Passed** (2026-12-08) |
 
 A gate cannot pass on a snapshot other than the current source/effect-chain snapshot. Spec review is not result acceptance; passing tests are not approval.
 

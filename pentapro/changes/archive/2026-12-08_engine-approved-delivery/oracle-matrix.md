@@ -1,6 +1,6 @@
 # I7 behavior and oracle matrix
 
-Status: **Accepted normative contract — implementation verified, reviewed and accepted on 2026-12-08; consolidation/archive/publication pending.** Where an implementation convenience disagrees with a row, the row wins unless the developer accepts a recorded divergence.
+Status: **Accepted normative contract — implemented, verified, reviewed, archived and published on 2026-12-08 (primary `63dd8a27648c83cf14f25cdbce9cda7c69767181`).** Where an implementation convenience disagrees with a row, the row wins unless the developer accepts a recorded divergence.
 
 ## Oracle identity and recovery method
 

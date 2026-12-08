@@ -33,7 +33,7 @@ Each slice is not done because unit tests pass; its matrix rows need targeted ev
 | I7-P3 | Developer approval of I7-D-01..17 | Done (2026-12-08) | Explicit developer decision; run gate |
 | I7-P4 | Implement SL1–SL5 | Done (2026-12-08) | Rust tests, fixtures, black-box evidence; developer-review and independent-review corrections with regression tests |
 | I7-P5 | Verification and independent review | Done (2026-12-08) | [verification](../../../../docs/agents/runs/engine-approved-delivery/verification-i7.md), [review](../../../../docs/agents/runs/engine-approved-delivery/review-i7.md) |
-| I7-P6 | Developer acceptance, consolidation, archive and publication | In progress (accepted 2026-12-08) | Explicit developer acceptance; consolidation/archive/publication receipts pending |
+| I7-P6 | Developer acceptance, consolidation, archive and publication | Done (2026-12-08) | Explicit acceptance; primary `63dd8a2…` and receipt `1dbcb9c…` pushed to origin/main |
 
 ## Gates
 
@@ -45,7 +45,7 @@ Each slice is not done because unit tests pass; its matrix rows need targeted ev
 | G-VERIFY | Developer acceptance | Required checks on a fixed snapshot; independent verifier report; gaps explicit | **Passed** (2026-12-08) |
 | G-REVIEW | Developer acceptance | Fresh independent reviewer on the same snapshot; blocking findings resolved | **Passed** (2026-12-08) |
 | G-ACCEPT | Consolidation/archive/publish | Explicit developer acceptance with scope/snapshot | **Passed** (2026-12-08) |
-| G-CLOSE | I8 start | Archive/publication receipts per authority; roadmap/index updated | **Pending** |
+| G-CLOSE | I8 start | Archive/publication receipts per authority; roadmap/index updated | **Passed** (2026-12-08) |
 
 G-IMPL note (2026-12-08): behavioural tests were authored with the implementation; a RED-first capture was not preserved. The deviation is recorded in [implementation evidence](../../../../docs/agents/runs/engine-approved-delivery/implementation-i7.md) and was accepted by the developer with the result review. The tests still exercise failure paths, tampered records and exact round trips.
 
@@ -101,4 +101,4 @@ These decisions were **explicitly approved by the developer on 2026-12-08**. The
 
 ## Next action
 
-Consolidate the accepted behavior into the root pillars, archive this change with resolved links and publish through the authorized shipper route. Merge, release and deployment remain unauthorized.
+I7 is closed and published at `63dd8a27648c83cf14f25cdbce9cda7c69767181` (receipt `1dbcb9c39997bcab685006171b9a14e860ed097c`). I8 starts only as a new change after the developer decides. Merge, release and deployment remain unauthorized.
