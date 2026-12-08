@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-approved-delivery",
+  "record_version": 10,
+  "objective": "Review the I7 approval-bound, loss-aware closeout contract before implementation",
+  "contracts": [
+    "pentapro/changes/archive/2026-12-08_engine-approved-delivery/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "dafa06dd9c5dbd239c7638a243de66dbc01cc0d3"
+  },
+  "orchestrator": "main-session",
+  "state": "ARCHIVE",
+  "snapshot": {
+    "fingerprint": "55c820a699088e28030327a4ede2501a91691f9d0dcfdc7d8bc5f717a93e4f20",
+    "head": "dafa06dd9c5dbd239c7638a243de66dbc01cc0d3"
+  },
+  "gates": [
+    {
+      "id": "spec-review-01",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "snapshot": "55c820a699088e28030327a4ede2501a91691f9d0dcfdc7d8bc5f717a93e4f20",
+      "evidence": "docs/agents/runs/engine-approved-delivery/spec-review-i7-03.md",
+      "reason": "Spec review evidence produced at spec-i7-03 on the contract snapshot; re-stamped at closure because consolidation/archive changed the all-scope fingerprint.",
+      "basis": "all"
+    },
+    {
+      "id": "decisions-i7",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "snapshot": "55c820a699088e28030327a4ede2501a91691f9d0dcfdc7d8bc5f717a93e4f20",
+      "evidence": "docs/agents/runs/engine-approved-delivery/decisions-i7-approval.md",
+      "reason": "Developer approved I7-D-01..17, authorized implementation, accepted the corrected result and authorized consolidation/archive/commit/push; re-stamped at closure.",
+      "basis": "all"
+    },
+    {
+      "id": "implementation-i7",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "snapshot": "55c820a699088e28030327a4ede2501a91691f9d0dcfdc7d8bc5f717a93e4f20",
+      "evidence": "docs/agents/runs/engine-approved-delivery/implementation-i7.md",
+      "reason": "Implementation evidence on source snapshot 05ccf488; 35 closeout journeys, 588 tests, fmt/clippy/verify.sh pass; re-stamped at closure.",
+      "basis": "all"
+    },
+    {
+      "id": "verification-i7",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "snapshot": "55c820a699088e28030327a4ede2501a91691f9d0dcfdc7d8bc5f717a93e4f20",
+      "evidence": "docs/agents/runs/engine-approved-delivery/verification-i7.md",
+      "reason": "Independent verifier PASS WITH NOTES on source snapshot 05ccf488; TX-07/TX-09 gaps explicit; re-stamped at closure.",
+      "basis": "all"
+    },
+    {
+      "id": "review-i7",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "snapshot": "55c820a699088e28030327a4ede2501a91691f9d0dcfdc7d8bc5f717a93e4f20",
+      "evidence": "docs/agents/runs/engine-approved-delivery/review-i7.md",
+      "reason": "Independent reviewer PASS on source snapshot 05ccf488 after three rounds; blocking findings corrected; re-stamped at closure.",
+      "basis": "all"
+    },
+    {
+      "id": "acceptance-i7",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "snapshot": "55c820a699088e28030327a4ede2501a91691f9d0dcfdc7d8bc5f717a93e4f20",
+      "evidence": "docs/agents/runs/engine-approved-delivery/decisions-i7-approval.md",
+      "reason": "Developer acceptance of the corrected result on 2026-12-08 with consolidation/archive/commit/normal-push scope; re-stamped at closure.",
+      "basis": "all"
+    },
+    {
+      "id": "closeout-i7",
+      "kind": "check",
+      "required": true,
+      "status": "pending",
+      "snapshot": null,
+      "evidence": null,
+      "reason": null,
+      "basis": "source"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "i7-contract",
+      "owner": "main-session",
+      "status": "done",
+      "evidence": "pentapro/changes/engine-approved-delivery/change.md"
+    },
+    {
+      "id": "i7-spec-review",
+      "owner": "factory_spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-approved-delivery/spec-review-i7-03.md"
+    },
+    {
+      "id": "i7-decisions",
+      "owner": "developer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-approved-delivery/decisions-i7-approval.md"
+    },
+    {
+      "id": "i7-implement",
+      "owner": "factory_implementer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-approved-delivery/implementation-i7.md"
+    },
+    {
+      "id": "i7-verify",
+      "owner": "factory_verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-approved-delivery/verification-i7.md"
+    },
+    {
+      "id": "i7-review",
+      "owner": "factory_reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-approved-delivery/review-i7.md"
+    },
+    {
+      "id": "i7-accept",
+      "owner": "developer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-approved-delivery/decisions-i7-approval.md"
+    },
+    {
+      "id": "i7-close",
+      "owner": "factory_shipper",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "operations": [],
+  "blockers": [],
+  "next_action": "Commit and push the accepted I7 result through the authorized shipper, then record the publication receipt and close the run.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "c06f950b286cc5be8493e3f4acb028ac9fd220ab4c6b44f4be95d3d2966743fd"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "c06f950b286cc5be8493e3f4acb028ac9fd220ab4c6b44f4be95d3d2966743fd"
+    },
+    {
+      "record_version": 3,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "d6bc972bf27508e02aafe991ee8db2483c28d10b00b2123836f73b589c302e51"
+    },
+    {
+      "record_version": 4,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "a2b6c11d78960ae3b196a6d7e346e67df5b95ddb839ddf7117105448d6fce282"
+    },
+    {
+      "record_version": 5,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "a2b6c11d78960ae3b196a6d7e346e67df5b95ddb839ddf7117105448d6fce282"
+    },
+    {
+      "record_version": 6,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "1f1de9ee9ca839577a9c45d1fca6d863ce3df656c162f4b90e253dbe04184efa"
+    },
+    {
+      "record_version": 7,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "48cbe621dcac882b43720666dc6bba36afbe1c746aa86259190bdaf81b21616a"
+    },
+    {
+      "record_version": 8,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "1c29dbde117d20da7552baa7e4e8cfd00a83852eff1c486c9d1553af325f8985"
+    },
+    {
+      "record_version": 9,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "b7019526770002520e24ae3a2d9a64481f3aee9c5298ea10bcb35071e6537457"
+    },
+    {
+      "record_version": 10,
+      "state": "ARCHIVE",
+      "orchestrator": "main-session",
+      "snapshot": "55c820a699088e28030327a4ede2501a91691f9d0dcfdc7d8bc5f717a93e4f20"
+    }
+  ]
+}

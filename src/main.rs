@@ -1,3 +1,4 @@
+mod closeout;
 mod compat;
 mod events;
 mod native;
@@ -59,7 +60,10 @@ fn main() {
     }
     if !leading.is_empty()
         && args.first().is_some_and(|value| {
-            ["run", "events", "receipt", "task", "tdd"].contains(&value.as_str())
+            [
+                "run", "events", "receipt", "task", "tdd", "change", "closeout", "delivery",
+            ]
+            .contains(&value.as_str())
         })
     {
         let mut normalized = Vec::new();
@@ -82,6 +86,12 @@ fn main() {
     }
     if args.first().is_some_and(|x| x == "tdd") {
         std::process::exit(tdd::cli(&args[1..]));
+    }
+    if args
+        .first()
+        .is_some_and(|x| matches!(x.as_str(), "change" | "closeout" | "delivery"))
+    {
+        std::process::exit(closeout::cli(&args));
     }
     if args.first().is_some_and(|x| x == "compat") {
         std::process::exit(compat_cli(&args));

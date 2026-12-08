@@ -85,3 +85,11 @@ path = "test/plan.rs"
 [[test]]
 name = "tdd"
 path = "test/tdd.rs"
+
+[[test]]
+name = "closeout"
+path = "test/closeout.rs"
+
+[[test]]
+name = "delivery"
+path = "test/delivery.rs"
