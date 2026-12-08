@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-approved-delivery",
-  "record_version": 10,
+  "record_version": 11,
   "objective": "Review the I7 approval-bound, loss-aware closeout contract before implementation",
   "contracts": [
     "pentapro/changes/archive/2026-12-08_engine-approved-delivery/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "dafa06dd9c5dbd239c7638a243de66dbc01cc0d3"
   },
   "orchestrator": "main-session",
-  "state": "ARCHIVE",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "55c820a699088e28030327a4ede2501a91691f9d0dcfdc7d8bc5f717a93e4f20",
-    "head": "dafa06dd9c5dbd239c7638a243de66dbc01cc0d3"
+    "head": "63dd8a27648c83cf14f25cdbce9cda7c69767181"
   },
   "gates": [
     {
@@ -82,11 +82,11 @@
       "id": "closeout-i7",
       "kind": "check",
       "required": true,
-      "status": "pending",
-      "snapshot": null,
-      "evidence": null,
-      "reason": null,
-      "basis": "source"
+      "status": "passed",
+      "snapshot": "55c820a699088e28030327a4ede2501a91691f9d0dcfdc7d8bc5f717a93e4f20",
+      "evidence": "docs/agents/runs/engine-approved-delivery/verification-i7.md; docs/agents/runs/engine-approved-delivery/closure-notes.md",
+      "reason": "Published as commit 63dd8a2 to origin/main and remote-verified; archive and run receipt recorded; invocation-event gap documented.",
+      "basis": "all"
     }
   ],
   "tasks": [
@@ -135,13 +135,38 @@
     {
       "id": "i7-close",
       "owner": "factory_shipper",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-approved-delivery/closure-notes.md"
     }
   ],
-  "operations": [],
+  "operations": [
+    {
+      "id": "archive-i7",
+      "kind": "archive",
+      "authorization": "developer acceptance 2026-12-08 (consolidation/archive/commit/push)",
+      "status": "confirmed",
+      "expected_revision": null,
+      "observation": "pentapro/changes/archive/2026-12-08_engine-approved-delivery"
+    },
+    {
+      "id": "commit-i7",
+      "kind": "commit",
+      "authorization": "developer acceptance 2026-12-08",
+      "status": "confirmed",
+      "expected_revision": "63dd8a27648c83cf14f25cdbce9cda7c69767181",
+      "observation": "commit 63dd8a27648c83cf14f25cdbce9cda7c69767181 on main"
+    },
+    {
+      "id": "push-i7",
+      "kind": "push",
+      "authorization": "developer acceptance 2026-12-08",
+      "status": "confirmed",
+      "expected_revision": "63dd8a27648c83cf14f25cdbce9cda7c69767181",
+      "observation": "git ls-remote origin refs/heads/main = 63dd8a27648c83cf14f25cdbce9cda7c69767181; fast-forward dafa06dd..63dd8a2"
+    }
+  ],
   "blockers": [],
-  "next_action": "Commit and push the accepted I7 result through the authorized shipper, then record the publication receipt and close the run.",
+  "next_action": "I7 is closed and published. Start I8 only after the developer decides, as a new change in pentapro/changes/.",
   "history": [
     {
       "record_version": 1,
@@ -200,6 +225,12 @@
     {
       "record_version": 10,
       "state": "ARCHIVE",
+      "orchestrator": "main-session",
+      "snapshot": "55c820a699088e28030327a4ede2501a91691f9d0dcfdc7d8bc5f717a93e4f20"
+    },
+    {
+      "record_version": 11,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "55c820a699088e28030327a4ede2501a91691f9d0dcfdc7d8bc5f717a93e4f20"
     }
