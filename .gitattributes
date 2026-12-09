@@ -75,3 +75,7 @@
 # *.psd filter=lfs diff=lfs merge=lfs -text
 
 docs/*.pdf binary
+
+# Embedded compatibility/template assets are hashed and included verbatim.
+src/compat/integrations/assets/** -text
+src/compat/schema/assets/** -text

@@ -7,7 +7,25 @@
 use std::{
     ffi::OsStr,
     fs::{Metadata, OpenOptions},
+    path::Path,
 };
+
+pub fn is_absolute_path(path: &Path) -> bool {
+    if path.is_absolute() {
+        return true;
+    }
+    #[cfg(windows)]
+    {
+        // Node's path.isAbsolute treats a leading separator as absolute on
+        // Windows (drive-relative root); Rust's Path::is_absolute does not.
+        let text = path.as_os_str().to_string_lossy();
+        text.starts_with('/') || text.starts_with('\\')
+    }
+    #[cfg(not(windows))]
+    {
+        false
+    }
+}
 
 pub fn single_link(metadata: &Metadata) -> bool {
     #[cfg(unix)]

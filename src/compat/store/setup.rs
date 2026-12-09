@@ -1205,7 +1205,11 @@ mod tests {
             let nested = home.join("openspec/team");
             assert_eq!(
                 format_path_for_human(&nested),
-                format!("~{}openspec/team", std::path::MAIN_SEPARATOR)
+                format!(
+                    "~{}{}",
+                    std::path::MAIN_SEPARATOR,
+                    nested.strip_prefix(home).expect("under home").display()
+                )
             );
         }
     }

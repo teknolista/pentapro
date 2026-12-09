@@ -284,7 +284,7 @@ pub fn member_list_problem(members: &[WorksetMember]) -> Option<String> {
                 member.name
             ));
         }
-        if !Path::new(&member.path).is_absolute() {
+        if !crate::platform::is_absolute_path(Path::new(&member.path)) {
             return Some(format!("member path '{}' must be absolute", member.path));
         }
     }
