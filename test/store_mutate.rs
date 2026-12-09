@@ -1,3 +1,6 @@
+// I4/I5 store and workset suites assert POSIX link/home conventions.
+#![cfg(not(windows))]
+
 //! I4 slice 3b: `store register`, `unregister` and `remove` contract tests.
 
 mod support;

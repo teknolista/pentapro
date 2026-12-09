@@ -1,3 +1,6 @@
+// I4/I5 store and workset suites assert POSIX link/home conventions.
+#![cfg(not(windows))]
+
 //! I5 slice 8: real `workset open`, opener selection and `.code-workspace`
 //! generation with fake editor/agent executables.
 

@@ -1,3 +1,6 @@
+// I4/I5 store and workset suites assert POSIX link/home conventions.
+#![cfg(not(windows))]
+
 mod support;
 
 use serde_json::Value;

@@ -1,3 +1,6 @@
+// I4/I5 store and workset suites assert POSIX link/home conventions.
+#![cfg(not(windows))]
+
 //! I4 slice 4: noninteractive `workset` create/list/remove, opener validation
 //! and the I5 interactive/open surfaces.
 
