@@ -570,7 +570,7 @@ fn view_without_a_project_does_not_hang_on_a_global_config_fifo() {
     );
 }
 
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 #[test]
 fn interactive_view_quits_cleanly_on_a_pty() {
     if Command::new("script").arg("--version").output().is_err() {
