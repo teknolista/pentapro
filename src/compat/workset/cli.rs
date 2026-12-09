@@ -754,12 +754,18 @@ fn launch_opener(command: &openers::LaunchCommand) -> Result<LaunchOutcome, Mode
     let mut child = match child {
         Ok(child) => child,
         Err(error) => {
+            #[cfg(unix)]
             drop(handoff);
+            #[cfg(not(unix))]
+            let _ = handoff;
             return Err(launch_failed(command, &error));
         }
     };
     let status = child.wait();
+    #[cfg(unix)]
     drop(handoff);
+    #[cfg(not(unix))]
+    let _ = handoff;
     match status {
         Ok(status) => Ok(LaunchOutcome {
             code: status.code(),

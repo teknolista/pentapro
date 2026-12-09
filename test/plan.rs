@@ -859,6 +859,7 @@ fn show_is_structured_detached_head_rejected_and_symlink_parent_refused() {
     assert!(!out.status.success());
 }
 
+#[cfg(unix)]
 fn init_evidence_plan(temp: &Temp) {
     let input = write_plan(temp, &plan(vec![task("a", &[], "src/a/", "a-1")]));
     let out = run(
@@ -881,6 +882,7 @@ fn init_evidence_plan(temp: &Temp) {
     );
 }
 
+#[cfg(unix)]
 fn assert_symlinked_evidence_refused_and_done_blocked(temp: &Temp, kind: &str, locator: &str) {
     let out = run(
         &temp.0,

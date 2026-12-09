@@ -147,6 +147,7 @@ fn assert_failure(output: &Output, key: &str, code: &str, exit: i32) -> Value {
     payload
 }
 
+#[cfg(unix)]
 fn tree(path: &Path) -> Vec<String> {
     let mut entries = Vec::new();
     fn walk(base: &Path, current: &Path, entries: &mut Vec<String>) {

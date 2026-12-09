@@ -22,6 +22,7 @@ use std::{
 
 const LOCK_DEADLINE: Duration = Duration::from_secs(5);
 const LOCK_POLL: Duration = Duration::from_millis(25);
+#[cfg(unix)]
 const PRIVATE_FILE_MODE: u32 = 0o600;
 
 fn lock_path(file_path: &Path) -> PathBuf {
