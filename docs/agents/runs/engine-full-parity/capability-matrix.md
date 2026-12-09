@@ -4,19 +4,19 @@ Generated from the parity ledger by `scripts/engine/capability_matrix.py`.
 Do not edit by hand; regenerate after a ledger change.
 
 - Engine version: `0.1.0`
-- Source commit: `94228d14b256b5f8402b94dc5f2ee25b370dde7c`
+- Source commit: `ce8cd2d879d95de6de012b8723bb74387748519c`
 - Upstream: openspec 2.2.0 (`f1cd852f4edce22b8df9548a4df889172ca8ff25`)
-- Ledger rows: 272
+- Ledger rows: 285
 - Matrix rows: 241
-- Open matrix rows: 18
+- Open matrix rows: 5
 
 ## Dispositions
 
 | Disposition | Rows |
 | --- | ---: |
 | `approved-safety-divergence` | 6 |
-| `implemented-divergence` | 1 |
-| `implemented-pass` | 265 |
+| `implemented-divergence` | 2 |
+| `implemented-pass` | 277 |
 
 ## Matrix coverage
 
@@ -192,20 +192,20 @@ Do not edit by hand; regenerate after a ledger change.
 | `I9-AUDIT-05` | It scans only the requested run; no cross-run aggregation or history rewrite. | 1 | implemented-pass |
 | `I9-AUDIT-06` | JSON/human output and exit status follow the native envelope. | 1 | implemented-pass |
 | `I9-AUDIT-07` | No network, model, host or write effect. | 1 | implemented-pass |
-| `I9-XPLAT-01` | Linux x86_64 (x86_64-unknown-linux-gnu, ubuntu-24.04) passes the native build, full suite and CLI journeys on its runner. | 0 | open |
-| `I9-XPLAT-02` | macOS arm64 (aarch64-apple-darwin, macos-14 with an uname -m arm64 assertion; a replacement arm64 image is recorded if needed) passes the native buil… | 0 | open |
-| `I9-XPLAT-03` | Windows x86_64 (x86_64-pc-windows-msvc, windows-2022) passes the native build, full suite and CLI journeys on its runner. | 0 | open |
+| `I9-XPLAT-01` | Linux x86_64 (x86_64-unknown-linux-gnu, ubuntu-24.04) passes the native build, full suite and CLI journeys on its runner. | 1 | implemented-pass |
+| `I9-XPLAT-02` | macOS arm64 (aarch64-apple-darwin, macos-14 with an uname -m arm64 assertion; a replacement arm64 image is recorded if needed) passes the native buil… | 1 | implemented-pass |
+| `I9-XPLAT-03` | Windows x86_64 (x86_64-pc-windows-msvc, windows-2022) passes the native build, full suite and CLI journeys on its runner. | 1 | implemented-pass |
 | `I9-XPLAT-04` | Build-only (Linux aarch64, macOS x86_64) and roadmap (Windows aarch64) targets are labelled and never certified; the §8.1 narrowing is an approved di… | 1 | implemented-pass |
-| `I9-XPLAT-05` | Home/XDG/AppData and config/data paths match the platform table. | 0 | open |
-| `I9-XPLAT-06` | File modes/ACL behaviour is documented and tested; no false 0600 claim on Windows. | 0 | open |
-| `I9-XPLAT-07` | Symlink/hard-link/reparse checks are tested per platform. | 0 | open |
-| `I9-XPLAT-08` | Atomic replace and interrupted-write reporting follow the platform rules. | 0 | open |
-| `I9-XPLAT-09` | The accepted exclusive lock file (I6 semantics) is used for archive; a concurrent writer fails with the accepted diagnostic, and platform lock limits… | 0 | open |
-| `I9-XPLAT-10` | Process-group/process-tree behavior for receipt exec is documented and tested or explicitly limited. | 0 | open |
-| `I9-XPLAT-11` | Completion install paths and unsupported shells are platform-aware. | 0 | open |
-| `I9-XPLAT-12` | Editor/opener invocation is safe and platform-aware; no shell injection. | 0 | open |
-| `I9-XPLAT-13` | CRLF input is accepted and output stability is documented. | 0 | open |
-| `I9-XPLAT-14` | Every platform claim records OS, architecture, toolchain, commit and CI run. | 0 | open |
+| `I9-XPLAT-05` | Home/XDG/AppData and config/data paths match the platform table. | 1 | implemented-pass |
+| `I9-XPLAT-06` | File modes/ACL behaviour is documented and tested; no false 0600 claim on Windows. | 1 | implemented-pass |
+| `I9-XPLAT-07` | Symlink/hard-link/reparse checks are tested per platform. | 1 | implemented-divergence |
+| `I9-XPLAT-08` | Atomic replace and interrupted-write reporting follow the platform rules. | 1 | implemented-pass |
+| `I9-XPLAT-09` | The accepted exclusive lock file (I6 semantics) is used for archive; a concurrent writer fails with the accepted diagnostic, and platform lock limits… | 1 | implemented-pass |
+| `I9-XPLAT-10` | Process-group/process-tree behavior for receipt exec is documented and tested or explicitly limited. | 1 | implemented-pass |
+| `I9-XPLAT-11` | Completion install paths and unsupported shells are platform-aware. | 1 | implemented-pass |
+| `I9-XPLAT-12` | Editor/opener invocation is safe and platform-aware; no shell injection. | 1 | implemented-pass |
+| `I9-XPLAT-13` | CRLF input is accepted and output stability is documented. | 1 | implemented-pass |
+| `I9-XPLAT-14` | Every platform claim records OS, architecture, toolchain, commit and CI run. | 1 | implemented-pass |
 | `I9-XPLAT-15` | Unavailable/skipped jobs stay unavailable and never become certified. | 1 | implemented-pass |
 | `I9-DIST-01` | Each certified target builds a --release --locked artifact. | 0 | open |
 | `I9-DIST-02` | SHA256SUMS covers every artifact and is verified before install. | 1 | implemented-pass |
@@ -266,19 +266,6 @@ Do not edit by hand; regenerate after a ledger change.
 
 ## Open matrix rows
 
-- `I9-XPLAT-01` — Linux x86_64 (x86_64-unknown-linux-gnu, ubuntu-24.04) passes the native build, full suite and CLI journeys on its runner.
-- `I9-XPLAT-02` — macOS arm64 (aarch64-apple-darwin, macos-14 with an uname -m arm64 assertion; a replacement arm64 image is recorded if needed) passes the native buil…
-- `I9-XPLAT-03` — Windows x86_64 (x86_64-pc-windows-msvc, windows-2022) passes the native build, full suite and CLI journeys on its runner.
-- `I9-XPLAT-05` — Home/XDG/AppData and config/data paths match the platform table.
-- `I9-XPLAT-06` — File modes/ACL behaviour is documented and tested; no false 0600 claim on Windows.
-- `I9-XPLAT-07` — Symlink/hard-link/reparse checks are tested per platform.
-- `I9-XPLAT-08` — Atomic replace and interrupted-write reporting follow the platform rules.
-- `I9-XPLAT-09` — The accepted exclusive lock file (I6 semantics) is used for archive; a concurrent writer fails with the accepted diagnostic, and platform lock limits…
-- `I9-XPLAT-10` — Process-group/process-tree behavior for receipt exec is documented and tested or explicitly limited.
-- `I9-XPLAT-11` — Completion install paths and unsupported shells are platform-aware.
-- `I9-XPLAT-12` — Editor/opener invocation is safe and platform-aware; no shell injection.
-- `I9-XPLAT-13` — CRLF input is accepted and output stability is documented.
-- `I9-XPLAT-14` — Every platform claim records OS, architecture, toolchain, commit and CI run.
 - `I9-DIST-01` — Each certified target builds a --release --locked artifact.
 - `I9-PERF-07` — Archive planning on a medium change is measured.
 - `I9-PERF-08` — Release binary size is measured per target against ≤25 MiB.

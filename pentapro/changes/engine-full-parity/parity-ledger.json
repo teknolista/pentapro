@@ -4316,6 +4316,227 @@
       },
       "owner": "I9",
       "decision": null
+    },
+    {
+      "id": "MX-XPLAT-01",
+      "surface_key": "platform#effect:i9-xplat-01",
+      "kind": "effect",
+      "matrix": "I9-XPLAT-01",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R33",
+      "source": "native I9 matrix evidence: I9-XPLAT-01",
+      "evidence": ".github/workflows/engine.yml; docs/agents/runs/engine-full-parity/s10-platform-evidence.md; https://github.com/teknolista/pentapro/actions/runs/48424795215",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Linux x86_64 ubuntu-24.04 job passed fmt, clippy and the full suite on run 48424795215 (job 148735388227); Ubuntu 24.04 kernel 7.0.0-1018-aws, x86_64, rustc 1.100.0."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-XPLAT-02",
+      "surface_key": "platform#effect:i9-xplat-02",
+      "kind": "effect",
+      "matrix": "I9-XPLAT-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R33",
+      "source": "native I9 matrix evidence: I9-XPLAT-02",
+      "evidence": ".github/workflows/engine.yml; docs/agents/runs/engine-full-parity/s10-platform-evidence.md; https://github.com/teknolista/pentapro/actions/runs/48424795215",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "macOS arm64 job passed with an arm64 assertion on macos-latest (macOS 26.7.2, Darwin arm64, rustc 1.100.0) on run 48424795215 (job 148735388599). The macos-14 label was rejected by the hosted-runner configuration; the replacement image is recorded."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-XPLAT-03",
+      "surface_key": "platform#effect:i9-xplat-03",
+      "kind": "effect",
+      "matrix": "I9-XPLAT-03",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R33",
+      "source": "native I9 matrix evidence: I9-XPLAT-03",
+      "evidence": ".github/workflows/engine.yml; docs/agents/runs/engine-full-parity/s10-platform-evidence.md; https://github.com/teknolista/pentapro/actions/runs/48424795215",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Windows x86_64 windows-2022 job passed fmt, clippy, the native suite and windows_journeys on run 48424795215 (job 148735388755); Windows 10.0.20348.5870, x86_64-pc-windows-msvc, rustc 1.100.0."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-XPLAT-05",
+      "surface_key": "platform#effect:i9-xplat-05",
+      "kind": "effect",
+      "matrix": "I9-XPLAT-05",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R35",
+      "source": "native I9 matrix evidence: I9-XPLAT-05",
+      "evidence": ".github/workflows/engine.yml; docs/agents/runs/engine-full-parity/s10-platform-evidence.md; https://github.com/teknolista/pentapro/actions/runs/48424795215",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Home/XDG/AppData and config/data paths are covered by config/profile tests on all three runners; s10 records the platform table."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-XPLAT-06",
+      "surface_key": "platform#effect:i9-xplat-06",
+      "kind": "effect",
+      "matrix": "I9-XPLAT-06",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R35",
+      "source": "native I9 matrix evidence: I9-XPLAT-06",
+      "evidence": ".github/workflows/engine.yml; docs/agents/runs/engine-full-parity/s10-platform-evidence.md; https://github.com/teknolista/pentapro/actions/runs/48424795215",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Unix mode/private-create tests pass on Linux and macOS; Windows uses the private-create no-op and makes no 0600 claim, as recorded in s10."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-XPLAT-07",
+      "surface_key": "platform#effect:i9-xplat-07",
+      "kind": "effect",
+      "matrix": "I9-XPLAT-07",
+      "disposition": "implemented-divergence",
+      "requirement": "I9-R35",
+      "source": "native I9 matrix evidence: I9-XPLAT-07",
+      "evidence": ".github/workflows/engine.yml; docs/agents/runs/engine-full-parity/s10-platform-evidence.md; https://github.com/teknolista/pentapro/actions/runs/48424795215",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "POSIX symlink/hard-link checks are tested on Linux and macOS. Windows stable std has no link-count API, so the hard-link check is a documented no-op and reparse points are not claimed."
+      },
+      "owner": "I9",
+      "decision": "I9-D-21"
+    },
+    {
+      "id": "MX-XPLAT-08",
+      "surface_key": "platform#effect:i9-xplat-08",
+      "kind": "effect",
+      "matrix": "I9-XPLAT-08",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R35",
+      "source": "native I9 matrix evidence: I9-XPLAT-08",
+      "evidence": ".github/workflows/engine.yml; docs/agents/runs/engine-full-parity/s10-platform-evidence.md; https://github.com/teknolista/pentapro/actions/runs/48424795215",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Atomic replace and interrupted-write reporting tests pass on the three runners in the closeout/run-state suites."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-XPLAT-09",
+      "surface_key": "platform#effect:i9-xplat-09",
+      "kind": "effect",
+      "matrix": "I9-XPLAT-09",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R35",
+      "source": "native I9 matrix evidence: I9-XPLAT-09",
+      "evidence": ".github/workflows/engine.yml; docs/agents/runs/engine-full-parity/s10-platform-evidence.md; https://github.com/teknolista/pentapro/actions/runs/48424795215",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Archive exclusive-lock and concurrent-writer tests pass on the three runners; accepted I6 lock semantics are unchanged."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-XPLAT-10",
+      "surface_key": "platform#effect:i9-xplat-10",
+      "kind": "effect",
+      "matrix": "I9-XPLAT-10",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R35",
+      "source": "native I9 matrix evidence: I9-XPLAT-10",
+      "evidence": ".github/workflows/engine.yml; docs/agents/runs/engine-full-parity/s10-platform-evidence.md; https://github.com/teknolista/pentapro/actions/runs/48424795215",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Unix uses signals/process groups; Windows uses child.kill and explicitly reports no process-tree guarantee; s10 records the limit."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-XPLAT-11",
+      "surface_key": "platform#effect:i9-xplat-11",
+      "kind": "effect",
+      "matrix": "I9-XPLAT-11",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R35",
+      "source": "native I9 matrix evidence: I9-XPLAT-11",
+      "evidence": ".github/workflows/engine.yml; docs/agents/runs/engine-full-parity/s10-platform-evidence.md; https://github.com/teknolista/pentapro/actions/runs/48424795215",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Completion tests pass on the three runners; unsupported shells return explicit diagnostics."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-XPLAT-12",
+      "surface_key": "platform#effect:i9-xplat-12",
+      "kind": "effect",
+      "matrix": "I9-XPLAT-12",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R35",
+      "source": "native I9 matrix evidence: I9-XPLAT-12",
+      "evidence": ".github/workflows/engine.yml; docs/agents/runs/engine-full-parity/s10-platform-evidence.md; https://github.com/teknolista/pentapro/actions/runs/48424795215",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Opener validation is platform-aware and unit-tested; record/template strings are not executed."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-XPLAT-13",
+      "surface_key": "platform#effect:i9-xplat-13",
+      "kind": "effect",
+      "matrix": "I9-XPLAT-13",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R35",
+      "source": "native I9 matrix evidence: I9-XPLAT-13",
+      "evidence": ".github/workflows/engine.yml; docs/agents/runs/engine-full-parity/s10-platform-evidence.md; https://github.com/teknolista/pentapro/actions/runs/48424795215",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "CRLF validator fixtures and output stability pass in the native suite on the three runners."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-XPLAT-14",
+      "surface_key": "platform#effect:i9-xplat-14",
+      "kind": "effect",
+      "matrix": "I9-XPLAT-14",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R36",
+      "source": "native I9 matrix evidence: I9-XPLAT-14",
+      "evidence": ".github/workflows/engine.yml; docs/agents/runs/engine-full-parity/s10-platform-evidence.md; https://github.com/teknolista/pentapro/actions/runs/48424795215",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Platform claims record OS, architecture, toolchain, commit ce8cd2d and CI run 48424795215 in s10."
+      },
+      "owner": "I9",
+      "decision": null
     }
   ]
 }

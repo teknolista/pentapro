@@ -5,7 +5,7 @@ Publication, tagging, merge and deployment require separate G-RELEASE
 authority. No 1.0 claim is made while matrix rows remain open.
 
 - Version: `0.1.0`
-- Commit: `94228d14b256b5f8402b94dc5f2ee25b370dde7c`
+- Commit: `ce8cd2d879d95de6de012b8723bb74387748519c`
 - OpenSpec baseline: 2.2.0 (`f1cd852f4edce22b8df9548a4df889172ca8ff25`)
 
 ## Covered capabilities
@@ -13,24 +13,11 @@ authority. No 1.0 claim is made while matrix rows remain open.
 | Disposition | Rows |
 | --- | ---: |
 | `approved-safety-divergence` | 6 |
-| `implemented-divergence` | 1 |
-| `implemented-pass` | 265 |
+| `implemented-divergence` | 2 |
+| `implemented-pass` | 277 |
 
 ## Known gaps
 
-- `I9-XPLAT-01`
-- `I9-XPLAT-02`
-- `I9-XPLAT-03`
-- `I9-XPLAT-05`
-- `I9-XPLAT-06`
-- `I9-XPLAT-07`
-- `I9-XPLAT-08`
-- `I9-XPLAT-09`
-- `I9-XPLAT-10`
-- `I9-XPLAT-11`
-- `I9-XPLAT-12`
-- `I9-XPLAT-13`
-- `I9-XPLAT-14`
 - `I9-DIST-01`
 - `I9-PERF-07`
 - `I9-PERF-08`
