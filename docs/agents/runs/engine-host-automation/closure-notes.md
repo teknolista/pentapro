@@ -19,4 +19,7 @@ Independent verification and review cover source `36bae45d4a32109c7878f8410588a3
 
 ## Publication
 
-Pending: commit and push through the authorized shipper. This note is updated with the resulting revision and remote observation in the publication receipt.
+- Primary commit: `d4d6a097a1ea3d73fbf1c46c847106f6f9458759` (`feat(engine): add host/setup/bundle/lessons/profile/metrics automation (I8)`), parent `d4ed94330592ce364e721a1a6595c4fbb9c94890`.
+- Pushed fast-forward to `origin/main` by the authorized `factory_shipper` (`ship-i8-01`); `git ls-remote --heads origin refs/heads/main` returned the same revision.
+- No merge, pull request, tag, release or deployment was performed. CI was not observed by the shipper; no CI result is claimed.
+- The shipper reported 32 changed files (8 modified, 24 added), no unrelated content, no secret/conflict-marker/temp artifacts, and re-ran fmt/build/clippy/test (20 suites, 621 tests) and `scripts/verify.sh` (0 issues) on the shipped snapshot.

@@ -28,7 +28,7 @@ I8 is proven when, on a fixed reviewed snapshot:
 | G-VERIFY | Result acceptance | Independent verifier report on a fixed snapshot with commands, exit codes, coverage and gaps | **Passed** (2026-12-09; `verify-i8-09` PASS on source `36bae45d…`; report `verification-i8.md`) |
 | G-REVIEW | Result acceptance | Fresh independent reviewer report; blocking findings resolved | **Passed** (2026-12-09; `review-i8-03` PASS after three rounds; report `review-i8.md`) |
 | G-ACCEPT | Consolidation/archive/publication | Explicit developer acceptance of the reviewed result and stated closure scope | **Passed** (2026-12-09; acceptance and scope in `decisions-i8-approval.md`) |
-| G-CLOSE | I9 start | Consolidation/archive/publication receipts per accepted authority; roadmap/index updated | **Pending (publication in progress)** |
+| G-CLOSE | I9 start | Consolidation/archive/publication receipts per accepted authority; roadmap/index updated | **Passed** (2026-12-09; published as `d4d6a097a1ea3d73fbf1c46c847106f6f9458759` to `origin/main` and remote-verified; receipts in `run.json`; roadmap/index updated) |
 
 A gate is not passed by a plan, a review verdict, a test count or elapsed time. G-SPEC-REVIEW is not result acceptance. G-DECISIONS is not implementation authorization beyond the approved contract.
 

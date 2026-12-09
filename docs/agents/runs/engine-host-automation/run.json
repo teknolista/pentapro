@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-host-automation",
-  "record_version": 23,
+  "record_version": 24,
   "objective": "Deliver PentaPRO Engine I8 host, setup, bundle, lessons, profile and metrics automation after spec review and explicit approval.",
   "contracts": [
     "pentapro/changes/archive/2026-12-09_engine-host-automation/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "d4ed94330592ce364e721a1a6595c4fbb9c94890"
   },
   "orchestrator": "main-session",
-  "state": "ARCHIVE",
+  "state": "DONE",
   "snapshot": {
-    "fingerprint": "91d94f46a48fc126daefa0e56bc33f562fb478e2148c6027cc16e530872754cc",
-    "head": "d4ed94330592ce364e721a1a6595c4fbb9c94890"
+    "fingerprint": "f2b29ecf0354a745d2c548ab971de1bc9454157ea7677eaa23f18080064f4cbe",
+    "head": "d4d6a097a1ea3d73fbf1c46c847106f6f9458759"
   },
   "gates": [
     {
@@ -24,7 +24,7 @@
       "required": true,
       "status": "passed",
       "basis": "all",
-      "snapshot": "91d94f46a48fc126daefa0e56bc33f562fb478e2148c6027cc16e530872754cc",
+      "snapshot": "f2b29ecf0354a745d2c548ab971de1bc9454157ea7677eaa23f18080064f4cbe",
       "evidence": "docs/agents/runs/engine-host-automation/spec-review-i8-01.md; docs/agents/runs/engine-host-automation/spec-review-i8-02.md",
       "reason": "Spec review `spec-i8-01` FAIL -> `spec-i8-02` PASS WITH NOTES; post-review clarifications and the reconciled contract were approved. Contract-only review; re-stamped at closure because consolidation/archive changed the all-scope fingerprint."
     },
@@ -34,7 +34,7 @@
       "required": true,
       "status": "passed",
       "basis": "all",
-      "snapshot": "91d94f46a48fc126daefa0e56bc33f562fb478e2148c6027cc16e530872754cc",
+      "snapshot": "f2b29ecf0354a745d2c548ab971de1bc9454157ea7677eaa23f18080064f4cbe",
       "evidence": "docs/agents/runs/engine-host-automation/decisions-i8-approval.md",
       "reason": "I8-D-01..15 approved 2026-12-08; reconciled contract confirmed 2026-12-09; the developer accepted the delivered result on 2026-12-09. Re-stamped at closure."
     },
@@ -44,7 +44,7 @@
       "required": true,
       "status": "passed",
       "basis": "all",
-      "snapshot": "91d94f46a48fc126daefa0e56bc33f562fb478e2148c6027cc16e530872754cc",
+      "snapshot": "f2b29ecf0354a745d2c548ab971de1bc9454157ea7677eaa23f18080064f4cbe",
       "evidence": "docs/agents/runs/engine-host-automation/implementation-i8.md",
       "reason": "SL1-SL6 implemented; verification and review findings (B1/B2, N1-N8) corrected with regression tests; fmt/clippy/build and 20 suites / 621 tests pass. Original evidence on source 36bae45d; re-stamped at closure."
     },
@@ -54,7 +54,7 @@
       "required": true,
       "status": "passed",
       "basis": "all",
-      "snapshot": "91d94f46a48fc126daefa0e56bc33f562fb478e2148c6027cc16e530872754cc",
+      "snapshot": "f2b29ecf0354a745d2c548ab971de1bc9454157ea7677eaa23f18080064f4cbe",
       "evidence": "docs/agents/runs/engine-host-automation/verification-i8.md",
       "reason": "`verify-i8-09` PASS on source 36bae45d after nine rounds; empty ensure_lines rejected and no-op variants retry idempotently; I1-I7 regression green. Re-stamped at closure."
     },
@@ -64,7 +64,7 @@
       "required": true,
       "status": "passed",
       "basis": "all",
-      "snapshot": "91d94f46a48fc126daefa0e56bc33f562fb478e2148c6027cc16e530872754cc",
+      "snapshot": "f2b29ecf0354a745d2c548ab971de1bc9454157ea7677eaa23f18080064f4cbe",
       "evidence": "docs/agents/runs/engine-host-automation/review-i8.md",
       "reason": "`review-i8-03` PASS after three rounds on source 36bae45d; B1/B2 and N1-N8 corrected; no residual blocking finding. Re-stamped at closure."
     },
@@ -74,7 +74,7 @@
       "required": true,
       "status": "passed",
       "basis": "all",
-      "snapshot": "91d94f46a48fc126daefa0e56bc33f562fb478e2148c6027cc16e530872754cc",
+      "snapshot": "f2b29ecf0354a745d2c548ab971de1bc9454157ea7677eaa23f18080064f4cbe",
       "evidence": "docs/agents/runs/engine-host-automation/decisions-i8-approval.md",
       "reason": "Developer accepted the whole implemented set on 2026-12-09 after four read-only verification reports and independent verification/review, and authorized consolidation, archive, commit and normal push. Merge, release and deployment remain unauthorized."
     },
@@ -82,11 +82,11 @@
       "id": "closeout-i8",
       "kind": "check",
       "required": true,
-      "status": "pending",
+      "status": "passed",
       "basis": "all",
-      "snapshot": null,
-      "evidence": null,
-      "reason": null
+      "snapshot": "f2b29ecf0354a745d2c548ab971de1bc9454157ea7677eaa23f18080064f4cbe",
+      "evidence": "docs/agents/runs/engine-host-automation/closure-notes.md; docs/agents/runs/engine-host-automation/verification-i8.md",
+      "reason": "Consolidated into the four pillars; change archived at pentapro/changes/archive/2026-12-09_engine-host-automation; pipeline/roadmap updated; published as d4d6a097a1ea3d73fbf1c46c847106f6f9458759 to origin/main and remote-verified by ship-i8-01. Merge, release and deployment were not performed."
     }
   ],
   "tasks": [
@@ -134,14 +134,39 @@
     },
     {
       "id": "i8-close",
-      "owner": "orchestrator",
-      "status": "pending",
-      "evidence": null
+      "owner": "factory-shipper",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-host-automation/closure-notes.md"
     }
   ],
-  "operations": [],
+  "operations": [
+    {
+      "id": "archive-i8",
+      "kind": "archive",
+      "authorization": "developer acceptance 2026-12-09 (consolidation/archive/commit/normal push)",
+      "status": "confirmed",
+      "expected_revision": null,
+      "observation": "pentapro/changes/archive/2026-12-09_engine-host-automation"
+    },
+    {
+      "id": "commit-i8",
+      "kind": "commit",
+      "authorization": "developer acceptance 2026-12-09",
+      "status": "confirmed",
+      "expected_revision": "d4d6a097a1ea3d73fbf1c46c847106f6f9458759",
+      "observation": "commit d4d6a097a1ea3d73fbf1c46c847106f6f9458759 on main (32 files: 8 modified, 24 added)"
+    },
+    {
+      "id": "push-i8",
+      "kind": "push",
+      "authorization": "developer acceptance 2026-12-09",
+      "status": "confirmed",
+      "expected_revision": "d4d6a097a1ea3d73fbf1c46c847106f6f9458759",
+      "observation": "git ls-remote --heads origin refs/heads/main = d4d6a097a1ea3d73fbf1c46c847106f6f9458759; fast-forward d4ed943..d4d6a09"
+    }
+  ],
   "blockers": [],
-  "next_action": "Commit and push the accepted I8 result through the authorized shipper, then record the publication receipt and close the run.",
+  "next_action": "I8 is closed and published. I9 starts only as a new change after the developer decides; merge, release and deployment remain unauthorized.",
   "history": [
     {
       "record_version": 1,
@@ -280,6 +305,12 @@
       "state": "ARCHIVE",
       "orchestrator": "main-session",
       "snapshot": "91d94f46a48fc126daefa0e56bc33f562fb478e2148c6027cc16e530872754cc"
+    },
+    {
+      "record_version": 24,
+      "state": "DONE",
+      "orchestrator": "main-session",
+      "snapshot": "f2b29ecf0354a745d2c548ab971de1bc9454157ea7677eaa23f18080064f4cbe"
     }
   ]
 }
