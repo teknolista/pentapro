@@ -41,9 +41,12 @@ def project_root(project):
 
 def same_root(recorded, project):
     try:
-        return Path(recorded).resolve(strict=True) == Path(project).resolve(strict=True)
+        return os.path.samefile(recorded, project)
     except OSError:
-        return False
+        try:
+            return Path(recorded).resolve(strict=True) == Path(project).resolve(strict=True)
+        except OSError:
+            return False
 
 
 def branch(project):
