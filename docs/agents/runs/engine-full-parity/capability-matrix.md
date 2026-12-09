@@ -4,11 +4,11 @@ Generated from the parity ledger by `scripts/engine/capability_matrix.py`.
 Do not edit by hand; regenerate after a ledger change.
 
 - Engine version: `0.1.0`
-- Source commit: `ce8cd2d879d95de6de012b8723bb74387748519c`
+- Source commit: `ae83d3f781025eef239db68c704d884f8f2f6fa8`
 - Upstream: openspec 2.2.0 (`f1cd852f4edce22b8df9548a4df889172ca8ff25`)
-- Ledger rows: 285
+- Ledger rows: 287
 - Matrix rows: 241
-- Open matrix rows: 5
+- Open matrix rows: 3
 
 ## Dispositions
 
@@ -16,7 +16,7 @@ Do not edit by hand; regenerate after a ledger change.
 | --- | ---: |
 | `approved-safety-divergence` | 6 |
 | `implemented-divergence` | 2 |
-| `implemented-pass` | 277 |
+| `implemented-pass` | 279 |
 
 ## Matrix coverage
 
@@ -207,7 +207,7 @@ Do not edit by hand; regenerate after a ledger change.
 | `I9-XPLAT-13` | CRLF input is accepted and output stability is documented. | 1 | implemented-pass |
 | `I9-XPLAT-14` | Every platform claim records OS, architecture, toolchain, commit and CI run. | 1 | implemented-pass |
 | `I9-XPLAT-15` | Unavailable/skipped jobs stay unavailable and never become certified. | 1 | implemented-pass |
-| `I9-DIST-01` | Each certified target builds a --release --locked artifact. | 0 | open |
+| `I9-DIST-01` | Each certified target builds a --release --locked artifact. | 1 | implemented-pass |
 | `I9-DIST-02` | SHA256SUMS covers every artifact and is verified before install. | 1 | implemented-pass |
 | `I9-DIST-03` | Artifact names and the manifest record version, target, commit, toolchain and profile; determinism covers names/metadata/checksums/SBOM, not byte-ide… | 1 | implemented-pass |
 | `I9-DIST-04` | Install from source and from a built binary is documented and smoke-tested. | 1 | implemented-pass |
@@ -232,7 +232,7 @@ Do not edit by hand; regenerate after a ledger change.
 | `I9-PERF-05` | validate --all on 10,000 requirements/100 changes is measured against p95 ≤2 s. | 1 | implemented-pass |
 | `I9-PERF-06` | status/task next on 100 changes/1,000 artifacts is measured cold and warm. | 1 | implemented-pass |
 | `I9-PERF-07` | Archive planning on a medium change is measured. | 0 | open |
-| `I9-PERF-08` | Release binary size is measured per target against ≤25 MiB. | 0 | open |
+| `I9-PERF-08` | Release binary size is measured per target against ≤25 MiB. | 1 | implemented-pass |
 | `I9-PERF-09` | Every result records OS, CPU, memory, Rust, profile, commit and iterations. | 1 | implemented-pass |
 | `I9-PERF-10` | Results report p50/p95, not a single sample. | 1 | implemented-pass |
 | `I9-PERF-11` | No universal speed/cost claim is made. | 1 | implemented-pass |
@@ -266,8 +266,6 @@ Do not edit by hand; regenerate after a ledger change.
 
 ## Open matrix rows
 
-- `I9-DIST-01` — Each certified target builds a --release --locked artifact.
 - `I9-PERF-07` — Archive planning on a medium change is measured.
-- `I9-PERF-08` — Release binary size is measured per target against ≤25 MiB.
 - `I9-REL-01` — Native version may report 1.0.0 as a candidate only after G-PARITY, G-XPLAT, G-DIST, G-LICENSE, G-PERF, G-VERIFY and G-REVIEW; a released 1.0 claim a…
 - `I9-BOUND-12` — Dependency advisory/supply-chain status for the approved dependency set is reviewed before G-DECISIONS and G-RELEASE.

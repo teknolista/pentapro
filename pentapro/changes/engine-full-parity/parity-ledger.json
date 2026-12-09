@@ -4537,6 +4537,40 @@
       },
       "owner": "I9",
       "decision": null
+    },
+    {
+      "id": "MX-DIST-01",
+      "surface_key": "matrix#effect:dist-01",
+      "kind": "effect",
+      "matrix": "I9-DIST-01",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R37",
+      "source": "native I9 matrix evidence: I9-DIST-01",
+      "evidence": ".github/workflows/engine.yml; docs/agents/runs/engine-full-parity/s11-dist-licence-sbom.md; https://github.com/teknolista/pentapro/actions/runs/48427361067",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Per-target release builds succeeded on Linux x86_64, macOS arm64 and Windows x86_64 in run 48427361067 with cargo build --release --locked."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PERF-08",
+      "surface_key": "matrix#effect:perf-08",
+      "kind": "effect",
+      "matrix": "I9-PERF-08",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R45",
+      "source": "native I9 matrix evidence: I9-PERF-08",
+      "evidence": ".github/workflows/engine.yml; docs/agents/runs/engine-full-parity/s11-dist-licence-sbom.md; https://github.com/teknolista/pentapro/actions/runs/48427361067",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Release binary sizes were measured per certified target in run 48427361067: Linux 15,269,456 bytes, macOS 13,758,864 bytes, Windows 13,896,192 bytes; all below 25 MiB."
+      },
+      "owner": "I9",
+      "decision": null
     }
   ]
 }

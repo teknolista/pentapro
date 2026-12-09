@@ -46,3 +46,20 @@ Unit tests: `scripts/tests/test_release_manifest.py` (5 tests) cover UUID determ
   - The current binary was reinstalled and read the same plan again.
 - This proves a cross-commit previous-artifact read/rollback journey on Linux;
   it does not prove macOS/Windows or a future format migration.
+
+## Per-target release builds in CI (2026-12-09)
+
+Run [48427361067](https://github.com/teknolista/pentapro/actions/runs/48427361067) built
+`cargo build --release --locked` on all three certified runners after the
+native suite passed.
+
+| Target | Runner | Size (bytes) | Size (MiB) | SHA-256 |
+| --- | --- | ---: | ---: | --- |
+| Linux x86_64 | Ubuntu 24.04 | 15,269,456 | 14.56 | `4a6d3481f6fb274b121d9a633b758bdcb3a19cca4ec5ed1a614db3dcdf493f9b` |
+| macOS arm64 | macOS 26.7.2, arm64 | 13,758,864 | 13.12 | `93aa67f8545ca0de8a99e680d630a69447d5a285ee2549b04a918cdc2c3a4f52` |
+| Windows x86_64 | Windows 10.0.20348.5870 | 13,896,192 | 13.25 | recorded by the CI `Get-FileHash` step |
+
+All three are below the 25 MiB guardrail. The Linux artifact remains the only
+one with a full manifest/checksum/SBOM/notices container; the CI builds prove
+the certified targets produce release binaries but are not uploaded release
+artifacts.
