@@ -1,9 +1,10 @@
 name: Validate Rust engine
 
-on:
+"on":
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -24,7 +25,7 @@ jobs:
         run: |
           test ! -e .agents/skills
       - name: Check formatting
-        run: cargo fmt --check
+        run: cargo fmt --all --check
       - name: Check lints
         run: cargo clippy --locked --all-targets -- -D warnings
       - name: Test CLI
