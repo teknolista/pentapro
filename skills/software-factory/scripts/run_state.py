@@ -39,6 +39,13 @@ def project_root(project):
     return project
 
 
+def same_root(recorded, project):
+    try:
+        return Path(recorded).resolve(strict=True) == Path(project).resolve(strict=True)
+    except OSError:
+        return False
+
+
 def branch(project):
     name = os.fsdecode(git(project, 'symbolic-ref', '--quiet', '--short', 'HEAD')).strip()
     if not name:
@@ -290,7 +297,7 @@ def verify(project, run_id):
     record = read_json(record_path(project, run_id))
     scan = inventory(project)
     validate(record, {'fingerprint': scan['all'], 'head': scan['head']}, scan)
-    require(record['run_id'] == run_id and record['repository']['root'] == str(project), 'Record project/run identity mismatch')
+    require(record['run_id'] == run_id and same_root(record['repository']['root'], project), 'Record project/run identity mismatch')
     require(record['repository']['branch'] == branch(project), 'Branch changed; reconcile execution identity')
     return record
 

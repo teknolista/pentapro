@@ -125,7 +125,7 @@ def run_target(project, run_id):
     run_path = state.record_path(project, run_id)
     record = state.read_json(run_path)
     state.validate(record)  # A completed or in-progress record may have source drift.
-    state.require(record['run_id'] == run_id and record['repository']['root'] == str(project),
+    state.require(record['run_id'] == run_id and state.same_root(record['repository']['root'], project),
                   'Record project/run identity mismatch')
     state.require(record['repository']['branch'] == state.branch(project),
                   'Branch changed; reconcile execution identity')
