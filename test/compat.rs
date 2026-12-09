@@ -14,6 +14,8 @@ impl Temp {
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
         fs::create_dir(&p).unwrap();
+        #[cfg(target_os = "macos")]
+        let p = fs::canonicalize(&p).unwrap();
         fs::create_dir(p.join("home")).unwrap();
         fs::create_dir(p.join("project")).unwrap();
         Self(p)

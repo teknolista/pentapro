@@ -1202,7 +1202,7 @@ mod tests {
     fn human_path_uses_tilde_for_the_home_tree() {
         let home = Env::capture().home;
         if let Some(home) = home {
-            let nested = home.join("openspec/team");
+            let nested = home.join("openspec").join("team");
             assert_eq!(
                 format_path_for_human(&nested),
                 format!(
