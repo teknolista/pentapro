@@ -1,10 +1,17 @@
+mod bundle;
 mod closeout;
 mod compat;
 mod events;
+mod factory;
+mod host;
+mod lessons;
+mod metrics;
 mod native;
 mod plan;
+mod profile;
 mod receipts;
 mod run_state;
+mod setup;
 mod spec_parser;
 mod strict_json;
 mod tdd;
@@ -62,6 +69,7 @@ fn main() {
         && args.first().is_some_and(|value| {
             [
                 "run", "events", "receipt", "task", "tdd", "change", "closeout", "delivery",
+                "host", "setup", "bundle", "lessons", "profile", "metrics",
             ]
             .contains(&value.as_str())
         })
@@ -92,6 +100,24 @@ fn main() {
         .is_some_and(|x| matches!(x.as_str(), "change" | "closeout" | "delivery"))
     {
         std::process::exit(closeout::cli(&args));
+    }
+    if args.first().is_some_and(|x| x == "host") {
+        std::process::exit(host::cli(&args));
+    }
+    if args.first().is_some_and(|x| x == "bundle") {
+        std::process::exit(bundle::cli(&args));
+    }
+    if args.first().is_some_and(|x| x == "lessons") {
+        std::process::exit(lessons::cli(&args));
+    }
+    if args.first().is_some_and(|x| x == "profile") {
+        std::process::exit(profile::cli(&args));
+    }
+    if args.first().is_some_and(|x| x == "metrics") {
+        std::process::exit(metrics::cli(&args));
+    }
+    if args.first().is_some_and(|x| x == "setup") {
+        std::process::exit(setup::cli(&args));
     }
     if args.first().is_some_and(|x| x == "compat") {
         std::process::exit(compat_cli(&args));

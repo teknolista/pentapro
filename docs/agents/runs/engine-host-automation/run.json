@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-host-automation",
+  "record_version": 23,
+  "objective": "Deliver PentaPRO Engine I8 host, setup, bundle, lessons, profile and metrics automation after spec review and explicit approval.",
+  "contracts": [
+    "pentapro/changes/archive/2026-12-09_engine-host-automation/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "d4ed94330592ce364e721a1a6595c4fbb9c94890"
+  },
+  "orchestrator": "main-session",
+  "state": "ARCHIVE",
+  "snapshot": {
+    "fingerprint": "91d94f46a48fc126daefa0e56bc33f562fb478e2148c6027cc16e530872754cc",
+    "head": "d4ed94330592ce364e721a1a6595c4fbb9c94890"
+  },
+  "gates": [
+    {
+      "id": "spec-review-i8",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "91d94f46a48fc126daefa0e56bc33f562fb478e2148c6027cc16e530872754cc",
+      "evidence": "docs/agents/runs/engine-host-automation/spec-review-i8-01.md; docs/agents/runs/engine-host-automation/spec-review-i8-02.md",
+      "reason": "Spec review `spec-i8-01` FAIL -> `spec-i8-02` PASS WITH NOTES; post-review clarifications and the reconciled contract were approved. Contract-only review; re-stamped at closure because consolidation/archive changed the all-scope fingerprint."
+    },
+    {
+      "id": "decisions-i8",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "91d94f46a48fc126daefa0e56bc33f562fb478e2148c6027cc16e530872754cc",
+      "evidence": "docs/agents/runs/engine-host-automation/decisions-i8-approval.md",
+      "reason": "I8-D-01..15 approved 2026-12-08; reconciled contract confirmed 2026-12-09; the developer accepted the delivered result on 2026-12-09. Re-stamped at closure."
+    },
+    {
+      "id": "implementation-i8",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "91d94f46a48fc126daefa0e56bc33f562fb478e2148c6027cc16e530872754cc",
+      "evidence": "docs/agents/runs/engine-host-automation/implementation-i8.md",
+      "reason": "SL1-SL6 implemented; verification and review findings (B1/B2, N1-N8) corrected with regression tests; fmt/clippy/build and 20 suites / 621 tests pass. Original evidence on source 36bae45d; re-stamped at closure."
+    },
+    {
+      "id": "verification-i8",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "91d94f46a48fc126daefa0e56bc33f562fb478e2148c6027cc16e530872754cc",
+      "evidence": "docs/agents/runs/engine-host-automation/verification-i8.md",
+      "reason": "`verify-i8-09` PASS on source 36bae45d after nine rounds; empty ensure_lines rejected and no-op variants retry idempotently; I1-I7 regression green. Re-stamped at closure."
+    },
+    {
+      "id": "review-i8",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "91d94f46a48fc126daefa0e56bc33f562fb478e2148c6027cc16e530872754cc",
+      "evidence": "docs/agents/runs/engine-host-automation/review-i8.md",
+      "reason": "`review-i8-03` PASS after three rounds on source 36bae45d; B1/B2 and N1-N8 corrected; no residual blocking finding. Re-stamped at closure."
+    },
+    {
+      "id": "acceptance-i8",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "91d94f46a48fc126daefa0e56bc33f562fb478e2148c6027cc16e530872754cc",
+      "evidence": "docs/agents/runs/engine-host-automation/decisions-i8-approval.md",
+      "reason": "Developer accepted the whole implemented set on 2026-12-09 after four read-only verification reports and independent verification/review, and authorized consolidation, archive, commit and normal push. Merge, release and deployment remain unauthorized."
+    },
+    {
+      "id": "closeout-i8",
+      "kind": "check",
+      "required": true,
+      "status": "pending",
+      "basis": "all",
+      "snapshot": null,
+      "evidence": null,
+      "reason": null
+    }
+  ],
+  "tasks": [
+    {
+      "id": "i8-contract",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/archive/2026-12-09_engine-host-automation/"
+    },
+    {
+      "id": "i8-spec-review",
+      "owner": "factory-spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-host-automation/spec-review-i8-02.md"
+    },
+    {
+      "id": "i8-decisions",
+      "owner": "developer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-host-automation/decisions-i8-approval.md"
+    },
+    {
+      "id": "i8-implement",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-host-automation/implementation-i8.md"
+    },
+    {
+      "id": "i8-verify",
+      "owner": "factory-verifier",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-host-automation/verification-i8.md"
+    },
+    {
+      "id": "i8-review",
+      "owner": "factory-reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-host-automation/review-i8.md"
+    },
+    {
+      "id": "i8-accept",
+      "owner": "developer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-host-automation/decisions-i8-approval.md"
+    },
+    {
+      "id": "i8-close",
+      "owner": "orchestrator",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "operations": [],
+  "blockers": [],
+  "next_action": "Commit and push the accepted I8 result through the authorized shipper, then record the publication receipt and close the run.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "09c672e29df992693cf4c8f3ede5f4fcecfd223d6739ec31f05438b0621ad0e8"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "09c672e29df992693cf4c8f3ede5f4fcecfd223d6739ec31f05438b0621ad0e8"
+    },
+    {
+      "record_version": 3,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "61702679ec3dbe894783b30e3211ff4d51b6f399ea0df7e6ee4001c0dabfb874"
+    },
+    {
+      "record_version": 4,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "4a1cde3af340337be4348753945ac700669a73e31fb56e2c0e6b0cb88dcfe6cc"
+    },
+    {
+      "record_version": 5,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "829d538d5b75acbd333b746e6f3ddc4fd3d32baceabec3600a8fafae0484cca3"
+    },
+    {
+      "record_version": 6,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "e8d424dbf4e02a34ca5b50535c5bd4bcdddbf5c6512244548811d0eff0869d66"
+    },
+    {
+      "record_version": 7,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "d9f7da66fa86276d06e3383d6e7adefd9f689d6cda580d8ba3773f8ddccedff2"
+    },
+    {
+      "record_version": 8,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "171477750401bb41745e879c2fb5e7bf7f230bd7de7b07099381e67087e9e8e2"
+    },
+    {
+      "record_version": 9,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "3c70fd8dedf4b3f3e86b0643a686279dcd6ec28442efed1faf60a2db910e9999"
+    },
+    {
+      "record_version": 10,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "9ff90b4a3f49ca38429b1f8d00cd267491f3883fc8ae72a548f8bb13f5daa131"
+    },
+    {
+      "record_version": 11,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "19e731a7f18e5af402b11326f93e664efead9b2e9754e72e410d0d08f357c434"
+    },
+    {
+      "record_version": 12,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "6451b391362e4a138b6430d26f4d90e2887473f6023762cc63adf46a7ff8c3c6"
+    },
+    {
+      "record_version": 13,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "6451b391362e4a138b6430d26f4d90e2887473f6023762cc63adf46a7ff8c3c6"
+    },
+    {
+      "record_version": 14,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "6fe152aa0578876123fd10f9d918622f889552b2dbe1e151dcadd19f40a896d3"
+    },
+    {
+      "record_version": 15,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "5efeaa61ea91f275f24ff2e2b128e6fb1078ba85c68c291fdc4c08e30863ccca"
+    },
+    {
+      "record_version": 16,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "5efeaa61ea91f275f24ff2e2b128e6fb1078ba85c68c291fdc4c08e30863ccca"
+    },
+    {
+      "record_version": 17,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "ffad0708e624f8e0975559c2829911ed336191f25949b443a8006b5309797cb8"
+    },
+    {
+      "record_version": 18,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "ffad0708e624f8e0975559c2829911ed336191f25949b443a8006b5309797cb8"
+    },
+    {
+      "record_version": 19,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "ffad0708e624f8e0975559c2829911ed336191f25949b443a8006b5309797cb8"
+    },
+    {
+      "record_version": 20,
+      "state": "ARCHIVE",
+      "orchestrator": "main-session",
+      "snapshot": "0c473355622c095a21607c5a17190abd09c74abb6cb3a2d6de781b17e57d9917"
+    },
+    {
+      "record_version": 21,
+      "state": "ARCHIVE",
+      "orchestrator": "main-session",
+      "snapshot": "0c473355622c095a21607c5a17190abd09c74abb6cb3a2d6de781b17e57d9917"
+    },
+    {
+      "record_version": 22,
+      "state": "ARCHIVE",
+      "orchestrator": "main-session",
+      "snapshot": "65a2fb80aecc8bf295dbd8a9798e13bef904f5e9e7277f74e4b79ba52c2997a7"
+    },
+    {
+      "record_version": 23,
+      "state": "ARCHIVE",
+      "orchestrator": "main-session",
+      "snapshot": "91d94f46a48fc126daefa0e56bc33f562fb478e2148c6027cc16e530872754cc"
+    }
+  ]
+}

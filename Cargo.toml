@@ -93,3 +93,7 @@ path = "test/closeout.rs"
 [[test]]
 name = "delivery"
 path = "test/delivery.rs"
+
+[[test]]
+name = "i8"
+path = "test/i8.rs"
