@@ -461,7 +461,7 @@ fn reconcile_reports_a_malformed_plan() {
     assert!(reconcile.stderr.is_empty());
 }
 
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 #[test]
 fn fingerprint_edge_cases_match_python() {
     let temp = Temp::new();

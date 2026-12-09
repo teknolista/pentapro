@@ -27,18 +27,29 @@ impl Temp {
     }
 
     fn config(&self) -> PathBuf {
-        self.home().join(".config/openspec/config.json")
+        #[cfg(windows)]
+        {
+            self.home().join("AppData/Roaming/openspec/config.json")
+        }
+        #[cfg(not(windows))]
+        {
+            self.home().join(".config/openspec/config.json")
+        }
     }
 
     fn run(&self, args: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_pentapro"))
+        let mut command = Command::new(env!("CARGO_BIN_EXE_pentapro"));
+        command
             .current_dir(self.0.join("project"))
             .env("HOME", self.home())
+            .env_remove("USERPROFILE")
             .env_remove("XDG_CONFIG_HOME")
-            .env_remove("XDG_DATA_HOME")
-            .args(args)
-            .output()
-            .unwrap()
+            .env_remove("XDG_DATA_HOME");
+        #[cfg(windows)]
+        command
+            .env("APPDATA", self.home().join("AppData/Roaming"))
+            .env("LOCALAPPDATA", self.home().join("AppData/Local"));
+        command.args(args).output().unwrap()
     }
 
     fn write_config(&self, body: &str) {
