@@ -5,6 +5,11 @@ use std::process::{Command, Output};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 static NEXT: AtomicU64 = AtomicU64::new(0);
+
+#[cfg(unix)]
+const EXIT_ZERO: [&str; 3] = ["sh", "-c", "exit 0"];
+#[cfg(windows)]
+const EXIT_ZERO: [&str; 3] = ["cmd", "/c", "exit 0"];
 struct Temp(PathBuf);
 impl Temp {
     fn new() -> Self {
@@ -166,9 +171,9 @@ fn plan_next_status_evidence_and_done() {
                 "--timeout",
                 "5",
                 "--",
-                "sh",
-                "-c",
-                "exit 0",
+                EXIT_ZERO[0],
+                EXIT_ZERO[1],
+                EXIT_ZERO[2],
             ],
         )
         .status
@@ -982,9 +987,9 @@ fn final_symlink_receipt_evidence_is_refused_and_done_blocked() {
                 "--timeout",
                 "5",
                 "--",
-                "sh",
-                "-c",
-                "exit 0",
+                EXIT_ZERO[0],
+                EXIT_ZERO[1],
+                EXIT_ZERO[2],
             ],
         )
         .status
@@ -1556,9 +1561,9 @@ fn human_output_for_plan_commands() {
             "--timeout",
             "5",
             "--",
-            "sh",
-            "-c",
-            "exit 0",
+            EXIT_ZERO[0],
+            EXIT_ZERO[1],
+            EXIT_ZERO[2],
         ],
     );
     assert!(executed.status.success());
