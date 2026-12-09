@@ -1,3 +1,6 @@
+// Linux/POSIX differential suite (I9-D-21); Windows uses native journeys.
+#![cfg(not(windows))]
+
 use std::{
     fs,
     path::{Path, PathBuf},

@@ -53,6 +53,10 @@ jobs:
           uname -a
           sw_vers
           rustc -Vv
+      - name: Use canonical temp root
+        run: |
+          mkdir -p /private/tmp/pentapro-ci
+          echo "TMPDIR=/private/tmp/pentapro-ci" >> "$GITHUB_ENV"
       - name: Check formatting
         run: cargo fmt --all --check
       - name: Check lints
