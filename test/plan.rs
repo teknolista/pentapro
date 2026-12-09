@@ -14,6 +14,8 @@ impl Temp {
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
         fs::create_dir(&path).unwrap();
+        #[cfg(target_os = "macos")]
+        let path = fs::canonicalize(&path).unwrap();
         Self(path)
     }
     fn git(&self, args: &[&str]) {

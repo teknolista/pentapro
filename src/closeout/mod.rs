@@ -583,7 +583,16 @@ pub(crate) fn links_with(
             continue;
         }
         let relative = match relative.to_str() {
-            Some(value) => value.to_owned(),
+            Some(value) => {
+                #[cfg(windows)]
+                {
+                    value.replace('\\', "/")
+                }
+                #[cfg(not(windows))]
+                {
+                    value.to_owned()
+                }
+            }
             None => {
                 unresolved.push(target.to_owned());
                 continue;
