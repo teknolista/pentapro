@@ -23,3 +23,9 @@ Independent verification and review cover source `36bae45d4a32109c7878f8410588a3
 - Pushed fast-forward to `origin/main` by the authorized `factory_shipper` (`ship-i8-01`); `git ls-remote --heads origin refs/heads/main` returned the same revision.
 - No merge, pull request, tag, release or deployment was performed. CI was not observed by the shipper; no CI result is claimed.
 - The shipper reported 32 changed files (8 modified, 24 added), no unrelated content, no secret/conflict-marker/temp artifacts, and re-ran fmt/build/clippy/test (20 suites, 621 tests) and `scripts/verify.sh` (0 issues) on the shipped snapshot.
+
+## Final records
+
+- Receipt commit: `6dc76fcbb79d85268febc7048b247c43bec017f6`, pushed fast-forward `d4d6a09..6dc76fc` and remote-verified.
+- The run record is intentionally frozen at the delivered primary snapshot (`d4d6a09`); the later receipt and this administrative event-closure commit advance Git HEAD, so `run_state.py check` reports the expected one-commit snapshot divergence rather than a new effect. The archived I7 record has the same closure behaviour.
+- This administrative commit was executed by the orchestrator under the same developer authorization; the substantive publication (primary and receipt) went through the authorized `factory_shipper`.
