@@ -582,7 +582,10 @@ fn interactive_view_quits_cleanly_on_a_pty() {
         "# alpha\n\n## Purpose\n\nA capability used by the interactive test.\n\n## Requirements\n\n### Requirement: R\nx\n\n#### Scenario: S\n- **WHEN** x\n- **THEN** y\n",
     );
     let binary = env!("CARGO_BIN_EXE_pentapro");
+    #[cfg(target_os = "linux")]
     let command = format!("printf 'q' | script -qec '{binary} compat openspec view' /dev/null");
+    #[cfg(target_os = "macos")]
+    let command = format!("printf 'q' | script -q /dev/null '{binary}' compat openspec view");
     let out = Command::new("bash")
         .arg("-c")
         .arg(command)

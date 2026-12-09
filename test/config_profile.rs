@@ -51,8 +51,8 @@ impl Temp {
             .env_remove("XDG_DATA_HOME");
         #[cfg(windows)]
         command
-            .env("APPDATA", self.home().join("AppData/Roaming"))
-            .env("LOCALAPPDATA", self.home().join("AppData/Local"));
+            .env("APPDATA", self.home().join("AppData").join("Roaming"))
+            .env("LOCALAPPDATA", self.home().join("AppData").join("Local"));
         command.args(args).output().unwrap()
     }
 
