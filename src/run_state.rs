@@ -71,6 +71,13 @@ pub(crate) fn git(cwd: &Path, args: &[&str]) -> Result<Vec<u8>> {
     Ok(output.stdout)
 }
 
+pub(crate) fn same_project_root(recorded: Option<&str>, root: &Path) -> bool {
+    let Some(recorded) = recorded else {
+        return false;
+    };
+    fs::canonicalize(recorded).is_ok_and(|path| path == root)
+}
+
 pub(crate) fn project_root(project: &Path) -> Result<PathBuf> {
     let project = fs::canonicalize(project).map_err(|e| io_error(project, e))?;
     let top = git(&project, &["rev-parse", "--show-toplevel"])?;
@@ -885,9 +892,8 @@ fn read_checked(
     let record = read_record(&target)?;
     validate(&record, current)?;
     let repository = record.get("repository").unwrap();
-    let root_text = root.to_string_lossy().into_owned();
     require(
-        text(repository.get("root")) == Some(root_text.as_str()),
+        same_project_root(text(repository.get("root")), &root),
         "Record project/run identity mismatch",
     )?;
     let branch_name = branch(&root)?;
@@ -904,8 +910,7 @@ pub(crate) fn read_identity(project: &Path, run_id: &str) -> Result<(PathBuf, Va
     let record = read_record(&target)?;
     validate(&record, None)?;
     let repository = record.get("repository").unwrap();
-    let root_text = root.to_string_lossy().into_owned();
-    if text(repository.get("root")) != Some(root_text.as_str()) {
+    if !same_project_root(text(repository.get("root")), &root) {
         return Err(error(
             "run_root_mismatch",
             "Record project/run identity mismatch",

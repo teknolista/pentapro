@@ -256,8 +256,7 @@ fn run_target(project: &Path, run_id: &str) -> Result<PathBuf> {
     let record = read_record(&target)?;
     validate(&record, None)?;
     let repository = record.get("repository").unwrap();
-    let root_text = root.to_string_lossy().into_owned();
-    if text(repository.get("root")) != Some(root_text.as_str()) {
+    if !crate::run_state::same_project_root(text(repository.get("root")), &root) {
         return Err(error(
             "invalid_content",
             "Record project/run identity mismatch",
