@@ -81,6 +81,20 @@ fn native_windows_journey() {
     let version = temp.run(&["--version"]);
     assert!(version.status.success());
 
+    let init = temp.run(&["init", "--json"]);
+    assert!(
+        init.status.success(),
+        "{}",
+        String::from_utf8_lossy(&init.stderr)
+    );
+    assert!(project.join("pentapro/product").is_dir());
+    let dry_run = temp.run(&["update", "--dry-run", "--json"]);
+    assert!(
+        dry_run.status.success(),
+        "{}",
+        String::from_utf8_lossy(&dry_run.stderr)
+    );
+
     let list = temp.json(&["compat", "openspec", "list", "--json"]);
     assert_eq!(list["specs"][0]["id"], "alpha");
 

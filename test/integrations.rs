@@ -1,3 +1,6 @@
+// I5 skill/profile integration suite uses POSIX link and home conventions.
+#![cfg(not(windows))]
+
 //! Integration tests for the I5 skills-only `init`/`update` surface.
 //!
 //! The module is included through its source path so the flows can be tested
