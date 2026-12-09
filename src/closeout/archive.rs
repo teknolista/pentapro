@@ -9,7 +9,6 @@ use crate::run_state::{self, error};
 use crate::strict_json::Value;
 use std::collections::BTreeSet;
 use std::fs;
-use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 
 #[derive(Clone)]
@@ -260,7 +259,7 @@ fn collect_files(root: &Path, relative: &str) -> Result<Vec<String>> {
         }
         if metadata.is_dir() {
             out.extend(collect_files(root, &child)?);
-        } else if metadata.is_file() && metadata.nlink() == 1 {
+        } else if metadata.is_file() && crate::platform::single_link(&metadata) {
             out.push(child);
         } else {
             return Err(error(

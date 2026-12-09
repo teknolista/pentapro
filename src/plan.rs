@@ -8,7 +8,6 @@ use serde_json::json;
 use sha2::{Digest, Sha256};
 use std::collections::HashSet;
 use std::fs;
-use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 
 const PLAN: &str = "plan.json";
@@ -47,7 +46,10 @@ pub(crate) fn read_plan(path: &Path) -> Result<Value> {
         }
         Err(e) => return Err(error("io_error", format!("{}: {e}", path.display()))),
     };
-    if metadata.file_type().is_symlink() || !metadata.is_file() || metadata.nlink() != 1 {
+    if metadata.file_type().is_symlink()
+        || !metadata.is_file()
+        || !crate::platform::single_link(&metadata)
+    {
         return Err(error(
             "unsafe_path",
             "Refusing symlink, hard-linked or non-regular plan file",
@@ -652,7 +654,10 @@ fn locator_path(root: &Path, locator: &str) -> Result<PathBuf> {
 fn read_regular(path: &Path) -> Result<Vec<u8>> {
     let metadata = fs::symlink_metadata(path)
         .map_err(|e| error("evidence_missing", format!("{}: {e}", path.display())))?;
-    if !metadata.is_file() || metadata.file_type().is_symlink() || metadata.nlink() != 1 {
+    if !metadata.is_file()
+        || metadata.file_type().is_symlink()
+        || !crate::platform::single_link(&metadata)
+    {
         return Err(error(
             "evidence_missing",
             "Evidence target must be a regular file",

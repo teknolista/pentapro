@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "probes": [
+    {
+      "id": "version-json",
+      "fixture": "empty",
+      "argv": ["compat", "openspec", "version", "--json"],
+      "expect": {
+        "exit": 0,
+        "stdout_contains": "\"schemaVersion\": 1",
+        "stderr_contains": null
+      }
+    },
+    {
+      "id": "version-exit",
+      "fixture": "empty",
+      "argv": ["compat", "openspec", "version"],
+      "expect": {
+        "exit": 0,
+        "stdout_contains": "OpenSpec 2.2.0",
+        "stderr_contains": null
+      }
+    },
+    {
+      "id": "install-refusal",
+      "fixture": "empty",
+      "argv": ["compat", "openspec", "install"],
+      "expect": {
+        "exit": 1,
+        "stdout_contains": null,
+        "stderr_contains": "requires a network download"
+      }
+    }
+  ]
+}

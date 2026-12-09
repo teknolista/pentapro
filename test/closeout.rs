@@ -1491,6 +1491,7 @@ fn run_blockers_block_consolidation_and_archive() {
     );
 }
 
+#[cfg(unix)]
 #[test]
 fn symlinked_run_directory_is_refused() {
     let temp = Temp::new();
@@ -1828,6 +1829,7 @@ fn json_and_human_output_are_plain() {
     assert!(!human.stdout.contains(&0x1b));
 }
 
+#[cfg(unix)]
 #[test]
 fn symlinked_state_directories_are_refused() {
     let temp = Temp::new();

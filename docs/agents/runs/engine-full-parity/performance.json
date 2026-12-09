@@ -1,0 +1,158 @@
+{
+  "environment": {
+    "os": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu": "Intel(R) Core(TM) i5-3230M CPU @ 2.60GHz",
+    "memory_gib": 7.64,
+    "rust": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "commit": "43f833fc8a73b323d7d1ecff79870ee0e5dd7224",
+    "binary": "/home/dever/workspace/teknolista/pentapro/target/release/pentapro",
+    "binary_sha256": "20e62cc3ee8c97369a22335d33e940a45eccfba086175be49cb7bdbaaf3f333f",
+    "binary_mib": 14.555
+  },
+  "scenarios": [
+    {
+      "name": "version",
+      "input": "startup p95 <= 30 ms",
+      "cold": {
+        "p50_ms": 3.425,
+        "p95_ms": 3.425,
+        "min_ms": 3.425,
+        "max_ms": 3.425,
+        "iterations": 1
+      },
+      "warm": {
+        "p50_ms": 3.582,
+        "p95_ms": 4.784,
+        "min_ms": 1.717,
+        "max_ms": 4.784,
+        "iterations": 10
+      },
+      "budget": "startup p95 <= 30 ms"
+    },
+    {
+      "name": "list",
+      "input": "non-gating p95 observation",
+      "cold": {
+        "p50_ms": 7.308,
+        "p95_ms": 7.308,
+        "min_ms": 7.308,
+        "max_ms": 7.308,
+        "iterations": 1
+      },
+      "warm": {
+        "p50_ms": 7.008,
+        "p95_ms": 10.275,
+        "min_ms": 6.042,
+        "max_ms": 10.275,
+        "iterations": 10
+      },
+      "budget": "non-gating p95 observation"
+    },
+    {
+      "name": "show",
+      "input": "non-gating p95 observation",
+      "cold": {
+        "p50_ms": 9.517,
+        "p95_ms": 9.517,
+        "min_ms": 9.517,
+        "max_ms": 9.517,
+        "iterations": 1
+      },
+      "warm": {
+        "p50_ms": 7.389,
+        "p95_ms": 10.444,
+        "min_ms": 5.643,
+        "max_ms": 10.444,
+        "iterations": 10
+      },
+      "budget": "non-gating p95 observation"
+    },
+    {
+      "name": "status",
+      "input": "status p95 <= 150 ms cold / 75 ms warm",
+      "cold": {
+        "p50_ms": 6.34,
+        "p95_ms": 6.34,
+        "min_ms": 6.34,
+        "max_ms": 6.34,
+        "iterations": 1
+      },
+      "warm": {
+        "p50_ms": 5.079,
+        "p95_ms": 7.403,
+        "min_ms": 2.921,
+        "max_ms": 7.403,
+        "iterations": 10
+      },
+      "budget": "status p95 <= 150 ms cold / 75 ms warm"
+    },
+    {
+      "name": "task_next",
+      "input": "task next p95 <= 150 ms cold / 75 ms warm",
+      "cold": {
+        "p50_ms": 68.196,
+        "p95_ms": 68.196,
+        "min_ms": 68.196,
+        "max_ms": 68.196,
+        "iterations": 1
+      },
+      "warm": {
+        "p50_ms": 66.75,
+        "p95_ms": 74.373,
+        "min_ms": 60.074,
+        "max_ms": 74.373,
+        "iterations": 10
+      },
+      "budget": "task next p95 <= 150 ms cold / 75 ms warm"
+    },
+    {
+      "name": "validate_all",
+      "input": "validate --all p95 <= 2000 ms",
+      "cold": {
+        "p50_ms": 497.664,
+        "p95_ms": 497.664,
+        "min_ms": 497.664,
+        "max_ms": 497.664,
+        "iterations": 1
+      },
+      "warm": {
+        "p50_ms": 417.506,
+        "p95_ms": 499.579,
+        "min_ms": 394.639,
+        "max_ms": 499.579,
+        "iterations": 3
+      },
+      "budget": "validate --all p95 <= 2000 ms"
+    },
+    {
+      "name": "archive_execution",
+      "input": "10 specs / 1 change",
+      "cold": {
+        "p50_ms": 37.82,
+        "p95_ms": 37.82,
+        "iterations": 1
+      },
+      "warm": null,
+      "budget": "non-gating observation (single execution; no dry-run)"
+    }
+  ],
+  "peak_rss_mib": 7.246,
+  "parallelism": {
+    "gain": 1.0,
+    "status": "no parallel execution path exists; no Engine cache is claimed",
+    "target_aspiration": ">=2x",
+    "gating": false
+  },
+  "not_measured": [
+    "archive planning (the Engine has no separate dry-run mode; execution measured instead)"
+  ],
+  "budgets": {
+    "peak_rss_mib": 150,
+    "binary_mib": 25,
+    "validate_all_p95_ms": 2000,
+    "startup_p95_ms": 30,
+    "status_p95_cold_ms": 150,
+    "status_p95_warm_ms": 75
+  }
+}

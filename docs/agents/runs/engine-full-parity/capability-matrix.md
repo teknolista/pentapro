@@ -1,0 +1,286 @@
+# PentaPRO Engine capability matrix
+
+Generated from the parity ledger by `scripts/engine/capability_matrix.py`.
+Do not edit by hand; regenerate after a ledger change.
+
+- Engine version: `0.1.0`
+- Source commit: `43f833fc8a73b323d7d1ecff79870ee0e5dd7224`
+- Upstream: openspec 2.2.0 (`f1cd852f4edce22b8df9548a4df889172ca8ff25`)
+- Ledger rows: 272
+- Matrix rows: 241
+- Open matrix rows: 18
+
+## Dispositions
+
+| Disposition | Rows |
+| --- | ---: |
+| `approved-safety-divergence` | 6 |
+| `implemented-divergence` | 1 |
+| `implemented-pass` | 265 |
+
+## Matrix coverage
+
+| Matrix | Statement | Surfaces | Dispositions |
+| --- | --- | ---: | --- |
+| `I9-PAR-01` | The ledger is strict schema v1 with upstream and rows; every row has id, surface_key, kind, matrix, disposition, requirement, source, evidence, owner… | 1 | implemented-pass |
+| `I9-PAR-02` | The upstream records OpenSpec 2.2.0 commit f1cd852f… and registry SHA-256 c58d3c5e…. | 1 | implemented-pass |
+| `I9-PAR-03` | Row IDs and surface_key values are unique and use the canonical grammar: command path, --flag, #default.<name>, #env:<NAME>, #json, #exit, #effect:<n… | 1 | implemented-pass |
+| `I9-PAR-04` | Disposition is exactly implemented-pass, implemented-divergence, approved-safety-divergence or not-required-1.0; no pending/unknown/TBD disposition e… | 1 | implemented-pass |
+| `I9-PAR-05` | Every row names a requirement, source anchor or registry entry, evidence locator, matrix row and one owner. | 1 | implemented-pass |
+| `I9-PAR-06` | The inventory check maps every registry command/subcommand/flag to exactly one row of the matching kind, fails on missing/duplicate/orphan keys, and … | 1 | implemented-pass |
+| `I9-PAR-07` | Every matrix row ID appears in at least one ledger matrix value and every ledger matrix value exists in the matrix; the check verifies both direction… | 1 | implemented-pass |
+| `I9-PAR-08` | A required row without a real evidence locator fails; no pending state can be committed. | 1 | implemented-pass |
+| `I9-PAR-09` | Canonical path: active change parity-ledger.json before consolidation, pentapro/proof/parity-ledger.json after; the check fails if both or neither ex… | 1 | implemented-pass |
+| `I9-PAR-10` | Release notes and docs claim parity only from the ledger; approved divergences and limits are named. | 1 | implemented-pass |
+| `I9-PAR-11` | Defaults, environment variables, JSON shapes, exits and filesystem effects carry a probe at pentapro/proof/parity-probes.json or an explicit human_re… | 1 | implemented-pass |
+| `I9-PAR-12` | Accepted I4/I5/I6 external surfaces are inventoried with their accepted evidence, not treated as gaps or violations. | 1 | implemented-pass |
+| `I9-PAR-13` | The ledger and matrix are the only surface inventory; no hand-maintained duplicate command list is authoritative. | 1 | implemented-pass |
+| `I9-READ-01` | list defaults to active changes. | 1 | implemented-pass |
+| `I9-READ-02` | --specs lists specs; --changes lists changes; --archived/--all follow the pinned sets. | 4 | implemented-pass |
+| `I9-READ-03` | --sort recent | 1 | implemented-pass |
+| `I9-READ-04` | --json and --store match the pinned shape and selected root. | 2 | implemented-pass |
+| `I9-READ-05` | Empty projects, dot directories, archives, control-character sanitisation and task/progress counts match the ledger. | 1 | implemented-pass |
+| `I9-READ-06` | show resolves a change or spec and supports --type. | 2 | implemented-pass |
+| `I9-READ-07` | Noninteractive ambiguity fails with the pinned diagnostic; --no-interactive never prompts. | 1 | implemented-pass |
+| `I9-READ-08` | --deltas-only, --requirements-only, --diff, --requirements and --no-scenarios match the pinned projections. | 5 | implemented-pass |
+| `I9-READ-09` | --requirement/-r, --json and --store match the pinned selection/output. | 3 | implemented-pass |
+| `I9-READ-10` | Missing items, unknown types and unsafe roots fail with the pinned exit class. | 1 | implemented-pass |
+| `I9-READ-11` | validate validates one item and reports the pinned per-item result. | 1 | implemented-pass |
+| `I9-READ-12` | --all, --changes, --specs and --archived select the pinned aggregate sets. | 4 | implemented-pass |
+| `I9-READ-13` | --type change | 6 | implemented-pass |
+| `I9-READ-14` | Aggregate ordering, per-item results, JSON shape and exit status match the pinned contract. | 1 | implemented-pass |
+| `I9-READ-15` | Validation never writes or repairs a file. | 1 | implemented-pass |
+| `I9-READ-16` | change list | 3 | implemented-pass |
+| `I9-READ-17` | change validate keeps per-item --strict/--json/--no-interactive semantics. | 1 | implemented-pass |
+| `I9-READ-18` | spec list | 3 | implemented-pass |
+| `I9-READ-19` | spec validate keeps per-item semantics. | 1 | implemented-pass |
+| `I9-READ-20` | Deprecation text does not change stdout parsing, JSON or exit status. | 1 | implemented-pass |
+| `I9-READ-21` | validate --store selects the pinned store and does not change the validation result contract. | 1 | implemented-pass |
+| `I9-DELTA-01` | The parser recognises ADDED, MODIFIED, REMOVED and RENAMED operations. | 1 | implemented-pass |
+| `I9-DELTA-02` | Requirement and scenario identity, ordering and headings follow the pinned contract. | 1 | implemented-pass |
+| `I9-DELTA-03` | Unmentioned requirements/scenarios are preserved; a modification cannot silently drop one. | 1 | implemented-pass |
+| `I9-DELTA-04` | Malformed headings, missing scenarios and unknown content produce precise diagnostics. | 1 | implemented-pass |
+| `I9-DELTA-05` | Duplicate operations, missing targets and conflicting modifications fail before any write. | 1 | implemented-pass |
+| `I9-DELTA-06` | Rename collisions and ambiguous source/target identities fail closed. | 1 | implemented-pass |
+| `I9-DELTA-07` | Unknown or unsupported delta operations fail with a bounded diagnostic; they are not guessed. | 1 | implemented-pass |
+| `I9-DELTA-08` | Invalid deltas leave the tree byte-identical. | 1 | implemented-pass |
+| `I9-DELTA-09` | The same delta model is used by validation and archive; no second interpretation exists. | 1 | implemented-pass |
+| `I9-DELTA-10` | Capability creation/retirement and an empty main spec follow the pinned oracle behaviour captured before implementation. | 1 | implemented-pass |
+| `I9-DELTA-11` | RENAMED updates references/identity exactly as the pinned oracle requires; no local invention. | 1 | implemented-pass |
+| `I9-DELTA-12` | new change default schema resolution and an incomplete-change definition for archive follow explicit captured rows. | 1 | implemented-pass |
+| `I9-DELTA-13` | --no-validate combined with --skip-specs has one captured, tested interaction; it is never guessed. | 1 | implemented-pass |
+| `I9-NEW-01` | new change <name> creates the pinned OpenSpec change structure for the schema. | 2 | implemented-pass |
+| `I9-NEW-02` | --description, --goal, --schema, --json and --store are applied per the ledger. | 1 | implemented-pass |
+| `I9-NEW-03` | Invalid names, collisions, traversal, unsafe roots and existing destinations fail without partial writes. | 1 | implemented-pass |
+| `I9-NEW-04` | A missing/invalid schema fails with the pinned diagnostic. | 1 | implemented-pass |
+| `I9-NEW-05` | Native pentapro new and compat new change remain distinct. | 1 | implemented-pass |
+| `I9-NEW-06` | new change --store selects the pinned store without changing the created structure or safety rules. | 1 | implemented-pass |
+| `I9-ARCH-01` | Archive refuses unknown, incomplete or invalid changes unless the pinned flags allow otherwise. | 1 | implemented-pass |
+| `I9-ARCH-02` | --no-validate skips validation explicitly; it is never implicit. | 1 | implemented-pass |
+| `I9-ARCH-03` | --skip-specs archives without updating main specs. | 1 | implemented-pass |
+| `I9-ARCH-04` | --yes/-y follows the pinned prompt gate; noninteractive ambiguity fails. | 1 | implemented-pass |
+| `I9-ARCH-05` | The archive entry uses the pinned dated naming and layout. | 1 | implemented-pass |
+| `I9-ARCH-06` | Main-spec consolidation applies the validated deltas and preserves unaffected content. | 1 | implemented-pass |
+| `I9-ARCH-07` | Conflicting/ambiguous operations are refused; no requirement or scenario is silently lost. | 1 | implemented-pass |
+| `I9-ARCH-08` | A staged or interrupted write reports the exact partial/uncertain state and residual temp paths. | 1 | implemented-pass |
+| `I9-ARCH-09` | Refusal or failure leaves the pre-archive tree byte-identical unless a documented partial effect exists. | 1 | implemented-pass |
+| `I9-ARCH-10` | Human/JSON output, warnings, progress handling and exit status match the ledger. | 1 | implemented-pass |
+| `I9-ARCH-11` | Archive performs no Git mutation, network call, model call or global write. | 1 | implemented-pass |
+| `I9-ARCH-12` | Re-archiving an already archived change fails with the pinned diagnostic. | 1 | implemented-pass |
+| `I9-ARCH-13` | Unsafe/symlinked/hard-linked managed targets are refused. | 1 | implemented-pass |
+| `I9-ARCH-14` | Archive holds .pentapro-engine.lock for the whole transaction; a concurrent writer fails with the accepted lock diagnostic and never interleaves. | 1 | implemented-pass |
+| `I9-ARCH-15` | A durable .pentapro/archive/<transaction>/journal.json with per-target before/after hashes and backups is created for every archive, or archive refus… | 1 | implemented-pass |
+| `I9-ARCH-16` | Mid-transaction failure injection leaves the journal and exact applied set; success removes the transaction directory. | 1 | implemented-pass |
+| `I9-ARCH-17` | archive recover --transaction <id> --action rollback | 1 | implemented-pass |
+| `I9-ARCH-18` | Capability creation/retirement, empty main spec and RENAMED reference updates follow captured rows. | 1 | implemented-pass |
+| `I9-ARCH-19` | archive --store selects the pinned store and preserves the same lock/journal/safety rules. | 1 | implemented-pass |
+| `I9-FLOW-01` | status --change <id> reports the selected change's artifact states. | 2 | implemented-pass |
+| `I9-FLOW-02` | status --all reports all changes in the pinned order. | 1 | implemented-pass |
+| `I9-FLOW-03` | --schema, --json and --store select and format per the ledger. | 3 | implemented-pass |
+| `I9-FLOW-04` | States (ready, blocked, done, skipped), dependency order and exit status match the pinned contract. | 1 | implemented-pass |
+| `I9-FLOW-05` | instructions <artifact>, apply and archive emit the pinned enriched instructions. | 1 | implemented-pass |
+| `I9-FLOW-06` | --change, --schema, --json and --store match the ledger; instructions are never executed. | 4 | implemented-pass |
+| `I9-FLOW-07` | instructions performs no model, network or host call. | 1 | implemented-pass |
+| `I9-FLOW-08` | templates resolves every artifact template path in pinned order. | 1 | implemented-pass |
+| `I9-FLOW-09` | templates --json and missing/unsafe path diagnostics match the ledger. | 2 | implemented-pass |
+| `I9-FLOW-10` | schemas lists built-in, project and applicable user schemas with origin and descriptions. | 1 | implemented-pass |
+| `I9-FLOW-11` | schemas --json/--store and empty/unsafe cases match the ledger. | 2 | implemented-pass |
+| `I9-SCHEMA-01` | schema which resolves with the pinned precedence and reports origin. | 2 | implemented-pass |
+| `I9-SCHEMA-02` | schema which --all lists all applicable origins. | 1 | implemented-pass |
+| `I9-SCHEMA-03` | schema validate checks structure and templates; --verbose/--json match the ledger. | 1 | implemented-pass |
+| `I9-SCHEMA-04` | Cycles, missing dependencies/templates and invalid artifact declarations fail closed. | 1 | implemented-pass |
+| `I9-SCHEMA-05` | schema fork copies an existing schema to the project with pinned structure. | 1 | implemented-pass |
+| `I9-SCHEMA-06` | schema fork --force backs up or refuses safely; no partial schema is published. | 1 | implemented-pass |
+| `I9-SCHEMA-07` | schema init creates a project-local schema with description/artifacts/default options. | 1 | implemented-pass |
+| `I9-SCHEMA-08` | --default/--no-default follows the pinned conflict and selection rules. | 1 | implemented-pass |
+| `I9-SCHEMA-09` | Schema writes stay project-local; no global schema directory is touched. | 1 | implemented-pass |
+| `I9-SCHEMA-10` | Unsafe paths, collisions and interrupted writes fail without partial publication. | 1 | implemented-pass |
+| `I9-SCHEMA-11` | schema.yaml accepts the pinned fields (name, version, description, artifacts, apply). | 1 | implemented-pass |
+| `I9-SCHEMA-12` | Template resolution never executes a template and refuses missing/non-regular paths. | 1 | implemented-pass |
+| `I9-SCHEMA-13` | All schema commands use the facade JSON/human/exit contract. | 1 | implemented-pass |
+| `I9-SCHEMA-14` | schema init --force follows the pinned overwrite/backup rule and leaves no partial schema. | 1 | implemented-pass |
+| `I9-SCHEMA-15` | schema fork accepts the pinned optional destination name and rejects collisions/traversal. | 1 | implemented-pass |
+| `I9-ROOT-01` | context prints the working context for the resolved root. | 1 | implemented-pass |
+| `I9-ROOT-02` | --store selects the pinned store and --json matches the ledger. | 2 | implemented-pass |
+| `I9-ROOT-03` | --code-workspace writes only the requested workspace file. | 1 | implemented-pass |
+| `I9-ROOT-04` | --force follows the pinned overwrite rule; unsafe/escaping destinations fail. | 1 | implemented-pass |
+| `I9-ROOT-05` | Without --code-workspace, context is read-only. | 1 | implemented-pass |
+| `I9-ROOT-06` | doctor reports relationship health, missing/invalid references and fixes. | 1 | implemented-pass |
+| `I9-ROOT-07` | doctor --store/--json match the ledger. | 2 | implemented-pass |
+| `I9-ROOT-08` | doctor never repairs, writes or changes root selection. | 1 | implemented-pass |
+| `I9-ROOT-09` | New commands honour accepted root/store precedence and never select a different repository silently. | 1 | implemented-pass |
+| `I9-ROOT-10` | External store references remain read-only context unless the pinned command explicitly writes. | 1 | implemented-pass |
+| `I9-ROOT-11` | Symlinked/escaping managed paths are refused. | 1 | implemented-pass |
+| `I9-VIEW-01` | view enters the interactive dashboard on a TTY and restores the terminal on normal exit. | 1 | implemented-pass |
+| `I9-VIEW-02` | Selection/navigation follows the pinned interaction and deterministic ordering. | 1 | implemented-pass |
+| `I9-VIEW-03` | Quit/cancel exits cleanly and does not mutate project files. | 1 | implemented-pass |
+| `I9-VIEW-04` | Empty and single-item states render without panic or malformed output. | 1 | implemented-pass |
+| `I9-VIEW-05` | Terminal width/height and resize are handled or bounded; output is not corrupted. | 1 | implemented-pass |
+| `I9-VIEW-06` | --store selects the resolved store. | 1 | implemented-pass |
+| `I9-VIEW-07` | Non-TTY keeps the deterministic static view. | 1 | implemented-pass |
+| `I9-VIEW-08` | --no-color suppresses ANSI while preserving content/order. | 1 | implemented-pass |
+| `I9-VIEW-09` | View performs no model, network or host call. | 1 | implemented-pass |
+| `I9-VIEW-10` | Terminal restoration also happens on error/interrupt paths observed by the PTY test. | 1 | implemented-pass |
+| `I9-VIEW-11` | The crossterm dependency or the approved static-only divergence is recorded. | 1 | implemented-pass |
+| `I9-INIT-01` | Project init completes --tools selection and the 87-id integration catalog. | 2 | implemented-pass |
+| `I9-INIT-02` | --language, --profile, --no-animation follow the ledger. | 3 | implemented-pass |
+| `I9-INIT-03` | --force follows the pinned overwrite/preserve rule. | 2 | implemented-pass |
+| `I9-INIT-04` | Copilot-cloud and its negation follow the pinned behaviour. | 2 | implemented-pass |
+| `I9-INIT-05` | update --dry-run and --json match the pinned plan/output and never write on dry-run. | 3 | implemented-pass |
+| `I9-INIT-06` | Re-running init/update preserves custom instructions, files and accepted records. | 1 | implemented-pass |
+| `I9-INIT-07` | Project scope only; global scope is refused with unsupported_global_scope. | 1 | approved-safety-divergence |
+| `I9-INIT-08` | Legacy project migrations follow the pinned behaviour within the project. | 1 | implemented-pass |
+| `I9-EXIST-01` | Completion scripts/__complete cover every new command, subcommand, alias and flag. | 1 | implemented-pass |
+| `I9-EXIST-02` | Completion install/uninstall, markers, backups and shell detection remain unchanged. | 1 | implemented-pass |
+| `I9-EXIST-03` | config path | 2 | implemented-divergence,implemented-pass |
+| `I9-EXIST-04` | config edit returns unsupported_editor_launch; config path gives the location. | 1 | implemented-pass |
+| `I9-EXIST-05` | version --check performs no network call and reports the documented status. | 3 | approved-safety-divergence,implemented-pass |
+| `I9-EXIST-06` | install [version] refuses before download/subprocess/write and names alternatives. | 2 | approved-safety-divergence |
+| `I9-EXIST-07` | feedback performs no network/browser/process/write and returns the documented refusal. | 1 | approved-safety-divergence |
+| `I9-EXIST-08` | openspec instructions work through the documented alias; no second binary is installed. | 1 | implemented-pass |
+| `I9-EXIST-09` | All new/completed commands use the accepted JSON/human/exit contract. | 1 | implemented-pass |
+| `I9-EXIST-10` | JSON contains no ANSI and diagnostics stay on stderr. | 1 | implemented-pass |
+| `I9-EXIST-11` | version --json preserves the pinned shape and does not perform a network call. | 2 | implemented-pass |
+| `I9-EXIST-12` | feedback --body is covered by the offline refusal and never sends or stores the body. | 1 | approved-safety-divergence |
+| `I9-ACCEPT-01` | store setup including --path, --init-git, --no-init-git, --remote and --json keeps accepted I4 behavior. | 1 | implemented-pass |
+| `I9-ACCEPT-02` | store register keeps its accepted path/id/--yes/--json behavior. | 1 | implemented-pass |
+| `I9-ACCEPT-03` | store unregister forgets a registration without deleting files. | 1 | implemented-pass |
+| `I9-ACCEPT-04` | store remove with --yes deletes the local folder as accepted. | 1 | implemented-pass |
+| `I9-ACCEPT-05` | store list/ls --json keeps accepted output/order. | 2 | implemented-pass |
+| `I9-ACCEPT-06` | store doctor [id] --json keeps accepted diagnostics. | 1 | implemented-pass |
+| `I9-ACCEPT-07` | The accepted global store-registry write and scoped git init/initial commit from store setup --init-git remain unchanged. | 1 | implemented-pass |
+| `I9-ACCEPT-08` | Store root/selection and legacy project.md/registry preservation remain unchanged. | 1 | implemented-pass |
+| `I9-ACCEPT-10` | workset create with --member, --tool and --json keeps accepted behavior. | 2 | implemented-pass |
+| `I9-ACCEPT-11` | workset list/ls --json keeps accepted output/order. | 1 | implemented-pass |
+| `I9-ACCEPT-12` | workset open with --tool keeps its accepted opener-spawn effect. | 1 | implemented-pass |
+| `I9-ACCEPT-13` | workset remove with --yes never touches member folders. | 1 | implemented-pass |
+| `I9-ACCEPT-14` | The accepted global worksets.yaml state remains unchanged. | 1 | implemented-pass |
+| `I9-ACCEPT-15` | workset open .code-workspace output keeps accepted content/path behavior. | 1 | implemented-pass |
+| `I9-ACCEPT-16` | Workset member resolution, invalid paths and noninteractive selection remain unchanged. | 1 | implemented-pass |
+| `I9-ACCEPT-20` | Pinned OPSX instruction assets (propose, explore, apply, update, sync, archive) remain host-executed skill content, not Engine CLI commands. | 1 | implemented-pass |
+| `I9-ACCEPT-21` | Optional OPSX assets (new, continue, ff, bulk-archive, verify, onboard) remain skill content. | 1 | implemented-pass |
+| `I9-ACCEPT-22` | Host execution of OPSX instructions is outside the Engine and remains unverified by it. | 1 | implemented-pass |
+| `I9-ACCEPT-23` | Pinned instruction assets are not rewritten by I9. | 1 | implemented-pass |
+| `I9-ACCEPT-30` | Completion install/uninstall keeps its accepted marked shell-profile edit, completion script/backup in the user completion directory and backup behav… | 1 | implemented-pass |
+| `I9-ACCEPT-31` | Project init/update keeps the accepted projects.json and profile-migration effects. | 1 | implemented-pass |
+| `I9-ACCEPT-32` | Global config/profile keeps its accepted atomic 0600 write behavior. | 1 | implemented-pass |
+| `I9-ACCEPT-33` | receipt exec keeps its accepted explicit-argv subprocess behavior. | 1 | implemented-pass |
+| `I9-AUDIT-01` | audit report --run <id> is read-only and requires one existing run. | 1 | implemented-pass |
+| `I9-AUDIT-02` | The report composes state, gates, tasks, invocations, metrics and failures from existing records. | 1 | implemented-pass |
+| `I9-AUDIT-03` | Requested/observed model, effort, timestamps and usage remain distinct; missing values are unknown. | 1 | implemented-pass |
+| `I9-AUDIT-04` | The report never fabricates events, usage, timestamps or terminal outcomes. | 1 | implemented-pass |
+| `I9-AUDIT-05` | It scans only the requested run; no cross-run aggregation or history rewrite. | 1 | implemented-pass |
+| `I9-AUDIT-06` | JSON/human output and exit status follow the native envelope. | 1 | implemented-pass |
+| `I9-AUDIT-07` | No network, model, host or write effect. | 1 | implemented-pass |
+| `I9-XPLAT-01` | Linux x86_64 (x86_64-unknown-linux-gnu, ubuntu-24.04) passes the native build, full suite and CLI journeys on its runner. | 0 | open |
+| `I9-XPLAT-02` | macOS arm64 (aarch64-apple-darwin, macos-14 with an uname -m arm64 assertion; a replacement arm64 image is recorded if needed) passes the native buil… | 0 | open |
+| `I9-XPLAT-03` | Windows x86_64 (x86_64-pc-windows-msvc, windows-2022) passes the native build, full suite and CLI journeys on its runner. | 0 | open |
+| `I9-XPLAT-04` | Build-only (Linux aarch64, macOS x86_64) and roadmap (Windows aarch64) targets are labelled and never certified; the §8.1 narrowing is an approved di… | 1 | implemented-pass |
+| `I9-XPLAT-05` | Home/XDG/AppData and config/data paths match the platform table. | 0 | open |
+| `I9-XPLAT-06` | File modes/ACL behaviour is documented and tested; no false 0600 claim on Windows. | 0 | open |
+| `I9-XPLAT-07` | Symlink/hard-link/reparse checks are tested per platform. | 0 | open |
+| `I9-XPLAT-08` | Atomic replace and interrupted-write reporting follow the platform rules. | 0 | open |
+| `I9-XPLAT-09` | The accepted exclusive lock file (I6 semantics) is used for archive; a concurrent writer fails with the accepted diagnostic, and platform lock limits… | 0 | open |
+| `I9-XPLAT-10` | Process-group/process-tree behavior for receipt exec is documented and tested or explicitly limited. | 0 | open |
+| `I9-XPLAT-11` | Completion install paths and unsupported shells are platform-aware. | 0 | open |
+| `I9-XPLAT-12` | Editor/opener invocation is safe and platform-aware; no shell injection. | 0 | open |
+| `I9-XPLAT-13` | CRLF input is accepted and output stability is documented. | 0 | open |
+| `I9-XPLAT-14` | Every platform claim records OS, architecture, toolchain, commit and CI run. | 0 | open |
+| `I9-XPLAT-15` | Unavailable/skipped jobs stay unavailable and never become certified. | 1 | implemented-pass |
+| `I9-DIST-01` | Each certified target builds a --release --locked artifact. | 0 | open |
+| `I9-DIST-02` | SHA256SUMS covers every artifact and is verified before install. | 1 | implemented-pass |
+| `I9-DIST-03` | Artifact names and the manifest record version, target, commit, toolchain and profile; determinism covers names/metadata/checksums/SBOM, not byte-ide… | 1 | implemented-pass |
+| `I9-DIST-04` | Install from source and from a built binary is documented and smoke-tested. | 1 | implemented-pass |
+| `I9-DIST-05` | Upgrade replaces/verifies the binary and leaves project data untouched. | 1 | implemented-pass |
+| `I9-DIST-06` | Remove deletes only the binary; project data is never deleted. | 1 | implemented-pass |
+| `I9-DIST-07` | Rollback reinstalls the previous verified artifact and reads accepted formats. | 1 | implemented-pass |
+| `I9-DIST-08` | Release notes and the compatibility matrix are generated from the ledger. | 1 | implemented-pass |
+| `I9-DIST-09` | No registry/marketplace publication happens without G-RELEASE authority. | 1 | implemented-pass |
+| `I9-DIST-10` | The macOS 1.0 channel is source/Cargo plus unsigned CI artifacts unless a separate signing/notarization decision is approved; signed binaries require… | 1 | implemented-pass |
+| `I9-LIC-01` | The Engine remains MIT in source and distributed artifacts. | 1 | implemented-pass |
+| `I9-LIC-02` | The OpenSpec notice is preserved. | 1 | implemented-pass |
+| `I9-LIC-03` | Third-party notices are complete for distributed artifacts. | 1 | implemented-pass |
+| `I9-LIC-04` | The dependency licence inventory is generated from the lockfile/metadata. | 1 | implemented-pass |
+| `I9-LIC-05` | An unknown/missing licence fails the gate until an explicit developer disposition exists; no automated legal allow/deny list is claimed. | 1 | implemented-pass |
+| `I9-LIC-06` | The SBOM is deterministic CycloneDX 1.5 JSON with a fixed serial from version+commit, no wall-clock timestamp, stable ordering and Engine/dependency … | 1 | implemented-pass |
+| `I9-LIC-07` | The SBOM is verified against the lockfile; no network dependency. | 1 | implemented-pass |
+| `I9-LIC-08` | No legal-compatibility ruling or relicensing is made. | 1 | implemented-pass |
+| `I9-PERF-01` | A reproducible harness measures the recorded scenarios with warm-up and repetitions. | 1 | implemented-pass |
+| `I9-PERF-02` | Fresh-process --version is measured against the proposed p95 budget. | 1 | implemented-pass |
+| `I9-PERF-03` | list on 100 changes/1,000 artifacts is measured cold and with OS cache. | 1 | implemented-pass |
+| `I9-PERF-04` | show on a medium item is measured. | 1 | implemented-pass |
+| `I9-PERF-05` | validate --all on 10,000 requirements/100 changes is measured against p95 ≤2 s. | 1 | implemented-pass |
+| `I9-PERF-06` | status/task next on 100 changes/1,000 artifacts is measured cold and warm. | 1 | implemented-pass |
+| `I9-PERF-07` | Archive planning on a medium change is measured. | 0 | open |
+| `I9-PERF-08` | Release binary size is measured per target against ≤25 MiB. | 0 | open |
+| `I9-PERF-09` | Every result records OS, CPU, memory, Rust, profile, commit and iterations. | 1 | implemented-pass |
+| `I9-PERF-10` | Results report p50/p95, not a single sample. | 1 | implemented-pass |
+| `I9-PERF-11` | No universal speed/cost claim is made. | 1 | implemented-pass |
+| `I9-PERF-12` | No optimization weakens correctness, safety or accepted behaviour. | 1 | implemented-pass |
+| `I9-PERF-13` | A benchmark dependency requires its own approval. | 1 | implemented-pass |
+| `I9-PERF-14` | Peak RSS on the 10,000-requirement corpus is measured against ≤150 MiB. | 1 | implemented-pass |
+| `I9-PERF-15` | Bounded-parallelism gain and the ≥2× aspiration are measured/reported, not treated as 1.0 gates; no Engine cache is claimed. | 1 | implemented-pass |
+| `I9-PERF-16` | The Engine has no persistent cache in 1.0; the §9.2 cache-hit goal is an explicit design divergence and "warm" means OS file cache only. | 1 | implemented-pass |
+| `I9-REL-01` | Native version may report 1.0.0 as a candidate only after G-PARITY, G-XPLAT, G-DIST, G-LICENSE, G-PERF, G-VERIFY and G-REVIEW; a released 1.0 claim a… | 0 | open |
+| `I9-REL-02` | Compat version continues to report target 2.2.0. | 1 | implemented-pass |
+| `I9-REL-03` | Release notes/capability matrix/known limits are prepared from evidence. | 1 | implemented-pass |
+| `I9-REL-04` | Tag/release/publish/deploy/merge require separate G-RELEASE authority. | 1 | implemented-pass |
+| `I9-REG-01` | Full I1–I8 Rust suites remain green. | 1 | implemented-pass |
+| `I9-REG-02` | Accepted native formats and records are unchanged. | 1 | implemented-pass |
+| `I9-REG-03` | Collection scripts/verify.sh passes after documentation changes. | 1 | implemented-pass |
+| `I9-REG-04` | No new native reinterpretation of openspec/ or compat reinterpretation of pentapro/. | 1 | implemented-pass |
+| `I9-BOUND-01` | No command performs a network request. | 1 | implemented-pass |
+| `I9-BOUND-02` | I9 adds no telemetry, model call or host dispatch; the accepted workset open opener spawn remains unchanged. | 1 | implemented-pass |
+| `I9-BOUND-03` | I9 adds no Git mutation, credential access or deployment; the accepted store setup --init-git scoped Git effect and receipt exec remain unchanged. | 1 | implemented-pass |
+| `I9-BOUND-04` | New I9 paths stay inside the selected root; escaping parents are refused. | 1 | implemented-pass |
+| `I9-BOUND-05` | Symlinked/hard-linked/non-regular managed files are refused. | 1 | implemented-pass |
+| `I9-BOUND-06` | Secrets, instruction bodies and environment values are not printed. | 1 | implemented-pass |
+| `I9-BOUND-07` | Output is deterministic and JSON has no ANSI. | 1 | implemented-pass |
+| `I9-BOUND-08` | No record/template/instruction string is executed. | 1 | implemented-pass |
+| `I9-BOUND-09` | No new global/user-wide write beyond the accepted I4/I5/I6 effects inventoried in I9-ACCEPT-07/14/15/30/31/32; I9's own new writes stay project-conta… | 1 | implemented-pass |
+| `I9-BOUND-10` | Limits (semantics, identity, remote truth, legal, platform) are reported. | 1 | implemented-pass |
+| `I9-BOUND-11` | YAML/Markdown/spec parsing enforces bounded size, nesting, alias expansion and time and rejects duplicate keys where required. | 1 | implemented-pass |
+| `I9-BOUND-12` | Dependency advisory/supply-chain status for the approved dependency set is reviewed before G-DECISIONS and G-RELEASE. | 0 | open |
+| `I9-BOUND-13` | Cross-project store/workset references remain read-only unless the pinned command writes; no silent repository switch. | 1 | implemented-pass |
+| `I9-BOUND-14` | New I9 archive/context/schema mutations are listed in the threat model; accepted external effects are excluded from the violation set. | 1 | implemented-pass |
+
+## Open matrix rows
+
+- `I9-XPLAT-01` — Linux x86_64 (x86_64-unknown-linux-gnu, ubuntu-24.04) passes the native build, full suite and CLI journeys on its runner.
+- `I9-XPLAT-02` — macOS arm64 (aarch64-apple-darwin, macos-14 with an uname -m arm64 assertion; a replacement arm64 image is recorded if needed) passes the native buil…
+- `I9-XPLAT-03` — Windows x86_64 (x86_64-pc-windows-msvc, windows-2022) passes the native build, full suite and CLI journeys on its runner.
+- `I9-XPLAT-05` — Home/XDG/AppData and config/data paths match the platform table.
+- `I9-XPLAT-06` — File modes/ACL behaviour is documented and tested; no false 0600 claim on Windows.
+- `I9-XPLAT-07` — Symlink/hard-link/reparse checks are tested per platform.
+- `I9-XPLAT-08` — Atomic replace and interrupted-write reporting follow the platform rules.
+- `I9-XPLAT-09` — The accepted exclusive lock file (I6 semantics) is used for archive; a concurrent writer fails with the accepted diagnostic, and platform lock limits…
+- `I9-XPLAT-10` — Process-group/process-tree behavior for receipt exec is documented and tested or explicitly limited.
+- `I9-XPLAT-11` — Completion install paths and unsupported shells are platform-aware.
+- `I9-XPLAT-12` — Editor/opener invocation is safe and platform-aware; no shell injection.
+- `I9-XPLAT-13` — CRLF input is accepted and output stability is documented.
+- `I9-XPLAT-14` — Every platform claim records OS, architecture, toolchain, commit and CI run.
+- `I9-DIST-01` — Each certified target builds a --release --locked artifact.
+- `I9-PERF-07` — Archive planning on a medium change is measured.
+- `I9-PERF-08` — Release binary size is measured per target against ≤25 MiB.
+- `I9-REL-01` — Native version may report 1.0.0 as a candidate only after G-PARITY, G-XPLAT, G-DIST, G-LICENSE, G-PERF, G-VERIFY and G-REVIEW; a released 1.0 claim a…
+- `I9-BOUND-12` — Dependency advisory/supply-chain status for the approved dependency set is reviewed before G-DECISIONS and G-RELEASE.

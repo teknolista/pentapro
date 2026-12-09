@@ -153,6 +153,7 @@ fn timeout_and_missing_executable() {
     assert_eq!(value["exit_code"], 127);
 }
 
+#[cfg(unix)]
 #[test]
 fn dangling_symlink_destination_is_refused_before_spawn() {
     let temp = Temp::new();
@@ -425,6 +426,7 @@ fn malformed_non_ascii_receipt_timestamp_returns_error() {
     assert!(!String::from_utf8_lossy(&out.stderr).contains("panicked"));
 }
 
+#[cfg(unix)]
 #[test]
 fn relative_pre_spawn_and_non_utf8_argv_match_python() {
     let temp = Temp::new();

@@ -312,7 +312,7 @@ fn read_profile(path: &Path, format: &str) -> std::result::Result<Meta, String> 
     if !metadata.is_file() {
         return Err("profile is not a regular file".to_owned());
     }
-    if std::os::unix::fs::MetadataExt::nlink(&metadata) != 1 {
+    if !crate::platform::single_link(&metadata) {
         return Err("profile is hard-linked".to_owned());
     }
     if metadata.len() > MAX_PROFILE {

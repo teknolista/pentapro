@@ -1,3 +1,6 @@
+// I8 integration tests exercise Unix permissions, symlinks and file modes.
+#![cfg(unix)]
+
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::fs;

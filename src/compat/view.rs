@@ -30,39 +30,6 @@ const MAGENTA: &str = "35";
 const CYAN: &str = "36";
 const WHITE: &str = "37";
 
-const SPEC_DRIVEN_SCHEMA: &str = r#"name: spec-driven
-version: 1
-description: Default OpenSpec workflow - proposal → specs → design → tasks
-artifacts:
-  - id: proposal
-    generates: proposal.md
-    description: Initial proposal document outlining the change
-    template: proposal.md
-    requires: []
-  - id: specs
-    generates: "specs/**/*.md"
-    description: Detailed specifications for the change
-    template: spec.md
-    requires:
-      - proposal
-  - id: design
-    generates: design.md
-    description: Technical design document with implementation details
-    template: design.md
-    requires:
-      - proposal
-  - id: tasks
-    generates: tasks.md
-    description: Implementation checklist with trackable tasks
-    template: tasks.md
-    requires:
-      - specs
-      - design
-apply:
-  requires: [tasks]
-  tracks: tasks.md
-"#;
-
 struct ViewOptions {
     store: Option<String>,
     store_path: Option<String>,
@@ -82,7 +49,7 @@ struct TaskProgress {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum ArtifactState {
+pub(crate) enum ArtifactState {
     Done,
     Ready,
     Skipped,
@@ -90,9 +57,9 @@ enum ArtifactState {
 }
 
 #[derive(Debug, Clone)]
-struct WorkflowStatus {
-    schema: String,
-    artifacts: Vec<(String, ArtifactState)>,
+pub(crate) struct WorkflowStatus {
+    pub(crate) schema: String,
+    pub(crate) artifacts: Vec<(String, ArtifactState)>,
 }
 
 #[derive(Debug)]
@@ -117,16 +84,21 @@ struct SpecEntry {
 }
 
 #[derive(Debug, Clone)]
-struct Artifact {
-    id: String,
-    generates: String,
-    requires: Vec<String>,
+pub(crate) struct Artifact {
+    pub(crate) id: String,
+    pub(crate) generates: String,
+    pub(crate) requires: Vec<String>,
+    pub(crate) template: String,
+    pub(crate) description: String,
+    pub(crate) instruction: String,
 }
 
 #[derive(Debug, Clone)]
-struct Schema {
-    artifacts: Vec<Artifact>,
-    tracks: Option<String>,
+pub(crate) struct Schema {
+    pub(crate) description: String,
+    pub(crate) artifacts: Vec<Artifact>,
+    pub(crate) tracks: Option<String>,
+    pub(crate) apply_requires: Vec<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -263,6 +235,19 @@ fn run(options: ViewOptions) -> i32 {
 
     let mut body = String::new();
     write_body(&mut body, &dashboard, color);
+    if color {
+        let mut plain = String::new();
+        write_header(&mut plain, false);
+        write_body(&mut plain, &dashboard, false);
+        match crate::compat::tui::run(&plain) {
+            Ok(()) => return 0,
+            Err(_) => {
+                print!("{body}");
+                let _ = io::stdout().flush();
+                return 0;
+            }
+        }
+    }
     print!("{body}");
     let _ = io::stdout().flush();
     0
@@ -750,7 +735,10 @@ fn task_line_done(line: &str) -> Option<bool> {
     Some(marker.is_some_and(|marker| marker.eq_ignore_ascii_case(&'x')))
 }
 
-fn workflow_status(change_dir: &Path, project_root: &Path) -> Result<WorkflowStatus, String> {
+pub(crate) fn workflow_status(
+    change_dir: &Path,
+    project_root: &Path,
+) -> Result<WorkflowStatus, String> {
     let available = list_schema_names(project_root);
     let metadata = read_change_metadata(change_dir, &available)?;
     let schema_name = match &metadata {
@@ -804,7 +792,7 @@ fn workflow_status(change_dir: &Path, project_root: &Path) -> Result<WorkflowSta
     })
 }
 
-fn resolve_schema_name_for_change(
+pub(crate) fn resolve_schema_name_for_change(
     change_dir: &Path,
     project_root: &Path,
 ) -> Result<String, String> {
@@ -818,7 +806,7 @@ fn resolve_schema_name_for_change(
     Ok("spec-driven".to_owned())
 }
 
-fn read_project_schema(project_root: &Path) -> Option<String> {
+pub(crate) fn read_project_schema(project_root: &Path) -> Option<String> {
     let openspec = project_root.join("openspec");
     let yaml_path = openspec.join("config.yaml");
     let path = if yaml_path.exists() {
@@ -961,7 +949,7 @@ fn is_kebab_id(value: &str) -> bool {
             .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-')
 }
 
-fn list_schema_names(project_root: &Path) -> Vec<String> {
+pub(crate) fn list_schema_names(project_root: &Path) -> Vec<String> {
     let mut names = BTreeSet::new();
     names.insert("spec-driven".to_owned());
     if let Some(data_dir) = env::global_data_dir(&env::Env::capture(), env::Platform::host()) {
@@ -1007,7 +995,7 @@ fn is_owned_transient_schema_dir(name: &str) -> bool {
         || name.contains(".init-backup-")
 }
 
-fn resolve_schema(name: &str, project_root: &Path) -> Result<Schema, String> {
+pub(crate) fn resolve_schema(name: &str, project_root: &Path) -> Result<Schema, String> {
     let normalized = name
         .strip_suffix(".yaml")
         .or_else(|| name.strip_suffix(".yml"))
@@ -1025,7 +1013,7 @@ fn resolve_schema(name: &str, project_root: &Path) -> Result<Schema, String> {
         return load_schema_file(&path);
     }
     if normalized == "spec-driven" {
-        return parse_schema(SPEC_DRIVEN_SCHEMA)
+        return parse_schema(include_str!("schema/assets/spec-driven/schema.yaml"))
             .map_err(|error| format!("Invalid schema at 'spec-driven': {error}"));
     }
     Err(not_found_schema(normalized, project_root))
@@ -1076,6 +1064,10 @@ fn parse_schema(source: &str) -> Result<Schema, String> {
         .and_then(|node| node.as_str())
         .filter(|value| !value.is_empty())
         .ok_or_else(|| "Invalid schema: name is required".to_owned())?;
+    let description = yaml::get(mapping, "description")
+        .and_then(|node| node.as_str())
+        .unwrap_or("")
+        .to_owned();
     let version = yaml::get(mapping, "version")
         .and_then(|node| node.as_integer())
         .ok_or_else(|| "Invalid schema: version must be an integer".to_owned())?;
@@ -1089,6 +1081,7 @@ fn parse_schema(source: &str) -> Result<Schema, String> {
         return Err("Invalid schema: at least one artifact required".to_owned());
     }
     let mut artifacts = Vec::new();
+    let mut apply_requires = Vec::new();
     for node in nodes {
         let artifact = node
             .as_mapping()
@@ -1122,6 +1115,14 @@ fn parse_schema(source: &str) -> Result<Schema, String> {
                 "Invalid schema: template for artifact '{id}' must be a relative path inside its allowed directory"
             ));
         }
+        let description = yaml::get(artifact, "description")
+            .and_then(|node| node.as_str())
+            .unwrap_or("")
+            .to_owned();
+        let instruction = yaml::get(artifact, "instruction")
+            .and_then(|node| node.as_str())
+            .unwrap_or("")
+            .to_owned();
         let requires = match yaml::get(artifact, "requires") {
             Some(value) => value
                 .as_vec()
@@ -1141,6 +1142,9 @@ fn parse_schema(source: &str) -> Result<Schema, String> {
             id,
             generates,
             requires,
+            template: template.to_owned(),
+            description,
+            instruction,
         });
     }
 
@@ -1183,6 +1187,10 @@ fn parse_schema(source: &str) -> Result<Schema, String> {
                 "Invalid schema: apply.requires must declare at least one artifact".to_owned(),
             );
         }
+        apply_requires = requires
+            .iter()
+            .filter_map(|node| node.as_str().map(str::to_owned))
+            .collect();
         for required in requires {
             let required = required
                 .as_str()
@@ -1205,7 +1213,12 @@ fn parse_schema(source: &str) -> Result<Schema, String> {
         return Err("Invalid schema: Cyclic dependency detected".to_owned());
     }
 
-    Ok(Schema { artifacts, tracks })
+    Ok(Schema {
+        description,
+        artifacts,
+        tracks,
+        apply_requires,
+    })
 }
 
 fn is_relative_path(value: &str) -> bool {
@@ -1279,7 +1292,7 @@ fn is_specs_artifact_path(generates: &str) -> bool {
     segments.len() > 1 && segments.first().is_some_and(|segment| segment == "specs")
 }
 
-fn resolve_artifact_outputs(change_dir: &Path, generates: &str) -> Vec<PathBuf> {
+pub(crate) fn resolve_artifact_outputs(change_dir: &Path, generates: &str) -> Vec<PathBuf> {
     let normalized = generates.replace('\\', "/");
     if !is_relative_path(&normalized) {
         return Vec::new();
@@ -1607,7 +1620,7 @@ mod tests {
 
     #[test]
     fn schema_driven_parses_with_declaration_order() {
-        let schema = parse_schema(SPEC_DRIVEN_SCHEMA).unwrap();
+        let schema = parse_schema(include_str!("schema/assets/spec-driven/schema.yaml")).unwrap();
         let ids: Vec<&str> = schema
             .artifacts
             .iter()

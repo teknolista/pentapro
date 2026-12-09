@@ -226,7 +226,7 @@ fn walk(
                 format!("Non-regular bundle entry: {child}"),
             ));
         }
-        if std::os::unix::fs::MetadataExt::nlink(&metadata) != 1 {
+        if !crate::platform::single_link(&metadata) {
             return Err(error(
                 "unsafe_path",
                 format!("Hard-linked bundle entry: {child}"),

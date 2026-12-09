@@ -1,5 +1,6 @@
 //! Append-only invocation events (I6 SL2).
 
+use crate::platform::PlatformOpenOptions;
 use crate::run_state::{
     Error, Lock, Result, branch, error, is_hash, is_identifier, project_root, read_record,
     record_path, text, validate,
@@ -10,7 +11,6 @@ use serde_json::json;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
 use std::io::{Read, Write};
-use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 
 const BASE: [&str; 6] = [
@@ -279,7 +279,10 @@ fn read_events(path: &Path, run_id: &str) -> Result<Vec<Value>> {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
         Err(e) => return Err(error("io_error", format!("{}: {e}", path.display()))),
     };
-    if !metadata.is_file() || metadata.nlink() != 1 || metadata.file_type().is_symlink() {
+    if !metadata.is_file()
+        || !crate::platform::single_link(&metadata)
+        || metadata.file_type().is_symlink()
+    {
         return Err(error(
             "invalid_content",
             "Refusing symlink, hard-linked or non-regular event file",
@@ -287,15 +290,15 @@ fn read_events(path: &Path, run_id: &str) -> Result<Vec<Value>> {
     }
     let mut file = fs::OpenOptions::new()
         .read(true)
-        .custom_flags(libc::O_NOFOLLOW)
+        .nofollow()
         .open(path)
         .map_err(|e| error("io_error", format!("{}: {e}", path.display())))?;
     let opened = file
         .metadata()
         .map_err(|e| error("io_error", format!("{}: {e}", path.display())))?;
     if !opened.is_file()
-        || opened.nlink() != 1
-        || (opened.dev(), opened.ino()) != (metadata.dev(), metadata.ino())
+        || !crate::platform::single_link(&opened)
+        || !crate::platform::same_file(&opened, &metadata)
     {
         return Err(error(
             "invalid_content",
@@ -350,14 +353,14 @@ pub fn append(project: &Path, run_id: &str, event: Value) -> Result<serde_json::
     let mut file = fs::OpenOptions::new()
         .append(true)
         .create(true)
-        .mode(0o600)
-        .custom_flags(libc::O_NOFOLLOW)
+        .private()
+        .nofollow()
         .open(&path)
         .map_err(|e| error("io_error", format!("{}: {e}", path.display())))?;
     let opened = file
         .metadata()
         .map_err(|e| error("io_error", format!("{}: {e}", path.display())))?;
-    if !opened.is_file() || opened.nlink() != 1 {
+    if !opened.is_file() || !crate::platform::single_link(&opened) {
         return Err(error("invalid_content", "Refusing non-regular event file"));
     }
     file.write_all(payload.as_bytes())

@@ -4,12 +4,12 @@ use super::{
     Ctx, Result, expect_fields, object, parse_input, require_fingerprint, text_field,
     timestamp_field,
 };
+use crate::platform::PlatformOpenOptions;
 use crate::run_state::error;
 use crate::strict_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::{self, Write};
-use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
 use std::path::Path;
 
 const KINDS: [&str; 3] = ["commit", "push", "ci"];
@@ -166,7 +166,10 @@ pub(crate) fn ledger(ctx: &Ctx) -> Result<Vec<Record>> {
         Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
         Err(e) => return Err(super::io_error(&path, e)),
     };
-    if metadata.file_type().is_symlink() || !metadata.is_file() || metadata.nlink() != 1 {
+    if metadata.file_type().is_symlink()
+        || !metadata.is_file()
+        || !crate::platform::single_link(&metadata)
+    {
         return Err(error("unsafe_path", "Refusing unsafe delivery ledger"));
     }
     let bytes = fs::read(&path).map_err(|e| super::io_error(&path, e))?;
@@ -238,12 +241,14 @@ fn same_record(a: &Value, b: &Value) -> bool {
 fn write_line(ctx: &Ctx, value: &Value) -> Result<()> {
     let path = ctx.delivery_path();
     if let Ok(metadata) = fs::symlink_metadata(&path)
-        && (metadata.file_type().is_symlink() || !metadata.is_file() || metadata.nlink() != 1)
+        && (metadata.file_type().is_symlink()
+            || !metadata.is_file()
+            || !crate::platform::single_link(&metadata))
     {
         return Err(error("unsafe_path", "Refusing unsafe delivery ledger"));
     }
     let mut options = fs::OpenOptions::new();
-    options.append(true).create(true).mode(0o600);
+    options.append(true).create(true).private();
     let mut file = options.open(&path).map_err(|e| super::io_error(&path, e))?;
     file.write_all(canonical(value).as_bytes())
         .map_err(|e| super::io_error(&path, e))?;

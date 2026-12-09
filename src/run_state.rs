@@ -4,15 +4,13 @@
 //! validation, the shared per-run lock and compare-and-swap saves. It never
 //! executes record content and never mutates Git.
 
+use crate::platform::PlatformOpenOptions;
 use crate::strict_json::{self, Value};
 use serde_json::json;
 use sha2::{Digest, Sha256};
 use std::collections::HashSet;
-use std::ffi::OsString;
 use std::fs;
 use std::io::{self, Read, Write};
-use std::os::unix::ffi::{OsStrExt, OsStringExt};
-use std::os::unix::fs::{MetadataExt, OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -187,7 +185,7 @@ pub(crate) fn fingerprint(project: &Path) -> Result<Snapshot> {
         if excluded(&raw) {
             continue;
         }
-        let relative = PathBuf::from(OsString::from_vec(raw.clone()));
+        let relative = PathBuf::from(crate::platform::os_string_from_bytes(raw.clone()));
         let full = root.join(&relative);
         for parent in full.parent().unwrap().ancestors() {
             if parent == root {
@@ -212,17 +210,17 @@ pub(crate) fn fingerprint(project: &Path) -> Result<Snapshot> {
         };
         let (kind, mode, payload) = if metadata.file_type().is_symlink() {
             let target = fs::read_link(&full).map_err(|e| io_error(&full, e))?;
-            ("symlink", "link", target.as_os_str().as_bytes().to_vec())
+            (
+                "symlink",
+                "link",
+                crate::platform::os_bytes(target.as_os_str()),
+            )
         } else if metadata.is_file() {
             let before = fs::metadata(&full).map_err(|e| io_error(&full, e))?;
             let payload = fs::read(&full).map_err(|e| io_error(&full, e))?;
             let after = fs::metadata(&full).map_err(|e| io_error(&full, e))?;
-            if (
-                before.len(),
-                before.mtime(),
-                before.mtime_nsec(),
-                before.ino(),
-            ) != (after.len(), after.mtime(), after.mtime_nsec(), after.ino())
+            if (before.len(), crate::platform::file_token(&before))
+                != (after.len(), crate::platform::file_token(&after))
             {
                 return Err(error(
                     "invalid_content",
@@ -232,7 +230,7 @@ pub(crate) fn fingerprint(project: &Path) -> Result<Snapshot> {
                     ),
                 ));
             }
-            let mode = if before.permissions().mode() & 0o111 != 0 {
+            let mode = if crate::platform::is_executable(&before) {
                 "executable"
             } else {
                 "regular"
@@ -717,7 +715,7 @@ pub(crate) fn record_path(project: &Path, run_id: &str) -> Result<PathBuf> {
         )?;
         if path == target.as_path() {
             require(
-                metadata.is_file() && metadata.nlink() == 1,
+                metadata.is_file() && crate::platform::single_link(&metadata),
                 "Refusing non-regular or hard-linked record",
             )?;
         } else {
@@ -751,7 +749,7 @@ impl Lock {
         fs::OpenOptions::new()
             .write(true)
             .create_new(true)
-            .mode(0o600)
+            .private()
             .open(&path)
             .map_err(|e| {
                 if e.kind() == io::ErrorKind::AlreadyExists {
@@ -778,7 +776,9 @@ impl Drop for Lock {
 
 pub(crate) fn atomic_write(target: &Path, record: &Value) -> Result<()> {
     if let Ok(metadata) = fs::symlink_metadata(target)
-        && (metadata.file_type().is_symlink() || !metadata.is_file() || metadata.nlink() != 1)
+        && (metadata.file_type().is_symlink()
+            || !metadata.is_file()
+            || !crate::platform::single_link(&metadata))
     {
         return Err(error("unsafe_path", "Refusing unsafe state target"));
     }
@@ -792,7 +792,7 @@ pub(crate) fn atomic_write(target: &Path, record: &Value) -> Result<()> {
     let mut file = fs::OpenOptions::new()
         .write(true)
         .create_new(true)
-        .mode(0o600)
+        .private()
         .open(&temporary)
         .map_err(|e| io_error(&temporary, e))?;
     file.write_all(record.pretty().as_bytes())
@@ -1163,7 +1163,10 @@ fn open_invocations(target: &Path) -> Result<usize> {
         Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(0),
         Err(e) => return Err(io_error(&path, e)),
     };
-    if metadata.file_type().is_symlink() || !metadata.is_file() || metadata.nlink() != 1 {
+    if metadata.file_type().is_symlink()
+        || !metadata.is_file()
+        || !crate::platform::single_link(&metadata)
+    {
         return Err(error(
             "unsafe_path",
             "Refusing symlink, hard-linked or non-regular event file",

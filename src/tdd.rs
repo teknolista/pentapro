@@ -1,5 +1,6 @@
 //! Receipt-backed TDD evidence (I6 SL5).
 
+use crate::platform::PlatformOpenOptions;
 use crate::run_state::{Error, Lock, Result, error, is_hash, project_root, record_path, text};
 use crate::strict_json::{self, Value};
 use crate::time_util;
@@ -7,7 +8,6 @@ use serde_json::json;
 use sha2::{Digest, Sha256};
 use std::fs;
 use std::io::Write;
-use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 
 const TDD: &str = "tdd.jsonl";
@@ -38,7 +38,9 @@ fn path(root: &Path, run_id: &str) -> Result<PathBuf> {
 
 fn read(path: &Path, run_id: &str) -> Result<Vec<Value>> {
     if let Ok(metadata) = fs::symlink_metadata(path)
-        && (metadata.file_type().is_symlink() || !metadata.is_file() || metadata.nlink() != 1)
+        && (metadata.file_type().is_symlink()
+            || !metadata.is_file()
+            || !crate::platform::single_link(&metadata))
     {
         return Err(error("unsafe_path", "Refusing unsafe TDD file"));
     }
@@ -232,7 +234,7 @@ fn append_record(root: &Path, run_id: &str, record: Value) -> Result<serde_json:
     let mut file = fs::OpenOptions::new()
         .append(true)
         .create(true)
-        .mode(0o600)
+        .private()
         .open(&target)
         .map_err(|e| error("io_error", format!("{}: {e}", target.display())))?;
     file.write_all(record.compact_sorted().as_bytes())
@@ -302,7 +304,10 @@ pub fn record(
             ));
         }
     };
-    if metadata.file_type().is_symlink() || !metadata.is_file() || metadata.nlink() != 1 {
+    if metadata.file_type().is_symlink()
+        || !metadata.is_file()
+        || !crate::platform::single_link(&metadata)
+    {
         return Err(error(
             "unsafe_path",
             "TDD receipt must be a regular, single-link, non-symlinked file",

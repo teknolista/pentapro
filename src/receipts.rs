@@ -1,5 +1,6 @@
 //! Command receipts (I6 SL3): explicit argv, timeout, process group, v1 receipt.
 
+use crate::platform::PlatformOpenOptions;
 use crate::run_state::{Error, Result, error, fingerprint};
 use crate::strict_json::{self, Value};
 use crate::time_util;
@@ -8,17 +9,98 @@ use sha2::{Digest, Sha256};
 use std::ffi::OsString;
 use std::fs;
 use std::io::Write;
-use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
+#[cfg(unix)]
 use std::os::unix::process::{CommandExt, ExitStatusExt};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicI32, Ordering};
 use std::time::{Duration, Instant};
 
+#[cfg(unix)]
 static INTERRUPTED: AtomicI32 = AtomicI32::new(0);
 
+#[cfg(unix)]
 extern "C" fn interrupt(signal: libc::c_int) {
     INTERRUPTED.store(signal, Ordering::SeqCst);
+}
+
+#[cfg(unix)]
+type SignalHandler = libc::sighandler_t;
+#[cfg(not(unix))]
+type SignalHandler = ();
+
+#[cfg(unix)]
+fn install_handlers() -> (SignalHandler, SignalHandler) {
+    let previous_int =
+        unsafe { libc::signal(libc::SIGINT, interrupt as *const () as libc::sighandler_t) };
+    let previous_term =
+        unsafe { libc::signal(libc::SIGTERM, interrupt as *const () as libc::sighandler_t) };
+    (previous_int, previous_term)
+}
+
+#[cfg(not(unix))]
+fn install_handlers() -> (SignalHandler, SignalHandler) {
+    ((), ())
+}
+
+#[cfg(unix)]
+fn restore_handlers(previous_int: SignalHandler, previous_term: SignalHandler) {
+    unsafe {
+        libc::signal(libc::SIGINT, previous_int);
+        libc::signal(libc::SIGTERM, previous_term);
+    }
+}
+
+#[cfg(not(unix))]
+fn restore_handlers(_: SignalHandler, _: SignalHandler) {}
+
+fn interrupted() -> i32 {
+    #[cfg(unix)]
+    {
+        INTERRUPTED.load(Ordering::SeqCst)
+    }
+    #[cfg(not(unix))]
+    {
+        0
+    }
+}
+
+fn terminate(_child: &mut Child, pid: i32) {
+    #[cfg(unix)]
+    {
+        unsafe { libc::kill(-pid, libc::SIGKILL) };
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = pid;
+        let _ = _child.kill();
+    }
+}
+
+fn platform_exit_code(status: std::process::ExitStatus) -> i64 {
+    #[cfg(unix)]
+    {
+        status.code().map_or_else(
+            || -(status.signal().unwrap_or(0) as i64),
+            |code| code as i64,
+        )
+    }
+    #[cfg(not(unix))]
+    {
+        status.code().map_or(-1, |code| code as i64)
+    }
+}
+
+fn reraise(signal: i32) {
+    #[cfg(unix)]
+    unsafe {
+        libc::signal(signal, libc::SIG_DFL);
+        libc::raise(signal);
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = signal;
+    }
 }
 
 fn hex(bytes: &[u8]) -> String {
@@ -124,26 +206,22 @@ pub fn exec(repo: &Path, receipt: &Path, timeout: f64, argv: &[OsString]) -> Res
     let deadline = begin
         .checked_add(timeout)
         .ok_or_else(|| error("usage_error", "timeout is outside the supported range"))?;
+    #[cfg(unix)]
     INTERRUPTED.store(0, Ordering::SeqCst);
-    let previous_int =
-        unsafe { libc::signal(libc::SIGINT, interrupt as *const () as libc::sighandler_t) };
-    let previous_term =
-        unsafe { libc::signal(libc::SIGTERM, interrupt as *const () as libc::sighandler_t) };
+    let (previous_int, previous_term) = install_handlers();
     let mut command = Command::new(&argv[0]);
     command
         .args(&argv[1..])
         .current_dir(repo)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .process_group(0);
+        .stderr(Stdio::null());
+    #[cfg(unix)]
+    command.process_group(0);
     let mut child = match command.spawn() {
         Ok(child) => child,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-            unsafe {
-                libc::signal(libc::SIGINT, previous_int);
-                libc::signal(libc::SIGTERM, previous_term);
-            }
+            restore_handlers(previous_int, previous_term);
             let value = receipt_value(
                 started_at,
                 begin.elapsed().as_secs_f64(),
@@ -157,10 +235,7 @@ pub fn exec(repo: &Path, receipt: &Path, timeout: f64, argv: &[OsString]) -> Res
             return Ok(127);
         }
         Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => {
-            unsafe {
-                libc::signal(libc::SIGINT, previous_int);
-                libc::signal(libc::SIGTERM, previous_term);
-            }
+            restore_handlers(previous_int, previous_term);
             let value = receipt_value(
                 started_at,
                 begin.elapsed().as_secs_f64(),
@@ -174,10 +249,7 @@ pub fn exec(repo: &Path, receipt: &Path, timeout: f64, argv: &[OsString]) -> Res
             return Ok(126);
         }
         Err(e) => {
-            unsafe {
-                libc::signal(libc::SIGINT, previous_int);
-                libc::signal(libc::SIGTERM, previous_term);
-            }
+            restore_handlers(previous_int, previous_term);
             return Err(error(
                 "io_error",
                 format!("spawn {}: {e}", argv[0].to_string_lossy()),
@@ -191,36 +263,35 @@ pub fn exec(repo: &Path, receipt: &Path, timeout: f64, argv: &[OsString]) -> Res
             .try_wait()
             .map_err(|e| error("io_error", format!("wait: {e}")))?
         {
-            break status;
+            break Some(status);
         }
-        if INTERRUPTED.load(Ordering::SeqCst) != 0 {
-            unsafe { libc::kill(-pid, libc::SIGKILL) };
-            break child
-                .wait()
-                .map_err(|e| error("io_error", format!("wait: {e}")))?;
+        if interrupted() != 0 {
+            terminate(&mut child, pid);
+            break Some(
+                child
+                    .wait()
+                    .map_err(|e| error("io_error", format!("wait: {e}")))?,
+            );
         }
         if Instant::now() >= deadline {
             timed_out = true;
-            unsafe { libc::kill(-pid, libc::SIGKILL) };
+            terminate(&mut child, pid);
             let _ = child.wait();
-            break std::process::ExitStatus::from_raw(124 << 8);
+            break None;
         }
         std::thread::sleep(Duration::from_millis(10));
     };
-    let interruption = match INTERRUPTED.load(Ordering::SeqCst) {
+    let interruption = match interrupted() {
         0 => None,
         signal => Some(signal),
     };
     if interruption.is_some() {
-        unsafe { libc::kill(-pid, libc::SIGKILL) };
+        terminate(&mut child, pid);
     }
     let exit_code = if timed_out {
         124
     } else {
-        status.code().map_or_else(
-            || -(status.signal().unwrap_or(0) as i64),
-            |code| code as i64,
-        )
+        platform_exit_code(status.expect("status unless timed out"))
     };
     let value = receipt_value(
         started_at,
@@ -232,15 +303,9 @@ pub fn exec(repo: &Path, receipt: &Path, timeout: f64, argv: &[OsString]) -> Res
         &snapshot,
     );
     publish(&receipt, &value)?;
-    unsafe {
-        libc::signal(libc::SIGINT, previous_int);
-        libc::signal(libc::SIGTERM, previous_term);
-    }
+    restore_handlers(previous_int, previous_term);
     if let Some(signal) = interruption {
-        unsafe {
-            libc::signal(signal, libc::SIG_DFL);
-            libc::raise(signal);
-        }
+        reraise(signal);
     }
     Ok(if exit_code < 0 {
         128 - exit_code as i32
@@ -259,7 +324,7 @@ fn publish(target: &Path, value: &Value) -> Result<()> {
     let mut file = fs::OpenOptions::new()
         .write(true)
         .create_new(true)
-        .mode(0o600)
+        .private()
         .open(&temp)
         .map_err(|e| error("io_error", format!("{}: {e}", temp.display())))?;
     file.write_all(value.pretty().as_bytes())
@@ -365,7 +430,10 @@ pub fn verify(
         }
         Err(e) => return Err(error("io_error", format!("{}: {e}", receipt.display()))),
     };
-    if !metadata.is_file() || metadata.file_type().is_symlink() || metadata.nlink() != 1 {
+    if !metadata.is_file()
+        || metadata.file_type().is_symlink()
+        || !crate::platform::single_link(&metadata)
+    {
         return Err(error("invalid_content", "Receipt must be a regular file"));
     }
     let bytes =

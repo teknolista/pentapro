@@ -10,6 +10,7 @@ pub(crate) mod consolidation;
 pub(crate) mod delivery;
 pub(crate) mod transaction;
 
+use crate::platform::PlatformOpenOptions;
 use crate::run_state::{self, Error, Result, Snapshot, error};
 use crate::strict_json::Value;
 use crate::time_util;
@@ -18,7 +19,6 @@ use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 use std::fs;
 use std::io::{self, Write};
-use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 
 pub(crate) const RUNS: &str = "docs/agents/runs";
@@ -168,7 +168,7 @@ impl Ctx {
         };
         if record_meta.file_type().is_symlink()
             || !record_meta.is_file()
-            || record_meta.nlink() != 1
+            || !crate::platform::single_link(&record_meta)
         {
             return Err(error("unsafe_path", "Refusing unsafe run record"));
         }
@@ -299,7 +299,10 @@ pub(crate) fn managed_file(root: &Path, relative: &str, label: &str) -> Result<P
             io_error(&full, e)
         }
     })?;
-    if metadata.file_type().is_symlink() || !metadata.is_file() || metadata.nlink() != 1 {
+    if metadata.file_type().is_symlink()
+        || !metadata.is_file()
+        || !crate::platform::single_link(&metadata)
+    {
         return Err(error(
             "unsafe_path",
             format!("Refusing non-regular or linked {label}: {relative}"),
@@ -356,7 +359,7 @@ pub(crate) fn atomic_write_bytes(target: &Path, bytes: &[u8], mode: u32) -> Resu
     let mut file = fs::OpenOptions::new()
         .write(true)
         .create_new(true)
-        .mode(mode)
+        .private_mode(mode)
         .open(&temporary)
         .map_err(|e| io_error(&temporary, e))?;
     if let Err(e) = file.write_all(bytes) {

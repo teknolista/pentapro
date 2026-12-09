@@ -4,13 +4,13 @@ use serde::Serialize;
 pub(crate) fn js_space(c: char) -> bool {
     (c.is_whitespace() && c != '\u{0085}') || c == '\u{feff}'
 }
-#[derive(Serialize)]
+#[derive(Serialize, Clone)]
 pub struct Scenario {
     pub name: String,
     #[serde(rename = "rawText")]
     pub raw_text: String,
 }
-#[derive(Serialize)]
+#[derive(Serialize, Clone)]
 pub struct Requirement {
     pub name: String,
     pub text: String,

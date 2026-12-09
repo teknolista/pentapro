@@ -28,14 +28,23 @@ impl Temp {
         self.run_in(&self.project(), args)
     }
     fn run_in(&self, directory: &Path, args: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_pentapro"))
+        self.run_env_in(directory, args, &[])
+    }
+    fn run_env(&self, args: &[&str], envs: &[(&str, &str)]) -> Output {
+        self.run_env_in(&self.project(), args, envs)
+    }
+    fn run_env_in(&self, directory: &Path, args: &[&str], envs: &[(&str, &str)]) -> Output {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_pentapro"));
+        command
             .current_dir(directory)
             .env("HOME", self.home())
             .env_remove("XDG_CONFIG_HOME")
             .env_remove("XDG_DATA_HOME")
-            .args(args)
-            .output()
-            .unwrap()
+            .args(args);
+        for (key, value) in envs {
+            command.env(key, value);
+        }
+        command.output().unwrap()
     }
     fn spec(&self, name: &str, bytes: &[u8]) {
         let p = self.project().join("openspec/specs").join(name);
@@ -108,9 +117,11 @@ fn basic_journey_and_unsupported() {
     assert_eq!(json["requirements"][0]["scenarios"][0]["name"], "Success");
     let out = t.run(&["compat", "openspec", "show", "alpha", "--type", "spec"]);
     assert_eq!(out.stdout, [SPEC.as_bytes(), b"\n"].concat());
+    // I9-R9 removes the pre-I9 requirement to pass --type for an
+    // unambiguous single-item validation; the item is auto-detected.
     let out = t.run(&["compat", "openspec", "validate", "alpha"]);
-    assert_eq!(out.status.code(), Some(2));
-    assert!(out.stdout.is_empty());
+    assert!(out.status.success());
+    assert!(String::from_utf8_lossy(&out.stdout).contains("Specification 'alpha' is valid"));
     assert_eq!(
         before,
         fs::read(t.project().join("openspec/specs/alpha/spec.md")).unwrap()
@@ -1202,4 +1213,1056 @@ fn bound_store_flag_duplicates_and_unknown_flags_refuse() {
         assert_eq!(out.status.code(), Some(2), "{args:?}");
         assert!(out.stdout.is_empty(), "{args:?}");
     }
+}
+
+fn make_change(t: &Temp, name: &str, tasks: &str) {
+    let dir = t.project().join("openspec/changes").join(name);
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("proposal.md"), "# Proposal\n").unwrap();
+    fs::write(dir.join("tasks.md"), tasks).unwrap();
+}
+
+fn make_archived(t: &Temp, name: &str, tasks: &str) {
+    let dir = t.project().join("openspec/changes/archive").join(name);
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("proposal.md"), "# Proposal\n").unwrap();
+    fs::write(dir.join("tasks.md"), tasks).unwrap();
+}
+
+#[test]
+fn list_changes_match_the_pinned_oracle_shape() {
+    let t = Temp::new();
+    make_change(&t, "add-search", "# Tasks\n\n- [x] 1.1 Done\n");
+    make_change(&t, "update-core", "# Tasks\n\n- [ ] 1.1 Open\n");
+    make_archived(&t, "2024-01-01_old", "# Tasks\n\n- [x] 1.1 Done\n");
+
+    let out = t.run(&["compat", "openspec", "list"]);
+    assert!(out.status.success());
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(text.starts_with("Changes:\n"), "{text}");
+    assert!(text.contains("add-search"));
+    assert!(text.contains("✓ Complete"));
+    assert!(text.contains("0/1 tasks"));
+
+    let out = t.run(&["compat", "openspec", "list", "--json"]);
+    assert!(out.status.success());
+    let json = v(&out);
+    let changes = json["changes"].as_array().unwrap();
+    assert_eq!(changes.len(), 2);
+    assert!(changes.iter().all(|c| c.get("archived").is_none()));
+    assert!(
+        changes
+            .iter()
+            .any(|c| c["name"] == "add-search" && c["status"] == "complete")
+    );
+    assert!(
+        changes
+            .iter()
+            .any(|c| c["name"] == "update-core" && c["status"] == "in-progress")
+    );
+    assert!(changes[0]["lastModified"].as_str().unwrap().ends_with('Z'));
+
+    let out = t.run(&["compat", "openspec", "list", "--archived", "--json"]);
+    assert!(out.status.success());
+    let json = v(&out);
+    let changes = json["changes"].as_array().unwrap();
+    assert_eq!(changes.len(), 1);
+    assert_eq!(changes[0]["name"], "2024-01-01_old");
+    assert_eq!(changes[0]["archived"], true);
+
+    let out = t.run(&["compat", "openspec", "list", "--all", "--json"]);
+    assert!(out.status.success());
+    let json = v(&out);
+    let changes = json["changes"].as_array().unwrap();
+    assert_eq!(changes.len(), 3);
+    assert_eq!(
+        changes
+            .iter()
+            .find(|c| c["name"] == "2024-01-01_old")
+            .unwrap()["archived"],
+        true
+    );
+    assert_eq!(
+        changes.iter().find(|c| c["name"] == "add-search").unwrap()["archived"],
+        false
+    );
+
+    let out = t.run(&["compat", "openspec", "list", "--sort", "name", "--json"]);
+    assert!(out.status.success());
+    let json = v(&out);
+    let names: Vec<_> = json["changes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(names, ["add-search", "update-core"]);
+
+    let out = t.run(&["compat", "openspec", "list", "--archived"]);
+    assert!(out.status.success());
+    assert!(String::from_utf8_lossy(&out.stdout).starts_with("Archived Changes:\n"));
+
+    let out = t.run(&["compat", "openspec", "list", "--specs", "--archived"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(
+        String::from_utf8_lossy(&out.stderr)
+            .contains("--archived and --all can only be used when listing changes.")
+    );
+}
+
+#[test]
+fn list_reports_empty_groups_like_the_oracle() {
+    let t = Temp::new();
+    fs::create_dir_all(t.project().join("openspec/changes/archive")).unwrap();
+    let out = t.run(&["compat", "openspec", "list"]);
+    assert!(out.status.success());
+    assert_eq!(out.stdout, b"No active changes found.\n");
+    let out = t.run(&["compat", "openspec", "list", "--all"]);
+    assert!(out.status.success());
+    assert_eq!(out.stdout, b"No changes found.\n");
+    let out = t.run(&["compat", "openspec", "list", "--archived"]);
+    assert!(out.status.success());
+    assert_eq!(out.stdout, b"No archived changes found.\n");
+}
+
+const CHANGE_SPEC: &str = "## ADDED Requirements\n\n### Requirement: Search finds text\nThe system SHALL find matching text.\n\n#### Scenario: Basic search\n- **WHEN** the user searches for \"alpha\"\n- **THEN** matching results are shown\n";
+
+#[test]
+fn show_change_and_spec_match_the_pinned_oracle_shape() {
+    let t = Temp::new();
+    let dir = t.project().join("openspec/changes/add-search");
+    fs::create_dir_all(dir.join("specs/search")).unwrap();
+    fs::write(
+        dir.join("proposal.md"),
+        "# Proposal\n\n## Why\n\nUsers need search.\n",
+    )
+    .unwrap();
+    fs::write(dir.join("tasks.md"), "# Tasks\n\n- [x] 1.1 Done\n").unwrap();
+    fs::write(dir.join("specs/search/spec.md"), CHANGE_SPEC).unwrap();
+    t.spec("alpha", SPEC.as_bytes());
+
+    let out = t.run(&["compat", "openspec", "show", "add-search", "--json"]);
+    assert!(out.status.success());
+    let json = v(&out);
+    assert_eq!(json["deltaCount"], 1);
+    assert_eq!(json["deltas"][0]["spec"], "search");
+    assert_eq!(json["deltas"][0]["operation"], "ADDED");
+    assert_eq!(
+        json["deltas"][0]["description"],
+        "Add requirement: The system SHALL find matching text."
+    );
+
+    let out = t.run(&["compat", "openspec", "show", "add-search"]);
+    assert_eq!(
+        out.stdout,
+        b"# Proposal\n\n## Why\n\nUsers need search.\n\n"
+    );
+}
+
+#[test]
+fn validate_change_no_delta_and_archived_tasks() {
+    let t = Temp::new();
+    let dir = t.project().join("openspec/changes/empty-change");
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("proposal.md"), "# Proposal\n").unwrap();
+    fs::write(dir.join("tasks.md"), "# Tasks\n\n- [ ] 1\n").unwrap();
+
+    let out = t.run(&["compat", "openspec", "validate", "empty-change", "--json"]);
+    assert_eq!(out.status.code(), Some(1));
+    let json = v(&out);
+    assert_eq!(json["items"][0]["valid"], false);
+    assert!(
+        json["items"][0]["issues"][0]["message"]
+            .as_str()
+            .unwrap()
+            .contains("Change must have at least one delta")
+    );
+
+    let archived = t.project().join("openspec/changes/archive/2024-01-01_old");
+    fs::create_dir_all(&archived).unwrap();
+    fs::write(archived.join("tasks.md"), "# Tasks\n\n- [x] 1\n- [ ] 2\n").unwrap();
+    let out = t.run(&["compat", "openspec", "validate", "--archived", "--json"]);
+    assert_eq!(out.status.code(), Some(1));
+    let json = v(&out);
+    assert_eq!(json["items"][0]["valid"], false);
+    assert_eq!(
+        json["items"][0]["issues"][0]["message"],
+        "1 incomplete task (1/2 completed)"
+    );
+}
+
+#[test]
+fn legacy_change_and_spec_aliases_keep_legacy_shapes() {
+    let t = Temp::new();
+    make_change(&t, "add-search", "# Tasks\n\n- [x] 1.1 Done\n");
+    let delta_dir = t.project().join("openspec/changes/add-search/specs/search");
+    fs::create_dir_all(&delta_dir).unwrap();
+    fs::write(delta_dir.join("spec.md"), CHANGE_SPEC).unwrap();
+    t.spec("alpha", SPEC.as_bytes());
+
+    let out = t.run(&["compat", "openspec", "change", "list", "--json"]);
+    assert!(out.status.success());
+    let json = v(&out);
+    assert_eq!(json[0]["id"], "add-search");
+    assert_eq!(json[0]["deltaCount"], 1);
+    assert_eq!(json[0]["taskStatus"]["completed"], 1);
+    assert!(String::from_utf8_lossy(&out.stderr).contains("deprecated"));
+
+    let out = t.run(&["compat", "openspec", "spec", "list", "--json"]);
+    assert!(out.status.success());
+    let json = v(&out);
+    assert_eq!(json[0]["id"], "alpha");
+    assert_eq!(json[0]["requirementCount"], 1);
+
+    let out = t.run(&[
+        "compat",
+        "openspec",
+        "change",
+        "show",
+        "add-search",
+        "--json",
+    ]);
+    assert!(out.status.success());
+    let json = v(&out);
+    assert!(json.get("root").is_none());
+    assert_eq!(json["id"], "add-search");
+
+    let out = t.run(&[
+        "compat",
+        "openspec",
+        "change",
+        "validate",
+        "add-search",
+        "--json",
+    ]);
+    assert!(out.status.success());
+    let json = v(&out);
+    assert_eq!(json["valid"], true);
+    assert_eq!(json["summary"]["errors"], 0);
+}
+
+#[test]
+fn new_change_matches_the_pinned_oracle_shape() {
+    let t = Temp::new();
+    fs::create_dir_all(t.project().join("openspec/changes/archive")).unwrap();
+
+    let out = t.run(&["compat", "openspec", "new", "change", "add-feature"]);
+    assert!(out.status.success());
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(text.contains("Created change 'add-feature' at openspec/changes/add-feature/"));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("- Creating change 'add-feature'"));
+    let metadata = fs::read_to_string(
+        t.project()
+            .join("openspec/changes/add-feature/.openspec.yaml"),
+    )
+    .unwrap();
+    assert!(metadata.starts_with("schema: spec-driven\ncreated: "));
+
+    let out = t.run(&[
+        "compat",
+        "openspec",
+        "new",
+        "change",
+        "json-feature",
+        "--description",
+        "A feature",
+        "--goal",
+        "Ship it",
+        "--json",
+    ]);
+    assert!(out.status.success());
+    let json = v(&out);
+    assert_eq!(json["change"]["id"], "json-feature");
+    assert_eq!(json["change"]["schema"], "spec-driven");
+    assert!(json["root"]["path"].as_str().unwrap().ends_with("/project"));
+    let readme =
+        fs::read_to_string(t.project().join("openspec/changes/json-feature/README.md")).unwrap();
+    assert_eq!(readme, "# json-feature\n\nA feature\n");
+    let metadata = fs::read_to_string(
+        t.project()
+            .join("openspec/changes/json-feature/.openspec.yaml"),
+    )
+    .unwrap();
+    assert!(metadata.contains("goal: Ship it"));
+
+    let out = t.run(&["compat", "openspec", "new", "change", "add-feature"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("already exists"));
+
+    let out = t.run(&["compat", "openspec", "new", "change", "Upper"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("must be lowercase"));
+
+    let out = t.run(&[
+        "compat", "openspec", "new", "change", "schema-x", "--schema", "nope",
+    ]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("Schema 'nope' not found"));
+}
+
+fn archive_fixture(t: &Temp) {
+    t.spec("core", SPEC.as_bytes());
+    let dir = t.project().join("openspec/changes/update-core");
+    fs::create_dir_all(dir.join("specs/core")).unwrap();
+    fs::write(dir.join("proposal.md"), "# Proposal\n\n## Why\n\nA sufficiently long reason for this change to avoid warnings.\n\n## What Changes\n\nUpdate core.\n\n## Capabilities\n\n### New Capabilities\n\n### Modified Capabilities\n- `core`: update\n").unwrap();
+    fs::write(dir.join("tasks.md"), "# Tasks\n\n- [x] 1.1 Done\n").unwrap();
+    fs::write(
+        dir.join("specs/core/spec.md"),
+        "## MODIFIED Requirements\n\n### Requirement: Login\nThe system SHALL allow secure access.\n\n#### Scenario: Success\n- **WHEN** login\n- **THEN** yes\n",
+    )
+    .unwrap();
+}
+
+#[test]
+fn archive_applies_deltas_and_moves_the_change() {
+    let t = Temp::new();
+    archive_fixture(&t);
+    let out = t.run(&[
+        "compat",
+        "openspec",
+        "archive",
+        "update-core",
+        "--yes",
+        "--json",
+    ]);
+    assert!(out.status.success());
+    let json = v(&out);
+    assert_eq!(json["archive"]["change"], "update-core");
+    assert_eq!(json["archive"]["specsUpdated"], true);
+    assert_eq!(json["archive"]["totals"]["modified"], 1);
+    assert!(
+        json["archive"]["path"]
+            .as_str()
+            .unwrap()
+            .contains("openspec/changes/archive/")
+    );
+    let spec = fs::read_to_string(t.project().join("openspec/specs/core/spec.md")).unwrap();
+    assert!(spec.contains("The system SHALL allow secure access."));
+    assert!(!t.project().join("openspec/changes/update-core").exists());
+    assert!(
+        js_archive_dir(&t).join("update-core").is_dir()
+            || js_archive_dir(&t)
+                .read_dir()
+                .unwrap()
+                .flatten()
+                .any(|entry| entry
+                    .file_name()
+                    .to_string_lossy()
+                    .ends_with("-update-core"))
+    );
+}
+
+fn js_archive_dir(t: &Temp) -> PathBuf {
+    t.project().join("openspec/changes/archive")
+}
+
+#[test]
+fn archive_aborts_without_writing_on_bad_delta() {
+    let t = Temp::new();
+    archive_fixture(&t);
+    fs::write(
+        t.project().join("openspec/changes/update-core/specs/core/spec.md"),
+        "## MODIFIED Requirements\n\n### Requirement: Missing thing\nX.\n\n#### Scenario: S\n- **WHEN** x\n- **THEN** y\n",
+    )
+    .unwrap();
+    let before = fs::read(t.project().join("openspec/specs/core/spec.md")).unwrap();
+    let out = t.run(&["compat", "openspec", "archive", "update-core", "--yes"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&out.stdout).contains("Aborted. No files were changed."));
+    assert_eq!(
+        before,
+        fs::read(t.project().join("openspec/specs/core/spec.md")).unwrap()
+    );
+    assert!(t.project().join("openspec/changes/update-core").is_dir());
+}
+
+#[test]
+fn archive_skip_specs_and_confirmation_error() {
+    let t = Temp::new();
+    archive_fixture(&t);
+    let before = fs::read(t.project().join("openspec/specs/core/spec.md")).unwrap();
+    let out = t.run(&[
+        "compat",
+        "openspec",
+        "archive",
+        "update-core",
+        "--skip-specs",
+        "--yes",
+        "--json",
+    ]);
+    assert!(out.status.success());
+    assert_eq!(v(&out)["archive"]["specsUpdated"], false);
+    assert_eq!(
+        before,
+        fs::read(t.project().join("openspec/specs/core/spec.md")).unwrap()
+    );
+
+    let t = Temp::new();
+    archive_fixture(&t);
+    let out = t.run(&["compat", "openspec", "archive", "update-core", "--json"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert_eq!(
+        v(&out)["status"][0]["code"],
+        "archive_confirmation_required"
+    );
+    assert!(t.project().join("openspec/changes/update-core").is_dir());
+}
+
+#[test]
+fn archive_crash_after_specs_recover_rollback_and_complete() {
+    let t = Temp::new();
+    archive_fixture(&t);
+    let out = t.run_env(
+        &["compat", "openspec", "archive", "update-core", "--yes"],
+        &[("PENTAPRO_ARCHIVE_TEST_CRASH", "after-specs")],
+    );
+    assert_eq!(out.status.code(), Some(70));
+    let archive_root = t.project().join(".pentapro/archive");
+    let transaction = fs::read_dir(&archive_root)
+        .unwrap()
+        .flatten()
+        .next()
+        .unwrap()
+        .file_name()
+        .to_string_lossy()
+        .into_owned();
+    let spec = fs::read_to_string(t.project().join("openspec/specs/core/spec.md")).unwrap();
+    assert!(spec.contains("secure access"));
+    assert!(t.project().join("openspec/changes/update-core").is_dir());
+    assert!(t.project().join(".pentapro-engine.lock").is_file());
+
+    fs::remove_file(t.project().join(".pentapro-engine.lock")).unwrap();
+    let out = t.run(&[
+        "archive",
+        "recover",
+        "--transaction",
+        &transaction,
+        "--action",
+        "rollback",
+        "--json",
+    ]);
+    assert!(out.status.success());
+    assert_eq!(v(&out)["state"], "rolled-back");
+    let spec = fs::read_to_string(t.project().join("openspec/specs/core/spec.md")).unwrap();
+    assert!(!spec.contains("secure access"));
+    assert!(t.project().join("openspec/changes/update-core").is_dir());
+
+    let t = Temp::new();
+    archive_fixture(&t);
+    let out = t.run_env(
+        &["compat", "openspec", "archive", "update-core", "--yes"],
+        &[("PENTAPRO_ARCHIVE_TEST_CRASH", "after-specs")],
+    );
+    assert_eq!(out.status.code(), Some(70));
+    let transaction = fs::read_dir(t.project().join(".pentapro/archive"))
+        .unwrap()
+        .flatten()
+        .next()
+        .unwrap()
+        .file_name()
+        .to_string_lossy()
+        .into_owned();
+    fs::remove_file(t.project().join(".pentapro-engine.lock")).unwrap();
+    let out = t.run(&[
+        "archive",
+        "recover",
+        "--transaction",
+        &transaction,
+        "--action",
+        "complete",
+        "--json",
+    ]);
+    assert!(out.status.success());
+    assert_eq!(v(&out)["state"], "completed");
+    assert!(!t.project().join("openspec/changes/update-core").exists());
+    assert!(
+        t.project()
+            .join("openspec/changes/archive")
+            .read_dir()
+            .unwrap()
+            .flatten()
+            .any(|entry| entry
+                .file_name()
+                .to_string_lossy()
+                .ends_with("-update-core"))
+    );
+}
+
+#[test]
+fn archive_refuses_a_concurrent_lock() {
+    let t = Temp::new();
+    archive_fixture(&t);
+    fs::write(t.project().join(".pentapro-engine.lock"), "pid=1\n").unwrap();
+    let out = t.run(&["compat", "openspec", "archive", "update-core", "--yes"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("Operation lock exists"));
+    assert!(!t.project().join(".pentapro/archive").exists());
+    assert!(t.project().join("openspec/changes/update-core").is_dir());
+}
+
+#[test]
+fn spec_show_projections_auto_detection_and_suggestions() {
+    let t = Temp::new();
+    t.spec("alpha", SPEC.as_bytes());
+    t.spec("beta", SPEC.as_bytes());
+
+    let out = t.run(&["compat", "openspec", "show", "alpha"]);
+    assert!(out.status.success());
+    assert_eq!(out.stdout, [SPEC.as_bytes(), b"\n"].concat());
+
+    let out = t.run(&[
+        "compat",
+        "openspec",
+        "show",
+        "alpha",
+        "--requirements",
+        "--json",
+    ]);
+    assert!(out.status.success());
+    let json = v(&out);
+    assert_eq!(
+        json["requirements"][0]["scenarios"]
+            .as_array()
+            .unwrap()
+            .len(),
+        0
+    );
+
+    let out = t.run(&["compat", "openspec", "show", "alpha", "-r", "1", "--json"]);
+    assert!(out.status.success());
+    assert_eq!(v(&out)["requirements"][0]["name"], "Login");
+
+    let out = t.run(&["compat", "openspec", "show", "alpha", "-r", "9", "--json"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert_eq!(v(&out)["status"][0]["message"], "Requirement 9 not found");
+
+    let out = t.run(&["compat", "openspec", "validate", "alpha"]);
+    assert!(out.status.success());
+
+    let out = t.run(&["compat", "openspec", "show", "alpa"]);
+    assert_eq!(out.status.code(), Some(1));
+    let message = String::from_utf8_lossy(&out.stderr);
+    assert!(message.contains("Did you mean:"));
+    assert!(message.contains("alpha"));
+}
+
+#[test]
+fn status_reports_artifacts_like_the_pinned_oracle() {
+    let t = Temp::new();
+    archive_fixture(&t);
+    let out = t.run(&[
+        "compat",
+        "openspec",
+        "status",
+        "--change",
+        "update-core",
+        "--json",
+    ]);
+    assert!(out.status.success());
+    let json = v(&out);
+    assert_eq!(json["changeName"], "update-core");
+    assert_eq!(json["schemaName"], "spec-driven");
+    assert_eq!(json["isComplete"], false);
+    assert_eq!(json["applyRequires"][0], "tasks");
+    assert_eq!(
+        json["artifactPaths"]["proposal"]["outputPath"],
+        "proposal.md"
+    );
+    let statuses: Vec<_> = json["artifacts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|artifact| {
+            (
+                artifact["id"].as_str().unwrap(),
+                artifact["status"].as_str().unwrap(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        statuses,
+        [
+            ("proposal", "done"),
+            ("specs", "done"),
+            ("design", "ready"),
+            ("tasks", "done")
+        ]
+    );
+    assert!(
+        json["nextSteps"][0]
+            .as_str()
+            .unwrap()
+            .contains("instructions design")
+    );
+
+    let out = t.run(&["compat", "openspec", "status", "--change", "update-core"]);
+    assert!(out.status.success());
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(text.starts_with("Change: update-core\n"));
+    assert!(text.contains("Progress: 3/4 artifacts complete"));
+    assert!(text.contains("Next: openspec instructions design --change \"update-core\" --json"));
+
+    let out = t.run(&["compat", "openspec", "status"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("Missing required option --change"));
+}
+
+#[test]
+fn schema_listing_resolution_validation_and_templates() {
+    let t = Temp::new();
+    fs::create_dir_all(t.project().join("openspec/changes/archive")).unwrap();
+
+    let out = t.run(&["compat", "openspec", "schemas", "--json"]);
+    assert!(out.status.success());
+    let json = v(&out);
+    assert_eq!(json[0]["name"], "spec-driven");
+    assert_eq!(json[0]["source"], "package");
+    assert!(
+        json[0]["artifacts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|id| id == "tasks")
+    );
+
+    let out = t.run(&[
+        "compat",
+        "openspec",
+        "schema",
+        "which",
+        "spec-driven",
+        "--json",
+    ]);
+    assert!(out.status.success());
+    let json = v(&out);
+    assert_eq!(json["source"], "package");
+    assert!(json["path"].as_str().unwrap().ends_with("spec-driven"));
+    assert_eq!(json["shadows"].as_array().unwrap().len(), 0);
+
+    let out = t.run(&[
+        "compat",
+        "openspec",
+        "schema",
+        "validate",
+        "spec-driven",
+        "--json",
+    ]);
+    assert!(out.status.success());
+    let json = v(&out);
+    assert_eq!(json["valid"], true);
+    assert_eq!(json["issues"].as_array().unwrap().len(), 0);
+
+    let out = t.run(&["compat", "openspec", "templates", "--json"]);
+    assert!(out.status.success());
+    let json = v(&out);
+    assert!(
+        json["proposal"]["path"]
+            .as_str()
+            .unwrap()
+            .ends_with("proposal.md")
+    );
+    assert_eq!(json["tasks"]["source"], "package");
+
+    let out = t.run(&["compat", "openspec", "schema", "validate", "nope"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("Schema 'nope' not found"));
+}
+
+#[test]
+fn instructions_artifacts_apply_and_archive_match_the_oracle() {
+    let t = Temp::new();
+    archive_fixture(&t);
+
+    let out = t.run(&[
+        "compat",
+        "openspec",
+        "instructions",
+        "proposal",
+        "--change",
+        "update-core",
+        "--json",
+    ]);
+    assert!(out.status.success());
+    let json = v(&out);
+    assert_eq!(json["artifactId"], "proposal");
+    assert_eq!(json["schemaName"], "spec-driven");
+    assert!(
+        json["instruction"]
+            .as_str()
+            .unwrap()
+            .contains("Create the proposal")
+    );
+    assert!(json["template"].as_str().unwrap().starts_with("# Proposal"));
+    assert_eq!(json["unlocks"][0], "specs");
+
+    let out = t.run(&[
+        "compat",
+        "openspec",
+        "instructions",
+        "specs",
+        "--change",
+        "update-core",
+        "--json",
+    ]);
+    assert!(out.status.success());
+    let json = v(&out);
+    assert_eq!(json["dependencies"][0]["id"], "proposal");
+    assert_eq!(json["dependencies"][0]["done"], true);
+
+    let out = t.run(&[
+        "compat",
+        "openspec",
+        "instructions",
+        "apply",
+        "--change",
+        "update-core",
+        "--json",
+    ]);
+    assert!(out.status.success());
+    let json = v(&out);
+    assert_eq!(json["state"], "all_done");
+    assert_eq!(json["progress"]["total"], 1);
+    assert_eq!(json["tasks"][0]["done"], true);
+    assert!(json.get("specs").is_none());
+
+    let out = t.run(&[
+        "compat",
+        "openspec",
+        "instructions",
+        "archive",
+        "--change",
+        "update-core",
+        "--json",
+    ]);
+    assert!(out.status.success());
+    let json = v(&out);
+    assert_eq!(json["changeName"], "update-core");
+
+    let out = t.run(&[
+        "compat",
+        "openspec",
+        "instructions",
+        "--change",
+        "update-core",
+    ]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("Missing required argument <artifact>"));
+}
+
+#[test]
+fn context_and_doctor_match_the_oracle_and_contain_workspace_writes() {
+    let t = Temp::new();
+    fs::create_dir_all(t.project().join("openspec/changes/archive")).unwrap();
+    let out = t.run(&["compat", "openspec", "context", "--json"]);
+    assert!(out.status.success());
+    let json = v(&out);
+    assert_eq!(json["root"]["role"], "openspec_root");
+    assert_eq!(json["members"].as_array().unwrap().len(), 0);
+
+    let out = t.run(&["compat", "openspec", "doctor", "--json"]);
+    assert!(out.status.success());
+    let json = v(&out);
+    assert_eq!(json["root"]["healthy"], true);
+    assert!(json["store"].is_null());
+
+    let workspace = t.project().join("demo.code-workspace");
+    let out = t.run(&[
+        "compat",
+        "openspec",
+        "context",
+        "--code-workspace",
+        "demo.code-workspace",
+    ]);
+    assert!(out.status.success());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("Wrote"));
+    let body = fs::read_to_string(&workspace).unwrap();
+    assert!(body.contains("\"folders\""));
+    assert!(body.contains(&t.project().display().to_string()));
+
+    let out = t.run(&[
+        "compat",
+        "openspec",
+        "context",
+        "--code-workspace",
+        "demo.code-workspace",
+    ]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("Refusing to overwrite"));
+
+    let out = t.run(&[
+        "compat",
+        "openspec",
+        "context",
+        "--code-workspace",
+        "demo.code-workspace",
+        "--force",
+    ]);
+    assert!(out.status.success());
+
+    let external = t.0.join("outside.code-workspace");
+    let out = t.run(&[
+        "compat",
+        "openspec",
+        "context",
+        "--code-workspace",
+        external.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("must be inside the OpenSpec root"));
+    assert!(!external.exists());
+}
+
+#[test]
+fn feedback_refuses_offline_without_side_effects() {
+    let t = Temp::new();
+    fs::create_dir_all(t.project().join("openspec/changes/archive")).unwrap();
+    let before: Vec<_> = walk_files(&t.project());
+    let out = t.run(&["compat", "openspec", "feedback"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("missing required argument 'message'"));
+    let out = t.run(&[
+        "compat",
+        "openspec",
+        "feedback",
+        "Great tool",
+        "--body",
+        "details",
+    ]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("offline engine does not perform"));
+    assert_eq!(before, walk_files(&t.project()));
+
+    let out = t.run(&["compat", "openspec", "config", "--scope", "global", "list"]);
+    assert!(out.status.success());
+    let out = t.run(&["compat", "openspec", "config", "--scope", "project", "list"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(
+        String::from_utf8_lossy(&out.stderr)
+            .contains("Project-local config is not yet implemented")
+    );
+}
+
+fn walk_files(root: &Path) -> Vec<PathBuf> {
+    let mut files = Vec::new();
+    let mut stack = vec![root.to_path_buf()];
+    while let Some(directory) = stack.pop() {
+        let Ok(reader) = fs::read_dir(&directory) else {
+            continue;
+        };
+        for entry in reader.flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                stack.push(path);
+            } else if path.is_file() {
+                files.push(path);
+            }
+        }
+    }
+    files.sort();
+    files
+}
+
+#[test]
+fn schema_fork_and_init_write_project_local_copies() {
+    let t = Temp::new();
+    fs::create_dir_all(t.project().join("openspec/changes/archive")).unwrap();
+    fs::write(
+        t.project().join("openspec/config.yaml"),
+        "schema: spec-driven\n",
+    )
+    .unwrap();
+
+    let out = t.run(&["compat", "openspec", "schema", "fork", "spec-driven"]);
+    assert!(out.status.success());
+    let forked = t.project().join("openspec/schemas/spec-driven-custom");
+    let yaml = fs::read_to_string(forked.join("schema.yaml")).unwrap();
+    assert!(yaml.starts_with("name: spec-driven-custom\n"));
+    assert!(forked.join("templates/proposal.md").is_file());
+
+    let out = t.run(&["compat", "openspec", "schema", "fork", "spec-driven"]);
+    assert_eq!(out.status.code(), Some(1));
+    let out = t.run(&[
+        "compat",
+        "openspec",
+        "schema",
+        "fork",
+        "spec-driven",
+        "custom-one",
+        "--force",
+    ]);
+    assert!(out.status.success());
+
+    let out = t.run(&[
+        "compat",
+        "openspec",
+        "schema",
+        "init",
+        "workflow",
+        "--description",
+        "My schema",
+        "--artifacts",
+        "proposal,tasks",
+        "--default",
+        "--json",
+    ]);
+    assert!(out.status.success());
+    let json = v(&out);
+    assert_eq!(json["schema"], "workflow");
+    assert_eq!(json["setAsDefault"], true);
+    let yaml =
+        fs::read_to_string(t.project().join("openspec/schemas/workflow/schema.yaml")).unwrap();
+    assert!(yaml.contains("name: workflow"));
+    assert!(yaml.contains("description: My schema"));
+    assert!(yaml.contains("  - id: proposal"));
+    assert!(!yaml.contains("  - id: specs"));
+    assert!(yaml.contains("apply:"));
+    assert!(
+        t.project()
+            .join("openspec/schemas/workflow/templates/proposal.md")
+            .is_file()
+    );
+    assert!(
+        t.project()
+            .join("openspec/schemas/workflow/templates/tasks.md")
+            .is_file()
+    );
+    let config = fs::read_to_string(t.project().join("openspec/config.yaml")).unwrap();
+    assert!(config.starts_with("schema: workflow\n"));
+
+    let out = t.run(&["compat", "openspec", "schema", "init", "Bad_Name"]);
+    assert_eq!(out.status.code(), Some(1));
+}
+
+#[test]
+fn audit_report_composes_one_run_read_only() {
+    let t = Temp::new();
+    let run_dir = t.project().join("docs/agents/runs/r1");
+    fs::create_dir_all(&run_dir).unwrap();
+    fs::write(
+        run_dir.join("run.json"),
+        r#"{"schema_version":1,"run_id":"r1","record_version":2,"objective":"Test run","repository":{"root":"/x","branch":"main","base_commit":"abc"},"orchestrator":"main-session","state":"VERIFY","snapshot":{"fingerprint":"f","head":"abc"},"gates":[{"id":"g1","kind":"check","required":true,"status":"passed","basis":"source","snapshot":"f","evidence":"e.md","reason":null},{"id":"g2","kind":"review","required":true,"status":"pending","basis":"source","snapshot":null,"evidence":null,"reason":null}],"tasks":[{"id":"t1","owner":"o","status":"done","evidence":"docs/e.md"}],"operations":[],"blockers":[],"next_action":"Continue","history":[]}"#,
+    )
+    .unwrap();
+    fs::write(
+        run_dir.join("events.jsonl"),
+        "{\"event_id\":\"e1\",\"invocation_id\":\"i1\",\"event_type\":\"dispatch_requested\",\"role\":\"factory-verifier\",\"task_id\":\"t1\",\"attempt\":1,\"occurred_at\":\"2026-01-01T00:00:00+00:00\"}\n{\"event_id\":\"e2\",\"invocation_id\":\"i1\",\"event_type\":\"completed\",\"outcome\":\"PASS; lesson LL-019\",\"occurred_at\":\"2026-01-01T00:01:00+00:00\"}\n",
+    )
+    .unwrap();
+    fs::write(
+        run_dir.join("metrics.jsonl"),
+        "{\"name\":\"duration\",\"value\":1}\nnot-json\n",
+    )
+    .unwrap();
+    let before: Vec<_> = walk_files(&t.project());
+    let out = t.run(&["audit", "report", "--run", "r1", "--json"]);
+    assert!(out.status.success());
+    let json = v(&out);
+    assert_eq!(json["runId"], "r1");
+    assert_eq!(json["state"], "VERIFY");
+    assert_eq!(json["invocations"][0]["invocationId"], "i1");
+    assert_eq!(json["invocations"][0]["open"], false);
+    assert_eq!(json["invocations"][0]["modelRequested"], "unknown");
+    assert_eq!(json["lessonReferences"][0], "LL-019");
+    assert_eq!(json["skillUsage"], "unknown");
+    assert_eq!(json["metrics"]["malformedLines"], 1);
+    assert!(
+        json["coverageGaps"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|gap| gap.as_str().unwrap().contains("g2"))
+    );
+    assert_eq!(before, walk_files(&t.project()));
+
+    let out = t.run(&["audit", "report", "--run", "nope"]);
+    assert_eq!(out.status.code(), Some(1));
+}
+
+#[test]
+fn archive_edge_cases_match_the_oracle() {
+    // Destination collision is refused before the spec plan.
+    let t = Temp::new();
+    archive_fixture(&t);
+    let t = Temp::new();
+    archive_fixture(&t);
+    let archive_dir = t.project().join("openspec/changes/archive");
+    let date = utc_date();
+    fs::create_dir_all(archive_dir.join(format!("{date}-update-core"))).unwrap();
+    let out = t.run(&["compat", "openspec", "archive", "update-core", "--yes"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("already exists"));
+    assert!(t.project().join("openspec/changes/update-core").is_dir());
+
+    // Duplicate ADDED aborts without writing.
+    let t = Temp::new();
+    archive_fixture(&t);
+    fs::write(
+        t.project().join("openspec/changes/update-core/specs/core/spec.md"),
+        "## ADDED Requirements\n\n### Requirement: Login\nDuplicate.\n\n#### Scenario: S\n- **WHEN** x\n- **THEN** y\n",
+    )
+    .unwrap();
+    let out = t.run(&["compat", "openspec", "archive", "update-core", "--yes"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&out.stdout).contains("already exists"));
+
+    // Missing REMOVED warns and archives without rewriting the spec.
+    let t = Temp::new();
+    archive_fixture(&t);
+    fs::write(
+        t.project()
+            .join("openspec/changes/update-core/specs/core/spec.md"),
+        "## REMOVED Requirements\n\n### Requirement: Missing\n**Reason**: x\n",
+    )
+    .unwrap();
+    let before = fs::read(t.project().join("openspec/specs/core/spec.md")).unwrap();
+    let out = t.run(&["compat", "openspec", "archive", "update-core", "--yes"]);
+    assert!(out.status.success());
+    assert!(String::from_utf8_lossy(&out.stdout).contains("treating it as already removed"));
+    assert_eq!(
+        before,
+        fs::read(t.project().join("openspec/specs/core/spec.md")).unwrap()
+    );
+
+    // Retiring the last requirement requires retire_capabilities.
+    let t = Temp::new();
+    archive_fixture(&t);
+    fs::write(
+        t.project()
+            .join("openspec/changes/update-core/specs/core/spec.md"),
+        "## REMOVED Requirements\n\n### Requirement: Login\n**Reason**: x\n",
+    )
+    .unwrap();
+    let out = t.run(&["compat", "openspec", "archive", "update-core", "--yes"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&out.stdout).contains("retire_capabilities: true"));
+    assert!(t.project().join("openspec/specs/core/spec.md").is_file());
+
+    fs::write(
+        t.project()
+            .join("openspec/changes/update-core/.openspec.yaml"),
+        "schema: spec-driven\nretire_capabilities: true\n",
+    )
+    .unwrap();
+    let out = t.run(&["compat", "openspec", "archive", "update-core", "--yes"]);
+    assert!(out.status.success());
+    assert!(!t.project().join("openspec/specs/core").exists());
+}
+
+fn utc_date() -> String {
+    let seconds = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs() as i64;
+    let days = seconds.div_euclid(86_400);
+    let z = days + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
+    let year = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = mp + if mp < 10 { 3 } else { -9 };
+    let year = year + if month <= 2 { 1 } else { 0 };
+    format!("{year:04}-{month:02}-{day:02}")
 }

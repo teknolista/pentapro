@@ -569,3 +569,35 @@ fn view_without_a_project_does_not_hang_on_a_global_config_fifo() {
         String::from_utf8_lossy(&out.stderr)
     );
 }
+
+#[cfg(unix)]
+#[test]
+fn interactive_view_quits_cleanly_on_a_pty() {
+    if Command::new("script").arg("--version").output().is_err() {
+        return;
+    }
+    let temp = Temp::new();
+    temp.write(
+        "openspec/specs/alpha/spec.md",
+        "# alpha\n\n## Purpose\n\nA capability used by the interactive test.\n\n## Requirements\n\n### Requirement: R\nx\n\n#### Scenario: S\n- **WHEN** x\n- **THEN** y\n",
+    );
+    let binary = env!("CARGO_BIN_EXE_pentapro");
+    let command = format!("printf 'q' | script -qec '{binary} compat openspec view' /dev/null");
+    let out = Command::new("bash")
+        .arg("-c")
+        .arg(command)
+        .current_dir(temp.project())
+        .env("HOME", &temp.home)
+        .env_remove("XDG_CONFIG_HOME")
+        .env_remove("XDG_DATA_HOME")
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "stderr={}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(text.contains("OpenSpec Dashboard"), "{text}");
+    assert!(!text.contains("✖ Error"));
+}

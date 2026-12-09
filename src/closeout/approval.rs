@@ -9,7 +9,6 @@ use crate::run_state::{self, error};
 use crate::strict_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 
 const EFFECTS: [&str; 4] = ["consolidate", "archive", "commit", "push"];
@@ -239,7 +238,10 @@ pub(crate) fn all(ctx: &Ctx) -> Result<BTreeMap<String, Approval>> {
             continue;
         }
         let metadata = fs::symlink_metadata(&path).map_err(|e| super::io_error(&path, e))?;
-        if metadata.file_type().is_symlink() || !metadata.is_file() || metadata.nlink() != 1 {
+        if metadata.file_type().is_symlink()
+            || !metadata.is_file()
+            || !crate::platform::single_link(&metadata)
+        {
             return Err(error("unsafe_path", "Refusing unsafe approval file"));
         }
         let bytes = fs::read(&path).map_err(|e| super::io_error(&path, e))?;

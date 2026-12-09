@@ -1,5 +1,6 @@
 use serde_json::Value;
 use std::fs;
+#[cfg(unix)]
 use std::os::unix::ffi::OsStringExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -460,6 +461,7 @@ fn reconcile_reports_a_malformed_plan() {
     assert!(reconcile.stderr.is_empty());
 }
 
+#[cfg(unix)]
 #[test]
 fn fingerprint_edge_cases_match_python() {
     let temp = Temp::new();
@@ -577,6 +579,7 @@ fn save_missing_run_returns_run_not_found_without_side_effects() {
     assert!(!run_dir.join(".run.lock").exists());
 }
 
+#[cfg(unix)]
 #[test]
 fn status_and_reconcile_refuse_unsafe_plan_files() {
     let temp = Temp::new();
@@ -639,6 +642,7 @@ fn status_and_reconcile_refuse_unsafe_plan_files() {
     fs::remove_dir(&plan_path).unwrap();
 }
 
+#[cfg(unix)]
 #[test]
 fn status_and_reconcile_refuse_unsafe_event_files() {
     let temp = Temp::new();

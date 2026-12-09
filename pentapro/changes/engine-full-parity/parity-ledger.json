@@ -1,0 +1,4321 @@
+{
+  "schema_version": 1,
+  "upstream": {
+    "name": "openspec",
+    "version": "2.2.0",
+    "commit": "f1cd852f4edce22b8df9548a4df889172ca8ff25",
+    "registry_sha256": "c58d3c5e64085879cb62bee85f4338882fd90892a8c8e075f255cad5cc691810"
+  },
+  "rows": [
+    {
+      "id": "PAR-INIT-01",
+      "surface_key": "init",
+      "kind": "command",
+      "matrix": "I9-INIT-01",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R25",
+      "source": "pinned command registry: init",
+      "evidence": "test/integrations.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-INIT-02",
+      "surface_key": "init --tools",
+      "kind": "flag",
+      "matrix": "I9-INIT-01",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R25",
+      "source": "pinned command registry: init --tools",
+      "evidence": "test/integrations.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-INIT-03",
+      "surface_key": "init --language",
+      "kind": "flag",
+      "matrix": "I9-INIT-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R25",
+      "source": "pinned command registry: init --language",
+      "evidence": "test/integrations.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-INIT-04",
+      "surface_key": "init --profile",
+      "kind": "flag",
+      "matrix": "I9-INIT-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R25",
+      "source": "pinned command registry: init --profile",
+      "evidence": "test/integrations.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-INIT-05",
+      "surface_key": "init --no-animation",
+      "kind": "flag",
+      "matrix": "I9-INIT-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R25",
+      "source": "pinned command registry: init --no-animation",
+      "evidence": "test/integrations.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-INIT-06",
+      "surface_key": "init --force",
+      "kind": "flag",
+      "matrix": "I9-INIT-03",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R25",
+      "source": "pinned command registry: init --force",
+      "evidence": "test/integrations.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-INIT-07",
+      "surface_key": "init --copilot-cloud",
+      "kind": "flag",
+      "matrix": "I9-INIT-04",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R25",
+      "source": "pinned command registry: init --copilot-cloud",
+      "evidence": "test/integrations.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-INIT-08",
+      "surface_key": "init --no-copilot-cloud",
+      "kind": "flag",
+      "matrix": "I9-INIT-04",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R25",
+      "source": "pinned command registry: init --no-copilot-cloud",
+      "evidence": "test/integrations.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-INIT-09",
+      "surface_key": "init --scope",
+      "kind": "flag",
+      "matrix": "I9-INIT-07",
+      "disposition": "approved-safety-divergence",
+      "requirement": "I9-R25",
+      "source": "pinned command registry: init --scope",
+      "evidence": "test/integrations.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": "I9-D-04"
+    },
+    {
+      "id": "PAR-UPDATE-01",
+      "surface_key": "update",
+      "kind": "command",
+      "matrix": "I9-INIT-05",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R25",
+      "source": "pinned command registry: update",
+      "evidence": "test/integrations.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-UPDATE-02",
+      "surface_key": "update --force",
+      "kind": "flag",
+      "matrix": "I9-INIT-03",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R25",
+      "source": "pinned command registry: update --force",
+      "evidence": "test/integrations.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-UPDATE-03",
+      "surface_key": "update --dry-run",
+      "kind": "flag",
+      "matrix": "I9-INIT-05",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R25",
+      "source": "pinned command registry: update --dry-run",
+      "evidence": "test/integrations.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-UPDATE-04",
+      "surface_key": "update --json",
+      "kind": "flag",
+      "matrix": "I9-INIT-05",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R25",
+      "source": "pinned command registry: update --json",
+      "evidence": "test/integrations.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-INSTALL-01",
+      "surface_key": "install",
+      "kind": "command",
+      "matrix": "I9-EXIST-06",
+      "disposition": "approved-safety-divergence",
+      "requirement": "I9-R28",
+      "source": "pinned command registry: install",
+      "evidence": "test/version.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": "I9-D-03"
+    },
+    {
+      "id": "PAR-VERSION-01",
+      "surface_key": "version",
+      "kind": "command",
+      "matrix": "I9-EXIST-05",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R28",
+      "source": "pinned command registry: version",
+      "evidence": "test/version.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-VERSION-02",
+      "surface_key": "version --json",
+      "kind": "flag",
+      "matrix": "I9-EXIST-11",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R28",
+      "source": "pinned command registry: version --json",
+      "evidence": "test/version.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-VERSION-03",
+      "surface_key": "version --check",
+      "kind": "flag",
+      "matrix": "I9-EXIST-05",
+      "disposition": "approved-safety-divergence",
+      "requirement": "I9-R28",
+      "source": "pinned command registry: version --check",
+      "evidence": "test/version.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": "I9-D-03"
+    },
+    {
+      "id": "PAR-LIST-01",
+      "surface_key": "list --specs",
+      "kind": "flag",
+      "matrix": "I9-READ-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R6",
+      "source": "pinned command registry: list --specs",
+      "evidence": "test/compat.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-LIST-02",
+      "surface_key": "list --json",
+      "kind": "flag",
+      "matrix": "I9-READ-04",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R6",
+      "source": "pinned command registry: list --json",
+      "evidence": "test/compat.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-LIST-03",
+      "surface_key": "list --store",
+      "kind": "flag",
+      "matrix": "I9-READ-04",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R6",
+      "source": "pinned command registry: list --store",
+      "evidence": "test/compat.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-LIST-04",
+      "surface_key": "list",
+      "kind": "command",
+      "matrix": "I9-READ-01",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R6",
+      "source": "pinned command registry: list",
+      "evidence": "test/compat.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-LIST-05",
+      "surface_key": "list --changes",
+      "kind": "flag",
+      "matrix": "I9-READ-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R6",
+      "source": "pinned command registry: list --changes",
+      "evidence": "test/compat.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-LIST-06",
+      "surface_key": "list --archived",
+      "kind": "flag",
+      "matrix": "I9-READ-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R6",
+      "source": "pinned command registry: list --archived",
+      "evidence": "test/compat.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-LIST-07",
+      "surface_key": "list --all",
+      "kind": "flag",
+      "matrix": "I9-READ-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R6",
+      "source": "pinned command registry: list --all",
+      "evidence": "test/compat.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-LIST-08",
+      "surface_key": "list --sort",
+      "kind": "flag",
+      "matrix": "I9-READ-03",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R6",
+      "source": "pinned command registry: list --sort",
+      "evidence": "test/compat.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-SHOW-01",
+      "surface_key": "show --json",
+      "kind": "flag",
+      "matrix": "I9-READ-09",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R7",
+      "source": "pinned command registry: show --json",
+      "evidence": "test/compat.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-SHOW-02",
+      "surface_key": "show --store",
+      "kind": "flag",
+      "matrix": "I9-READ-09",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R7",
+      "source": "pinned command registry: show --store",
+      "evidence": "test/compat.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-VALIDATE-01",
+      "surface_key": "validate --strict",
+      "kind": "flag",
+      "matrix": "I9-READ-13",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R9",
+      "source": "pinned command registry: validate --strict",
+      "evidence": "test/compat.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-VALIDATE-02",
+      "surface_key": "validate --json",
+      "kind": "flag",
+      "matrix": "I9-READ-13",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R9",
+      "source": "pinned command registry: validate --json",
+      "evidence": "test/compat.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-VALIDATE-03",
+      "surface_key": "validate --store",
+      "kind": "flag",
+      "matrix": "I9-READ-21",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R9",
+      "source": "pinned command registry: validate --store",
+      "evidence": "test/compat.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-VIEW-01",
+      "surface_key": "view",
+      "kind": "command",
+      "matrix": "I9-VIEW-07",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R26",
+      "source": "pinned command registry: view",
+      "evidence": "test/view.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-VIEW-02",
+      "surface_key": "view --store",
+      "kind": "flag",
+      "matrix": "I9-VIEW-06",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R26",
+      "source": "pinned command registry: view --store",
+      "evidence": "test/view.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-STORE-01",
+      "surface_key": "store",
+      "kind": "command",
+      "matrix": "I9-ACCEPT-05",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "accepted I4 store surface",
+      "evidence": "test/store_setup.rs; test/store_mutate.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-STORE-02",
+      "surface_key": "store setup",
+      "kind": "subcommand",
+      "matrix": "I9-ACCEPT-01",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "accepted I4 store surface: store setup",
+      "evidence": "pentapro/changes/archive/2026-12-04_engine-stores-worksets/oracle-matrix.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-STORE-03",
+      "surface_key": "store register",
+      "kind": "subcommand",
+      "matrix": "I9-ACCEPT-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "accepted I4 store surface: store register",
+      "evidence": "pentapro/changes/archive/2026-12-04_engine-stores-worksets/oracle-matrix.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-STORE-04",
+      "surface_key": "store unregister",
+      "kind": "subcommand",
+      "matrix": "I9-ACCEPT-03",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "accepted I4 store surface: store unregister",
+      "evidence": "pentapro/changes/archive/2026-12-04_engine-stores-worksets/oracle-matrix.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-STORE-05",
+      "surface_key": "store remove",
+      "kind": "subcommand",
+      "matrix": "I9-ACCEPT-04",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "accepted I4 store surface: store remove",
+      "evidence": "pentapro/changes/archive/2026-12-04_engine-stores-worksets/oracle-matrix.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-STORE-06",
+      "surface_key": "store list",
+      "kind": "subcommand",
+      "matrix": "I9-ACCEPT-05",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "accepted I4 store surface: store list",
+      "evidence": "pentapro/changes/archive/2026-12-04_engine-stores-worksets/oracle-matrix.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-STORE-07",
+      "surface_key": "store doctor",
+      "kind": "subcommand",
+      "matrix": "I9-ACCEPT-06",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "accepted I4 store surface: store doctor",
+      "evidence": "pentapro/changes/archive/2026-12-04_engine-stores-worksets/oracle-matrix.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-WORKSET-01",
+      "surface_key": "workset",
+      "kind": "command",
+      "matrix": "I9-ACCEPT-10",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "accepted I5 workset surface",
+      "evidence": "test/worksets.rs; test/workset_open.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-WORKSET-02",
+      "surface_key": "workset create",
+      "kind": "subcommand",
+      "matrix": "I9-ACCEPT-10",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "accepted I5 workset surface: workset create",
+      "evidence": "pentapro/changes/archive/2026-12-05_engine-extended-parity/oracle-matrix.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-WORKSET-03",
+      "surface_key": "workset list",
+      "kind": "subcommand",
+      "matrix": "I9-ACCEPT-11",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "accepted I5 workset surface: workset list",
+      "evidence": "pentapro/changes/archive/2026-12-05_engine-extended-parity/oracle-matrix.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-WORKSET-04",
+      "surface_key": "workset open",
+      "kind": "subcommand",
+      "matrix": "I9-ACCEPT-12",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "accepted I5 workset surface: workset open",
+      "evidence": "pentapro/changes/archive/2026-12-05_engine-extended-parity/oracle-matrix.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-WORKSET-05",
+      "surface_key": "workset remove",
+      "kind": "subcommand",
+      "matrix": "I9-ACCEPT-13",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "accepted I5 workset surface: workset remove",
+      "evidence": "pentapro/changes/archive/2026-12-05_engine-extended-parity/oracle-matrix.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-CONFIG-01",
+      "surface_key": "config",
+      "kind": "command",
+      "matrix": "I9-EXIST-03",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R27",
+      "source": "pinned command registry: config",
+      "evidence": "test/config_profile.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-COMPLETION-01",
+      "surface_key": "completion",
+      "kind": "command",
+      "matrix": "I9-EXIST-01",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R30",
+      "source": "pinned command registry: completion",
+      "evidence": "test/completions.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-META-01",
+      "surface_key": "version#json",
+      "kind": "json",
+      "matrix": "I9-EXIST-11",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R28",
+      "source": "pinned compatibility version output",
+      "evidence": "probe:version-json",
+      "probe": {
+        "fixture": "empty",
+        "argv": [
+          "compat",
+          "openspec",
+          "version",
+          "--json"
+        ],
+        "expect": {
+          "exit": 0,
+          "stdout_contains": "\"schemaVersion\": 1",
+          "stderr_contains": null
+        }
+      },
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-META-02",
+      "surface_key": "version#exit",
+      "kind": "exit",
+      "matrix": "I9-EXIST-05",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R28",
+      "source": "pinned compatibility version exit status",
+      "evidence": "probe:version-exit",
+      "probe": {
+        "fixture": "empty",
+        "argv": [
+          "compat",
+          "openspec",
+          "version"
+        ],
+        "expect": {
+          "exit": 0,
+          "stdout_contains": "OpenSpec 2.2.0",
+          "stderr_contains": null
+        }
+      },
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-META-03",
+      "surface_key": "install#exit",
+      "kind": "exit",
+      "matrix": "I9-EXIST-06",
+      "disposition": "approved-safety-divergence",
+      "requirement": "I9-R28",
+      "source": "approved offline install refusal",
+      "evidence": "probe:install-refusal",
+      "probe": {
+        "fixture": "empty",
+        "argv": [
+          "compat",
+          "openspec",
+          "install"
+        ],
+        "expect": {
+          "exit": 1,
+          "stdout_contains": null,
+          "stderr_contains": "requires a network download"
+        }
+      },
+      "human_review": null,
+      "owner": "I9",
+      "decision": "I9-D-03"
+    },
+    {
+      "id": "PAR-NEW-01",
+      "surface_key": "new",
+      "kind": "command",
+      "matrix": "I9-NEW-01",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R12",
+      "source": "pinned command registry: new",
+      "evidence": "test/compat.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-NEW-02",
+      "surface_key": "new change",
+      "kind": "subcommand",
+      "matrix": "I9-NEW-01",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R12",
+      "source": "pinned new change surface",
+      "evidence": "test/compat.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-ARCHIVE-01",
+      "surface_key": "archive",
+      "kind": "command",
+      "matrix": "I9-ARCH-01",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R13",
+      "source": "pinned command registry: archive",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s3-archive-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-ARCHIVE-02",
+      "surface_key": "archive --yes",
+      "kind": "flag",
+      "matrix": "I9-ARCH-04",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R13",
+      "source": "pinned command registry: archive --yes",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s3-archive-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-ARCHIVE-03",
+      "surface_key": "archive --skip-specs",
+      "kind": "flag",
+      "matrix": "I9-ARCH-03",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R13",
+      "source": "pinned command registry: archive --skip-specs",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s3-archive-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-ARCHIVE-04",
+      "surface_key": "archive --no-validate",
+      "kind": "flag",
+      "matrix": "I9-ARCH-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R13",
+      "source": "pinned command registry: archive --no-validate",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s3-archive-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-ARCHIVE-05",
+      "surface_key": "archive --json",
+      "kind": "flag",
+      "matrix": "I9-ARCH-10",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R15",
+      "source": "pinned command registry: archive --json",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s3-archive-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-ARCHIVE-06",
+      "surface_key": "archive --store",
+      "kind": "flag",
+      "matrix": "I9-ARCH-19",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R13",
+      "source": "pinned command registry: archive --store",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s3-archive-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-ARCHIVE-07",
+      "surface_key": "archive#effect:exclusive-lock",
+      "kind": "effect",
+      "matrix": "I9-ARCH-14",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R14",
+      "source": "archive transaction design",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s3-archive-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Create-exclusive .pentapro-engine.lock with the accepted I6 diagnostic; concurrent archive integration test."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-ARCHIVE-08",
+      "surface_key": "archive#effect:durable-journal",
+      "kind": "effect",
+      "matrix": "I9-ARCH-15",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R14",
+      "source": "archive transaction design",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s3-archive-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Project-contained journal with per-target pre-state, before/after hashes, staged bytes and backups; crash-recovery tests."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-ARCHIVE-09",
+      "surface_key": "archive#effect:partial-report",
+      "kind": "effect",
+      "matrix": "I9-ARCH-16",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R14",
+      "source": "archive transaction design",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s3-archive-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Specs are staged before writing; a failed delta or write preserves the journal and reports the partial effect."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-ARCHIVE-10",
+      "surface_key": "archive recover",
+      "kind": "subcommand",
+      "matrix": "I9-ARCH-17",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R55",
+      "source": "native archive recovery design",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s3-archive-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-SHOW-03",
+      "surface_key": "show",
+      "kind": "command",
+      "matrix": "I9-READ-06",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R7",
+      "source": "pinned command registry: show",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-SHOW-04",
+      "surface_key": "show --type",
+      "kind": "flag",
+      "matrix": "I9-READ-06",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R7",
+      "source": "pinned command registry: show --type",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-SHOW-05",
+      "surface_key": "show --no-interactive",
+      "kind": "flag",
+      "matrix": "I9-READ-07",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R7",
+      "source": "pinned command registry: show --no-interactive",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-SHOW-06",
+      "surface_key": "show --deltas-only",
+      "kind": "flag",
+      "matrix": "I9-READ-08",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R7",
+      "source": "pinned command registry: show --deltas-only",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-SHOW-07",
+      "surface_key": "show --requirements-only",
+      "kind": "flag",
+      "matrix": "I9-READ-08",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R7",
+      "source": "pinned command registry: show --requirements-only",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-SHOW-08",
+      "surface_key": "show --diff",
+      "kind": "flag",
+      "matrix": "I9-READ-08",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R7",
+      "source": "pinned command registry: show --diff",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-SHOW-09",
+      "surface_key": "show --requirements",
+      "kind": "flag",
+      "matrix": "I9-READ-08",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R7",
+      "source": "pinned command registry: show --requirements",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-SHOW-10",
+      "surface_key": "show --no-scenarios",
+      "kind": "flag",
+      "matrix": "I9-READ-08",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R7",
+      "source": "pinned command registry: show --no-scenarios",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-SHOW-11",
+      "surface_key": "show --requirement",
+      "kind": "flag",
+      "matrix": "I9-READ-09",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R7",
+      "source": "pinned command registry: show --requirement",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-VALIDATE-04",
+      "surface_key": "validate",
+      "kind": "command",
+      "matrix": "I9-READ-11",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R9",
+      "source": "pinned command registry: validate",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-VALIDATE-05",
+      "surface_key": "validate --all",
+      "kind": "flag",
+      "matrix": "I9-READ-12",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R9",
+      "source": "pinned command registry: validate --all",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-VALIDATE-06",
+      "surface_key": "validate --changes",
+      "kind": "flag",
+      "matrix": "I9-READ-12",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R9",
+      "source": "pinned command registry: validate --changes",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-VALIDATE-07",
+      "surface_key": "validate --specs",
+      "kind": "flag",
+      "matrix": "I9-READ-12",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R9",
+      "source": "pinned command registry: validate --specs",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-VALIDATE-08",
+      "surface_key": "validate --archived",
+      "kind": "flag",
+      "matrix": "I9-READ-12",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R9",
+      "source": "pinned command registry: validate --archived",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-VALIDATE-09",
+      "surface_key": "validate --report",
+      "kind": "flag",
+      "matrix": "I9-READ-13",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R9",
+      "source": "pinned command registry: validate --report",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-VALIDATE-10",
+      "surface_key": "validate --type",
+      "kind": "flag",
+      "matrix": "I9-READ-13",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R9",
+      "source": "pinned command registry: validate --type",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-VALIDATE-11",
+      "surface_key": "validate --concurrency",
+      "kind": "flag",
+      "matrix": "I9-READ-13",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R9",
+      "source": "pinned command registry: validate --concurrency",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-VALIDATE-12",
+      "surface_key": "validate --no-interactive",
+      "kind": "flag",
+      "matrix": "I9-READ-13",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R9",
+      "source": "pinned command registry: validate --no-interactive",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-CHANGE-01",
+      "surface_key": "change",
+      "kind": "command",
+      "matrix": "I9-READ-16",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R8",
+      "source": "pinned command registry: change",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-SPEC-01",
+      "surface_key": "spec",
+      "kind": "command",
+      "matrix": "I9-READ-18",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R8",
+      "source": "pinned command registry: spec",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-CHANGE-02",
+      "surface_key": "change list",
+      "kind": "subcommand",
+      "matrix": "I9-READ-16",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R8",
+      "source": "pinned change list subcommand",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-CHANGE-03",
+      "surface_key": "change show",
+      "kind": "subcommand",
+      "matrix": "I9-READ-16",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R8",
+      "source": "pinned change show subcommand",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-CHANGE-04",
+      "surface_key": "change validate",
+      "kind": "subcommand",
+      "matrix": "I9-READ-17",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R11",
+      "source": "pinned change validate subcommand",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-SPEC-02",
+      "surface_key": "spec list",
+      "kind": "subcommand",
+      "matrix": "I9-READ-18",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R8",
+      "source": "pinned spec list subcommand",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-SPEC-03",
+      "surface_key": "spec show",
+      "kind": "subcommand",
+      "matrix": "I9-READ-18",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R8",
+      "source": "pinned spec show subcommand",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-SPEC-04",
+      "surface_key": "spec validate",
+      "kind": "subcommand",
+      "matrix": "I9-READ-19",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R11",
+      "source": "pinned spec validate subcommand",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-STATUS-01",
+      "surface_key": "status",
+      "kind": "command",
+      "matrix": "I9-FLOW-01",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R16",
+      "source": "pinned command registry: status",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-status-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-STATUS-02",
+      "surface_key": "status --change",
+      "kind": "flag",
+      "matrix": "I9-FLOW-01",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R16",
+      "source": "pinned command registry: status --change",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-status-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-STATUS-03",
+      "surface_key": "status --all",
+      "kind": "flag",
+      "matrix": "I9-FLOW-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R16",
+      "source": "pinned command registry: status --all",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-status-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-STATUS-04",
+      "surface_key": "status --schema",
+      "kind": "flag",
+      "matrix": "I9-FLOW-03",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R16",
+      "source": "pinned command registry: status --schema",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-status-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-STATUS-05",
+      "surface_key": "status --json",
+      "kind": "flag",
+      "matrix": "I9-FLOW-03",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R16",
+      "source": "pinned command registry: status --json",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-status-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-STATUS-06",
+      "surface_key": "status --store",
+      "kind": "flag",
+      "matrix": "I9-FLOW-03",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R16",
+      "source": "pinned command registry: status --store",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-status-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-SCHEMAS-01",
+      "surface_key": "schemas",
+      "kind": "command",
+      "matrix": "I9-FLOW-10",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R19",
+      "source": "pinned command registry: schemas",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-schema-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-SCHEMAS-02",
+      "surface_key": "schemas --json",
+      "kind": "flag",
+      "matrix": "I9-FLOW-11",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R19",
+      "source": "pinned command registry: schemas --json",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-schema-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-SCHEMAS-03",
+      "surface_key": "schemas --store",
+      "kind": "flag",
+      "matrix": "I9-FLOW-11",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R19",
+      "source": "pinned command registry: schemas --store",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-schema-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-TEMPLATES-01",
+      "surface_key": "templates",
+      "kind": "command",
+      "matrix": "I9-FLOW-08",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R18",
+      "source": "pinned command registry: templates",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-schema-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-TEMPLATES-02",
+      "surface_key": "templates --json",
+      "kind": "flag",
+      "matrix": "I9-FLOW-09",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R18",
+      "source": "pinned command registry: templates --json",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-schema-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-TEMPLATES-03",
+      "surface_key": "templates --schema",
+      "kind": "flag",
+      "matrix": "I9-FLOW-09",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R18",
+      "source": "pinned command registry: templates --schema",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-schema-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-SCHEMA-01",
+      "surface_key": "schema",
+      "kind": "command",
+      "matrix": "I9-SCHEMA-01",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R20",
+      "source": "pinned command registry: schema",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-schema-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-SCHEMA-02",
+      "surface_key": "schema which",
+      "kind": "subcommand",
+      "matrix": "I9-SCHEMA-01",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R20",
+      "source": "pinned schema which subcommand",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-schema-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-SCHEMA-03",
+      "surface_key": "schema validate",
+      "kind": "subcommand",
+      "matrix": "I9-SCHEMA-03",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R20",
+      "source": "pinned schema validate subcommand",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-schema-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-INSTRUCTIONS-01",
+      "surface_key": "instructions",
+      "kind": "command",
+      "matrix": "I9-FLOW-05",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R17",
+      "source": "pinned command registry: instructions",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-instructions-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-INSTRUCTIONS-02",
+      "surface_key": "instructions --change",
+      "kind": "flag",
+      "matrix": "I9-FLOW-06",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R17",
+      "source": "pinned command registry: instructions --change",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-instructions-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-INSTRUCTIONS-03",
+      "surface_key": "instructions --schema",
+      "kind": "flag",
+      "matrix": "I9-FLOW-06",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R17",
+      "source": "pinned command registry: instructions --schema",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-instructions-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-INSTRUCTIONS-04",
+      "surface_key": "instructions --json",
+      "kind": "flag",
+      "matrix": "I9-FLOW-06",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R17",
+      "source": "pinned command registry: instructions --json",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-instructions-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-INSTRUCTIONS-05",
+      "surface_key": "instructions --store",
+      "kind": "flag",
+      "matrix": "I9-FLOW-06",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R17",
+      "source": "pinned command registry: instructions --store",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-instructions-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-CONTEXT-01",
+      "surface_key": "context",
+      "kind": "command",
+      "matrix": "I9-ROOT-01",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R22",
+      "source": "pinned command registry: context",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s6-context-doctor-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-CONTEXT-02",
+      "surface_key": "context --code-workspace",
+      "kind": "flag",
+      "matrix": "I9-ROOT-03",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R22",
+      "source": "pinned command registry: context --code-workspace",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s6-context-doctor-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-CONTEXT-03",
+      "surface_key": "context --force",
+      "kind": "flag",
+      "matrix": "I9-ROOT-04",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R22",
+      "source": "pinned command registry: context --force",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s6-context-doctor-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-CONTEXT-04",
+      "surface_key": "context --json",
+      "kind": "flag",
+      "matrix": "I9-ROOT-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R22",
+      "source": "pinned command registry: context --json",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s6-context-doctor-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-CONTEXT-05",
+      "surface_key": "context --store",
+      "kind": "flag",
+      "matrix": "I9-ROOT-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R22",
+      "source": "pinned command registry: context --store",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s6-context-doctor-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-DOCTOR-01",
+      "surface_key": "doctor",
+      "kind": "command",
+      "matrix": "I9-ROOT-06",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R23",
+      "source": "pinned command registry: doctor",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s6-context-doctor-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-DOCTOR-02",
+      "surface_key": "doctor --json",
+      "kind": "flag",
+      "matrix": "I9-ROOT-07",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R23",
+      "source": "pinned command registry: doctor --json",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s6-context-doctor-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-DOCTOR-03",
+      "surface_key": "doctor --store",
+      "kind": "flag",
+      "matrix": "I9-ROOT-07",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R23",
+      "source": "pinned command registry: doctor --store",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s6-context-doctor-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-FEEDBACK-01",
+      "surface_key": "feedback",
+      "kind": "command",
+      "matrix": "I9-EXIST-07",
+      "disposition": "approved-safety-divergence",
+      "requirement": "I9-R29",
+      "source": "pinned command registry: feedback",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s8-feedback-config-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": "I9-D-03"
+    },
+    {
+      "id": "PAR-FEEDBACK-02",
+      "surface_key": "feedback --body",
+      "kind": "flag",
+      "matrix": "I9-EXIST-12",
+      "disposition": "approved-safety-divergence",
+      "requirement": "I9-R29",
+      "source": "pinned command registry: feedback --body",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s8-feedback-config-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": "I9-D-03"
+    },
+    {
+      "id": "PAR-CONFIG-02",
+      "surface_key": "config --scope",
+      "kind": "flag",
+      "matrix": "I9-EXIST-03",
+      "disposition": "implemented-divergence",
+      "requirement": "I9-R27",
+      "source": "pinned command registry: config --scope",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s8-feedback-config-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": "I9-D-04"
+    },
+    {
+      "id": "PAR-SCHEMA-04",
+      "surface_key": "schema fork",
+      "kind": "subcommand",
+      "matrix": "I9-SCHEMA-05",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R20",
+      "source": "pinned schema fork subcommand",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-schema-fork-init-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-SCHEMA-05",
+      "surface_key": "schema init",
+      "kind": "subcommand",
+      "matrix": "I9-SCHEMA-07",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R20",
+      "source": "pinned schema init subcommand",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-schema-fork-init-oracle.md",
+      "probe": null,
+      "human_review": null,
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-AUDIT-01",
+      "surface_key": "audit report",
+      "kind": "command",
+      "matrix": "I9-AUDIT-01",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R54",
+      "source": "native read-only audit surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s9-audit-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Read-only command over one run; integration test asserts no writes."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-AUDIT-02",
+      "surface_key": "audit report#effect:compose",
+      "kind": "effect",
+      "matrix": "I9-AUDIT-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R54",
+      "source": "native read-only audit surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s9-audit-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Report composes run record, events and metrics."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-AUDIT-03",
+      "surface_key": "audit report#effect:unknown",
+      "kind": "effect",
+      "matrix": "I9-AUDIT-03",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R54",
+      "source": "native read-only audit surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s9-audit-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Missing model/effort/usage values remain unknown."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-AUDIT-04",
+      "surface_key": "audit report#effect:honest",
+      "kind": "effect",
+      "matrix": "I9-AUDIT-04",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R54",
+      "source": "native read-only audit surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s9-audit-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "No event, usage or timestamp is fabricated."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-AUDIT-05",
+      "surface_key": "audit report#effect:bounded",
+      "kind": "effect",
+      "matrix": "I9-AUDIT-05",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R54",
+      "source": "native read-only audit surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s9-audit-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Reads only the requested run directory."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-AUDIT-06",
+      "surface_key": "audit report#json",
+      "kind": "json",
+      "matrix": "I9-AUDIT-06",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R54",
+      "source": "native read-only audit surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s9-audit-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "JSON and human output covered by the integration test."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-AUDIT-07",
+      "surface_key": "audit report#effect:read-only",
+      "kind": "effect",
+      "matrix": "I9-AUDIT-07",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R54",
+      "source": "native read-only audit surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s9-audit-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "No network, model, host or write effect."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-VIEW-03",
+      "surface_key": "view#effect:tty-dashboard",
+      "kind": "effect",
+      "matrix": "I9-VIEW-01",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R26",
+      "source": "native interactive view",
+      "evidence": "test/view.rs; docs/agents/runs/engine-full-parity/s7-view-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Alternate-screen dashboard entered only on a TTY; PTY test exits with q."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-VIEW-04",
+      "surface_key": "view#effect:navigation",
+      "kind": "effect",
+      "matrix": "I9-VIEW-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R26",
+      "source": "native interactive view",
+      "evidence": "test/view.rs; docs/agents/runs/engine-full-parity/s7-view-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Up/down/j/k/page/home/end scroll the dashboard."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-VIEW-05",
+      "surface_key": "view#effect:quit",
+      "kind": "effect",
+      "matrix": "I9-VIEW-03",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R26",
+      "source": "native interactive view",
+      "evidence": "test/view.rs; docs/agents/runs/engine-full-parity/s7-view-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "q/Esc/Ctrl-C exit without project writes."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-VIEW-06",
+      "surface_key": "view#effect:empty",
+      "kind": "effect",
+      "matrix": "I9-VIEW-04",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R26",
+      "source": "native interactive view",
+      "evidence": "test/view.rs; docs/agents/runs/engine-full-parity/s7-view-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Empty project renders the existing summary."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-VIEW-07",
+      "surface_key": "view#effect:size",
+      "kind": "effect",
+      "matrix": "I9-VIEW-05",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R26",
+      "source": "native interactive view",
+      "evidence": "test/view.rs; docs/agents/runs/engine-full-parity/s7-view-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Viewport follows terminal rows and clamps the scroll offset."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-VIEW-08",
+      "surface_key": "view#effect:no-color",
+      "kind": "effect",
+      "matrix": "I9-VIEW-08",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R26",
+      "source": "native interactive view",
+      "evidence": "test/view.rs; docs/agents/runs/engine-full-parity/s7-view-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "--no-color and non-TTY use the static renderer."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-VIEW-09",
+      "surface_key": "view#effect:no-model",
+      "kind": "effect",
+      "matrix": "I9-VIEW-09",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R26",
+      "source": "native interactive view",
+      "evidence": "test/view.rs; docs/agents/runs/engine-full-parity/s7-view-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "No model, network or host call."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-VIEW-10",
+      "surface_key": "view#effect:restore",
+      "kind": "effect",
+      "matrix": "I9-VIEW-10",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R26",
+      "source": "native interactive view",
+      "evidence": "test/view.rs; docs/agents/runs/engine-full-parity/s7-view-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Alternate screen, cursor and raw mode are restored on exit."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-VIEW-11",
+      "surface_key": "view#effect:crossterm",
+      "kind": "effect",
+      "matrix": "I9-VIEW-11",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R26",
+      "source": "native interactive view",
+      "evidence": "test/view.rs; docs/agents/runs/engine-full-parity/s7-view-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "crossterm pinned at 0.29.0 (MIT, MSRV 1.63)."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-ARCH-05",
+      "surface_key": "archive#effect:dated-layout",
+      "kind": "effect",
+      "matrix": "I9-ARCH-05",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R15",
+      "source": "native delta/archive surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s4-archive-edges.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Dated layout `YYYY-MM-DD-<name>` and collision refusal tested."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-ARCH-06",
+      "surface_key": "archive#effect:consolidation",
+      "kind": "effect",
+      "matrix": "I9-ARCH-06",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R14",
+      "source": "native delta/archive surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s4-archive-edges.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "ADDED/MODIFIED/REMOVED/RENAMED consolidation preserves unrelated requirements."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-ARCH-07",
+      "surface_key": "archive#effect:loss-refusal",
+      "kind": "effect",
+      "matrix": "I9-ARCH-07",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R14",
+      "source": "native delta/archive surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s4-archive-edges.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Duplicate ADDED and retire-without-flag abort; missing REMOVED warns."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-ARCH-08",
+      "surface_key": "archive#effect:partial-state",
+      "kind": "effect",
+      "matrix": "I9-ARCH-08",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R15",
+      "source": "native delta/archive surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s4-archive-edges.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Journal/partial reporting covered by crash tests."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-ARCH-09",
+      "surface_key": "archive#effect:refusal-bytes",
+      "kind": "effect",
+      "matrix": "I9-ARCH-09",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R15",
+      "source": "native delta/archive surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s4-archive-edges.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Aborts leave the tree unchanged in delta/retire tests."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-ARCH-11",
+      "surface_key": "archive#effect:bounds",
+      "kind": "effect",
+      "matrix": "I9-ARCH-11",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R52",
+      "source": "native delta/archive surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s4-archive-edges.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "No Git/network/model/global write in archive code."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-ARCH-12",
+      "surface_key": "archive#effect:rearchive",
+      "kind": "effect",
+      "matrix": "I9-ARCH-12",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R15",
+      "source": "native delta/archive surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s4-archive-edges.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Missing/already-archived change and destination collision refused."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-ARCH-13",
+      "surface_key": "archive#effect:unsafe-targets",
+      "kind": "effect",
+      "matrix": "I9-ARCH-13",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R50",
+      "source": "native delta/archive surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s4-archive-edges.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Path safety inherited from resolved root; unsafe links refused by shared helpers."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-ARCH-18",
+      "surface_key": "archive#effect:capability-edges",
+      "kind": "effect",
+      "matrix": "I9-ARCH-18",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R14",
+      "source": "native delta/archive surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s4-archive-edges.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Retire capability flag deletes the empty spec; RENAMED only changes the heading."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-DELTA-01",
+      "surface_key": "delta#effect:operations",
+      "kind": "effect",
+      "matrix": "I9-DELTA-01",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R10",
+      "source": "native delta/archive surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s4-archive-edges.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "ADDED/MODIFIED/REMOVED/RENAMED parsed and applied."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-DELTA-02",
+      "surface_key": "delta#effect:identity",
+      "kind": "effect",
+      "matrix": "I9-DELTA-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R10",
+      "source": "native delta/archive surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s4-archive-edges.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Requirement/scenario headings reuse the pinned spec grammar."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-DELTA-03",
+      "surface_key": "delta#effect:preserve",
+      "kind": "effect",
+      "matrix": "I9-DELTA-03",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R10",
+      "source": "native delta/archive surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s4-archive-edges.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Unmentioned requirements/scenarios preserved."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-DELTA-04",
+      "surface_key": "delta#effect:malformed",
+      "kind": "effect",
+      "matrix": "I9-DELTA-04",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R10",
+      "source": "native delta/archive surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s4-archive-edges.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Malformed/missing targets produce bounded diagnostics."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-DELTA-05",
+      "surface_key": "delta#effect:conflict",
+      "kind": "effect",
+      "matrix": "I9-DELTA-05",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R10",
+      "source": "native delta/archive surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s4-archive-edges.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Duplicate ADDED and missing MODIFIED abort before writes."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-DELTA-06",
+      "surface_key": "delta#effect:rename",
+      "kind": "effect",
+      "matrix": "I9-DELTA-06",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R10",
+      "source": "native delta/archive surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s4-archive-edges.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Rename source/target handled; missing source aborts."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-DELTA-07",
+      "surface_key": "delta#effect:unknown",
+      "kind": "effect",
+      "matrix": "I9-DELTA-07",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R10",
+      "source": "native delta/archive surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s4-archive-edges.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Unknown operations are ignored rather than guessed."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-DELTA-08",
+      "surface_key": "delta#effect:nowrite",
+      "kind": "effect",
+      "matrix": "I9-DELTA-08",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R10",
+      "source": "native delta/archive surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s4-archive-edges.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Invalid deltas leave the tree unchanged."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-DELTA-09",
+      "surface_key": "delta#effect:shared",
+      "kind": "effect",
+      "matrix": "I9-DELTA-09",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R10",
+      "source": "native delta/archive surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s4-archive-edges.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "One delta parser serves show, validate and archive."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-DELTA-10",
+      "surface_key": "delta#effect:capability",
+      "kind": "effect",
+      "matrix": "I9-DELTA-10",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R10",
+      "source": "native delta/archive surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s4-archive-edges.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Capability creation/retirement follows captured rows."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-DELTA-11",
+      "surface_key": "delta#effect:rename-ref",
+      "kind": "effect",
+      "matrix": "I9-DELTA-11",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R10",
+      "source": "native delta/archive surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s4-archive-edges.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "RENAMED updates the heading; prose references are unchanged as observed."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-DELTA-12",
+      "surface_key": "delta#effect:defaults",
+      "kind": "effect",
+      "matrix": "I9-DELTA-12",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R10",
+      "source": "native delta/archive surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s4-archive-edges.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Default schema resolution and incomplete-change rules follow captured rows."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "PAR-DELTA-13",
+      "surface_key": "delta#effect:flags",
+      "kind": "effect",
+      "matrix": "I9-DELTA-13",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R10",
+      "source": "native delta/archive surface",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s4-archive-edges.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "--no-validate + --skip-specs interaction captured and tested."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-ACCEPT-07",
+      "surface_key": "matrix#effect:i9-accept-07",
+      "kind": "effect",
+      "matrix": "I9-ACCEPT-07",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "native I9 matrix evidence: I9-ACCEPT-07",
+      "evidence": "pentapro/changes/archive/2026-12-04_engine-stores-worksets/production.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Accepted I4 store setup, registry and root-selection effects remain unchanged."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-ACCEPT-08",
+      "surface_key": "matrix#effect:i9-accept-08",
+      "kind": "effect",
+      "matrix": "I9-ACCEPT-08",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "native I9 matrix evidence: I9-ACCEPT-08",
+      "evidence": "pentapro/changes/archive/2026-12-04_engine-stores-worksets/production.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Accepted I4 store setup, registry and root-selection effects remain unchanged."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-ACCEPT-14",
+      "surface_key": "matrix#effect:i9-accept-14",
+      "kind": "effect",
+      "matrix": "I9-ACCEPT-14",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "native I9 matrix evidence: I9-ACCEPT-14",
+      "evidence": "pentapro/changes/archive/2026-12-05_engine-extended-parity/production.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Accepted I5 workset, OPSX asset and completion/profile effects remain unchanged."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-ACCEPT-15",
+      "surface_key": "matrix#effect:i9-accept-15",
+      "kind": "effect",
+      "matrix": "I9-ACCEPT-15",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "native I9 matrix evidence: I9-ACCEPT-15",
+      "evidence": "pentapro/changes/archive/2026-12-05_engine-extended-parity/production.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Accepted I5 workset, OPSX asset and completion/profile effects remain unchanged."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-ACCEPT-16",
+      "surface_key": "matrix#effect:i9-accept-16",
+      "kind": "effect",
+      "matrix": "I9-ACCEPT-16",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "native I9 matrix evidence: I9-ACCEPT-16",
+      "evidence": "pentapro/changes/archive/2026-12-05_engine-extended-parity/production.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Accepted I5 workset, OPSX asset and completion/profile effects remain unchanged."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-ACCEPT-20",
+      "surface_key": "matrix#effect:i9-accept-20",
+      "kind": "effect",
+      "matrix": "I9-ACCEPT-20",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "native I9 matrix evidence: I9-ACCEPT-20",
+      "evidence": "pentapro/changes/archive/2026-12-05_engine-extended-parity/production.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Accepted I5 workset, OPSX asset and completion/profile effects remain unchanged."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-ACCEPT-21",
+      "surface_key": "matrix#effect:i9-accept-21",
+      "kind": "effect",
+      "matrix": "I9-ACCEPT-21",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "native I9 matrix evidence: I9-ACCEPT-21",
+      "evidence": "pentapro/changes/archive/2026-12-05_engine-extended-parity/production.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Accepted I5 workset, OPSX asset and completion/profile effects remain unchanged."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-ACCEPT-22",
+      "surface_key": "matrix#effect:i9-accept-22",
+      "kind": "effect",
+      "matrix": "I9-ACCEPT-22",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "native I9 matrix evidence: I9-ACCEPT-22",
+      "evidence": "pentapro/changes/archive/2026-12-09_engine-host-automation/product.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Host execution of OPSX instructions remains outside the Engine and is reported unverified."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-ACCEPT-23",
+      "surface_key": "matrix#effect:i9-accept-23",
+      "kind": "effect",
+      "matrix": "I9-ACCEPT-23",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "native I9 matrix evidence: I9-ACCEPT-23",
+      "evidence": "pentapro/changes/archive/2026-12-05_engine-extended-parity/production.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Accepted I5 workset, OPSX asset and completion/profile effects remain unchanged."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-ACCEPT-30",
+      "surface_key": "matrix#effect:i9-accept-30",
+      "kind": "effect",
+      "matrix": "I9-ACCEPT-30",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "native I9 matrix evidence: I9-ACCEPT-30",
+      "evidence": "pentapro/changes/archive/2026-12-05_engine-extended-parity/production.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Accepted I5 workset, OPSX asset and completion/profile effects remain unchanged."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-ACCEPT-31",
+      "surface_key": "matrix#effect:i9-accept-31",
+      "kind": "effect",
+      "matrix": "I9-ACCEPT-31",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "native I9 matrix evidence: I9-ACCEPT-31",
+      "evidence": "pentapro/changes/archive/2026-12-05_engine-extended-parity/production.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Accepted projects.json/profile migration and atomic 0600 config writes remain unchanged."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-ACCEPT-32",
+      "surface_key": "matrix#effect:i9-accept-32",
+      "kind": "effect",
+      "matrix": "I9-ACCEPT-32",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "native I9 matrix evidence: I9-ACCEPT-32",
+      "evidence": "pentapro/changes/archive/2026-12-05_engine-extended-parity/production.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Accepted projects.json/profile migration and atomic 0600 config writes remain unchanged."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-ACCEPT-33",
+      "surface_key": "matrix#effect:i9-accept-33",
+      "kind": "effect",
+      "matrix": "I9-ACCEPT-33",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "native I9 matrix evidence: I9-ACCEPT-33",
+      "evidence": "pentapro/changes/archive/2026-12-07_engine-task-state/production.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "receipt exec keeps its accepted explicit-argv subprocess behavior."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-BOUND-01",
+      "surface_key": "matrix#effect:i9-bound-01",
+      "kind": "effect",
+      "matrix": "I9-BOUND-01",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R52",
+      "source": "native I9 matrix evidence: I9-BOUND-01",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s9-audit-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "No network, telemetry, model call, new Git mutation or silent repository switch is added."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-BOUND-02",
+      "surface_key": "matrix#effect:i9-bound-02",
+      "kind": "effect",
+      "matrix": "I9-BOUND-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R52",
+      "source": "native I9 matrix evidence: I9-BOUND-02",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s9-audit-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "No network, telemetry, model call, new Git mutation or silent repository switch is added."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-BOUND-03",
+      "surface_key": "matrix#effect:i9-bound-03",
+      "kind": "effect",
+      "matrix": "I9-BOUND-03",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R52",
+      "source": "native I9 matrix evidence: I9-BOUND-03",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s9-audit-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "No network, telemetry, model call, new Git mutation or silent repository switch is added."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-BOUND-04",
+      "surface_key": "matrix#effect:i9-bound-04",
+      "kind": "effect",
+      "matrix": "I9-BOUND-04",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R50",
+      "source": "native I9 matrix evidence: I9-BOUND-04",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s10-platform-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Containment, unsafe managed-path refusal, secret/body non-disclosure and bounded parsing are enforced and tested."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-BOUND-05",
+      "surface_key": "matrix#effect:i9-bound-05",
+      "kind": "effect",
+      "matrix": "I9-BOUND-05",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R50",
+      "source": "native I9 matrix evidence: I9-BOUND-05",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s10-platform-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Containment, unsafe managed-path refusal, secret/body non-disclosure and bounded parsing are enforced and tested."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-BOUND-06",
+      "surface_key": "matrix#effect:i9-bound-06",
+      "kind": "effect",
+      "matrix": "I9-BOUND-06",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R50",
+      "source": "native I9 matrix evidence: I9-BOUND-06",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s10-platform-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Containment, unsafe managed-path refusal, secret/body non-disclosure and bounded parsing are enforced and tested."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-BOUND-07",
+      "surface_key": "matrix#effect:i9-bound-07",
+      "kind": "effect",
+      "matrix": "I9-BOUND-07",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R32",
+      "source": "native I9 matrix evidence: I9-BOUND-07",
+      "evidence": "test/compat.rs; test/differential.py",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Output is deterministic and JSON contains no ANSI."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-BOUND-08",
+      "surface_key": "matrix#effect:i9-bound-08",
+      "kind": "effect",
+      "matrix": "I9-BOUND-08",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R50",
+      "source": "native I9 matrix evidence: I9-BOUND-08",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s10-platform-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Containment, unsafe managed-path refusal, secret/body non-disclosure and bounded parsing are enforced and tested."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-BOUND-09",
+      "surface_key": "matrix#effect:i9-bound-09",
+      "kind": "effect",
+      "matrix": "I9-BOUND-09",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R52",
+      "source": "native I9 matrix evidence: I9-BOUND-09",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s9-audit-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "No network, telemetry, model call, new Git mutation or silent repository switch is added."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-BOUND-10",
+      "surface_key": "matrix#effect:i9-bound-10",
+      "kind": "effect",
+      "matrix": "I9-BOUND-10",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R53",
+      "source": "native I9 matrix evidence: I9-BOUND-10",
+      "evidence": "pentapro/changes/engine-full-parity/product.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Semantic, identity, remote, legal and platform limits are reported."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-BOUND-11",
+      "surface_key": "matrix#effect:i9-bound-11",
+      "kind": "effect",
+      "matrix": "I9-BOUND-11",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R50",
+      "source": "native I9 matrix evidence: I9-BOUND-11",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s10-platform-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Containment, unsafe managed-path refusal, secret/body non-disclosure and bounded parsing are enforced and tested."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-BOUND-13",
+      "surface_key": "matrix#effect:i9-bound-13",
+      "kind": "effect",
+      "matrix": "I9-BOUND-13",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R52",
+      "source": "native I9 matrix evidence: I9-BOUND-13",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s9-audit-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "No network, telemetry, model call, new Git mutation or silent repository switch is added."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-DIST-02",
+      "surface_key": "matrix#effect:i9-dist-02",
+      "kind": "effect",
+      "matrix": "I9-DIST-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R37",
+      "source": "native I9 matrix evidence: I9-DIST-02",
+      "evidence": "scripts/engine/release_manifest.py; scripts/tests/test_release_manifest.py; docs/agents/runs/engine-full-parity/s11-dist-licence-sbom.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "SHA256SUMS, manifest fields and deterministic Linux artifact metadata were generated and verified locally."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-DIST-03",
+      "surface_key": "matrix#effect:i9-dist-03",
+      "kind": "effect",
+      "matrix": "I9-DIST-03",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R37",
+      "source": "native I9 matrix evidence: I9-DIST-03",
+      "evidence": "scripts/engine/release_manifest.py; scripts/tests/test_release_manifest.py; docs/agents/runs/engine-full-parity/s11-dist-licence-sbom.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "SHA256SUMS, manifest fields and deterministic Linux artifact metadata were generated and verified locally."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-DIST-04",
+      "surface_key": "matrix#effect:i9-dist-04",
+      "kind": "effect",
+      "matrix": "I9-DIST-04",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R38",
+      "source": "native I9 matrix evidence: I9-DIST-04",
+      "evidence": "scripts/engine/release_manifest.py; scripts/tests/test_release_manifest.py; docs/agents/runs/engine-full-parity/s11-dist-licence-sbom.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Source/binary install, upgrade and remove smoke journeys were executed on Linux; project data was untouched."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-DIST-05",
+      "surface_key": "matrix#effect:i9-dist-05",
+      "kind": "effect",
+      "matrix": "I9-DIST-05",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R38",
+      "source": "native I9 matrix evidence: I9-DIST-05",
+      "evidence": "scripts/engine/release_manifest.py; scripts/tests/test_release_manifest.py; docs/agents/runs/engine-full-parity/s11-dist-licence-sbom.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Source/binary install, upgrade and remove smoke journeys were executed on Linux; project data was untouched."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-DIST-06",
+      "surface_key": "matrix#effect:i9-dist-06",
+      "kind": "effect",
+      "matrix": "I9-DIST-06",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R38",
+      "source": "native I9 matrix evidence: I9-DIST-06",
+      "evidence": "scripts/engine/release_manifest.py; scripts/tests/test_release_manifest.py; docs/agents/runs/engine-full-parity/s11-dist-licence-sbom.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Source/binary install, upgrade and remove smoke journeys were executed on Linux; project data was untouched."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-DIST-09",
+      "surface_key": "matrix#effect:i9-dist-09",
+      "kind": "effect",
+      "matrix": "I9-DIST-09",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R40",
+      "source": "native I9 matrix evidence: I9-DIST-09",
+      "evidence": "scripts/engine/release_manifest.py; scripts/tests/test_release_manifest.py; docs/agents/runs/engine-full-parity/s11-dist-licence-sbom.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "No publication occurred; the macOS channel is source/Cargo plus unsigned artifacts unless separately approved."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-DIST-10",
+      "surface_key": "matrix#effect:i9-dist-10",
+      "kind": "effect",
+      "matrix": "I9-DIST-10",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R40",
+      "source": "native I9 matrix evidence: I9-DIST-10",
+      "evidence": "scripts/engine/release_manifest.py; scripts/tests/test_release_manifest.py; docs/agents/runs/engine-full-parity/s11-dist-licence-sbom.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "No publication occurred; the macOS channel is source/Cargo plus unsigned artifacts unless separately approved."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-EXIST-02",
+      "surface_key": "matrix#effect:i9-exist-02",
+      "kind": "effect",
+      "matrix": "I9-EXIST-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R30",
+      "source": "native I9 matrix evidence: I9-EXIST-02",
+      "evidence": "test/integrations.rs; docs/agents/runs/engine-full-parity/s8-feedback-config-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Completion install/uninstall markers and backups retain accepted behavior."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-EXIST-04",
+      "surface_key": "matrix#effect:i9-exist-04",
+      "kind": "effect",
+      "matrix": "I9-EXIST-04",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R27",
+      "source": "native I9 matrix evidence: I9-EXIST-04",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s8-feedback-config-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "config edit returns unsupported_editor_launch and config path reports the location."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-EXIST-08",
+      "surface_key": "matrix#effect:i9-exist-08",
+      "kind": "effect",
+      "matrix": "I9-EXIST-08",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R31",
+      "source": "native I9 matrix evidence: I9-EXIST-08",
+      "evidence": "test/compat.rs; test/differential.py",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "openspec aliases dispatch through the documented invocation without a second binary."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-EXIST-09",
+      "surface_key": "matrix#effect:i9-exist-09",
+      "kind": "effect",
+      "matrix": "I9-EXIST-09",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R32",
+      "source": "native I9 matrix evidence: I9-EXIST-09",
+      "evidence": "test/compat.rs; test/differential.py",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "JSON/human output contains no ANSI and diagnostics stay on stderr."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-EXIST-10",
+      "surface_key": "matrix#effect:i9-exist-10",
+      "kind": "effect",
+      "matrix": "I9-EXIST-10",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R32",
+      "source": "native I9 matrix evidence: I9-EXIST-10",
+      "evidence": "test/compat.rs; test/differential.py",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "JSON/human output contains no ANSI and diagnostics stay on stderr."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-FLOW-04",
+      "surface_key": "matrix#effect:i9-flow-04",
+      "kind": "effect",
+      "matrix": "I9-FLOW-04",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R16",
+      "source": "native I9 matrix evidence: I9-FLOW-04",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-status-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "status states, dependency order and exit status match the pinned contract."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-FLOW-07",
+      "surface_key": "matrix#effect:i9-flow-07",
+      "kind": "effect",
+      "matrix": "I9-FLOW-07",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R17",
+      "source": "native I9 matrix evidence: I9-FLOW-07",
+      "evidence": "test/compat.rs; test/differential.py",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "instructions performs no model, network or host call; covered by the offline integration test."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-INIT-06",
+      "surface_key": "matrix#effect:i9-init-06",
+      "kind": "effect",
+      "matrix": "I9-INIT-06",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R25",
+      "source": "native I9 matrix evidence: I9-INIT-06",
+      "evidence": "test/integrations.rs; test/compat.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Re-running init/update preserves custom files and migrations, covered by the integration suite."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-INIT-08",
+      "surface_key": "matrix#effect:i9-init-08",
+      "kind": "effect",
+      "matrix": "I9-INIT-08",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R25",
+      "source": "native I9 matrix evidence: I9-INIT-08",
+      "evidence": "test/integrations.rs; test/compat.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Re-running init/update preserves custom files and migrations, covered by the integration suite."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-LIC-01",
+      "surface_key": "matrix#effect:i9-lic-01",
+      "kind": "effect",
+      "matrix": "I9-LIC-01",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R41",
+      "source": "native I9 matrix evidence: I9-LIC-01",
+      "evidence": "scripts/engine/release_manifest.py; scripts/tests/test_release_manifest.py; docs/agents/runs/engine-full-parity/s11-dist-licence-sbom.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "The Linux artifact carries the MIT licence and OpenSpec notice; third-party licences are inventoried."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-LIC-02",
+      "surface_key": "matrix#effect:i9-lic-02",
+      "kind": "effect",
+      "matrix": "I9-LIC-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R41",
+      "source": "native I9 matrix evidence: I9-LIC-02",
+      "evidence": "scripts/engine/release_manifest.py; scripts/tests/test_release_manifest.py; docs/agents/runs/engine-full-parity/s11-dist-licence-sbom.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "The Linux artifact carries the MIT licence and OpenSpec notice; third-party licences are inventoried."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-LIC-04",
+      "surface_key": "matrix#effect:i9-lic-04",
+      "kind": "effect",
+      "matrix": "I9-LIC-04",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R42",
+      "source": "native I9 matrix evidence: I9-LIC-04",
+      "evidence": "scripts/engine/release_manifest.py; scripts/tests/test_release_manifest.py; docs/agents/runs/engine-full-parity/s11-dist-licence-sbom.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Licence inventory is generated from Cargo metadata and fails on unknown/missing licences."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-LIC-05",
+      "surface_key": "matrix#effect:i9-lic-05",
+      "kind": "effect",
+      "matrix": "I9-LIC-05",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R42",
+      "source": "native I9 matrix evidence: I9-LIC-05",
+      "evidence": "scripts/engine/release_manifest.py; scripts/tests/test_release_manifest.py; docs/agents/runs/engine-full-parity/s11-dist-licence-sbom.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Licence inventory is generated from Cargo metadata and fails on unknown/missing licences."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-LIC-06",
+      "surface_key": "matrix#effect:i9-lic-06",
+      "kind": "effect",
+      "matrix": "I9-LIC-06",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R43",
+      "source": "native I9 matrix evidence: I9-LIC-06",
+      "evidence": "scripts/engine/release_manifest.py; scripts/tests/test_release_manifest.py; docs/agents/runs/engine-full-parity/s11-dist-licence-sbom.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "The SBOM is deterministic CycloneDX 1.5 without a timestamp and is verified against the lockfile."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-LIC-07",
+      "surface_key": "matrix#effect:i9-lic-07",
+      "kind": "effect",
+      "matrix": "I9-LIC-07",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R43",
+      "source": "native I9 matrix evidence: I9-LIC-07",
+      "evidence": "scripts/engine/release_manifest.py; scripts/tests/test_release_manifest.py; docs/agents/runs/engine-full-parity/s11-dist-licence-sbom.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "The SBOM is deterministic CycloneDX 1.5 without a timestamp and is verified against the lockfile."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-LIC-08",
+      "surface_key": "matrix#effect:i9-lic-08",
+      "kind": "effect",
+      "matrix": "I9-LIC-08",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R53",
+      "source": "native I9 matrix evidence: I9-LIC-08",
+      "evidence": "scripts/engine/release_manifest.py; scripts/tests/test_release_manifest.py; docs/agents/runs/engine-full-parity/s11-dist-licence-sbom.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "No legal-compatibility ruling or relicensing is made."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-NEW-02",
+      "surface_key": "matrix#effect:i9-new-02",
+      "kind": "effect",
+      "matrix": "I9-NEW-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R12",
+      "source": "native I9 matrix evidence: I9-NEW-02",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s3-new-change-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "new change options, failures and native/compat separation are covered by the differential suite."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-NEW-03",
+      "surface_key": "matrix#effect:i9-new-03",
+      "kind": "effect",
+      "matrix": "I9-NEW-03",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R12",
+      "source": "native I9 matrix evidence: I9-NEW-03",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s3-new-change-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "new change options, failures and native/compat separation are covered by the differential suite."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-NEW-04",
+      "surface_key": "matrix#effect:i9-new-04",
+      "kind": "effect",
+      "matrix": "I9-NEW-04",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R12",
+      "source": "native I9 matrix evidence: I9-NEW-04",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s3-new-change-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "new change options, failures and native/compat separation are covered by the differential suite."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-NEW-05",
+      "surface_key": "matrix#effect:i9-new-05",
+      "kind": "effect",
+      "matrix": "I9-NEW-05",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R12",
+      "source": "native I9 matrix evidence: I9-NEW-05",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s3-new-change-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "new change options, failures and native/compat separation are covered by the differential suite."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-NEW-06",
+      "surface_key": "matrix#effect:i9-new-06",
+      "kind": "effect",
+      "matrix": "I9-NEW-06",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R12",
+      "source": "native I9 matrix evidence: I9-NEW-06",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s3-new-change-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "new change options, failures and native/compat separation are covered by the differential suite."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PAR-01",
+      "surface_key": "matrix#effect:i9-par-01",
+      "kind": "effect",
+      "matrix": "I9-PAR-01",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R1",
+      "source": "native I9 matrix evidence: I9-PAR-01",
+      "evidence": "test/parity.rs; pentapro/proof/parity-probes.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Canonical ledger path, schema and mechanical checks are enforced by the parity test."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PAR-02",
+      "surface_key": "matrix#effect:i9-par-02",
+      "kind": "effect",
+      "matrix": "I9-PAR-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R2",
+      "source": "native I9 matrix evidence: I9-PAR-02",
+      "evidence": "test/parity.rs; pentapro/proof/parity-probes.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "The ledger pins OpenSpec 2.2.0, commit f1cd852f and registry SHA-256 c58d3c5e, verified by the test."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PAR-03",
+      "surface_key": "matrix#effect:i9-par-03",
+      "kind": "effect",
+      "matrix": "I9-PAR-03",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R3",
+      "source": "native I9 matrix evidence: I9-PAR-03",
+      "evidence": "test/parity.rs; pentapro/proof/parity-probes.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Surface keys, matrix/requirement cross-references, probe manifest and inventory mapping are checked mechanically."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PAR-04",
+      "surface_key": "matrix#effect:i9-par-04",
+      "kind": "effect",
+      "matrix": "I9-PAR-04",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R4",
+      "source": "native I9 matrix evidence: I9-PAR-04",
+      "evidence": "test/parity.rs; pentapro/proof/parity-probes.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Only the four allowed dispositions are accepted; divergent rows must name a decision."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PAR-05",
+      "surface_key": "matrix#effect:i9-par-05",
+      "kind": "effect",
+      "matrix": "I9-PAR-05",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R3",
+      "source": "native I9 matrix evidence: I9-PAR-05",
+      "evidence": "test/parity.rs; pentapro/proof/parity-probes.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Surface keys, matrix/requirement cross-references, probe manifest and inventory mapping are checked mechanically."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PAR-06",
+      "surface_key": "matrix#effect:i9-par-06",
+      "kind": "effect",
+      "matrix": "I9-PAR-06",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R3",
+      "source": "native I9 matrix evidence: I9-PAR-06",
+      "evidence": "test/parity.rs; pentapro/proof/parity-probes.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Surface keys, matrix/requirement cross-references, probe manifest and inventory mapping are checked mechanically."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PAR-07",
+      "surface_key": "matrix#effect:i9-par-07",
+      "kind": "effect",
+      "matrix": "I9-PAR-07",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R3",
+      "source": "native I9 matrix evidence: I9-PAR-07",
+      "evidence": "test/parity.rs; pentapro/proof/parity-probes.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Surface keys, matrix/requirement cross-references, probe manifest and inventory mapping are checked mechanically."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PAR-08",
+      "surface_key": "matrix#effect:i9-par-08",
+      "kind": "effect",
+      "matrix": "I9-PAR-08",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R3",
+      "source": "native I9 matrix evidence: I9-PAR-08",
+      "evidence": "test/parity.rs; pentapro/proof/parity-probes.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Surface keys, matrix/requirement cross-references, probe manifest and inventory mapping are checked mechanically."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PAR-09",
+      "surface_key": "matrix#effect:i9-par-09",
+      "kind": "effect",
+      "matrix": "I9-PAR-09",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R1",
+      "source": "native I9 matrix evidence: I9-PAR-09",
+      "evidence": "test/parity.rs; pentapro/proof/parity-probes.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Canonical ledger path, schema and mechanical checks are enforced by the parity test."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PAR-11",
+      "surface_key": "matrix#effect:i9-par-11",
+      "kind": "effect",
+      "matrix": "I9-PAR-11",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R3",
+      "source": "native I9 matrix evidence: I9-PAR-11",
+      "evidence": "test/parity.rs; pentapro/proof/parity-probes.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Surface keys, matrix/requirement cross-references, probe manifest and inventory mapping are checked mechanically."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PAR-12",
+      "surface_key": "matrix#effect:i9-par-12",
+      "kind": "effect",
+      "matrix": "I9-PAR-12",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R56",
+      "source": "native I9 matrix evidence: I9-PAR-12",
+      "evidence": "test/parity.rs; pentapro/proof/parity-probes.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Accepted I4/I5/I6 external surfaces are inventoried with their archived evidence."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PAR-13",
+      "surface_key": "matrix#effect:i9-par-13",
+      "kind": "effect",
+      "matrix": "I9-PAR-13",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R1",
+      "source": "native I9 matrix evidence: I9-PAR-13",
+      "evidence": "test/parity.rs; pentapro/proof/parity-probes.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Canonical ledger path, schema and mechanical checks are enforced by the parity test."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PERF-01",
+      "surface_key": "matrix#effect:i9-perf-01",
+      "kind": "effect",
+      "matrix": "I9-PERF-01",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R44",
+      "source": "native I9 matrix evidence: I9-PERF-01",
+      "evidence": "scripts/engine/perf.py; scripts/tests/test_perf.py; docs/agents/runs/engine-full-parity/performance.md; performance.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "The stdlib harness generates a fixed corpus and repeats fresh-process measurements."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PERF-02",
+      "surface_key": "matrix#effect:i9-perf-02",
+      "kind": "effect",
+      "matrix": "I9-PERF-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R45",
+      "source": "native I9 matrix evidence: I9-PERF-02",
+      "evidence": "scripts/engine/perf.py; scripts/tests/test_perf.py; docs/agents/runs/engine-full-parity/performance.md; performance.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Version, list, show, status/task next, validate --all, RSS and environment/percentiles were measured against the recorded budgets."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PERF-03",
+      "surface_key": "matrix#effect:i9-perf-03",
+      "kind": "effect",
+      "matrix": "I9-PERF-03",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R45",
+      "source": "native I9 matrix evidence: I9-PERF-03",
+      "evidence": "scripts/engine/perf.py; scripts/tests/test_perf.py; docs/agents/runs/engine-full-parity/performance.md; performance.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Version, list, show, status/task next, validate --all, RSS and environment/percentiles were measured against the recorded budgets."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PERF-04",
+      "surface_key": "matrix#effect:i9-perf-04",
+      "kind": "effect",
+      "matrix": "I9-PERF-04",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R45",
+      "source": "native I9 matrix evidence: I9-PERF-04",
+      "evidence": "scripts/engine/perf.py; scripts/tests/test_perf.py; docs/agents/runs/engine-full-parity/performance.md; performance.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Version, list, show, status/task next, validate --all, RSS and environment/percentiles were measured against the recorded budgets."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PERF-05",
+      "surface_key": "matrix#effect:i9-perf-05",
+      "kind": "effect",
+      "matrix": "I9-PERF-05",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R45",
+      "source": "native I9 matrix evidence: I9-PERF-05",
+      "evidence": "scripts/engine/perf.py; scripts/tests/test_perf.py; docs/agents/runs/engine-full-parity/performance.md; performance.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Version, list, show, status/task next, validate --all, RSS and environment/percentiles were measured against the recorded budgets."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PERF-06",
+      "surface_key": "matrix#effect:i9-perf-06",
+      "kind": "effect",
+      "matrix": "I9-PERF-06",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R45",
+      "source": "native I9 matrix evidence: I9-PERF-06",
+      "evidence": "scripts/engine/perf.py; scripts/tests/test_perf.py; docs/agents/runs/engine-full-parity/performance.md; performance.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Version, list, show, status/task next, validate --all, RSS and environment/percentiles were measured against the recorded budgets."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PERF-09",
+      "surface_key": "matrix#effect:i9-perf-09",
+      "kind": "effect",
+      "matrix": "I9-PERF-09",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R45",
+      "source": "native I9 matrix evidence: I9-PERF-09",
+      "evidence": "scripts/engine/perf.py; scripts/tests/test_perf.py; docs/agents/runs/engine-full-parity/performance.md; performance.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Version, list, show, status/task next, validate --all, RSS and environment/percentiles were measured against the recorded budgets."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PERF-10",
+      "surface_key": "matrix#effect:i9-perf-10",
+      "kind": "effect",
+      "matrix": "I9-PERF-10",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R45",
+      "source": "native I9 matrix evidence: I9-PERF-10",
+      "evidence": "scripts/engine/perf.py; scripts/tests/test_perf.py; docs/agents/runs/engine-full-parity/performance.md; performance.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Version, list, show, status/task next, validate --all, RSS and environment/percentiles were measured against the recorded budgets."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PERF-11",
+      "surface_key": "matrix#effect:i9-perf-11",
+      "kind": "effect",
+      "matrix": "I9-PERF-11",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R46",
+      "source": "native I9 matrix evidence: I9-PERF-11",
+      "evidence": "scripts/engine/perf.py; scripts/tests/test_perf.py; docs/agents/runs/engine-full-parity/performance.md; performance.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "No universal speed claim, correctness weakening, benchmark dependency or Engine cache is introduced; parallelism is reported at 1.0x."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PERF-12",
+      "surface_key": "matrix#effect:i9-perf-12",
+      "kind": "effect",
+      "matrix": "I9-PERF-12",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R46",
+      "source": "native I9 matrix evidence: I9-PERF-12",
+      "evidence": "scripts/engine/perf.py; scripts/tests/test_perf.py; docs/agents/runs/engine-full-parity/performance.md; performance.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "No universal speed claim, correctness weakening, benchmark dependency or Engine cache is introduced; parallelism is reported at 1.0x."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PERF-13",
+      "surface_key": "matrix#effect:i9-perf-13",
+      "kind": "effect",
+      "matrix": "I9-PERF-13",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R46",
+      "source": "native I9 matrix evidence: I9-PERF-13",
+      "evidence": "scripts/engine/perf.py; scripts/tests/test_perf.py; docs/agents/runs/engine-full-parity/performance.md; performance.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "No universal speed claim, correctness weakening, benchmark dependency or Engine cache is introduced; parallelism is reported at 1.0x."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PERF-14",
+      "surface_key": "matrix#effect:i9-perf-14",
+      "kind": "effect",
+      "matrix": "I9-PERF-14",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R45",
+      "source": "native I9 matrix evidence: I9-PERF-14",
+      "evidence": "scripts/engine/perf.py; scripts/tests/test_perf.py; docs/agents/runs/engine-full-parity/performance.md; performance.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Version, list, show, status/task next, validate --all, RSS and environment/percentiles were measured against the recorded budgets."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PERF-15",
+      "surface_key": "matrix#effect:i9-perf-15",
+      "kind": "effect",
+      "matrix": "I9-PERF-15",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R46",
+      "source": "native I9 matrix evidence: I9-PERF-15",
+      "evidence": "scripts/engine/perf.py; scripts/tests/test_perf.py; docs/agents/runs/engine-full-parity/performance.md; performance.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "No universal speed claim, correctness weakening, benchmark dependency or Engine cache is introduced; parallelism is reported at 1.0x."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PERF-16",
+      "surface_key": "matrix#effect:i9-perf-16",
+      "kind": "effect",
+      "matrix": "I9-PERF-16",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R46",
+      "source": "native I9 matrix evidence: I9-PERF-16",
+      "evidence": "scripts/engine/perf.py; scripts/tests/test_perf.py; docs/agents/runs/engine-full-parity/performance.md; performance.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "No universal speed claim, correctness weakening, benchmark dependency or Engine cache is introduced; parallelism is reported at 1.0x."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-READ-05",
+      "surface_key": "matrix#effect:i9-read-05",
+      "kind": "effect",
+      "matrix": "I9-READ-05",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R6",
+      "source": "native I9 matrix evidence: I9-READ-05",
+      "evidence": "test/compat.rs; test/differential.py; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Empty/archive/dot-directory and count behavior is covered by the list differential cases."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-READ-10",
+      "surface_key": "matrix#effect:i9-read-10",
+      "kind": "effect",
+      "matrix": "I9-READ-10",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R7",
+      "source": "native I9 matrix evidence: I9-READ-10",
+      "evidence": "test/compat.rs; test/differential.py; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Missing items and unsafe roots return the pinned exit class in show differential cases."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-READ-14",
+      "surface_key": "matrix#effect:i9-read-14",
+      "kind": "effect",
+      "matrix": "I9-READ-14",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R9",
+      "source": "native I9 matrix evidence: I9-READ-14",
+      "evidence": "test/compat.rs; test/differential.py; docs/agents/runs/engine-full-parity/s3-archive-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Aggregate validate ordering, JSON and exit parity plus the no-write assertion are covered."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-READ-15",
+      "surface_key": "matrix#effect:i9-read-15",
+      "kind": "effect",
+      "matrix": "I9-READ-15",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R9",
+      "source": "native I9 matrix evidence: I9-READ-15",
+      "evidence": "test/compat.rs; test/differential.py; docs/agents/runs/engine-full-parity/s3-archive-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Aggregate validate ordering, JSON and exit parity plus the no-write assertion are covered."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-READ-20",
+      "surface_key": "matrix#effect:i9-read-20",
+      "kind": "effect",
+      "matrix": "I9-READ-20",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R8",
+      "source": "native I9 matrix evidence: I9-READ-20",
+      "evidence": "test/compat.rs; test/differential.py; docs/agents/runs/engine-full-parity/s2-list-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Deprecated alias deprecation text and unchanged parsing are covered by the alias differential cases."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-REG-01",
+      "surface_key": "matrix#effect:i9-reg-01",
+      "kind": "effect",
+      "matrix": "I9-REG-01",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R51",
+      "source": "native I9 matrix evidence: I9-REG-01",
+      "evidence": "cargo test; scripts/verify.sh; test/differential.py",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "The Rust suites, differential harness and collection verification remain green; accepted formats are unchanged."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-REG-02",
+      "surface_key": "matrix#effect:i9-reg-02",
+      "kind": "effect",
+      "matrix": "I9-REG-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R51",
+      "source": "native I9 matrix evidence: I9-REG-02",
+      "evidence": "cargo test; scripts/verify.sh; test/differential.py",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "The Rust suites, differential harness and collection verification remain green; accepted formats are unchanged."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-REG-03",
+      "surface_key": "matrix#effect:i9-reg-03",
+      "kind": "effect",
+      "matrix": "I9-REG-03",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R51",
+      "source": "native I9 matrix evidence: I9-REG-03",
+      "evidence": "cargo test; scripts/verify.sh; test/differential.py",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "The Rust suites, differential harness and collection verification remain green; accepted formats are unchanged."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-REG-04",
+      "surface_key": "matrix#effect:i9-reg-04",
+      "kind": "effect",
+      "matrix": "I9-REG-04",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R51",
+      "source": "native I9 matrix evidence: I9-REG-04",
+      "evidence": "cargo test; scripts/verify.sh; test/differential.py",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "The Rust suites, differential harness and collection verification remain green; accepted formats are unchanged."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-REL-02",
+      "surface_key": "matrix#effect:i9-rel-02",
+      "kind": "effect",
+      "matrix": "I9-REL-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R47",
+      "source": "native I9 matrix evidence: I9-REL-02",
+      "evidence": "test/differential.py; README.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Compat version continues to report the pinned OpenSpec target 2.2.0."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-REL-04",
+      "surface_key": "matrix#effect:i9-rel-04",
+      "kind": "effect",
+      "matrix": "I9-REL-04",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R49",
+      "source": "native I9 matrix evidence: I9-REL-04",
+      "evidence": "pentapro/changes/engine-full-parity/production.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Tag, release, publish, deploy and merge remain separate G-RELEASE authority."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-ROOT-05",
+      "surface_key": "matrix#effect:i9-root-05",
+      "kind": "effect",
+      "matrix": "I9-ROOT-05",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R22",
+      "source": "native I9 matrix evidence: I9-ROOT-05",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s6-context-doctor-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "context without --code-workspace is read-only and matches the oracle."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-ROOT-08",
+      "surface_key": "matrix#effect:i9-root-08",
+      "kind": "effect",
+      "matrix": "I9-ROOT-08",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R23",
+      "source": "native I9 matrix evidence: I9-ROOT-08",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s6-context-doctor-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "doctor performs no repair or root change; covered by the differential cases."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-ROOT-09",
+      "surface_key": "matrix#effect:i9-root-09",
+      "kind": "effect",
+      "matrix": "I9-ROOT-09",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R24",
+      "source": "native I9 matrix evidence: I9-ROOT-09",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s6-context-doctor-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Root/store precedence, external read-only references and escaping-path refusal are tested."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-ROOT-10",
+      "surface_key": "matrix#effect:i9-root-10",
+      "kind": "effect",
+      "matrix": "I9-ROOT-10",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R24",
+      "source": "native I9 matrix evidence: I9-ROOT-10",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s6-context-doctor-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Root/store precedence, external read-only references and escaping-path refusal are tested."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-ROOT-11",
+      "surface_key": "matrix#effect:i9-root-11",
+      "kind": "effect",
+      "matrix": "I9-ROOT-11",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R24",
+      "source": "native I9 matrix evidence: I9-ROOT-11",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s6-context-doctor-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Root/store precedence, external read-only references and escaping-path refusal are tested."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-SCHEMA-02",
+      "surface_key": "matrix#effect:i9-schema-02",
+      "kind": "effect",
+      "matrix": "I9-SCHEMA-02",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R19",
+      "source": "native I9 matrix evidence: I9-SCHEMA-02",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-schema-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "schema which --all origin inventory matches the oracle."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-SCHEMA-04",
+      "surface_key": "matrix#effect:i9-schema-04",
+      "kind": "effect",
+      "matrix": "I9-SCHEMA-04",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R21",
+      "source": "native I9 matrix evidence: I9-SCHEMA-04",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-schema-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Cycle, dependency, template and unsafe-path failures close without partial publication."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-SCHEMA-06",
+      "surface_key": "matrix#effect:i9-schema-06",
+      "kind": "effect",
+      "matrix": "I9-SCHEMA-06",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R20",
+      "source": "native I9 matrix evidence: I9-SCHEMA-06",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-schema-fork-init-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "schema fork/init/default/template commands match pinned trees and JSON/human/exit output."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-SCHEMA-08",
+      "surface_key": "matrix#effect:i9-schema-08",
+      "kind": "effect",
+      "matrix": "I9-SCHEMA-08",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R20",
+      "source": "native I9 matrix evidence: I9-SCHEMA-08",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-schema-fork-init-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "schema fork/init/default/template commands match pinned trees and JSON/human/exit output."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-SCHEMA-09",
+      "surface_key": "matrix#effect:i9-schema-09",
+      "kind": "effect",
+      "matrix": "I9-SCHEMA-09",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R20",
+      "source": "native I9 matrix evidence: I9-SCHEMA-09",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-schema-fork-init-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "schema fork/init/default/template commands match pinned trees and JSON/human/exit output."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-SCHEMA-10",
+      "surface_key": "matrix#effect:i9-schema-10",
+      "kind": "effect",
+      "matrix": "I9-SCHEMA-10",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R21",
+      "source": "native I9 matrix evidence: I9-SCHEMA-10",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-schema-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Cycle, dependency, template and unsafe-path failures close without partial publication."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-SCHEMA-11",
+      "surface_key": "matrix#effect:i9-schema-11",
+      "kind": "effect",
+      "matrix": "I9-SCHEMA-11",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R20",
+      "source": "native I9 matrix evidence: I9-SCHEMA-11",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-schema-fork-init-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "schema fork/init/default/template commands match pinned trees and JSON/human/exit output."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-SCHEMA-12",
+      "surface_key": "matrix#effect:i9-schema-12",
+      "kind": "effect",
+      "matrix": "I9-SCHEMA-12",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R20",
+      "source": "native I9 matrix evidence: I9-SCHEMA-12",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-schema-fork-init-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "schema fork/init/default/template commands match pinned trees and JSON/human/exit output."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-SCHEMA-13",
+      "surface_key": "matrix#effect:i9-schema-13",
+      "kind": "effect",
+      "matrix": "I9-SCHEMA-13",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R20",
+      "source": "native I9 matrix evidence: I9-SCHEMA-13",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-schema-fork-init-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "schema fork/init/default/template commands match pinned trees and JSON/human/exit output."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-SCHEMA-14",
+      "surface_key": "matrix#effect:i9-schema-14",
+      "kind": "effect",
+      "matrix": "I9-SCHEMA-14",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R20",
+      "source": "native I9 matrix evidence: I9-SCHEMA-14",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-schema-fork-init-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "schema fork/init/default/template commands match pinned trees and JSON/human/exit output."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-SCHEMA-15",
+      "surface_key": "matrix#effect:i9-schema-15",
+      "kind": "effect",
+      "matrix": "I9-SCHEMA-15",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R20",
+      "source": "native I9 matrix evidence: I9-SCHEMA-15",
+      "evidence": "test/compat.rs; docs/agents/runs/engine-full-parity/s5-schema-fork-init-oracle.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "schema fork/init/default/template commands match pinned trees and JSON/human/exit output."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-XPLAT-04",
+      "surface_key": "matrix#effect:i9-xplat-04",
+      "kind": "effect",
+      "matrix": "I9-XPLAT-04",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R34",
+      "source": "native I9 matrix evidence: I9-XPLAT-04",
+      "evidence": ".github/workflows/engine.yml; docs/agents/runs/engine-full-parity/s10-platform-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Build-only and roadmap targets are labelled and never certified."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-XPLAT-15",
+      "surface_key": "matrix#effect:i9-xplat-15",
+      "kind": "effect",
+      "matrix": "I9-XPLAT-15",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R36",
+      "source": "native I9 matrix evidence: I9-XPLAT-15",
+      "evidence": ".github/workflows/engine.yml; docs/agents/runs/engine-full-parity/s10-platform-evidence.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Unavailable macOS/Windows runner evidence stays unavailable and is not claimed as certified."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-PAR-10",
+      "surface_key": "matrix#effect:i9-par-10",
+      "kind": "effect",
+      "matrix": "I9-PAR-10",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R5",
+      "source": "native I9 matrix evidence: I9-PAR-10",
+      "evidence": "README.md; pentapro/process/engine-roadmap.md; docs/agents/runs/engine-full-parity/s13-readiness-gap.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "README and roadmap derive parity status from the ledger, name the open rows and limits, and make no 1.0 claim while rows remain open."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-LIC-03",
+      "surface_key": "matrix#effect:lic-03",
+      "kind": "effect",
+      "matrix": "I9-LIC-03",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R41",
+      "source": "native I9 matrix evidence: I9-LIC-03",
+      "evidence": "scripts/engine/release_manifest.py; scripts/tests/test_release_manifest.py; docs/agents/runs/engine-full-parity/s11-dist-licence-sbom.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "A generated THIRD-PARTY-NOTICES.md inventory covers every Cargo metadata dependency and ships under SHA256SUMS; no legal ruling is made."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-DIST-07",
+      "surface_key": "matrix#effect:dist-07",
+      "kind": "effect",
+      "matrix": "I9-DIST-07",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R38",
+      "source": "native I9 matrix evidence: I9-DIST-07",
+      "evidence": "docs/agents/runs/engine-full-parity/s11-dist-licence-sbom.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "A previous HEAD release artifact was reinstalled, read the current run/plan records unchanged, and was replaced by the current artifact."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-DIST-08",
+      "surface_key": "matrix#effect:dist-08",
+      "kind": "effect",
+      "matrix": "I9-DIST-08",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R48",
+      "source": "native I9 matrix evidence: I9-DIST-08",
+      "evidence": "scripts/engine/capability_matrix.py; scripts/tests/test_capability_matrix.py; docs/agents/runs/engine-full-parity/capability-matrix.md; release-notes-draft.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "The capability matrix and release-notes draft are generated from the ledger and checked for staleness."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-REL-03",
+      "surface_key": "matrix#effect:rel-03",
+      "kind": "effect",
+      "matrix": "I9-REL-03",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R48",
+      "source": "native I9 matrix evidence: I9-REL-03",
+      "evidence": "docs/agents/runs/engine-full-parity/capability-matrix.md; release-notes-draft.md; s13-readiness-gap.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "Release notes, capability matrix and known limits are generated/prepared from ledger and run evidence; no release claim is made."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-BOUND-14",
+      "surface_key": "matrix#effect:bound-14",
+      "kind": "effect",
+      "matrix": "I9-BOUND-14",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R50",
+      "source": "native I9 matrix evidence: I9-BOUND-14",
+      "evidence": "docs/agents/runs/engine-full-parity/security-threat-model.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-full-parity orchestrator",
+        "reason": "The I9 threat-model delta lists the new archive/context/schema/release mutations, controls and accepted external effects."
+      },
+      "owner": "I9",
+      "decision": null
+    }
+  ]
+}

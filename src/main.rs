@@ -1,3 +1,4 @@
+mod audit;
 mod bundle;
 mod closeout;
 mod compat;
@@ -8,6 +9,7 @@ mod lessons;
 mod metrics;
 mod native;
 mod plan;
+mod platform;
 mod profile;
 mod receipts;
 mod run_state;
@@ -120,6 +122,14 @@ fn main() {
     if args.first().is_some_and(|x| x == "setup") {
         std::process::exit(setup::cli(&args));
     }
+    if args.first().is_some_and(|x| x == "audit") {
+        std::process::exit(audit::cli(&args[1..]));
+    }
+    if args.first().is_some_and(|x| x == "archive")
+        && args.get(1).map(String::as_str) == Some("recover")
+    {
+        std::process::exit(compat::archive_cmd::cli_recover(&args[2..]));
+    }
     if args.first().is_some_and(|x| x == "compat") {
         std::process::exit(compat_cli(&args));
     }
@@ -160,6 +170,87 @@ fn main() {
     }
 }
 
+fn openspec_root_has(relative: &str) -> bool {
+    let Ok(cwd) = std::env::current_dir() else {
+        return false;
+    };
+    cwd.join("openspec").join(relative).exists()
+}
+
+fn item_argument(args: &[String]) -> Option<&str> {
+    let mut skip = false;
+    for argument in args {
+        if skip {
+            skip = false;
+            continue;
+        }
+        match argument.as_str() {
+            "--type" | "--store" | "--store-path" | "--requirement" | "-r" | "--report"
+            | "--concurrency" | "--sort" => skip = true,
+            value if value.starts_with('-') => {}
+            value => return Some(value),
+        }
+    }
+    None
+}
+
+fn show_is_change(args: &[String]) -> bool {
+    let mut kind = None;
+    for (index, argument) in args.iter().enumerate() {
+        if argument == "--type" {
+            kind = args.get(index + 1).map(String::as_str);
+        } else if let Some(value) = argument.strip_prefix("--type=") {
+            kind = Some(value);
+        }
+    }
+    match kind {
+        Some("change") => true,
+        Some(_) => false,
+        None => {
+            let Some(item) = item_argument(args) else {
+                return false;
+            };
+            let change = openspec_root_has(&format!("changes/{item}/proposal.md"));
+            let spec = openspec_root_has(&format!("specs/{item}/spec.md"));
+            change || !spec
+        }
+    }
+}
+
+fn validate_is_extended(args: &[String]) -> bool {
+    let mut kind = None;
+    for (index, argument) in args.iter().enumerate() {
+        if argument == "--type" {
+            kind = args.get(index + 1).map(String::as_str);
+        } else if let Some(value) = argument.strip_prefix("--type=") {
+            kind = Some(value);
+        }
+    }
+    if kind == Some("spec") {
+        return false;
+    }
+    if args.iter().any(|argument| {
+        matches!(
+            argument.as_str(),
+            "--all" | "--changes" | "--specs" | "--archived" | "--report"
+        ) || argument.starts_with("--report=")
+    }) {
+        return true;
+    }
+    match kind {
+        Some("change") => true,
+        Some(_) => false,
+        None => {
+            let Some(item) = item_argument(args) else {
+                return false;
+            };
+            let change = openspec_root_has(&format!("changes/{item}/proposal.md"));
+            let spec = openspec_root_has(&format!("specs/{item}/spec.md"));
+            change || !spec
+        }
+    }
+}
+
 fn compat_cli(args: &[String]) -> i32 {
     if args == ["compat", "--help"] || args == ["compat", "openspec", "--help"] {
         println!(
@@ -183,6 +274,48 @@ fn compat_cli(args: &[String]) -> i32 {
     }
     if cmd == "version" {
         return compat::version::cli_version(&args[3..]);
+    }
+    if cmd == "list" {
+        return compat::list_cmd::cli_list(&args[3..]);
+    }
+    if cmd == "new" && args.get(3).map(String::as_str) == Some("change") {
+        return compat::new_cmd::cli(&args[4..]);
+    }
+    if cmd == "archive" {
+        return compat::archive_cmd::cli(&args[3..]);
+    }
+    if cmd == "show" && show_is_change(&args[3..]) {
+        return compat::show_cmd::cli(&args[3..]);
+    }
+    if cmd == "status" {
+        return compat::status_cmd::cli(&args[3..]);
+    }
+    if cmd == "schemas" {
+        return compat::schema_cmd::cli_schemas(&args[3..]);
+    }
+    if cmd == "schema" {
+        return compat::schema_cmd::cli_schema(&args[3..]);
+    }
+    if cmd == "templates" {
+        return compat::schema_cmd::cli_templates(&args[3..]);
+    }
+    if cmd == "instructions" {
+        return compat::instructions_cmd::cli(&args[3..]);
+    }
+    if cmd == "context" {
+        return compat::context_cmd::cli_context(&args[3..]);
+    }
+    if cmd == "doctor" {
+        return compat::context_cmd::cli_doctor(&args[3..]);
+    }
+    if cmd == "feedback" {
+        return compat::feedback_cmd::cli(&args[3..]);
+    }
+    if cmd == "validate" && validate_is_extended(&args[3..]) {
+        return compat::validate_cmd::cli(&args[3..]);
+    }
+    if cmd == "change" || cmd == "spec" {
+        return compat::legacy_cmd::cli(cmd, &args[3..]);
     }
     if cmd == "install" {
         return compat::version::cli_install(&args[3..]);
@@ -215,6 +348,12 @@ fn compat_cli(args: &[String]) -> i32 {
     let mut specs = false;
     let mut strict = false;
     let mut typ = false;
+    let mut requirements_only = false;
+    let mut no_scenarios = false;
+    let mut requirement_raw: Option<String> = None;
+    let mut deltas_only = false;
+    let mut requirements_only_flag = false;
+    let mut diff = false;
     let mut id: Option<String> = None;
     let mut store: Option<String> = None;
     let mut store_path: Option<String> = None;
@@ -225,6 +364,19 @@ fn compat_cli(args: &[String]) -> i32 {
             "--json" if !json => json = true,
             "--specs" if !specs => specs = true,
             "--strict" if !strict && cmd == "validate" => strict = true,
+            "--requirements" if cmd == "show" => requirements_only = true,
+            "--no-scenarios" if cmd == "show" => no_scenarios = true,
+            "--deltas-only" if cmd == "show" => deltas_only = true,
+            "--requirements-only" if cmd == "show" => requirements_only_flag = true,
+            "--diff" if cmd == "show" => diff = true,
+            "--no-interactive" if cmd == "show" || cmd == "validate" => {}
+            "-r" | "--requirement" if cmd == "show" && i + 1 < args.len() => {
+                requirement_raw = Some(args[i + 1].clone());
+                i += 1
+            }
+            value if cmd == "show" && value.starts_with("--requirement=") => {
+                requirement_raw = Some(value["--requirement=".len()..].to_owned());
+            }
             "--type" if !typ && i + 1 < args.len() && args[i + 1] == "spec" => {
                 typ = true;
                 i += 1
@@ -262,10 +414,30 @@ fn compat_cli(args: &[String]) -> i32 {
         "list" if specs && !typ && id.is_none() => {
             compat::run("list", None, json, false, &selector)
         }
-        "show" if typ && !specs && id.is_some() => {
-            compat::run("show", id.as_deref(), json, false, &selector)
+        "show" if !specs && id.is_some() => {
+            if deltas_only {
+                eprintln!("Warning: Ignoring flags not applicable to spec: deltasOnly");
+            }
+            if requirements_only_flag {
+                eprintln!("Warning: Ignoring flags not applicable to spec: requirementsOnly");
+            }
+            if diff {
+                eprintln!("Warning: Ignoring flags not applicable to spec: diff");
+            }
+            let mut view = compat::SpecView {
+                requirements_only,
+                no_scenarios,
+                requirement: None,
+            };
+            if let Some(raw) = &requirement_raw {
+                match raw.parse() {
+                    Ok(number) => view.requirement = Some(number),
+                    Err(_) => return compat::spec_requirement_error(json, raw),
+                }
+            }
+            compat::run_view("show", id.as_deref(), json, false, &selector, Some(&view))
         }
-        "validate" if typ && !specs && id.is_some() => {
+        "validate" if !specs && id.is_some() => {
             compat::run("validate", id.as_deref(), json, strict, &selector)
         }
         _ => {

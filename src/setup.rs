@@ -516,7 +516,7 @@ fn run_record(root: &Path, run_id: &str) -> Result<PathBuf> {
         Ok(metadata)
             if metadata.file_type().is_symlink()
                 || !metadata.is_file()
-                || std::os::unix::fs::MetadataExt::nlink(&metadata) != 1 =>
+                || !crate::platform::single_link(&metadata) =>
         {
             Err(error(
                 "unsafe_path",

@@ -68,6 +68,7 @@ impl Temp {
         self.setup_in_with(cwd, args, &self.gitconfig(), true)
     }
 
+    #[cfg(unix)]
     fn setup_with_gitconfig(&self, args: &[&str], gitconfig: &Path) -> Output {
         self.setup_in_with(&self.project(), args, gitconfig, true)
     }

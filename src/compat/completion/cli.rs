@@ -1,7 +1,9 @@
 //! `completion` group and hidden `__complete` resolver.
 
 use super::{install, resolver, scripts};
-use std::{env, process::Command};
+use std::env;
+#[cfg(target_os = "linux")]
+use std::process::Command;
 
 const SUPPORTED: [&str; 4] = ["zsh", "bash", "fish", "powershell"];
 

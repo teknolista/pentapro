@@ -396,9 +396,8 @@ pub(crate) fn create(
 }
 
 fn target_mode(root: &Path, relative: &str) -> u32 {
-    use std::os::unix::fs::PermissionsExt;
     fs::metadata(root.join(relative))
-        .map(|metadata| metadata.permissions().mode() & 0o777)
+        .map(|metadata| crate::platform::mode_bits(&metadata).unwrap_or(0))
         .unwrap_or(0o644)
 }
 

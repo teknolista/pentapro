@@ -200,3 +200,94 @@ Dated persistence/publication notes below describe each entry's original observa
 - Correction/result: all three artifacts now state 477; the gate remains bound to the actual suite output.
 - Proposed prevention: after a suite-size change, grep every artifact for the previous count before closing; treat the gate output, not prose, as the authority. Status: proposed; next check: reuse on the next test-count update.
 - Limits: single project; counts change with every added test.
+
+## LL-019 — Enumerate accepted exceptions in every absolute negative boundary
+
+- Date: 2026-12-09.
+- Source role/task: factory-spec, `spec-i9-01` specification review of `engine-full-parity`.
+- Context: PentaPRO Engine I9 contract; repository baseline `43f833fc8a73b323d7d1ecff79870ee0e5dd7224`; reviewed change snapshot `2a102964f7b35cea6cd1a29d38dfa10bb9d65915ebbed3e0a3858dec589601ec`.
+- Trigger and observation: the contract claimed "no Git mutation / no host dispatch / no global writes" while accepted I4 `store setup --init-git`, I5 `workset open` and I6 `receipt exec` produce exactly those effects; the absolute wording would have made accepted behavior look like an I9 violation.
+- Evidence reference and gaps: [spec-review-i9-01](runs/engine-full-parity/spec-review-i9-01.md), findings B1 and B2, with source anchors in `src/compat/store/setup.rs`, `src/compat/workset/cli.rs` and `src/receipts.rs`.
+- Cause and confidence: confirmed by source and accepted matrices; incomplete exception inventory, not a disagreement about intent.
+- Correction and observed result: I9-R52/I9-R56, I9-D-04, I9-BOUND-02/03 and the project security section now scope the prohibition to "no new" effects and enumerate the accepted I4/I5/I6 inventory; a focused recheck accepted the correction.
+- Proposed prevention and applicability limits: diff every absolute negative boundary against the accepted baseline and list exceptions with evidence; applies to incremental contracts, not to genuinely new surfaces.
+- Status: proposed.
+- Next verification: reuse the exception-inventory checklist in the next contract that adds a safety boundary.
+
+## LL-020 — Mechanical ledgers need a selector, one canonical path and strict schema before approval
+
+- Date: 2026-12-09.
+- Source role/task: factory-spec, `spec-i9-01` and `spec-i9-02` reviews of `engine-full-parity`.
+- Context: PentaPRO Engine I9 parity ledger; pinned OpenSpec 2.2.0 registry SHA-256 `c58d3c5e64085879cb62bee85f4338882fd90892a8c8e075f255cad5cc691810`.
+- Trigger and observation: the first contract compared free-text surface names against the registry, placed the ledger at a path that broke the S1 check, and left `human_review`/probe execution undefined; the recheck still found key-grammar and coverage-direction ambiguity.
+- Evidence reference and gaps: [spec-review-i9-01](runs/engine-full-parity/spec-review-i9-01.md) B5/B6 and [spec-review-i9-02](runs/engine-full-parity/spec-review-i9-02.md) NB-4..NB-6.
+- Cause and confidence: confirmed by attempting to derive a check from the contract text; the ledger lacked a machine-readable key and an explicit lifecycle path.
+- Correction and observed result: canonical `surface_key` grammar, `kind`/`matrix`/`decision`/`probe`/`human_review` fields, registry-hash enforcement, a single active-change→consolidated transition and a strict probe manifest are now specified; a focused recheck accepted the correction in substance.
+- Proposed prevention and applicability limits: prototype the inventory check against the real registry before approving a parity contract, and keep one canonical artifact path with an explicit transition test. Applies to generated contract inventories; does not prove behavioural parity.
+- Status: proposed.
+- Next verification: run the prototyped check against the approved contract and record the remaining gap.
+
+## LL-021 — High-risk mutation contracts need locking and durable recovery for the no-run case
+
+- Date: 2026-12-09.
+- Source role/task: factory-spec, `spec-i9-01` and `spec-i9-02` reviews of `engine-full-parity`.
+- Context: I9 archive/consolidation design; accepted I6 transaction and lock helpers.
+- Trigger and observation: the first draft relied on a journal only when a PentaPro run existed, had no lock and no per-target hashes; a crash after some main-spec writes could leave an uncertain tree and concurrent archives could interleave. The recheck also separated stale-lock preflight from failure injection.
+- Evidence reference and gaps: [spec-review-i9-01](runs/engine-full-parity/spec-review-i9-01.md) B3 and [spec-review-i9-02](runs/engine-full-parity/spec-review-i9-02.md) NB-2.
+- Cause and confidence: confirmed by reading the archive design and the accepted lock implementation; a durable journal is required independently of a software-factory run.
+- Correction and observed result: I9-R14/R55, I9-ARCH-14..19 and I9-D-07 require a root exclusive lock, a durable project-contained journal with per-target pre-state/hashes, explicit `archive recover`, stale-lock preflight, cross-cwd resolution and failure/concurrency tests.
+- Proposed prevention and applicability limits: apply a mutation checklist (lock, durable journal, backup, partial-effect report, crash and stale-lock tests) at the spec gate. Covers process death and concurrent writers, not multi-file power-loss atomicity.
+- Status: proposed.
+- Next verification: exercise the checklist during S4 implementation and record RED/GREEN failure-injection evidence.
+
+## LL-022 — Re-run ID, range, anchor and cross-reference checks after every batch correction
+
+- Date: 2026-12-09.
+- Source role/task: factory-spec, `spec-i9-02` recheck of `engine-full-parity`.
+- Context: post-correction contract snapshot `e7c0ba2d5a2522f01e395acfee697b0485431e038af562ebfe767cd6eb82b65e`.
+- Trigger and observation: the batch fix left four orphan matrix rows, an `I9-ACCEPT-01..33` range that included non-existent rows, and decision summaries that stopped at `I9-D-22` while the authoritative table had 25 decisions.
+- Evidence reference and gaps: [spec-review-i9-02](runs/engine-full-parity/spec-review-i9-02.md) NB-3 and NB-7; a later read-only conformance review repeated the summary/orphan observation.
+- Cause and confidence: confirmed by recomputing the ranges and identifiers; the edits were applied per finding without a whole-document ID pass.
+- Correction and observed result: orphan rows were mapped, `I9-D-23..25` were added to the summaries, `I9-DIST-10` was mapped to I9-R37, and the stale "round 2 pending"/gate text was reconciled before approval.
+- Proposed prevention and applicability limits: after any batch contract edit, expand every range, verify duplicate/missing IDs, check links/anchors and compare summary tables against their authoritative table. Applies to human-readable contracts and generated inventories.
+- Status: validated in context (the post-edit check found and corrected the drift).
+- Next verification: run the same expansion check after the S1 ledger and matrix cross-reference are authored.
+
+## LL-023 — Port Unix-only APIs behind one helper and keep Linux behavior pinned
+
+- Date: 2026-12-09.
+- Source role/task: factory-implementer, `engine-full-parity` S10 cross-platform port.
+- Context: PentaPRO Engine I9; Linux reference host; Windows cross-target check.
+- Trigger and observation: `cargo check --target x86_64-pc-windows-msvc` failed with 92 errors from unconditional `std::os::unix` imports, link counts, mode bits and signal/process-group handling.
+- Evidence reference and gaps: [s10-platform-evidence](runs/engine-full-parity/s10-platform-evidence.md); local all-target compilation and Linux tests, but no native macOS/Windows runner execution.
+- Cause and confidence: confirmed by compiler output; platform properties were spread across modules instead of one boundary.
+- Correction and observed result: `src/platform.rs` now owns link/mode/byte-open/file-token helpers; Unix keeps precise checks, Windows uses explicit documented fallbacks; process signals stay cfg(unix) and Windows uses `child.kill()`. Linux suite remains green.
+- Proposed prevention and applicability limits: introduce a platform helper before porting, let the cross-target compiler drive the split, and re-run the native suite after each batch. Cross-compilation is not native certification.
+- Status: validated in context; native runner evidence remains open under G-XPLAT.
+- Next verification: attach the macOS/Windows CI run IDs when runners execute.
+
+## LL-024 — Do not widen documented input grammar to make a fixture pass
+
+- Date: 2026-12-09.
+- Source role/task: factory-implementer, `engine-full-parity` S12 performance corpus.
+- Context: I1–I8 documented a conservative `[a-z]+` spec-ID restriction; the first 10k-requirement corpus used `capability-000` names.
+- Trigger and observation: `show capability-000` was refused as an unsupported spec identifier; a local grammar change would have made the fixture pass by silently broadening accepted behavior.
+- Evidence reference and gaps: [s12 performance evidence](runs/engine-full-parity/performance.md); the documented divergence remains in the archived I1 product record.
+- Cause and confidence: confirmed by comparing the corpus ID with the documented grammar; the fixture was wrong for the current accepted slice, not the implementation.
+- Correction and observed result: the grammar change was reverted and the harness now generates alpha-only IDs; the corpus does not widen I1–I8 behavior.
+- Proposed prevention and applicability limits: when a fixture hits a documented divergence, adapt the fixture or open an explicit parity change with oracle evidence; never change the accepted grammar as a test shortcut.
+- Status: validated in context.
+- Next verification: close the identifier divergence only through a dedicated oracle-backed matrix row.
+
+## LL-025 — A strict parity gate must fail on the honest gap, not be satisfied by invented rows
+
+- Date: 2026-12-09.
+- Source role/task: factory-implementer, `engine-full-parity` S13 readiness closure.
+- Context: 132 matrix rows were unreferenced; strict `PENTAPRO_PARITY_STRICT=1` failed.
+- Trigger and observation: rows with real evidence could be added, but native macOS/Windows runs, per-target artifacts, release notes and the security review were not available; marking those `implemented-pass` would have made the gate green with false claims.
+- Evidence reference and gaps: [s13-readiness-gap](runs/engine-full-parity/s13-readiness-gap.md); 111 evidenced rows added, 23 rows left open.
+- Cause and confidence: confirmed by mapping each row to actual local evidence or to a missing runner/review.
+- Correction and observed result: the ledger now references every evidenced row; strict mode still fails with exactly the 23 open rows, and the run record lists G-PARITY as failed, G-XPLAT unavailable and the remaining gates pending.
+- Proposed prevention and applicability limits: treat the strict gate as a readiness signal, not a target to game; keep unavailable evidence explicit and never convert a missing runner into a pass. Applies to any all-or-nothing evidence gate.
+- Status: validated in context.
+- Next verification: execute the platform matrix and close the listed rows, then rerun strict parity.

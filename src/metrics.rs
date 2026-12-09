@@ -6,6 +6,7 @@
 
 use crate::closeout::{self, sha256};
 use crate::factory::{self, Opts};
+use crate::platform::PlatformOpenOptions;
 use crate::run_state::{Result, error, is_identifier, project_root};
 use crate::strict_json::Value;
 use crate::time_util;
@@ -13,7 +14,6 @@ use serde_json::{Value as Json, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::Write;
-use std::os::unix::fs::OpenOptionsExt;
 use std::path::Path;
 
 const UNITS: [&str; 5] = ["ms", "count", "tokens", "cost_usd", "cost_credits"];
@@ -57,7 +57,7 @@ pub(crate) fn cli(args: &[String]) -> i32 {
         })?;
         if metadata.file_type().is_symlink()
             || !metadata.is_file()
-            || std::os::unix::fs::MetadataExt::nlink(&metadata) != 1
+            || !crate::platform::single_link(&metadata)
         {
             return Err(error("unsafe_path", "Refusing unsafe run record"));
         }
@@ -91,7 +91,7 @@ fn read_ledger(path: &Path) -> Result<Vec<Value>> {
             "Metrics ledger must be a regular file",
         ));
     }
-    if std::os::unix::fs::MetadataExt::nlink(&metadata) != 1 {
+    if !crate::platform::single_link(&metadata) {
         return Err(error(
             "unsafe_path",
             "Metrics ledger must not be hard-linked",
@@ -206,7 +206,7 @@ fn record(ledger: &Path, run: &str, input: &str) -> Result<(Json, Vec<String>)> 
     }
     if !buffer.is_empty() {
         let mut options = fs::OpenOptions::new();
-        options.append(true).create(true).mode(0o600);
+        options.append(true).create(true).private();
         let mut file = options
             .open(ledger)
             .map_err(|e| closeout::io_error(ledger, e))?;

@@ -286,6 +286,7 @@ fn red_green_and_environment_failure() {
     assert_eq!(error["error"]["code"], "receipt_missing");
 }
 
+#[cfg(unix)]
 #[test]
 fn tdd_record_rejects_final_symlink_receipt() {
     let temp = Temp::new();
@@ -529,6 +530,7 @@ fn green_without_red_refactor_repeat_and_future_receipt() {
     assert!(!unknown.status.success());
 }
 
+#[cfg(unix)]
 #[test]
 fn tdd_commands_use_the_safe_plan_reader() {
     let temp = Temp::new();

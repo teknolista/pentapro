@@ -210,5 +210,17 @@
   "scripts/tests/test_clean_checkout_paths.py": {
     "classification": "test",
     "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_release_manifest.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_perf.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_capability_matrix.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
   }
 }

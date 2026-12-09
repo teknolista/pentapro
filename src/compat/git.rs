@@ -226,7 +226,7 @@ fn wait_for_child(child: &mut Child, timeout: Duration) -> Option<std::process::
 }
 
 #[cfg(unix)]
-fn terminate_gracefully(child: &Child) {
+fn terminate_gracefully(child: &mut Child) {
     unsafe extern "C" {
         fn kill(pid: i32, signal: i32) -> i32;
     }
@@ -238,7 +238,7 @@ fn terminate_gracefully(child: &Child) {
 }
 
 #[cfg(not(unix))]
-fn terminate_gracefully(child: &Child) {
+fn terminate_gracefully(child: &mut Child) {
     let _ = child.kill();
 }
 
@@ -273,7 +273,7 @@ fn run_write<S: AsRef<OsStr>>(root: &Path, args: &[S]) -> Result<(), GitWriteErr
         .join(" ");
 
     let Some(status) = wait_for_child(&mut child, WRITE_TIMEOUT) else {
-        terminate_gracefully(&child);
+        terminate_gracefully(&mut child);
         if wait_for_child(&mut child, TERMINATE_GRACE).is_none() {
             // Do not SIGKILL a commit that is still unwinding. Detach the
             // waiter so git can finish its own cleanup after SIGTERM.

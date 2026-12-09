@@ -6,18 +6,33 @@ use std::{
 };
 
 // Foundation modules for the I4 store/workset surface and I5 extensions.
+pub mod archive_cmd;
 pub mod completion;
 pub mod config_cmd;
+pub mod context_cmd;
+pub mod delta;
 pub mod diagnostic;
 pub mod env;
+pub mod feedback_cmd;
 pub mod git;
 pub mod global_config;
+pub mod instructions_cmd;
 pub mod integrations;
 pub mod interactive;
+pub mod legacy_cmd;
+pub mod list_cmd;
+pub mod r#match;
+pub mod new_cmd;
 pub mod openers;
 pub mod ordered_json;
 pub mod root;
+pub mod schema_cmd;
+pub mod show_cmd;
+pub mod status_cmd;
 pub mod store;
+pub mod tui;
+pub mod txn;
+pub mod validate_cmd;
 pub mod version;
 pub mod view;
 pub mod workset;
@@ -280,12 +295,34 @@ pub fn workset_cli(args: &[String]) -> i32 {
     workset::cli::run(args)
 }
 
+pub fn spec_requirement_error(json: bool, value: &str) -> i32 {
+    err("show", json, format!("Requirement {value} not found"), None)
+}
+
+#[derive(Default)]
+pub struct SpecView {
+    pub requirements_only: bool,
+    pub no_scenarios: bool,
+    pub requirement: Option<usize>,
+}
+
 pub fn run(
     cmd: &str,
     id: Option<&str>,
     json: bool,
     strict: bool,
     selector: &root::Selector,
+) -> i32 {
+    run_view(cmd, id, json, strict, selector, None)
+}
+
+pub fn run_view(
+    cmd: &str,
+    id: Option<&str>,
+    json: bool,
+    strict: bool,
+    selector: &root::Selector,
+    view: Option<&SpecView>,
 ) -> i32 {
     let cwd = match std::env::current_dir() {
         Ok(cwd) => cwd,
@@ -479,7 +516,20 @@ pub fn run(
         return 0;
     }
     match spec_parser::parse(&content) {
-        Ok((overview, requirements)) => {
+        Ok((overview, mut requirements)) => {
+            if let Some(view) = view {
+                if let Some(number) = view.requirement {
+                    if number == 0 || number > requirements.len() {
+                        return err(cmd, json, format!("Requirement {number} not found"), None);
+                    }
+                    requirements = vec![requirements.remove(number - 1)];
+                }
+                if view.requirements_only || view.no_scenarios {
+                    for requirement in &mut requirements {
+                        requirement.scenarios.clear();
+                    }
+                }
+            }
             println!(
                 "{}",
                 serde_json::to_string_pretty(&Show {

@@ -632,6 +632,7 @@ fn plan_update_rejects_write_scopes_that_are_duplicates_after_normalization() {
     );
 }
 
+#[cfg(unix)]
 #[test]
 fn plan_reads_reject_symlinked_and_hard_linked_files() {
     let temp = Temp::new();
@@ -693,6 +694,7 @@ fn plan_reads_reject_symlinked_and_hard_linked_files() {
     }
 }
 
+#[cfg(unix)]
 #[test]
 fn plan_init_rejects_symlinked_write_scope_parent() {
     let temp = Temp::new();
@@ -782,6 +784,7 @@ fn malformed_receipt_evidence_is_rejected() {
     assert_eq!(shown["data"]["plan"]["tasks"][0]["evidence"], json!([]));
 }
 
+#[cfg(unix)]
 #[test]
 fn show_is_structured_detached_head_rejected_and_symlink_parent_refused() {
     let temp = Temp::new();
@@ -954,6 +957,7 @@ fn assert_symlinked_evidence_refused_and_done_blocked(temp: &Temp, kind: &str, l
     assert_eq!(shown["data"]["plan"]["tasks"][0]["evidence"], json!([]));
 }
 
+#[cfg(unix)]
 #[test]
 fn final_symlink_receipt_evidence_is_refused_and_done_blocked() {
     let temp = Temp::new();
@@ -986,6 +990,7 @@ fn final_symlink_receipt_evidence_is_refused_and_done_blocked() {
     assert_symlinked_evidence_refused_and_done_blocked(&temp, "receipt", "receipt-link.json");
 }
 
+#[cfg(unix)]
 #[test]
 fn final_symlink_document_evidence_is_refused_and_done_blocked() {
     let temp = Temp::new();
