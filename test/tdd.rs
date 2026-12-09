@@ -14,6 +14,8 @@ impl Temp {
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
         fs::create_dir(&path).unwrap();
+        #[cfg(any(windows, target_os = "macos"))]
+        let path = fs::canonicalize(&path).unwrap();
         Self(path)
     }
     fn git(&self, args: &[&str]) {
@@ -60,6 +62,10 @@ fn ok(dir: &Path, args: &[&str]) -> Value {
 }
 fn receipt(temp: &Temp, name: &str, command: &str) -> Output {
     let path = temp.0.join(name);
+    #[cfg(unix)]
+    let shell = ["sh", "-c", command];
+    #[cfg(windows)]
+    let shell = ["cmd", "/c", command];
     run(
         &temp.0,
         &[
@@ -72,9 +78,9 @@ fn receipt(temp: &Temp, name: &str, command: &str) -> Output {
             "--timeout",
             "5",
             "--",
-            "sh",
-            "-c",
-            command,
+            shell[0],
+            shell[1],
+            shell[2],
         ],
     )
 }
