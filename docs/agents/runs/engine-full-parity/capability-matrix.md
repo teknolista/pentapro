@@ -4,7 +4,7 @@ Generated from the parity ledger by `scripts/engine/capability_matrix.py`.
 Do not edit by hand; regenerate after a ledger change.
 
 - Engine version: `0.1.0`
-- Source commit: `43f833fc8a73b323d7d1ecff79870ee0e5dd7224`
+- Source commit: `94228d14b256b5f8402b94dc5f2ee25b370dde7c`
 - Upstream: openspec 2.2.0 (`f1cd852f4edce22b8df9548a4df889172ca8ff25`)
 - Ledger rows: 272
 - Matrix rows: 241

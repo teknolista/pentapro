@@ -2,7 +2,7 @@
 
 ## Snapshot
 
-- Source: uncommitted I9 working tree at HEAD `43f833fc8a73b323d7d1ecff79870ee0e5dd7224`.
+- Source: I9 primary commit `94228d14b256b5f8402b94dc5f2ee25b370dde7c` (base `43f833fc8a73b323d7d1ecff79870ee0e5dd7224`).
 - Rust: 645 tests pass; `fmt` and `clippy -D warnings` clean; `scripts/verify.sh` rc 0.
 - Differential harness against pinned OpenSpec 2.2.0 (`f1cd852f…`): PASS on Linux.
 - Ledger: 272 rows, 92 registry surfaces, 0 missing registry surfaces.
