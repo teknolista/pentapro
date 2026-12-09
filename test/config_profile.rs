@@ -29,7 +29,11 @@ impl Temp {
     fn config(&self) -> PathBuf {
         #[cfg(windows)]
         {
-            self.home().join("AppData/Roaming/openspec/config.json")
+            self.home()
+                .join("AppData")
+                .join("Roaming")
+                .join("openspec")
+                .join("config.json")
         }
         #[cfg(not(windows))]
         {

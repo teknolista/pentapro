@@ -1,6 +1,7 @@
 use serde_json::Value;
 use std::fs;
 #[cfg(unix)]
+#[cfg(target_os = "linux")]
 use std::os::unix::ffi::OsStringExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
