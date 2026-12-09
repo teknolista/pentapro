@@ -14,6 +14,14 @@ const BASE: [&str; 3] = ["scope", "checks", "developer-acceptance"];
 const SDD: [&str; 3] = ["spec-review", "verification", "independent-review"];
 
 pub(crate) fn cli(args: &[String]) -> i32 {
+    if let Some(code) = factory::help(
+        args,
+        "profile",
+        "usage: pentapro profile resolve --input <file> [--project <git-root>] [--json] [--strict]",
+        &[("resolve", "resolve the effective Vibe/SDD assurance policy")],
+    ) {
+        return code;
+    }
     let parsed = match Opts::parse(args, &["project", "input"]) {
         Ok(parsed) => parsed,
         Err(message) => return factory::usage_fail(args, "profile", &message),

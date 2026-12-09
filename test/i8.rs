@@ -1979,3 +1979,56 @@ fn setup_plan_rejects_empty_ensure_lines() {
     assert_eq!(output.status.code(), Some(1));
     assert_eq!(error_code(&output), "plan_invalid");
 }
+
+#[test]
+fn native_families_appear_in_global_and_family_help() {
+    let temp = Temp::new();
+    let global = run(temp.path(), &["--help"]);
+    assert!(global.status.success());
+    let text = String::from_utf8_lossy(&global.stdout);
+    for family in ["host", "setup", "bundle", "lessons", "profile", "metrics"] {
+        assert!(
+            text.contains(&format!("pentapro {family}")),
+            "missing {family}: {text}"
+        );
+    }
+    assert!(text.contains("host inventory|diagnose"));
+    assert!(text.contains("metrics record|summarize"));
+
+    let cases = [
+        ("host", "host inventory|diagnose", "inventory"),
+        ("setup", "setup plan|apply|recover", "plan"),
+        ("bundle", "bundle inventory|verify", "inventory"),
+        ("lessons", "lessons check", "check"),
+        ("profile", "profile resolve", "resolve"),
+        ("metrics", "metrics record|summarize", "record"),
+    ];
+    for (family, expected, action) in cases {
+        for flag in ["--help", "-h"] {
+            let output = run(temp.path(), &[family, flag]);
+            assert!(output.status.success(), "{family} {flag} failed");
+            let text = String::from_utf8_lossy(&output.stdout);
+            assert!(text.contains("usage:"), "{family} {flag}: {text}");
+            assert!(text.contains(expected), "{family} {flag}: {text}");
+        }
+        let action_help = run(temp.path(), &[family, action, "--help"]);
+        assert!(action_help.status.success());
+        assert!(
+            String::from_utf8_lossy(&action_help.stdout).contains(&format!("{family} {action}"))
+        );
+    }
+}
+
+#[test]
+fn family_help_is_human_even_with_json_and_usage_errors_stay_typed() {
+    let temp = Temp::new();
+    let output = run(temp.path(), &["host", "--json", "--help"]);
+    assert!(output.status.success());
+    assert!(output.stderr.is_empty());
+    assert!(String::from_utf8_lossy(&output.stdout).contains("usage: pentapro host"));
+
+    let bogus = run(temp.path(), &["host", "bogus", "--json"]);
+    assert_eq!(bogus.status.code(), Some(2));
+    assert!(bogus.stdout.is_empty());
+    assert_eq!(error_code(&bogus), "usage_error");
+}

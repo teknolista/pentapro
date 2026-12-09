@@ -98,6 +98,31 @@ pub(crate) fn fail(command: &str, json: bool, error: Error) -> i32 {
     code
 }
 
+/// Print family or action help for a native I8 family. Returns the exit code
+/// when `--help`/`-h` was requested, otherwise `None` so the caller continues.
+pub(crate) fn help(
+    args: &[String],
+    family: &str,
+    synopsis: &str,
+    actions: &[(&str, &str)],
+) -> Option<i32> {
+    if !args
+        .iter()
+        .skip(1)
+        .any(|argument| argument == "--help" || argument == "-h")
+    {
+        return None;
+    }
+    println!("{synopsis}");
+    println!();
+    for (action, description) in actions {
+        println!("  {family} {action:<10} {description}");
+    }
+    println!();
+    println!("Global options: --project <git-root> --json --strict (where supported)");
+    Some(0)
+}
+
 pub(crate) fn emit(
     command: &str,
     json: bool,

@@ -15,6 +15,17 @@ const MAX_FILE: u64 = 64 * 1024 * 1024;
 const MAX_DEPTH: usize = 12;
 
 pub(crate) fn cli(args: &[String]) -> i32 {
+    if let Some(code) = factory::help(
+        args,
+        "bundle",
+        "usage: pentapro bundle inventory|verify --bundle <dir> [--manifest <file>] [--project <git-root>] [--json] [--strict]",
+        &[
+            ("inventory", "emit a SHA-256 manifest for a skill bundle"),
+            ("verify", "compare a bundle with a manifest"),
+        ],
+    ) {
+        return code;
+    }
     let parsed = match Opts::parse(args, &["project", "bundle", "manifest"]) {
         Ok(parsed) => parsed,
         Err(message) => return factory::usage_fail(args, "bundle", &message),

@@ -24,7 +24,8 @@ use std::path::PathBuf;
 #[command(
     name = "pentapro",
     version,
-    about = "Local PentaPRO specification tools"
+    about = "Local PentaPRO specification tools",
+    after_help = "Native project automation (I8):\n  pentapro host inventory|diagnose\n  pentapro setup plan|apply|recover\n  pentapro bundle inventory|verify\n  pentapro lessons check|candidates\n  pentapro profile resolve\n  pentapro metrics record|summarize\n\nRun 'pentapro <family> --help' for family usage."
 )]
 struct Cli {
     #[arg(long, global = true)]

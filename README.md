@@ -13,7 +13,7 @@ The collection's skill instructions and reusable artifacts are written in Englis
 
 ## PentaPRO Engine (early development)
 
-The Rust Engine provides a local, noninteractive CLI for native PentaPRO specifications and an OpenSpec compatibility slice. It initializes pending pillar scaffolds, creates and lists changes, shows their files, performs structural validation, and (in the compatibility slice) reads and validates typed OpenSpec items. Its results do not establish semantic readiness or approval. Increments I1–I5 are accepted and archived; I6 is accepted, archived and published. The [Engine roadmap](pentapro/process/engine-roadmap.md) owns the increment sequence. I4 added the noninteractive stores/worksets/root/environment surface; its accepted scope, deferrals and evidence are recorded in the [archived I4 change](pentapro/changes/archive/2026-12-04_engine-stores-worksets/change.md). I5 adds the static `view` dashboard, engine-native completions and `__complete`, local `version` with an offline `--check`/`install` refusal, global `config`/profiles, skills-only `init`/`update` integrations, interactive store/workset prompts and `workset open`/`.code-workspace`; its reviewed contract and residual limits are in the [archived I5 change](pentapro/changes/archive/2026-12-05_engine-extended-parity/change.md). I6 adds deterministic task plans, compare-and-swap run checkpoints, append-only invocation events, command receipts, criterion evidence and receipt-backed TDD evidence; its accepted contract, limits and delivery state are in the [archived I6 change](pentapro/changes/archive/2026-12-07_engine-task-state/change.md). The 2026-12-04 [I1–I3 conformance audit](docs/engine-conformance-i1-i3.md) was static (file and status review); it did not re-run `cargo`, `clippy` or the differential harness.
+The Rust Engine provides a local, noninteractive CLI for native PentaPRO specifications and an OpenSpec compatibility slice. It initializes pending pillar scaffolds, creates and lists changes, shows their files, performs structural validation, and (in the compatibility slice) reads and validates typed OpenSpec items. Its results do not establish semantic readiness or approval. Increments I1–I8 are accepted and archived; each change and run record owns its recorded publication status. I9 (full parity and 1.0) remains planned. The [Engine roadmap](pentapro/process/engine-roadmap.md) owns the increment sequence. I4 added the noninteractive stores/worksets/root/environment surface; its accepted scope, deferrals and evidence are recorded in the [archived I4 change](pentapro/changes/archive/2026-12-04_engine-stores-worksets/change.md). I5 adds the static `view` dashboard, engine-native completions and `__complete`, local `version` with an offline `--check`/`install` refusal, global `config`/profiles, skills-only `init`/`update` integrations, interactive store/workset prompts and `workset open`/`.code-workspace`; its reviewed contract and residual limits are in the [archived I5 change](pentapro/changes/archive/2026-12-05_engine-extended-parity/change.md). I6 adds deterministic task plans, compare-and-swap run checkpoints, append-only invocation events, command receipts, criterion evidence and receipt-backed TDD evidence; its accepted contract, limits and delivery state are in the [archived I6 change](pentapro/changes/archive/2026-12-07_engine-task-state/change.md). I7 adds approval-bound, loss-aware closeout and delivery records for consolidation, archive and publication planning; its accepted contract is in the [archived I7 change](pentapro/changes/archive/2026-12-08_engine-approved-delivery/change.md). I8 adds the six project-scoped automation families described below; its accepted contract, behavior/oracle matrix and residual limits are in the [archived I8 change](pentapro/changes/archive/2026-12-09_engine-host-automation/change.md). The 2026-12-04 [I1–I3 conformance audit](docs/engine-conformance-i1-i3.md) was static (file and status review); it did not re-run `cargo`, `clippy` or the differential harness.
 
 From the repository root, with Rust 1.100.0 and Cargo installed:
 
@@ -31,6 +31,30 @@ Mutating operations use `.pentapro-engine.lock` in the selected project root. Af
 
 
 The offline compatibility adapter (`pentapro compat openspec …`) supports `list --specs [--json]`, `show ID --type spec [--json]`, `validate ID --type spec [--json] [--strict]`, the static `view` dashboard, `init`/`update` integrations, `store`/`workset` commands (including interactive prompts and `workset open` when a TTY is present), global `config`/profile operations, shell `completion` generation/install, `__complete`, local `version`, and an explicit `install` refusal. The validator covers one explicitly typed main spec; a warning fails only with `--strict`. Root configuration, operating system and identifier restrictions apply, and unsupported commands or options are rejected. Validation can read through a selected capability directory symlink, including content outside the project; use trusted projects or host filesystem isolation. See the [reader contract](pentapro/changes/archive/2026-11-27_openspec-reading/product.md), [validation change](pentapro/changes/archive/2026-12-02_openspec-validation/product.md), [extended-parity change](pentapro/changes/archive/2026-12-05_engine-extended-parity/change.md) and [OpenSpec license notice](src/OPENSPEC-LICENSE).
+
+### Engine automation families (I8)
+
+The I8 families are native, offline and project-scoped. Run them with `--json` for the versioned envelope and `--strict` where findings should fail the exit status.
+
+| Family | Commands | Effect |
+| --- | --- | --- |
+| Host | `host inventory`, `host diagnose` | Read-only inventory of the six project-local host catalogs, bounded metadata, instruction hash/length, permission names, role diagnostics and Cursor precedence. Capability is always reported as `unverified`. |
+| Setup | `setup plan`, `setup apply`, `setup recover` | Validate a strict canonical plan; apply only create/ensure-lines actions under an explicit authorization bound to the pre-apply source snapshot; journal every action and recover only with an explicit rollback or complete. |
+| Bundle | `bundle inventory`, `bundle verify` | SHA-256 inventory of a skill bundle, directly usable as its own strict manifest; report missing/extra/changed files, duplicate paths, ID mismatches and license presence without replacing anything. |
+| Lessons | `lessons check`, `lessons candidates` | Validate the lessons record structure/status and PDSA candidates; deduplicate canonical candidates. Adoption and English prose remain with the orchestrator. |
+| Profile | `profile resolve` | Resolve one mandatory Vibe/SDD assurance policy; cost and attempt limits cannot remove or weaken the mandatory checks. |
+| Metrics | `metrics record`, `metrics summarize` | Append validated run-local metric records and summarize them; unknown values stay `null`, never zero. |
+
+```sh
+pentapro host inventory --json
+pentapro bundle inventory --bundle .agents/skills --json
+pentapro lessons check --lessons docs/agents/lessons-learned.md --json
+pentapro profile resolve --input policy.json --json
+pentapro setup plan --plan plan.json --json
+pentapro metrics summarize --run <run-id> --json
+```
+
+`setup apply` requires an authorization file that binds the canonical plan hash and the pre-apply source snapshot; an identical completed retry is a no-op, while drift or a changed plan fails without a partial silent write. No family performs network, model, host dispatch, credential access or Git mutation, and writes stay inside the project (setup journal under `docs/agents/runs/<run>/setup/` and the explicit `metrics.jsonl` ledger). See the [accepted I8 contract](pentapro/changes/archive/2026-12-09_engine-host-automation/product.md) and [behavior/oracle matrix](pentapro/changes/archive/2026-12-09_engine-host-automation/oracle-matrix.md).
 
 ### Engine differential harness (manual)
 
@@ -155,6 +179,7 @@ The Codex catalog advertises a plugin; availability alone does not establish ins
 - [PentaPRO — AI software development collection](#pentapro--ai-software-development-collection)
   - [Contents](#contents)
   - [PentaPRO Engine (early development)](#pentapro-engine-early-development)
+    - [Engine automation families (I8)](#engine-automation-families-i8)
     - [Engine differential harness (manual)](#engine-differential-harness-manual)
   - [Install PentaPRO](#install-pentapro)
     - [1. Choose the installation scope](#1-choose-the-installation-scope)
@@ -864,7 +889,7 @@ The template supplies rules for native changes, scoped work, implementation, val
 
 ## Guides and case studies
 
-See the [factory quality maintenance assessment](docs/factory-quality-maintenance.md) and [script/test inventory](docs/factory-script-inventory.md) for the current changes and readiness limits. For host adoption, see the [host readiness checklist](docs/host-readiness-checklist.md) and [factory capability matrix](docs/factory-capability-matrix.md). For Engine traceability, see [I1–I3 conformance](docs/engine-conformance-i1-i3.md) and the [Engine roadmap](pentapro/process/engine-roadmap.md). The [2026-11-25 harness review](docs/harness-review-2026-11-25.md) preserves its earlier checked snapshot.
+See the [factory quality maintenance assessment](docs/factory-quality-maintenance.md) and [script/test inventory](docs/factory-script-inventory.md) for the current changes and readiness limits. For host adoption, see the [host readiness checklist](docs/host-readiness-checklist.md) and [factory capability matrix](docs/factory-capability-matrix.md). For Engine traceability, see [I1–I3 conformance](docs/engine-conformance-i1-i3.md), the [Engine roadmap](pentapro/process/engine-roadmap.md), and the archived I7/I8 changes linked from it. The [2026-11-25 harness review](docs/harness-review-2026-11-25.md) preserves its earlier checked snapshot.
 
 The PDFs are Portuguese teaching editions dated November 2026. The development guide shows 22 skills and the Castas retrospective shows 21; their five-file PentaPRO examples predate the repository-root topic layout. Follow the current [catalog](#available-skills), [routing map](docs/SKILL-ROUTING.md) and [PentaPRO skill](skills/penta-pro/SKILL.md) for new projects and specification updates. The installed `SKILL.md`, this catalog, and the target tool's documentation govern current commands and versions. These PDFs are historical teaching material; use the native lifecycle and migration guide for current adoption.
 
@@ -1014,7 +1039,7 @@ The script runs the package metadata check, collection validator, script invento
 
 These are collection-maintenance prerequisites, not requirements for reading or installing each skill manually. Model trials and the optional MCP SDK smoke test have separate setup and evidence limits in the [evaluation procedure](docs/SKILL-EVALUATION.md).
 
-See the [current maintenance review](docs/maintenance-review-2026-11-26.md), [factory-quality implementation assessment](docs/factory-quality-maintenance.md), [script inventory](docs/factory-script-inventory.md) and [review history index](docs/reviews.md) for current evidence and historical report scope.
+See the [2026-11-26 maintenance review](docs/maintenance-review-2026-11-26.md), [factory-quality implementation assessment](docs/factory-quality-maintenance.md), [script inventory](docs/factory-script-inventory.md) and [review history index](docs/reviews.md) for dated maintenance evidence and historical report scope. The current Engine evidence is the archived I7/I8 change records and their run directories.
 
 Use the [evaluation procedure and synthetic Codex trials](docs/SKILL-EVALUATION.md) to decide whether to add, revise, or retire a skill. The [review-report follow-up](docs/review-followup-2026-11-22.md) records the latest bounded corrections, fresh checks and limits. The [native SDD maintenance review](docs/native-sdd-review.md) preserves its migration checks and limits. The [earlier maintenance follow-up](docs/maintenance-final-follow-up-2026-11-21.md) preserves its evaluated snapshot. The [earlier closing maintenance audit](docs/maintenance-review-2026-11-21.md) records its evaluated snapshot; historical reports and exported PDFs retain their original snapshot and do not establish current behavior. The [software factory assessment](docs/SKILL-ASSESSMENT.md) and [collection review](docs/COLLECTION-REVIEW.md) retain earlier source decisions and validation limits. The [final maintenance review](docs/FINAL-SKILL-REVIEW.md) records the later per-package assessment and distribution review.
 

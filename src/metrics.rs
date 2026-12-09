@@ -21,6 +21,17 @@ const SOURCES: [&str; 3] = ["observed", "reported", "unknown"];
 const COVERAGES: [&str; 3] = ["complete", "partial", "none"];
 
 pub(crate) fn cli(args: &[String]) -> i32 {
+    if let Some(code) = factory::help(
+        args,
+        "metrics",
+        "usage: pentapro metrics record|summarize --run <run-id> [--input <file>] [--project <git-root>] [--json] [--strict]",
+        &[
+            ("record", "append validated run-local metric records"),
+            ("summarize", "summarize the run-local metrics ledger"),
+        ],
+    ) {
+        return code;
+    }
     let parsed = match Opts::parse(args, &["project", "run", "input"]) {
         Ok(parsed) => parsed,
         Err(message) => return factory::usage_fail(args, "metrics", &message),

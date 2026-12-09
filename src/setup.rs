@@ -74,6 +74,21 @@ struct Journal {
 }
 
 pub(crate) fn cli(args: &[String]) -> i32 {
+    if let Some(code) = factory::help(
+        args,
+        "setup",
+        "usage: pentapro setup plan|apply|recover [--project <git-root>] [--json] [--strict]",
+        &[
+            ("plan", "validate and canonicalize a strict setup plan"),
+            (
+                "apply",
+                "apply an authorized plan with a recoverable journal",
+            ),
+            ("recover", "rollback or complete an interrupted transaction"),
+        ],
+    ) {
+        return code;
+    }
     let parsed = match Opts::parse(
         args,
         &[

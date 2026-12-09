@@ -649,6 +649,8 @@ O gate G3 completo é condição para anunciar **paridade integral**, não para 
 
 ### 10.1. Sequência recomendada
 
+> **Nota de manutenção (2026-12-09):** esta tabela é a proposta histórica deste documento de discovery e não o roadmap vigente. O roadmap vivo é [`pentapro/process/engine-roadmap.md`](../pentapro/process/engine-roadmap.md), onde I8 é a automação host/setup/bundle/lessons/profile/metrics (aceita e arquivada em 2026-12-09) e I9 é a paridade completa e 1.0. Os rótulos desta tabela não devem ser usados para planejar incrementos.
+
 | Incremento | Entrega | Pré-requisito / aceite |
 |---|---|---|
 | I0 — Discovery & recovery | Inventário OpenSpec, mapa PentaPRO/IMP, decisões e baseline, ADRs iniciais | G0, G1 no escopo de discovery; sem código de produto antes de autorização |

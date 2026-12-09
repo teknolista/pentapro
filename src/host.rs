@@ -101,6 +101,23 @@ fn stem(name: &str) -> String {
 }
 
 pub(crate) fn cli(args: &[String]) -> i32 {
+    if let Some(code) = factory::help(
+        args,
+        "host",
+        "usage: pentapro host inventory|diagnose [--project <git-root>] [--json] [--strict]",
+        &[
+            (
+                "inventory",
+                "read-only project-local host profile inventory",
+            ),
+            (
+                "diagnose",
+                "report missing, duplicate, invalid and shadowed roles",
+            ),
+        ],
+    ) {
+        return code;
+    }
     let parsed = match Opts::parse(args, &["project"]) {
         Ok(parsed) => parsed,
         Err(message) => return factory::usage_fail(args, "host", &message),

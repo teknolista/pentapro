@@ -2,6 +2,10 @@
 
 The main session/orchestrator maintains this project record. Factory agents return candidates and evidence; they do not write here. Write every persisted lesson entry in English, including its title and all fields, even when project specifications or conversations use another language. Translate and summarize relevant observations into English; retain technical identifiers and source quotes only when needed, with an English explanation. This applies to the project's lessons record in `docs/` or its approved equivalent and keeps lessons reusable for improving the PentaPRO skills. Keep proposed prevention separate from validated results. Lessons added after publication may remain local until the next authorized commit.
 
+## Format compliance note (2026-12-09)
+
+The Engine's read-only `pentapro lessons check` validates this record against the current lesson field schema. Entries written before that schema use older label sets and prose status values; the Engine reports them as legacy findings (for example missing applicability-limits fields and non-enum status text) and never rewrites them. The [entry format](#entry-format) below is authoritative for new entries: use every field and one status value (`proposed`, `in test`, `validated in context`, `superseded` or `discarded`). Treat findings reported on legacy entries as a known historical gap, not as permission to rewrite accepted history.
+
 ## LL-001 — Distinguish host sandbox failures from helper regressions
 
 - Date: 2026-11-21.

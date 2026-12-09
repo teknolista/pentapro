@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-i8-maintenance",
+  "record_version": 2,
+  "objective": "Apply post-acceptance I8 maintenance corrections: CLI help for the six native families, README/engine documentation sync, lessons-legacy and historical pointers.",
+  "contracts": [
+    "pentapro/changes/archive/2026-12-09_engine-host-automation/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "1594537e1e192e66f5a5af26e17c15dedb175015"
+  },
+  "orchestrator": "main-session",
+  "state": "SHIP",
+  "snapshot": {
+    "fingerprint": "7dd203823a6ee9a6abaf65712b60ae795605a2559d86dd842ac4f2e298afb38c",
+    "head": "1594537e1e192e66f5a5af26e17c15dedb175015"
+  },
+  "gates": [
+    {
+      "id": "maintenance-check",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "7dd203823a6ee9a6abaf65712b60ae795605a2559d86dd842ac4f2e298afb38c",
+      "evidence": "src/factory.rs; src/host.rs; src/setup.rs; src/bundle.rs; src/lessons.rs; src/profile.rs; src/metrics.rs; test/i8.rs; README.md; docs/reviews.md",
+      "reason": "Six native families exposed in --help; README documents I1-I8 and the I8 families; lessons legacy note and historical pointers added. cargo test 20 suites / 623 tests, fmt/clippy, scripts/verify.sh (654 Markdown, 1991 links, 0 issues) and manual help probes pass."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "maintenance-edit",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "README.md; src/factory.rs; test/i8.rs"
+    },
+    {
+      "id": "maintenance-ship",
+      "owner": "factory-shipper",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "operations": [],
+  "blockers": [],
+  "next_action": "Commit and push the maintenance snapshot through the authorized shipper, then record the publication receipt.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "7dd203823a6ee9a6abaf65712b60ae795605a2559d86dd842ac4f2e298afb38c"
+    },
+    {
+      "record_version": 2,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "7dd203823a6ee9a6abaf65712b60ae795605a2559d86dd842ac4f2e298afb38c"
+    }
+  ]
+}

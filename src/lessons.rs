@@ -32,6 +32,17 @@ struct Entry {
 }
 
 pub(crate) fn cli(args: &[String]) -> i32 {
+    if let Some(code) = factory::help(
+        args,
+        "lessons",
+        "usage: pentapro lessons check --lessons <file> | lessons candidates --input <file> [--project <git-root>] [--json] [--strict]",
+        &[
+            ("check", "validate the lessons record structure"),
+            ("candidates", "validate and deduplicate lesson candidates"),
+        ],
+    ) {
+        return code;
+    }
     let parsed = match Opts::parse(args, &["project", "lessons", "input"]) {
         Ok(parsed) => parsed,
         Err(message) => return factory::usage_fail(args, "lessons", &message),
