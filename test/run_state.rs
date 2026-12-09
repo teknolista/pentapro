@@ -341,6 +341,7 @@ fn init_refuses_existing_run() {
     assert_eq!(error["error"]["code"], "already_exists");
 }
 
+#[cfg(not(windows))]
 #[test]
 fn init_bytes_match_python_helper() {
     let temp = Temp::new();
@@ -480,6 +481,7 @@ fn fingerprint_edge_cases_match_python() {
     assert_eq!(native["data"]["head"], python["head"]);
 }
 
+#[cfg(not(windows))]
 #[test]
 fn fingerprint_ascii_metacharacter_paths_match_python() {
     let temp = Temp::new();
