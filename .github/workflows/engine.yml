@@ -12,7 +12,7 @@ permissions:
 jobs:
   rust:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.1.0
         with:
@@ -34,6 +34,11 @@ jobs:
         run: cargo clippy --locked --all-targets -- -D warnings
       - name: Test CLI
         run: cargo test --locked
+      - name: Build release artifact
+        run: |
+          cargo build --release --locked
+          ls -l target/release/pentapro
+          sha256sum target/release/pentapro
 
   macos:
     runs-on: macos-latest
@@ -63,6 +68,11 @@ jobs:
         run: cargo clippy --locked --all-targets -- -D warnings
       - name: Test CLI
         run: cargo test --locked
+      - name: Build release artifact
+        run: |
+          cargo build --release --locked
+          ls -l target/release/pentapro
+          sha256sum target/release/pentapro
 
   windows:
     runs-on: windows-2022
@@ -85,3 +95,8 @@ jobs:
         run: cargo clippy --locked --all-targets -- -D warnings
       - name: Test CLI
         run: cargo test --locked
+      - name: Build release artifact
+        run: |
+          cargo build --release --locked
+          Get-Item target/release/pentapro.exe | Select-Object Length,FullName
+          Get-FileHash target/release/pentapro.exe -Algorithm SHA256
