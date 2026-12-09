@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-i8-maintenance",
-  "record_version": 2,
+  "record_version": 3,
   "objective": "Apply post-acceptance I8 maintenance corrections: CLI help for the six native families, README/engine documentation sync, lessons-legacy and historical pointers.",
   "contracts": [
     "pentapro/changes/archive/2026-12-09_engine-host-automation/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "1594537e1e192e66f5a5af26e17c15dedb175015"
   },
   "orchestrator": "main-session",
-  "state": "SHIP",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "7dd203823a6ee9a6abaf65712b60ae795605a2559d86dd842ac4f2e298afb38c",
-    "head": "1594537e1e192e66f5a5af26e17c15dedb175015"
+    "head": "10bc7633626dcf3c053d835cda9b6405e2f70638"
   },
   "gates": [
     {
@@ -39,13 +39,30 @@
     {
       "id": "maintenance-ship",
       "owner": "factory-shipper",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i8-maintenance/closure-notes.md"
     }
   ],
-  "operations": [],
+  "operations": [
+    {
+      "id": "commit-maintenance",
+      "kind": "commit",
+      "authorization": "developer authorization 2026-12-09 (correct I8 docs/help and publish)",
+      "status": "confirmed",
+      "expected_revision": "10bc7633626dcf3c053d835cda9b6405e2f70638",
+      "observation": "commit 10bc7633626dcf3c053d835cda9b6405e2f70638 on main (17 files: 15 modified, 2 added)"
+    },
+    {
+      "id": "push-maintenance",
+      "kind": "push",
+      "authorization": "developer authorization 2026-12-09",
+      "status": "confirmed",
+      "expected_revision": "10bc7633626dcf3c053d835cda9b6405e2f70638",
+      "observation": "git ls-remote --heads origin refs/heads/main = 10bc7633626dcf3c053d835cda9b6405e2f70638; fast-forward 1594537..10bc763; CI runs 48316245295 and 48316245316 succeeded"
+    }
+  ],
   "blockers": [],
-  "next_action": "Commit and push the maintenance snapshot through the authorized shipper, then record the publication receipt.",
+  "next_action": "Maintenance is closed and published. I9 remains a new change for a later developer decision; merge, release and deployment are not authorized.",
   "history": [
     {
       "record_version": 1,
@@ -56,6 +73,12 @@
     {
       "record_version": 2,
       "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "7dd203823a6ee9a6abaf65712b60ae795605a2559d86dd842ac4f2e298afb38c"
+    },
+    {
+      "record_version": 3,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "7dd203823a6ee9a6abaf65712b60ae795605a2559d86dd842ac4f2e298afb38c"
     }
