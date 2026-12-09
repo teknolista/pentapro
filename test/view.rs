@@ -26,10 +26,13 @@ impl Temp {
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
+        fs::create_dir_all(&root).unwrap();
+        #[cfg(windows)]
+        let root = fs::canonicalize(&root).unwrap();
         let home = root.join("home");
         let project = root.join("project");
         let neutral = root.join("neutral");
-        for directory in [&root, &home, &project, &neutral] {
+        for directory in [&home, &project, &neutral] {
             fs::create_dir_all(directory).unwrap();
         }
         Self {
@@ -75,11 +78,18 @@ impl Temp {
     }
 
     fn run_compat_in(&self, directory: &Path, args: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_pentapro"))
+        let mut command = Command::new(env!("CARGO_BIN_EXE_pentapro"));
+        command
             .current_dir(directory)
             .env("HOME", &self.home)
+            .env_remove("USERPROFILE")
             .env_remove("XDG_CONFIG_HOME")
-            .env_remove("XDG_DATA_HOME")
+            .env_remove("XDG_DATA_HOME");
+        #[cfg(windows)]
+        command
+            .env("APPDATA", self.home.join("AppData").join("Roaming"))
+            .env("LOCALAPPDATA", self.home.join("AppData").join("Local"));
+        command
             .arg("compat")
             .arg("openspec")
             .args(args)
@@ -88,6 +98,15 @@ impl Temp {
     }
 
     fn registry_one(&self, id: &str, root: &Path) {
+        #[cfg(windows)]
+        let path = self
+            .home
+            .join("AppData")
+            .join("Local")
+            .join("openspec")
+            .join("stores")
+            .join("registry.yaml");
+        #[cfg(not(windows))]
         let path = self.home.join(".local/share/openspec/stores/registry.yaml");
         fs::create_dir_all(path.parent().unwrap()).unwrap();
         fs::write(
