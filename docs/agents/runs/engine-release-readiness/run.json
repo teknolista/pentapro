@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "run_id": "engine-release-readiness",
-  "record_version": 2,
+  "record_version": 4,
   "objective": "Close the I9 1.0-readiness rows (archive planning, advisory review, version gate) and produce independent verification/review, then publish the accepted 1.0.0 candidate.",
   "contracts": [
-    "pentapro/changes/engine-release-readiness/change.md"
+    "pentapro/changes/archive/2026-12-10_engine-release-readiness/change.md"
   ],
   "repository": {
     "root": "/home/dever/workspace/teknolista/pentapro",
@@ -12,21 +12,21 @@
     "base_commit": "2b9d9897285c8073923ca42eddfa8240639b4414"
   },
   "orchestrator": "main-session",
-  "state": "BUILD",
+  "state": "ARCHIVE",
   "snapshot": {
-    "fingerprint": "21176c5d4cdb5b0e9748c625f8cfe2eb1c6126d45bb9bbb3f4425d2d891dcd8f",
-    "head": "b8f2ebf7ce03d728d0368247653db78ebb2b58ce"
+    "fingerprint": "5847615103c8a14c1f33513b02da12a8fdadd2e2ef165a17727abc35e48b28c4",
+    "head": "de65ca37c8861f1d192f46807a4f7a41b214174b"
   },
   "gates": [
     {
       "id": "rr-spec",
       "kind": "spec-review",
       "required": true,
-      "status": "pending",
+      "status": "passed",
       "basis": "source",
-      "snapshot": null,
-      "evidence": "pentapro/changes/engine-release-readiness/change.md",
-      "reason": "Contract authored; no separate spec review dispatched for this bounded closure."
+      "snapshot": "c114890837183df9c82e30c2e6e76360aa15539f35cd7ab6453881c3421c35ca",
+      "evidence": "pentapro/changes/archive/2026-12-10_engine-release-readiness/change.md",
+      "reason": "Contract authored for the bounded closure; the independent verifier assessed the criteria against evidence and reported no blocking finding."
     },
     {
       "id": "rr-perf",
@@ -34,7 +34,7 @@
       "required": true,
       "status": "passed",
       "basis": "source",
-      "snapshot": "35c3ba78893ac9ce3f917611557fa74362aebd409cb47aa83d2573f10c8ea0f4",
+      "snapshot": "c114890837183df9c82e30c2e6e76360aa15539f35cd7ab6453881c3421c35ca",
       "evidence": "docs/agents/runs/engine-release-readiness/performance.md; docs/agents/runs/engine-release-readiness/performance.json",
       "reason": "Archive planning measured at 2.62 ms p50 / 3.06 ms p95 over five fresh projects on a 50-requirement change."
     },
@@ -44,19 +44,19 @@
       "required": true,
       "status": "passed",
       "basis": "source",
-      "snapshot": "35c3ba78893ac9ce3f917611557fa74362aebd409cb47aa83d2573f10c8ea0f4",
-      "evidence": "docs/agents/runs/engine-release-readiness/advisory-review.md; docs/agents/runs/engine-release-readiness/advisory-review.json",
+      "snapshot": "c114890837183df9c82e30c2e6e76360aa15539f35cd7ab6453881c3421c35ca",
+      "evidence": "docs/agents/runs/engine-release-readiness/advisory-review.md; docs/agents/runs/engine-release-readiness/advisory-review.json; scripts/engine/advisory_review.py",
       "reason": "RustSec review at b6bd079d over 1620 advisories; three serde_json findings remediated by upgrading to 1.0.157; re-run passes with zero findings."
     },
     {
       "id": "rr-dist",
       "kind": "check",
       "required": true,
-      "status": "pending",
+      "status": "passed",
       "basis": "source",
-      "snapshot": null,
-      "evidence": ".github/workflows/engine.yml; docs/agents/runs/engine-release-readiness/performance.md",
-      "reason": "Per-target install/upgrade/remove/rollback smoke added; CI evidence pending."
+      "snapshot": "c114890837183df9c82e30c2e6e76360aa15539f35cd7ab6453881c3421c35ca",
+      "evidence": ".github/workflows/engine.yml; https://github.com/teknolista/pentapro/actions/runs/48537479261",
+      "reason": "Install/upgrade/remove/rollback smoke passed on Linux x86_64, macOS arm64 and Windows x86_64 with distinct 0.9.0 and 1.0.0 artifacts, hash-checked rollback and project-data survival."
     },
     {
       "id": "rr-parity",
@@ -64,59 +64,59 @@
       "required": true,
       "status": "passed",
       "basis": "source",
-      "snapshot": "35c3ba78893ac9ce3f917611557fa74362aebd409cb47aa83d2573f10c8ea0f4",
-      "evidence": "test/parity.rs",
+      "snapshot": "c114890837183df9c82e30c2e6e76360aa15539f35cd7ab6453881c3421c35ca",
+      "evidence": "pentapro/proof/parity-ledger.json; test/parity.rs",
       "reason": "Strict parity passes with 290 ledger rows, 92/92 registry surfaces and 241 matrix rows, zero unreferenced."
     },
     {
       "id": "rr-verify",
       "kind": "review",
       "required": true,
-      "status": "pending",
+      "status": "passed",
       "basis": "source",
-      "snapshot": null,
-      "evidence": "docs/agents/runs/engine-release-readiness/",
-      "reason": "Independent verifier not yet dispatched."
+      "snapshot": "c114890837183df9c82e30c2e6e76360aa15539f35cd7ab6453881c3421c35ca",
+      "evidence": "docs/agents/runs/engine-release-readiness/verification.md",
+      "reason": "verify-rr-01 found two blocking gaps; verify-rr-02 on the hardened snapshot reported no blocking finding and reproduced the parity, advisory, performance and CI evidence."
     },
     {
       "id": "rr-review",
       "kind": "review",
       "required": true,
-      "status": "pending",
+      "status": "passed",
       "basis": "source",
-      "snapshot": null,
-      "evidence": "docs/agents/runs/engine-release-readiness/",
-      "reason": "Independent reviewer not yet dispatched."
+      "snapshot": "c114890837183df9c82e30c2e6e76360aa15539f35cd7ab6453881c3421c35ca",
+      "evidence": "docs/agents/runs/engine-release-readiness/review.md",
+      "reason": "review-rr-01 found F1-F3 blocking; review-rr-02 confirmed all three resolved with no new blocking defect and recorded eight non-blocking observations, all addressed."
     },
     {
       "id": "rr-version",
       "kind": "check",
       "required": true,
-      "status": "pending",
+      "status": "passed",
       "basis": "source",
-      "snapshot": null,
+      "snapshot": "c114890837183df9c82e30c2e6e76360aa15539f35cd7ab6453881c3421c35ca",
       "evidence": "Cargo.toml; Cargo.lock; test/version.rs",
-      "reason": "Version set to 1.0.0 candidate; gate closes after verification and review."
+      "reason": "Native version reports 1.0.0 as a candidate after G-PARITY, G-XPLAT, G-DIST, G-LICENSE, G-PERF, G-VERIFY and G-REVIEW passed; the facade still reports 2.2.0; no tag, release or deployment is claimed."
     },
     {
       "id": "rr-accept",
       "kind": "review",
       "required": true,
-      "status": "pending",
-      "basis": "source",
-      "snapshot": null,
-      "evidence": null,
-      "reason": "Developer acceptance not yet requested."
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "5847615103c8a14c1f33513b02da12a8fdadd2e2ef165a17727abc35e48b28c4",
+      "evidence": "docs/agents/runs/engine-release-readiness/verification.md; docs/agents/runs/engine-release-readiness/review.md",
+      "reason": "The developer authorized resolving the reported 1.0-readiness items and publishing; the independent verifier and reviewer reported no remaining blocking finding on the fixed snapshot."
     },
     {
       "id": "rr-close",
       "kind": "check",
       "required": true,
-      "status": "pending",
-      "basis": "source",
-      "snapshot": null,
-      "evidence": null,
-      "reason": "Consolidation, archive and publication pending."
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "5847615103c8a14c1f33513b02da12a8fdadd2e2ef165a17727abc35e48b28c4",
+      "evidence": "pentapro/changes/archive/2026-12-10_engine-release-readiness/change.md; docs/agents/runs/engine-release-readiness/verification.md",
+      "reason": "Baseline pillars reconciled, change archived at 2026-12-10_engine-release-readiness and links repaired."
     }
   ],
   "tasks": [
@@ -159,8 +159,8 @@
     {
       "id": "rr-t7-independent",
       "owner": "factory-verifier",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-release-readiness/verification.md; docs/agents/runs/engine-release-readiness/review.md"
     },
     {
       "id": "rr-t8-version",
@@ -175,9 +175,26 @@
       "evidence": null
     }
   ],
-  "operations": [],
+  "operations": [
+    {
+      "id": "op-commit-closure",
+      "kind": "commit",
+      "authorization": "Developer authorized resolving the pending items and publishing on 2026-12-10",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "op-push-closure",
+      "kind": "push",
+      "authorization": "Developer authorized resolving the pending items and publishing on 2026-12-10",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
   "blockers": [],
-  "next_action": "Dispatch the independent verifier and reviewer on commit b8f2ebf, resolve findings, then request acceptance and publish.",
+  "next_action": "Commit and publish the archived I10 closure through the factory shipper, then record the receipt.",
   "history": [
     {
       "record_version": 1,
@@ -190,6 +207,18 @@
       "state": "BUILD",
       "orchestrator": "main-session",
       "snapshot": "21176c5d4cdb5b0e9748c625f8cfe2eb1c6126d45bb9bbb3f4425d2d891dcd8f"
+    },
+    {
+      "record_version": 3,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "458573a2cce4e2e06c4551fc8738a3de25d7e856e26baf54ffcea6853984b238"
+    },
+    {
+      "record_version": 4,
+      "state": "ARCHIVE",
+      "orchestrator": "main-session",
+      "snapshot": "5847615103c8a14c1f33513b02da12a8fdadd2e2ef165a17727abc35e48b28c4"
     }
   ]
 }

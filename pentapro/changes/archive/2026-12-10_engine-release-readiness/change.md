@@ -1,8 +1,8 @@
 # Change: engine-release-readiness
 
-- Status: **Implementing (2026-12-10).** The developer authorized resolving the open 1.0-readiness items reported after I9 and updating the installed collection. This change covers only the remaining readiness work; accepted I1–I9 behavior, formats and records stay authoritative.
+- Status: **Accepted and archived (2026-12-10).** The developer authorized resolving the open 1.0-readiness items reported after I9 and updating the installed collection. This change covers only the remaining readiness work; accepted I1–I9 behavior, formats and records stay authoritative.
 - Increment: I10 (sequential after accepted, archived and published I9; the developer explicitly authorized continuing).
-- Baseline: archived I9 [2026-12-10_engine-full-parity](../archive/2026-12-10_engine-full-parity/change.md); repository baseline `2b9d9897285c8073923ca42eddfa8240639b4414` (2026-12-10). Accepted I1–I9 behavior, formats and records remain authoritative.
+- Baseline: archived I9 [2026-12-10_engine-full-parity](../2026-12-10_engine-full-parity/change.md); repository baseline `2b9d9897285c8073923ca42eddfa8240639b4414` (2026-12-10). Accepted I1–I9 behavior, formats and records remain authoritative.
 - Authority: the 2026-12-10 developer instruction authorized correcting the reported pending items (`I9-PERF-07`, `I9-BOUND-12`, `I9-REL-01`, missing independent verification/review), then publishing through `factory-shipper`, and updating the project-installed PentaPRO collection. Tag, release and deployment remain separate.
 - Problem and value: I9 delivered parity, cross-platform certification and distribution evidence, but three 1.0-readiness rows stayed open and no independent verification/review existed. Without closing them, the Engine cannot honestly become a 1.0 candidate.
 - Outcome target: measured archive planning, a completed dependency advisory review with remediation, per-target install/upgrade/remove/rollback evidence, independent verification and review on a fixed snapshot, and a `1.0.0` candidate version whose release publication stays separately authorized.
