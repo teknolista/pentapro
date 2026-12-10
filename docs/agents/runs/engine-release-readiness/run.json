@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-release-readiness",
-  "record_version": 1,
+  "record_version": 2,
   "objective": "Close the I9 1.0-readiness rows (archive planning, advisory review, version gate) and produce independent verification/review, then publish the accepted 1.0.0 candidate.",
   "contracts": [
     "pentapro/changes/engine-release-readiness/change.md"
@@ -12,22 +12,184 @@
     "base_commit": "2b9d9897285c8073923ca42eddfa8240639b4414"
   },
   "orchestrator": "main-session",
-  "state": "INTAKE",
+  "state": "BUILD",
   "snapshot": {
-    "fingerprint": "af2de31e655a71601b2bdf17d6a6d4b28eaed4ecc38c73aeba4073f02e82ab43",
-    "head": "2b9d9897285c8073923ca42eddfa8240639b4414"
+    "fingerprint": "21176c5d4cdb5b0e9748c625f8cfe2eb1c6126d45bb9bbb3f4425d2d891dcd8f",
+    "head": "b8f2ebf7ce03d728d0368247653db78ebb2b58ce"
   },
-  "gates": [],
-  "tasks": [],
+  "gates": [
+    {
+      "id": "rr-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "pending",
+      "basis": "source",
+      "snapshot": null,
+      "evidence": "pentapro/changes/engine-release-readiness/change.md",
+      "reason": "Contract authored; no separate spec review dispatched for this bounded closure."
+    },
+    {
+      "id": "rr-perf",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "35c3ba78893ac9ce3f917611557fa74362aebd409cb47aa83d2573f10c8ea0f4",
+      "evidence": "docs/agents/runs/engine-release-readiness/performance.md; docs/agents/runs/engine-release-readiness/performance.json",
+      "reason": "Archive planning measured at 2.62 ms p50 / 3.06 ms p95 over five fresh projects on a 50-requirement change."
+    },
+    {
+      "id": "rr-sec",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "35c3ba78893ac9ce3f917611557fa74362aebd409cb47aa83d2573f10c8ea0f4",
+      "evidence": "docs/agents/runs/engine-release-readiness/advisory-review.md; docs/agents/runs/engine-release-readiness/advisory-review.json",
+      "reason": "RustSec review at b6bd079d over 1620 advisories; three serde_json findings remediated by upgrading to 1.0.157; re-run passes with zero findings."
+    },
+    {
+      "id": "rr-dist",
+      "kind": "check",
+      "required": true,
+      "status": "pending",
+      "basis": "source",
+      "snapshot": null,
+      "evidence": ".github/workflows/engine.yml; docs/agents/runs/engine-release-readiness/performance.md",
+      "reason": "Per-target install/upgrade/remove/rollback smoke added; CI evidence pending."
+    },
+    {
+      "id": "rr-parity",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "35c3ba78893ac9ce3f917611557fa74362aebd409cb47aa83d2573f10c8ea0f4",
+      "evidence": "test/parity.rs",
+      "reason": "Strict parity passes with 290 ledger rows, 92/92 registry surfaces and 241 matrix rows, zero unreferenced."
+    },
+    {
+      "id": "rr-verify",
+      "kind": "review",
+      "required": true,
+      "status": "pending",
+      "basis": "source",
+      "snapshot": null,
+      "evidence": "docs/agents/runs/engine-release-readiness/",
+      "reason": "Independent verifier not yet dispatched."
+    },
+    {
+      "id": "rr-review",
+      "kind": "review",
+      "required": true,
+      "status": "pending",
+      "basis": "source",
+      "snapshot": null,
+      "evidence": "docs/agents/runs/engine-release-readiness/",
+      "reason": "Independent reviewer not yet dispatched."
+    },
+    {
+      "id": "rr-version",
+      "kind": "check",
+      "required": true,
+      "status": "pending",
+      "basis": "source",
+      "snapshot": null,
+      "evidence": "Cargo.toml; Cargo.lock; test/version.rs",
+      "reason": "Version set to 1.0.0 candidate; gate closes after verification and review."
+    },
+    {
+      "id": "rr-accept",
+      "kind": "review",
+      "required": true,
+      "status": "pending",
+      "basis": "source",
+      "snapshot": null,
+      "evidence": null,
+      "reason": "Developer acceptance not yet requested."
+    },
+    {
+      "id": "rr-close",
+      "kind": "check",
+      "required": true,
+      "status": "pending",
+      "basis": "source",
+      "snapshot": null,
+      "evidence": null,
+      "reason": "Consolidation, archive and publication pending."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "rr-t1-contract",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/engine-release-readiness/change.md"
+    },
+    {
+      "id": "rr-t2-perf",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "scripts/engine/perf.py; docs/agents/runs/engine-release-readiness/performance.md"
+    },
+    {
+      "id": "rr-t3-advisory",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "scripts/engine/advisory_review.py; scripts/tests/test_advisory_review.py; docs/agents/runs/engine-release-readiness/advisory-review.md"
+    },
+    {
+      "id": "rr-t4-dist",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": ".github/workflows/engine.yml"
+    },
+    {
+      "id": "rr-t5-records",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "pentapro/proof/parity-ledger.json; docs/agents/runs/engine-release-readiness/capability-matrix.md"
+    },
+    {
+      "id": "rr-t6-checks",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-release-readiness/performance.md; test/parity.rs"
+    },
+    {
+      "id": "rr-t7-independent",
+      "owner": "factory-verifier",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "rr-t8-version",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "Cargo.toml; Cargo.lock; test/version.rs"
+    },
+    {
+      "id": "rr-t9-accept-ship",
+      "owner": "developer",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
   "operations": [],
   "blockers": [],
-  "next_action": "Define scope, required gates and role packets.",
+  "next_action": "Dispatch the independent verifier and reviewer on commit b8f2ebf, resolve findings, then request acceptance and publish.",
   "history": [
     {
       "record_version": 1,
       "state": "INTAKE",
       "orchestrator": "main-session",
       "snapshot": "af2de31e655a71601b2bdf17d6a6d4b28eaed4ecc38c73aeba4073f02e82ab43"
+    },
+    {
+      "record_version": 2,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "21176c5d4cdb5b0e9748c625f8cfe2eb1c6126d45bb9bbb3f4425d2d891dcd8f"
     }
   ]
 }

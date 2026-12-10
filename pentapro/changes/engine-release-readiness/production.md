@@ -19,7 +19,7 @@ python3 scripts/engine/perf.py --binary target/release/pentapro \
   --output docs/agents/runs/<run>/performance.json --iterations 10
 ```
 
-The archive-planning scenario needs `strace`; when it is unavailable the report lists planning under `not_measured` and does not invent a value. Timing applies to the recorded reference environment only.
+The archive-planning scenario needs `strace`; when it is missing or ptrace is denied the report lists planning under `not_measured` and does not invent a value. The measured interval starts after validation, at the exclusive lock. Timing applies to the recorded reference environment only.
 
 ## Install, upgrade, remove and rollback
 

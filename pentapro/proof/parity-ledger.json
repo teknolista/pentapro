@@ -4605,23 +4605,6 @@
       },
       "owner": "I9",
       "decision": null
-    },
-    {
-      "id": "MX-REL-01",
-      "surface_key": "matrix#effect:i9-rel-01",
-      "kind": "effect",
-      "matrix": "I9-REL-01",
-      "disposition": "implemented-pass",
-      "requirement": "I9-R47",
-      "source": "version gate: candidate 1.0.0 after all 1.0 readiness gates",
-      "evidence": "Cargo.toml; Cargo.lock; test/version.rs; docs/agents/runs/engine-release-readiness/proof.md",
-      "probe": null,
-      "human_review": {
-        "reviewer": "engine-release-readiness orchestrator",
-        "reason": "G-PARITY (strict), G-XPLAT, G-DIST, G-LICENSE, G-PERF, G-VERIFY and G-REVIEW pass on the fixed snapshot; the native version reports 1.0.0 as a candidate and the facade still reports 2.2.0. No tag, release or deployment is claimed."
-      },
-      "owner": "I9",
-      "decision": "I9-D-15"
     }
   ]
 }

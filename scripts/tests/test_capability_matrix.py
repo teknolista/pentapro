@@ -2,6 +2,7 @@ import importlib.util
 import json
 import pathlib
 import re
+import subprocess
 import tempfile
 import unittest
 
@@ -93,6 +94,12 @@ class CapabilityMatrixTests(unittest.TestCase):
             if recorded_version.group(1) != version or int(recorded_rows.group(1)) != rows:
                 continue  # historical artifact from an earlier ledger or version
             commit = re.search(r"Source commit: `([0-9a-f]{40,64})`", generated).group(1)
+            # The recorded commit must be a real ancestor of HEAD, not a self-certified value.
+            ancestry = subprocess.run(
+                ["git", "-C", str(root), "merge-base", "--is-ancestor", commit, "HEAD"],
+                capture_output=True,
+            )
+            self.assertEqual(ancestry.returncode, 0, f"recorded commit is not an ancestor: {commit}")
             result = capability_matrix.main(
                 [
                     "--ledger", str(ledger),

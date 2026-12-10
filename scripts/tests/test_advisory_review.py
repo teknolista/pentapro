@@ -79,6 +79,58 @@ class AdvisoryReviewTest(unittest.TestCase):
             result = advisory_review.review(root / "Cargo.lock", db)
             self.assertEqual(result["advisories_matching_locked_packages"], 0)
 
+    def test_missing_database_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            write_lock(root, [("alpha", "1.0.0")])
+            with self.assertRaises(ValueError):
+                advisory_review.review(root / "Cargo.lock", root / "absent")
+
+    def test_empty_database_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            db = root / "db"
+            (db / "crates").mkdir(parents=True)
+            write_lock(root, [("alpha", "1.0.0")])
+            with self.assertRaises(ValueError):
+                advisory_review.review(root / "Cargo.lock", db)
+
+    def test_malformed_advisory_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            db = root / "db"
+            directory = db / "crates" / "alpha"
+            directory.mkdir(parents=True)
+            (directory / "RUSTSEC-0009.md").write_text("not a toml block\n")
+            write_lock(root, [("alpha", "1.0.0")])
+            with self.assertRaises(ValueError):
+                advisory_review.review(root / "Cargo.lock", db)
+
+    def test_bare_version_uses_cargo_caret_semantics(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            db = root / "db"
+            write_advisory(db, "aws", "RUSTSEC-0010", ["0.54.2"])
+            write_lock(root, [("aws", "0.54.3")])
+            self.assertEqual(advisory_review.review(root / "Cargo.lock", db)["status"], "pass")
+            write_lock(root, [("aws", "0.55.0")])
+            self.assertEqual(advisory_review.review(root / "Cargo.lock", db)["status"], "fail")
+
+    def test_informational_advisory_is_a_warning(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            db = root / "db"
+            directory = db / "crates" / "alpha"
+            directory.mkdir(parents=True)
+            (directory / "RUSTSEC-0011.md").write_text(
+                "```toml\n[advisory]\nid = \"RUSTSEC-0011\"\npackage = \"alpha\"\n"
+                "informational = \"unmaintained\"\n[versions]\npatched = []\n```\n"
+            )
+            write_lock(root, [("alpha", "1.0.0")])
+            result = advisory_review.review(root / "Cargo.lock", db)
+            self.assertEqual(result["status"], "pass")
+            self.assertEqual(result["informational"][0]["kind"], "unmaintained")
+
 
 if __name__ == "__main__":
     unittest.main()

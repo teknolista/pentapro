@@ -157,12 +157,14 @@ def write_or_check(path: pathlib.Path, content: str, check: bool) -> bool:
 
 
 def package_version() -> str:
-    """Read the Engine version from Cargo.toml so generated artifacts cannot drift."""
-    text = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
-    match = re.search(r'^version\s*=\s*"([^"]+)"', text, re.M)
-    if not match:
+    """Read the Engine version from the Cargo.toml [package] table."""
+    import tomllib
+
+    data = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
+    version = data.get("package", {}).get("version")
+    if not isinstance(version, str) or not version:
         raise SystemExit("Cargo.toml has no package version")
-    return match.group(1)
+    return version
 
 
 def main(argv: list[str] | None = None) -> int:

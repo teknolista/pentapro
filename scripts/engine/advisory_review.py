@@ -72,18 +72,16 @@ def bounds(text: str):
         return None, False, low, False
     if operator == "<=":
         return None, False, low, True
-    if operator == "=" or (not operator and (value.count(".") == 2 or pre)):
+    if operator == "=":
         return low, True, low, True
-    if operator == "^":
+    if operator in {"^", ""}:
         index = next((i for i, n in enumerate(numbers) if n), 2)
         high = bump(numbers, ("major", "minor", "patch")[index])
         return low, True, high, False
     if operator == "~":
         high = bump(numbers, "major" if value.count(".") == 0 else "minor")
         return low, True, high, False
-    # Bare partial version, e.g. "1.2" means >=1.2.0 <1.3.0.
-    high = bump(numbers, "minor" if value.count(".") == 1 else "major")
-    return low, True, high, False
+    raise ValueError(f"unsupported requirement: {text}")
 
 
 def bump(numbers: tuple, field: str) -> tuple:
@@ -135,6 +133,7 @@ def read_advisory(path: Path) -> dict | None:
         "id": advisory["id"],
         "package": advisory["package"],
         "withdrawn": advisory.get("withdrawn"),
+        "informational": advisory.get("informational"),
         "versions": data.get("versions") or {},
         "path": str(path),
     }
@@ -145,12 +144,15 @@ def review(lock: Path, db: Path) -> dict:
     packages = {}
     for entry in locked:
         packages.setdefault(entry["name"], set()).add(entry["version"])
-    findings, relevant, withdrawn = [], 0, 0
+    findings, informational, relevant, withdrawn, malformed = [], [], 0, 0, []
     total = 0
     for path in sorted(db.glob("crates/*/RUSTSEC-*.md")):
         total += 1
         advisory = read_advisory(path)
-        if advisory is None or advisory["package"] not in packages:
+        if advisory is None:
+            malformed.append(str(path))
+            continue
+        if advisory["package"] not in packages:
             continue
         if advisory["withdrawn"]:
             withdrawn += 1
@@ -159,6 +161,10 @@ def review(lock: Path, db: Path) -> dict:
         versions = advisory["versions"]
         patched = list(versions.get("patched") or [])
         unaffected = list(versions.get("unaffected") or [])
+        if advisory["informational"]:
+            informational.append({"advisory": advisory["id"], "package": advisory["package"],
+                                  "kind": advisory["informational"]})
+            continue
         for text in sorted(packages[advisory["package"]]):
             version = parse_version(text)
             if range_hit(version, patched) or range_hit(version, unaffected):
@@ -173,6 +179,14 @@ def review(lock: Path, db: Path) -> dict:
                     "path": advisory["path"],
                 }
             )
+    if not db.is_dir():
+        raise ValueError(f"advisory database is not a directory: {db}")
+    if total == 0:
+        raise ValueError(f"advisory database contains no RUSTSEC advisories: {db}")
+    if malformed:
+        raise ValueError(
+            "unparseable advisory files (fail closed): " + ", ".join(malformed[:5])
+        )
     return {
         "schema_version": 1,
         "lock": str(lock),
@@ -181,6 +195,7 @@ def review(lock: Path, db: Path) -> dict:
         "advisories_in_database": total,
         "advisories_matching_locked_packages": relevant,
         "advisories_withdrawn_matching": withdrawn,
+        "informational": informational,
         "findings": findings,
         "status": "fail" if findings else "pass",
     }
@@ -192,7 +207,11 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--db", type=Path, required=True)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
-    result = review(args.lock.resolve(), args.db.resolve())
+    try:
+        result = review(args.lock.resolve(), args.db.resolve())
+    except ValueError as error:
+        print(f"advisory review failed closed: {error}", file=sys.stderr)
+        return 2
     text = json.dumps(result, indent=2)
     if args.output:
         args.output.write_text(text + "\n")

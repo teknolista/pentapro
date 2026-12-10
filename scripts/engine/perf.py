@@ -224,6 +224,7 @@ def environment(binary: pathlib.Path, commit: str) -> dict:
         "memory_gib": memory,
         "rust": subprocess.run(["rustc", "-V"], capture_output=True, text=True).stdout.strip(),
         "commit": commit,
+        "binary_version": subprocess.run([str(binary), "--version"], capture_output=True, text=True).stdout.strip(),
         "binary": str(binary),
         "binary_sha256": hashlib_sha256(binary),
         "binary_mib": round(binary.stat().st_size / 1024 / 1024, 3),
@@ -290,30 +291,41 @@ def archive_planning_ms(
         copy = fixture.parent / f"planning-{attempt}"
         shutil.copytree(fixture, copy)
         log = fixture.parent / f"planning-{attempt}.strace"
-        subprocess.run(
-            [
-                strace,
-                "-f",
-                "-ttt",
-                "-e",
-                "trace=mkdir,openat",
-                "-o",
-                str(log),
-                "--",
-                str(binary),
-                "compat",
-                "openspec",
-                "archive",
-                "medium",
-                "--yes",
-                "--json",
-            ],
-            cwd=copy,
-            env=env,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            check=True,
-        )
+        attempt_env = env.copy()
+        attempt_env["HOME"] = str(copy / "home")
+        (copy / "home").mkdir(exist_ok=True)
+        attempt_env.pop("XDG_CONFIG_HOME", None)
+        attempt_env.pop("XDG_DATA_HOME", None)
+        attempt_env.pop("XDG_CACHE_HOME", None)
+        try:
+            subprocess.run(
+                [
+                    strace,
+                    "-f",
+                    "-ttt",
+                    "-e",
+                    "trace=mkdir,openat",
+                    "-o",
+                    str(log),
+                    "--",
+                    str(binary),
+                    "compat",
+                    "openspec",
+                    "archive",
+                    "medium",
+                    "--yes",
+                    "--json",
+                ],
+                cwd=copy,
+                env=attempt_env,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                check=True,
+            )
+        except (subprocess.CalledProcessError, OSError):
+            shutil.rmtree(copy, ignore_errors=True)
+            log.unlink(missing_ok=True)
+            return None
         lock_at = None
         journal_at = None
         for line in log.read_text(errors="replace").splitlines():
@@ -441,7 +453,7 @@ def main(argv: list[str] | None = None) -> int:
                 "gating": False,
             },
             "not_measured": [] if planning is not None else [
-                "archive planning (strace unavailable; the phase boundary could not be observed)"
+                "archive planning (strace unavailable or denied; the phase boundary could not be observed)"
             ],
             "methods": {
                 "archive_planning": "strace timestamps from exclusive-lock creation to the first staged journal write; no engine surface added",

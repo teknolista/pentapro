@@ -12,7 +12,7 @@ permissions:
 jobs:
   rust:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.1.0
         with:
@@ -34,22 +34,45 @@ jobs:
         run: cargo clippy --locked --all-targets -- -D warnings
       - name: Test CLI
         run: cargo test --locked
+      - name: Strict parity gate
+        run: PENTAPRO_PARITY_STRICT=1 cargo test --locked --test parity
+      - name: Build previous artifact for upgrade smoke
+        run: |
+          set -eu
+          cp Cargo.toml "$RUNNER_TEMP/Cargo.toml.keep"
+          cp Cargo.lock "$RUNNER_TEMP/Cargo.lock.keep"
+          sed -i.bak 's/^version = "1\.0\.0"/version = "0.9.0"/' Cargo.toml
+          cargo build --release
+          cp target/release/pentapro "$RUNNER_TEMP/pentapro-previous"
+          cp "$RUNNER_TEMP/Cargo.toml.keep" Cargo.toml
+          cp "$RUNNER_TEMP/Cargo.lock.keep" Cargo.lock
+          "$RUNNER_TEMP/pentapro-previous" --version
       - name: Build release artifact
         run: |
           cargo build --release --locked
           ls -l target/release/pentapro
           sha256sum target/release/pentapro
-      - name: Install, upgrade, remove smoke
+      - name: Install, upgrade, remove, rollback smoke
         run: |
           set -eu
+          sha() {
+            if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1
+            else shasum -a 256 "$1" | cut -d' ' -f1
+            fi
+          }
           root="$(mktemp -d)"
           mkdir -p "$root/bin" "$root/project"
-          echo keep > "$root/project/data.txt"
-          cp target/release/pentapro "$root/bin/pentapro.previous"
+          printf 'keep\n' > "$root/project/data.txt"
+          prev="$RUNNER_TEMP/pentapro-previous"
+          cp "$prev" "$root/bin/pentapro"
+          test "$("$root/bin/pentapro" --version)" = "pentapro 0.9.0"
+          prev_sha="$(sha "$root/bin/pentapro")"
           cp target/release/pentapro "$root/bin/pentapro"
-          "$root/bin/pentapro" --version
-          cp "$root/bin/pentapro.previous" "$root/bin/pentapro"
-          "$root/bin/pentapro" --version
+          test "$("$root/bin/pentapro" --version)" = "pentapro 1.0.0"
+          ( cd "$root/project" && "$root/bin/pentapro" --version >/dev/null && test -f data.txt )
+          cp "$prev" "$root/bin/pentapro"
+          test "$(sha "$root/bin/pentapro")" = "$prev_sha"
+          test "$("$root/bin/pentapro" --version)" = "pentapro 0.9.0"
           rm -f "$root/bin/pentapro"
           test ! -e "$root/bin/pentapro"
           test -f "$root/project/data.txt"
@@ -83,22 +106,45 @@ jobs:
         run: cargo clippy --locked --all-targets -- -D warnings
       - name: Test CLI
         run: cargo test --locked
+      - name: Strict parity gate
+        run: PENTAPRO_PARITY_STRICT=1 cargo test --locked --test parity
+      - name: Build previous artifact for upgrade smoke
+        run: |
+          set -eu
+          cp Cargo.toml "$RUNNER_TEMP/Cargo.toml.keep"
+          cp Cargo.lock "$RUNNER_TEMP/Cargo.lock.keep"
+          sed -i.bak 's/^version = "1\.0\.0"/version = "0.9.0"/' Cargo.toml
+          cargo build --release
+          cp target/release/pentapro "$RUNNER_TEMP/pentapro-previous"
+          cp "$RUNNER_TEMP/Cargo.toml.keep" Cargo.toml
+          cp "$RUNNER_TEMP/Cargo.lock.keep" Cargo.lock
+          "$RUNNER_TEMP/pentapro-previous" --version
       - name: Build release artifact
         run: |
           cargo build --release --locked
           ls -l target/release/pentapro
           sha256sum target/release/pentapro
-      - name: Install, upgrade, remove smoke
+      - name: Install, upgrade, remove, rollback smoke
         run: |
           set -eu
+          sha() {
+            if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1
+            else shasum -a 256 "$1" | cut -d' ' -f1
+            fi
+          }
           root="$(mktemp -d)"
           mkdir -p "$root/bin" "$root/project"
-          echo keep > "$root/project/data.txt"
-          cp target/release/pentapro "$root/bin/pentapro.previous"
+          printf 'keep\n' > "$root/project/data.txt"
+          prev="$RUNNER_TEMP/pentapro-previous"
+          cp "$prev" "$root/bin/pentapro"
+          test "$("$root/bin/pentapro" --version)" = "pentapro 0.9.0"
+          prev_sha="$(sha "$root/bin/pentapro")"
           cp target/release/pentapro "$root/bin/pentapro"
-          "$root/bin/pentapro" --version
-          cp "$root/bin/pentapro.previous" "$root/bin/pentapro"
-          "$root/bin/pentapro" --version
+          test "$("$root/bin/pentapro" --version)" = "pentapro 1.0.0"
+          ( cd "$root/project" && "$root/bin/pentapro" --version >/dev/null && test -f data.txt )
+          cp "$prev" "$root/bin/pentapro"
+          test "$(sha "$root/bin/pentapro")" = "$prev_sha"
+          test "$("$root/bin/pentapro" --version)" = "pentapro 0.9.0"
           rm -f "$root/bin/pentapro"
           test ! -e "$root/bin/pentapro"
           test -f "$root/project/data.txt"
@@ -125,26 +171,62 @@ jobs:
         run: cargo clippy --locked --all-targets -- -D warnings
       - name: Test CLI
         run: cargo test --locked
+      - name: Strict parity gate
+        shell: pwsh
+        run: |
+          $env:PENTAPRO_PARITY_STRICT = "1"
+          cargo test --locked --test parity
+          if ($LASTEXITCODE -ne 0) { throw "strict parity failed" }
+      - name: Build previous artifact for upgrade smoke
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Copy-Item Cargo.toml "$env:RUNNER_TEMP/Cargo.toml.keep" -Force
+          Copy-Item Cargo.lock "$env:RUNNER_TEMP/Cargo.lock.keep" -Force
+          (Get-Content Cargo.toml -Raw) -replace 'version = "1\.0\.0"', 'version = "0.9.0"' | Set-Content Cargo.toml -NoNewline
+          cargo build --release
+          if ($LASTEXITCODE -ne 0) { throw "previous build failed" }
+          Copy-Item target/release/pentapro.exe "$env:RUNNER_TEMP/pentapro-previous.exe" -Force
+          Copy-Item "$env:RUNNER_TEMP/Cargo.toml.keep" Cargo.toml -Force
+          Copy-Item "$env:RUNNER_TEMP/Cargo.lock.keep" Cargo.lock -Force
       - name: Build release artifact
         run: |
           cargo build --release --locked
           Get-Item target/release/pentapro.exe | Select-Object Length,FullName
           Get-FileHash target/release/pentapro.exe -Algorithm SHA256
-      - name: Install, upgrade, remove smoke
+      - name: Install, upgrade, remove, rollback smoke
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
           $root = Join-Path $env:RUNNER_TEMP "install-smoke"
           Remove-Item $root -Recurse -Force -ErrorAction SilentlyContinue
           $bin = Join-Path $root "bin"
-          New-Item -ItemType Directory -Path $bin -Force | Out-Null
-          New-Item -ItemType Directory -Path (Join-Path $root "project") -Force | Out-Null
-          Set-Content -Path (Join-Path $root "project/data.txt") -Value "keep"
-          Copy-Item target/release/pentapro.exe (Join-Path $bin "pentapro.previous")
-          Copy-Item target/release/pentapro.exe (Join-Path $bin "pentapro.exe")
-          & (Join-Path $bin "pentapro.exe") --version
-          Copy-Item (Join-Path $bin "pentapro.previous") (Join-Path $bin "pentapro.exe") -Force
-          & (Join-Path $bin "pentapro.exe") --version
-          Remove-Item (Join-Path $bin "pentapro.exe")
-          if (Test-Path (Join-Path $bin "pentapro.exe")) { throw "binary not removed" }
-          if (-not (Test-Path (Join-Path $root "project/data.txt"))) { throw "project data lost" }
+          $project = Join-Path $root "project"
+          New-Item -ItemType Directory -Path $bin, $project -Force | Out-Null
+          Set-Content (Join-Path $project "data.txt") "keep"
+          $previous = Join-Path $env:RUNNER_TEMP "pentapro-previous.exe"
+          $installed = Join-Path $bin "pentapro.exe"
+          Copy-Item $previous $installed -Force
+          $version = & $installed --version
+          if ($LASTEXITCODE -ne 0 -or $version -ne "pentapro 0.9.0") { throw "previous artifact failed: $version" }
+          $previousHash = (Get-FileHash $installed -Algorithm SHA256).Hash
+          Copy-Item target/release/pentapro.exe $installed -Force
+          $version = & $installed --version
+          if ($LASTEXITCODE -ne 0 -or $version -ne "pentapro 1.0.0") { throw "upgrade failed: $version" }
+          Push-Location $project
+          try {
+            & $installed --version | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "installed binary failed in project" }
+            if (-not (Test-Path "data.txt")) { throw "project data missing" }
+          } finally {
+            Pop-Location
+          }
+          Copy-Item $previous $installed -Force
+          $rollbackHash = (Get-FileHash $installed -Algorithm SHA256).Hash
+          if ($rollbackHash -ne $previousHash) { throw "rollback hash mismatch" }
+          $version = & $installed --version
+          if ($version -ne "pentapro 0.9.0") { throw "rollback version mismatch: $version" }
+          Remove-Item $installed
+          if (Test-Path $installed) { throw "binary not removed" }
+          if (-not (Test-Path (Join-Path $project "data.txt"))) { throw "project data lost" }
           Remove-Item $root -Recurse -Force

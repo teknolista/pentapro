@@ -48,6 +48,46 @@ class PerfTests(unittest.TestCase):
             self.assertLessEqual(result["min_ms"], result["p50_ms"])
             self.assertLessEqual(result["p50_ms"], result["p95_ms"])
 
+    def test_planning_fixture_shape(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory) / "fixture"
+            perf.write_planning_fixture(root, requirements=3)
+            change = root / "openspec/changes/medium"
+            self.assertTrue((change / "proposal.md").is_file())
+            self.assertTrue((change / "tasks.md").is_file())
+            self.assertEqual((change / "specs/core/spec.md").read_text().count("### Requirement:"), 3)
+
+    def test_planning_is_not_measured_without_strace(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            fixture = root / "fixture"
+            perf.write_planning_fixture(fixture, requirements=1)
+            original = perf.shutil.which
+            perf.shutil.which = lambda name: None
+            try:
+                self.assertIsNone(
+                    perf.archive_planning_ms(pathlib.Path("/bin/true"), fixture, 1, {})
+                )
+            finally:
+                perf.shutil.which = original
+
+    def test_planning_is_not_measured_when_strace_fails(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            fixture = root / "fixture"
+            perf.write_planning_fixture(fixture, requirements=1)
+            stub = root / "strace"
+            stub.write_text("#!/bin/sh\nexit 1\n")
+            stub.chmod(0o755)
+            original = perf.shutil.which
+            perf.shutil.which = lambda name: str(stub)
+            try:
+                self.assertIsNone(
+                    perf.archive_planning_ms(pathlib.Path("/bin/true"), fixture, 1, {})
+                )
+            finally:
+                perf.shutil.which = original
+
 
 if __name__ == "__main__":
     unittest.main()

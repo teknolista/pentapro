@@ -55,5 +55,5 @@ A change [engine-release-readiness](../changes/engine-release-readiness/change.m
 
 ## Política de versão do Engine
 
-- `Cargo.toml` declara atualmente `pentapro-engine` **0.1.0** (early development). Isso não implica paridade completa OpenSpec nem automação determinística completa da fábrica.
-- Bumps de versão devem ser deliberados, alinhados a marcos aceitos/fechados (ex.: incrementos I4–I9, critérios de 1.0) e documentados em roadmap/change/release notes conforme aplicável. Não declarar “1.0” antes do fechamento do I9 e evidência correspondente.
+- `Cargo.toml` declara `pentapro-engine` **1.0.0** como candidato (I10); a publicação de 1.0 depende do aceite e da autoridade de release. A fachada de compatibilidade continua reportando o OpenSpec fixado `2.2.0`.
+- Bumps de versão devem ser deliberados, alinhados a marcos aceitos/fechados e documentados em roadmap/change/release notes. A versão candidata `1.0.0` só se torna release com aceite explícito e autoridade separada.
