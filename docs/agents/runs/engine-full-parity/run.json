@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-full-parity",
-  "record_version": 34,
+  "record_version": 35,
   "objective": "Deliver PentaPRO Engine I9 complete OpenSpec parity, cross-platform certification, distribution, licensing, performance and 1.0 readiness after spec review and explicit approval.",
   "contracts": [
     "pentapro/changes/engine-full-parity/change.md"
@@ -14,8 +14,8 @@
   "orchestrator": "main-session",
   "state": "ARCHIVE",
   "snapshot": {
-    "fingerprint": "2cc9181599a55f1fbe299133933277ac71a03c07323828dd75f5385f62cbf7ac",
-    "head": "cb01ec7463acd750f76b9544c0bc04bc11bf3976"
+    "fingerprint": "136a8c0463d079cc0e04af595e1dbd041215c046144a2c9a6b979b75b327838c",
+    "head": "37732467dddbbee56deebdda623cf7752634e676"
   },
   "gates": [
     {
@@ -24,7 +24,7 @@
       "required": true,
       "status": "passed",
       "basis": "all",
-      "snapshot": "2cc9181599a55f1fbe299133933277ac71a03c07323828dd75f5385f62cbf7ac",
+      "snapshot": "136a8c0463d079cc0e04af595e1dbd041215c046144a2c9a6b979b75b327838c",
       "evidence": "docs/agents/runs/engine-full-parity/spec-review-i9-01.md; docs/agents/runs/engine-full-parity/spec-review-i9-02.md",
       "reason": "Round 1 `spec-i9-01` FAIL (B1-B7, N1-N20); correções aplicadas. Round 2 `spec-i9-02` PASS WITH NOTES (zero bloqueantes, NB-1..16). The post-review reconciliation (status/next-action, D-23..25 summaries, I9-DIST-10 mapping, exclusive-lock wording, task IDs) applied the review notes and was reviewed by the developer at approval; gate re-stamped on the reconciled change snapshot. No new blocking finding was introduced. Post-approval S1/S2 ledger growth changed only `parity-ledger.json`; reviewed contract text and the approval remain the same, so the gate is re-stamped on the current change hash without a new review round. S13 added ledger rows for evidenced matrix criteria and updated README/roadmap/gap evidence without changing the reviewed contract text; the change-basis gate is re-stamped on the current ledger hash. Re-stamped at closure on the archived all-snapshot; the reviewed contract is preserved in the archived change and the two review reports."
     },
@@ -34,7 +34,7 @@
       "required": true,
       "status": "passed",
       "basis": "all",
-      "snapshot": "2cc9181599a55f1fbe299133933277ac71a03c07323828dd75f5385f62cbf7ac",
+      "snapshot": "136a8c0463d079cc0e04af595e1dbd041215c046144a2c9a6b979b75b327838c",
       "evidence": "docs/agents/runs/engine-full-parity/decisions-i9-approval.md",
       "reason": "Developer approved I9-D-01..25 on 2026-12-09 after reviewing the four conformance reports; implementation authorized. Result acceptance/closure/publication remain separate. Post-approval S1/S2 ledger growth changed only `parity-ledger.json`; reviewed contract text and the approval remain the same, so the gate is re-stamped on the current change hash without a new review round. S13 added ledger rows for evidenced matrix criteria and updated README/roadmap/gap evidence without changing the reviewed contract text; the change-basis gate is re-stamped on the current ledger hash. Re-stamped at closure on the archived all-snapshot; the approval record is unchanged."
     },
@@ -44,7 +44,7 @@
       "required": true,
       "status": "passed",
       "basis": "source",
-      "snapshot": "be181e31edc6be0bfccd52962a6ca1dd74381c84bd38f1a566ba5962a291d9c3",
+      "snapshot": "0b07aceae5843c7cbddd5ec071fafa9219d76f65bd0655de77680d1fdca4a2f4",
       "evidence": "pentapro/changes/archive/2026-12-10_engine-full-parity/change.md; pentapro/changes/archive/2026-12-10_engine-full-parity/proof.md; docs/agents/runs/engine-full-parity/s14-closure.md",
       "reason": "S1-S13 implemented and archived: 645 Rust tests across 20 declared integration targets, fmt and clippy clean, scripts/verify.sh rc 0, parity test 287 rows / 92/92 surfaces / 241 matrix rows, native CI green on three targets."
     },
@@ -64,9 +64,9 @@
       "required": true,
       "status": "passed",
       "basis": "source",
-      "snapshot": "be181e31edc6be0bfccd52962a6ca1dd74381c84bd38f1a566ba5962a291d9c3",
-      "evidence": "docs/agents/runs/engine-full-parity/s10-platform-evidence.md; https://github.com/teknolista/pentapro/actions/runs/48424795215; https://github.com/teknolista/pentapro/actions/runs/48427361067; https://github.com/teknolista/pentapro/actions/runs/48429867124",
-      "reason": "Native CI runs 48424795215 and 48427361067 passed on Linux x86_64, macOS arm64 and Windows x86_64, including release builds. Runner OS, arch, toolchain and job IDs are recorded in s10."
+      "snapshot": "0b07aceae5843c7cbddd5ec071fafa9219d76f65bd0655de77680d1fdca4a2f4",
+      "evidence": "docs/agents/runs/engine-full-parity/s10-platform-evidence.md; https://github.com/teknolista/pentapro/actions/runs/48424795215; https://github.com/teknolista/pentapro/actions/runs/48427361067; https://github.com/teknolista/pentapro/actions/runs/48527080753",
+      "reason": "Native CI is green on Linux x86_64, macOS arm64 and Windows x86_64 for the delivered closure commit, including the newly declared windows_journeys target. Earlier runs 48424795215 and 48427361067 certified the pre-declaration snapshot; run 48527080753 certifies the final tree after the Windows lint and journey corrections."
     },
     {
       "id": "dist-i9",
@@ -84,7 +84,7 @@
       "required": true,
       "status": "passed",
       "basis": "source",
-      "snapshot": "be181e31edc6be0bfccd52962a6ca1dd74381c84bd38f1a566ba5962a291d9c3",
+      "snapshot": "0b07aceae5843c7cbddd5ec071fafa9219d76f65bd0655de77680d1fdca4a2f4",
       "evidence": "docs/agents/runs/engine-full-parity/s11-dist-licence-sbom.md",
       "reason": "MIT/OpenSpec notices, generated third-party notices, 86-dependency inventory (0 unknown) and deterministic SBOM are verified for the Linux artifact; no legal ruling is made."
     },
@@ -134,7 +134,7 @@
       "required": true,
       "status": "passed",
       "basis": "all",
-      "snapshot": "2cc9181599a55f1fbe299133933277ac71a03c07323828dd75f5385f62cbf7ac",
+      "snapshot": "136a8c0463d079cc0e04af595e1dbd041215c046144a2c9a6b979b75b327838c",
       "evidence": "docs/agents/runs/engine-full-parity/s14-closure.md",
       "reason": "Developer accepted the implemented set on 2026-12-10, disclosed with the three open 1.0-readiness rows and the missing independent verify/review, and authorized consolidation, archive, commit and a normal push."
     },
@@ -144,9 +144,9 @@
       "required": true,
       "status": "passed",
       "basis": "all",
-      "snapshot": "2cc9181599a55f1fbe299133933277ac71a03c07323828dd75f5385f62cbf7ac",
+      "snapshot": "136a8c0463d079cc0e04af595e1dbd041215c046144a2c9a6b979b75b327838c",
       "evidence": "pentapro/changes/archive/2026-12-10_engine-full-parity/change.md; docs/agents/runs/engine-full-parity/s14-closure.md; pentapro/proof/parity-ledger.json",
-      "reason": "Baseline pillars reconciled, ledger moved to pentapro/proof/parity-ledger.json, change archived at 2026-12-10_engine-full-parity, links repaired and incoming references updated."
+      "reason": "Baseline pillars reconciled, ledger consolidated at pentapro/proof/parity-ledger.json, change archived at 2026-12-10_engine-full-parity, links repaired, committed and published to the branch and main."
     },
     {
       "id": "release-i9",
@@ -228,15 +228,7 @@
       "authorization": "Developer authorized branch + CI on 2026-12-09",
       "status": "confirmed",
       "expected_revision": "94228d14b256b5f8402b94dc5f2ee25b370dde7c",
-      "observation": "Primary I9 commit created locally; no merge, tag, release or deployment."
-    },
-    {
-      "id": "op-push-branch",
-      "kind": "push",
-      "authorization": "Developer authorized branch + CI on 2026-12-09",
-      "status": "confirmed",
-      "expected_revision": "ce8cd2d879d95de6de012b8723bb74387748519c",
-      "observation": "Branch refs/heads/i9/engine-full-parity-ci confirmed at ce8cd2d via git ls-remote; no merge or release."
+      "observation": "Primary I9 implementation commit; no merge, tag, release or deployment at that time."
     },
     {
       "id": "op-archive",
@@ -250,17 +242,25 @@
       "id": "op-commit-closure",
       "kind": "commit",
       "authorization": "Developer authorized commit and normal push on 2026-12-10",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "2d7caedd8cf36e6e11658b877aafc951ac429288",
+      "observation": "Closure commit (28 files) created by factory-shipper invocation ship-i9-01."
     },
     {
       "id": "op-push-closure",
       "kind": "push",
       "authorization": "Developer authorized commit and normal push on 2026-12-10",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "37732467dddbbee56deebdda623cf7752634e676",
+      "observation": "Branch refs/heads/i9/engine-full-parity-ci and refs/heads/main both confirmed at 3773246 with git ls-remote after the correction commits."
+    },
+    {
+      "id": "op-merge-main",
+      "kind": "merge",
+      "authorization": "Developer asked to publish the branch and noted it may need a merge with main before being discarded",
+      "status": "confirmed",
+      "expected_revision": "37732467dddbbee56deebdda623cf7752634e676",
+      "observation": "main fast-forwarded from 43f833f to the closure line; no merge commit, no force, no branch deletion."
     }
   ],
   "blockers": [
@@ -268,7 +268,7 @@
     "Independent verifier and reviewer reports were not produced; the developer accepted the implemented set with that limitation.",
     "No tag, release or deployment authority was granted."
   ],
-  "next_action": "Publish the accepted closure on the branch and main (normal push), then open a new authorized increment for I9-PERF-07, I9-BOUND-12 and the I9-REL-01 1.0 gate. No tag, release or deployment is authorized.",
+  "next_action": "I9 is published on main. Open a new authorized increment for I9-PERF-07, I9-BOUND-12 and the I9-REL-01 1.0 gate; no tag, release or deployment is authorized.",
   "history": [
     {
       "record_version": 1,
@@ -473,6 +473,12 @@
       "state": "ARCHIVE",
       "orchestrator": "main-session",
       "snapshot": "2cc9181599a55f1fbe299133933277ac71a03c07323828dd75f5385f62cbf7ac"
+    },
+    {
+      "record_version": 35,
+      "state": "ARCHIVE",
+      "orchestrator": "main-session",
+      "snapshot": "136a8c0463d079cc0e04af595e1dbd041215c046144a2c9a6b979b75b327838c"
     }
   ]
 }
