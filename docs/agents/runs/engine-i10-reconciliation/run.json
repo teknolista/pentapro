@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-i10-reconciliation",
-  "record_version": 14,
+  "record_version": 17,
   "objective": "Correct the I10 advisory CLI regression, recheck the final snapshot independently, synchronize the I10/collection records and refresh the installed collection.",
   "contracts": [
     "pentapro/changes/archive/2026-12-10_engine-i10-reconciliation/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "adea54073a37d0f021783a5e1211d2a15e366662"
   },
   "orchestrator": "main-session",
-  "state": "ARCHIVE",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "3e6ae4c1df715b56f02d8a91e4fbda242d7b0269adb2d8f004ccbef3a4aef49d",
-    "head": "adea54073a37d0f021783a5e1211d2a15e366662"
+    "head": "9e5d690fb9bf4719d3919d6c744fe1579dc1a0fa"
   },
   "gates": [
     {
@@ -112,21 +112,21 @@
       "id": "rec-ci",
       "kind": "check",
       "required": true,
-      "status": "pending",
-      "basis": "all",
-      "snapshot": null,
-      "evidence": null,
-      "reason": null
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "efad08ad1b3a0ad80957a629a7fef3dc004349198ca88af1d3c63f3496201c66",
+      "evidence": "https://github.com/teknolista/pentapro/actions/runs/48574998022; https://github.com/teknolista/pentapro/actions/runs/48574998099",
+      "reason": "Collection CI 48574998022 and engine CI 48574998099 succeeded for 9e5d690 on Linux/macOS/Windows."
     },
     {
       "id": "rec-close",
       "kind": "check",
       "required": true,
-      "status": "pending",
-      "basis": "all",
-      "snapshot": null,
-      "evidence": null,
-      "reason": null
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "efad08ad1b3a0ad80957a629a7fef3dc004349198ca88af1d3c63f3496201c66",
+      "evidence": "pentapro/changes/archive/2026-12-10_engine-i10-reconciliation/change.md; scripts/validate_collection.py; scripts/verify.sh; https://github.com/teknolista/pentapro/actions/runs/48574998099",
+      "reason": "Post-archive validation passed, acceptance recorded, primary publication 9e5d690 confirmed by remote and CI; this receipt commit records publication. The archived change/proof remain at their primary-commit state (publication pending), consistent with the receipt-only closeout."
     }
   ],
   "tasks": [
@@ -193,8 +193,8 @@
     {
       "id": "rec-t11-recheck",
       "owner": "orchestrator",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i10-reconciliation/verification.md; docs/agents/runs/engine-i10-reconciliation/review.md"
     },
     {
       "id": "rec-t12-lessons",
@@ -205,8 +205,8 @@
     {
       "id": "rec-t13-ship",
       "owner": "orchestrator",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i10-reconciliation/run.json; https://github.com/teknolista/pentapro/actions/runs/48574998099"
     }
   ],
   "operations": [
@@ -214,21 +214,21 @@
       "id": "op-commit-reconciliation",
       "kind": "commit",
       "authorization": "Developer authorized the recommended corrections and normal commit/push on 2026-12-10",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "9e5d690fb9bf4719d3919d6c744fe1579dc1a0fa",
+      "observation": "Commit 9e5d690 created by factory-shipper ship-rec-01 and pushed to refs/heads/main; git ls-remote confirmed the same SHA; post-commit source hash equals efad08a; CI 48574998022 and 48574998099 green."
     },
     {
       "id": "op-push-reconciliation",
       "kind": "push",
       "authorization": "Developer authorized the recommended corrections and normal commit/push on 2026-12-10",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "9e5d690fb9bf4719d3919d6c744fe1579dc1a0fa",
+      "observation": "Commit 9e5d690 created by factory-shipper ship-rec-01 and pushed to refs/heads/main; git ls-remote confirmed the same SHA; post-commit source hash equals efad08a; CI 48574998022 and 48574998099 green."
     }
   ],
   "blockers": [],
-  "next_action": "Ship through factory_shipper, record the shipped commit/source equality, CI and receipts.",
+  "next_action": "Published at 9e5d690; receipt-only closeout is the final administrative commit.",
   "history": [
     {
       "record_version": 1,
@@ -311,6 +311,24 @@
     {
       "record_version": 14,
       "state": "ARCHIVE",
+      "orchestrator": "main-session",
+      "snapshot": "3e6ae4c1df715b56f02d8a91e4fbda242d7b0269adb2d8f004ccbef3a4aef49d"
+    },
+    {
+      "record_version": 15,
+      "state": "DONE",
+      "orchestrator": "main-session",
+      "snapshot": "3e6ae4c1df715b56f02d8a91e4fbda242d7b0269adb2d8f004ccbef3a4aef49d"
+    },
+    {
+      "record_version": 16,
+      "state": "DONE",
+      "orchestrator": "main-session",
+      "snapshot": "73039da0ecbb5f6193802491e0e2dd734a19c4d3d7d7a466176eca0851120820"
+    },
+    {
+      "record_version": 17,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "3e6ae4c1df715b56f02d8a91e4fbda242d7b0269adb2d8f004ccbef3a4aef49d"
     }
