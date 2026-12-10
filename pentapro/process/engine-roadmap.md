@@ -5,7 +5,7 @@ Status: **ativo**. Este documento é o índice vivo do programa PentaPRO Engine.
 ## Decisão de execução (2026-12-02, desenvolvedor)
 
 - Concluir o **PentaPRO Engine primeiro** (código Rust + evidência), depois adaptar o processo da fábrica de software para usar a automação determinística do Engine.
-- Executar **um incremento por vez**, em sequência: **I4 → I5 → I6 → I7 → I8 → I9**.
+- Executar **um incremento por vez**, em sequência: **I4 → I5 → I6 → I7 → I8 → I9 → I10 → I11**.
 - Para cada incremento, seguir o fluxo: **abrir change → spec review → implementar em Rust → verificar + revisar → aceite do dev → consolidar/arquivar/publicar**.
 - Esse fluxo é compatível com a software-factory: abre/resume change, especifica antes de implementação dependente, usa gates independentes de spec/verify/review, exige aceite explícito do dev, e só então consolida/arquiva/publica com autoridade registrada.
 
@@ -30,7 +30,7 @@ Referência de base: OpenSpec 2.2.0, commit `f1cd852f4edce22b8df9548a4df889172ca
 | I8 | Automação host/setup/packaging/métricas | Automação de host/setup/packaging/lições/profile/métricas; sem setup global ou invocação de host por padrão | ENG-019–024 | Automação determinística da fábrica | I7/contratos anteriores | [2026-12-09_engine-host-automation](../changes/archive/2026-12-09_engine-host-automation/change.md) | Aceito/arquivado (2026-12-09) |
 | I9 | Paridade completa e 1.0 | Matriz completa de paridade, licenciamento, cross-platform, distribuição, performance medida; zero lacunas não contabilizadas | ENG-025/026 | Fechamento/1.0 | I4–I8 | [2026-12-10_engine-full-parity](../changes/archive/2026-12-10_engine-full-parity/change.md) | Aceito/arquivado (2026-12-10); 287 linhas de paridade (92/92 superfícies), 241 linhas de matriz, 3 linhas de prontidão 1.0 abertas; versão 0.1.0 |
 | I10 | Fechamento 1.0 | Archive planning medido, revisão de advisories com correção, smoke install/upgrade/remove por alvo, verificação/revisão independentes, versão candidata 1.0.0 | ENG-025/026 | Fechamento/1.0 | I9 | [2026-12-10_engine-release-readiness](../changes/archive/2026-12-10_engine-release-readiness/change.md) | Aceito/arquivado (2026-12-10); versão candidata 1.0.0 |
-| I11 | Runtime hardening | Hard links/process tree Windows, strict_json depth, exit class, receipt temp/`--repo`; sem nova superfície | ENG-025/026 | Hardening | I10 | [2026-12-10_engine-runtime-hardening](../changes/archive/2026-12-10_engine-runtime-hardening/change.md) | Aceito/arquivado (2026-12-10) com desvio declarado: journeys Windows e CI não executadas; linhas Windows não verificadas |
+| I11 | Runtime hardening | Hard links/process tree Windows, strict_json depth, exit class, receipt temp/`--repo`; sem nova superfície | ENG-025/026 | Hardening | I10 | [2026-12-10_engine-runtime-hardening](../changes/archive/2026-12-10_engine-runtime-hardening/change.md) | Aceito/arquivado (2026-12-10); desvio de aceite fechado pela run 48630821476 — journeys Windows 3/3, Linux x86_64 e macOS arm64 verdes |
 
 ## I9 concluído — paridade, cross-platform e prontidão 1.0 (2026-12-10)
 

@@ -30,7 +30,7 @@ Use this checklist before claiming a host/project is ready for PentaPRO skills o
 
 - **Codex**: Project-local plugin install may still involve user cache/scope behavior; verify effective scope. Skills CLI is the fully project-contained fallback.
 - **GitHub Copilot CLI**: Native plugin behavior depends on installed CLI; `--plugin-dir` is useful for project-local session testing.
-- **OpenCode V2**: Historical 2026-11-21 snapshot (24-skill bundle) observed empty plugin/skill registry on 2.0.31; treat native discovery as unproven until revalidated on target version. Use skills CLI fallback.
+- **OpenCode V2**: Historical 2026-11-21 snapshot (24-skill bundle) observed empty plugin/skill registry on 2.0.31; treat native discovery as unproven until revalidated on target version. Use skills CLI fallback. A 2026-12-10 project-local OpenCode session discovered all 27 skills from `.agents/skills` and the six factory roles from `.opencode/agents`; record the client version when revalidating a later host.
 - **Antigravity CLI**: Historical 2026-11-21 snapshot (24-skill bundle) passed strict validation; revalidate 27-skill export before claiming current pass.
 
 ## Evidence template

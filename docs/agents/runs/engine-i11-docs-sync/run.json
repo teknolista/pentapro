@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-i11-docs-sync",
+  "record_version": 2,
+  "objective": "Synchronize I11 completion across README, roadmap, process index, the shipped run-records reference and lessons; add a documentation index; refresh the installed collection.",
+  "contracts": [
+    "README.md",
+    "pentapro/process/engine-roadmap.md",
+    "pentapro/process/index.md",
+    "skills/software-factory/references/run-records.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "7f0940adee836732ac42805aeeedb2d1939cf14b"
+  },
+  "orchestrator": "main-session",
+  "state": "SHIP",
+  "snapshot": {
+    "fingerprint": "299229231bf7a3a5fe8469df29ac466a083d705d706caf6afd28d49e843863b0",
+    "head": "7f0940adee836732ac42805aeeedb2d1939cf14b"
+  },
+  "gates": [
+    {
+      "id": "docs-sync-checks",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "299229231bf7a3a5fe8469df29ac466a083d705d706caf6afd28d49e843863b0",
+      "evidence": "docs/agents/runs/engine-i11-docs-sync/evidence.md",
+      "reason": "verify.sh (744 Markdown, 2457 links, 27 version checks, 0 issues; 223 Python tests OK, 1 skipped), package_plugin --check and validate_collection all exit 0; no code or contract change."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "sync-docs",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i11-docs-sync/evidence.md"
+    }
+  ],
+  "operations": [
+    {
+      "id": "op-commit-docs-sync",
+      "kind": "commit",
+      "status": "planned",
+      "authorization": "Developer instruction 2026-12-10: apply the reviewed I11 documentation corrections, refresh the installed collection and publish through factory-shipper.",
+      "expected_revision": "7f0940adee836732ac42805aeeedb2d1939cf14b",
+      "observation": null
+    },
+    {
+      "id": "op-push-docs-sync",
+      "kind": "push",
+      "status": "planned",
+      "authorization": "Developer instruction 2026-12-10: apply the reviewed I11 documentation corrections, refresh the installed collection and publish through factory-shipper.",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Commit and push the documentation synchronization as one normal commit, confirm the remote ref, then record the receipt.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "299229231bf7a3a5fe8469df29ac466a083d705d706caf6afd28d49e843863b0"
+    },
+    {
+      "record_version": 2,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "299229231bf7a3a5fe8469df29ac466a083d705d706caf6afd28d49e843863b0"
+    }
+  ]
+}

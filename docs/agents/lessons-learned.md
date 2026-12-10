@@ -326,20 +326,21 @@ Dated persistence/publication notes below describe each entry's original observa
 - Trigger and observation: the Windows tree-termination journey wrote its final grandchild marker 3 s after readiness while the receipt timeout was 8 s. The marker therefore normally existed before the kill, so the "marker absent" assertion could pass without proving termination, and the cwd `taskkill.exe` decoy was masked by the same window.
 - Evidence reference and gaps: [review round 1](runs/engine-runtime-hardening/review-i11-01.md), [proof pillar](../../pentapro/changes/archive/2026-12-10_engine-runtime-hardening/proof.md); the corrected timing was reasoned from source only because no Windows runner was available.
 - Cause and confidence (confirmed or hypothesis): confirmed by arithmetic on the recorded constants; the underlying tree-termination defect it was meant to detect was never observed.
-- Correction and observed result: marker delay 12 s, receipt timeout 6 s, readiness deadline 4 s, post-kill wait 25 s and a 30 s positive control, so the marker can only appear if the tree survived. The journey still awaits a Windows execution.
+- Correction and observed result: marker delay 12 s, receipt timeout 6 s, readiness deadline 4 s, post-kill wait 25 s and a 30 s positive control, so the marker can only appear if the tree survived.
+- Supersession note (2026-12-10): CI run 48630821476 executed `test/windows_journeys.rs` on Windows Server 2022 x86_64 (3/3, including the delayed-grandchild case) and passed the Linux and macOS jobs, so the prevention is now exercised rather than pending.
 - Proposed prevention and applicability limits: for any negative oracle with a delayed signal, assert readiness before the timeout, set the signal delay strictly greater than the timeout and wait at least twice the delay after termination. Applies to timeout, retry and cleanup tests; a longer positive control must exist in the same test.
-- Status: in test
-- Next verification or supersession reference: run `test/windows_journeys.rs` on a Windows runner and confirm both the negative case and the decoy control behave as designed.
+- Status: validated in context
+- Next verification or supersession reference: keep the executed journey in the Windows CI job; a future change to the timing constants must keep the marker delay strictly above the timeout.
 
 ## LL-029 — Cross-target compilation is not platform behavior evidence
 
 - ID and date: LL-029, 2026-12-10.
 - Source role and task: orchestrator and factory-shipper `i11-ship-01`, `engine-runtime-hardening`.
 - Project, environment and snapshot: PentaPRO Engine I11, Linux host; delivered revision `89886f6`.
-- Trigger and observation: `cargo check`/`clippy --target x86_64-pc-windows-msvc` passed and the Windows-only unit tests compiled, while the Windows journeys and CI never ran. It was therefore tempting to report the Windows hard-link and tree-termination requirements as verified.
-- Evidence reference and gaps: [implementation evidence](runs/engine-runtime-hardening/implementation-evidence.md), [archived change](../../pentapro/changes/archive/2026-12-10_engine-runtime-hardening/change.md); the gap is total absence of Windows execution, not a partially failing run.
-- Cause and confidence (confirmed or hypothesis): confirmed; the compile-only status is explicit in the tool output and in the run record gates.
-- Correction and observed result: `I11-WIN-LINK`, `I11-WIN-TREE` and `I11-CI` remain `unavailable`, the increment was accepted only with an explicit developer deviation recorded in the contract and run record, and the commit message states that Windows remains unverified.
+- Trigger and observation: `cargo check`/`clippy --target x86_64-pc-windows-msvc` passed and the Windows-only unit tests compiled, while the Windows journeys and CI had not run at that snapshot. It was therefore tempting to report the Windows hard-link and tree-termination requirements as verified.
+- Evidence reference and gaps: [implementation evidence](runs/engine-runtime-hardening/implementation-evidence.md), [archived change](../../pentapro/changes/archive/2026-12-10_engine-runtime-hardening/change.md); the gap was total absence of Windows execution, not a partially failing run.
+- Cause and confidence (confirmed or hypothesis): confirmed; the compile-only status was explicit in the tool output and in the run record gates.
+- Correction and observed result: `I11-WIN-LINK`, `I11-WIN-TREE` and `I11-CI` remained `unavailable`, the increment was accepted only with an explicit developer deviation recorded in the contract and run record, and the commit message stated that Windows remained unverified. CI run 48630821476 later executed the journeys on Windows Server 2022 x86_64 and passed, closing the deviation; the lesson's distinction still applies to any future platform-gated claim until its platform runs.
 - Proposed prevention and applicability limits: keep compile, lint and cross-target checks as evidence for buildability only; a behavioral row needs an execution on the target platform, and a missing runner stays `unavailable` rather than being folded into a pass. Applies to platform-gated code, FFI and OS-specific process or filesystem behavior.
 - Status: validated in context
 - Next verification or supersession reference: a follow-up run must execute the Windows journeys and the CI matrix before any Windows support claim.
