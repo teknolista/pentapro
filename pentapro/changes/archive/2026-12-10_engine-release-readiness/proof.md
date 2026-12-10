@@ -1,3 +1,5 @@
+Post-acceptance note (2026-12-10): this file preserves the original I10 disposition and gate cells. The frozen `run.json` records `rr-close: passed` and the publication receipts; `ERRATA.md` explains the stale closure status and pointers. No gate cell is rewritten here.
+
 # PROOF — evidence and gates
 
 | Gate | Scope | Meaning | State |

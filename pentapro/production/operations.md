@@ -2,7 +2,7 @@
 
 Status: accepted scoped baseline, 2026-11-22.
 
-At the 2026-11-22 baseline, bundle 2.0.0 contained Setup PentaPRO 2.0.0, PentaPRO 4.0.0, Software Delivery 2.0.0, Software Factory 1.0.0 and UI Design 2.0.0. The current bundle is 3.5.0 with 26 skills; the [collection catalog](../../README.md#available-skills) owns current versions and supported installation routes.
+At the 2026-11-22 baseline, bundle 2.0.0 contained Setup PentaPRO 2.0.0, PentaPRO 4.0.0, Software Delivery 2.0.0, Software Factory 1.0.0 and UI Design 2.0.0. The current bundle is 3.6.x with 27 skills; the [collection catalog](../../README.md#available-skills) owns current versions and supported installation routes.
 
 Adopt updates deliberately at project scope. Preserve customized guidance/profiles, logs, historical records, active contracts and staged selections. Map prior work into native records with provenance rather than fabricating a baseline. No global tool uninstall, hooks, permission weakening or application deployment is part of this migration. See the [adoption guide](../../docs/native-sdd-migration.md).
 
@@ -55,4 +55,8 @@ I9 stays offline and deterministic. Archive mutations share the I6 exclusive loc
 
 ## 1.0 readiness operation I10
 
-Advisory review: clone a pinned `rustsec/advisory-db`, pass `--db-commit` and keep the JSON as evidence; a missing, empty or malformed database exits 2 and never leaves a stale pass. Performance: run `perf.py` against the release binary; planning needs `strace`, and a missing or denied tracer records `not_measured`. Distribution: the CI smoke installs a distinct previous artifact, upgrades to the candidate, rolls back with a hash check, removes the binary and asserts project data survives. Version `1.0.0` is a candidate; tagging, releasing and deploying remain separate authority. Limits are unchanged: Linux/POSIX timing, no exploitability or legal ruling, and no signed-package verification.
+Advisory review: clone a pinned `rustsec/advisory-db`, pass `--db-commit` and keep the JSON as evidence; a missing, empty or malformed database exits 2 and never leaves a stale pass. The CLI is covered by a `main()` regression test, including help/parse and stale-output removal. Performance: run `perf.py` against the release binary; planning needs `strace`, and a missing or denied tracer records `not_measured`. Distribution: the CI smoke installs a distinct previous artifact, upgrades to the candidate, rolls back with a hash check, removes the binary and asserts project data survives. Version `1.0.0` is a candidate; tagging, releasing and deploying remain separate authority. Limits are unchanged: Linux/POSIX timing, no exploitability or legal ruling, and no signed-package verification.
+
+## Post-I10 reconciliation operation
+
+Run the advisory command with `--help` before relying on it, then rerun the pinned database and compare `status`, `findings` and `database_commit`. The summary helper (`run_events.py summary`) is read-only and may read an archived run after its branch is merged or deleted; `append` still refuses a branch change. Collection maintenance updates `skills/pentapro-engine`, bumps the skill and plugin patch versions, refreshes `.agents/skills/pentapro-engine` and verifies with `package_plugin.py --check` and `scripts/verify.sh`. See the [reconciliation run](../../docs/agents/runs/engine-i10-reconciliation/run.json).

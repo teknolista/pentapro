@@ -67,3 +67,7 @@ The I7 change [2026-12-08_engine-approved-delivery](../changes/archive/2026-12-0
 ## Engine host automation I8 — archived (2026-12-09)
 
 The I8 change [2026-12-09_engine-host-automation](../changes/archive/2026-12-09_engine-host-automation/change.md) was accepted by the developer on 2026-12-09 after four read-only verification reports and independent verification/review. It delivers project-scoped ENG-019–024 automation: host inventory/diagnose, setup plan/apply/recover, bundle inventory/verify, lessons check/candidates, profile resolution and local metrics, with no network, model, host dispatch or Git mutation. Publication status and receipts are recorded in the [run record](../../docs/agents/runs/engine-host-automation/run.json); do not infer publication from acceptance alone.
+
+## Post-I10 reconciliation — 2026-12-10
+
+The read-only review of the published I10 closure found an advisory CLI regression and independent reports bound to `b91ba57` rather than the final code. The reconciliation run fixes the CLI, adds `main()` tests, reruns the pinned advisory review, rechecks the corrected source snapshot with independent verifier and reviewer roles, synchronizes the I10/collection records, extends script-inventory coverage and refreshes the installed `pentapro-engine` skill. It does not change Engine behavior or accepted I10 decisions. Publication and receipts are recorded in the [reconciliation run](../../docs/agents/runs/engine-i10-reconciliation/run.json).

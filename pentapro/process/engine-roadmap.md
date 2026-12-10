@@ -57,3 +57,7 @@ A change [engine-release-readiness](../changes/archive/2026-12-10_engine-release
 
 - `Cargo.toml` declara `pentapro-engine` **1.0.0** como candidato (I10); a publicação de 1.0 depende do aceite e da autoridade de release. A fachada de compatibilidade continua reportando o OpenSpec fixado `2.2.0`.
 - Bumps de versão devem ser deliberados, alinhados a marcos aceitos/fechados e documentados em roadmap/change/release notes. A versão candidata `1.0.0` só se torna release com aceite explícito e autoridade separada.
+
+## Reconciliação pós-I10 (2026-12-10)
+
+A revisão read-only do fechamento I10 encontrou uma regressão no CLI de advisories e relatórios independentes presos a `b91ba57`. A reconciliação [engine-i10-reconciliation](../../docs/agents/runs/engine-i10-reconciliation/run.json) corrige o CLI, adiciona testes de `main()`, reexecuta a revisão de advisories fixada, refaz a verificação/revisão no snapshot corrigido, sincroniza os registros I10/coleção, amplia o inventário de scripts e atualiza a skill `pentapro-engine` instalada. Não altera comportamento do Engine nem decisões aceitas do I10. O estado de execução e a publicação estão no [run record](../../docs/agents/runs/engine-i10-reconciliation/run.json).

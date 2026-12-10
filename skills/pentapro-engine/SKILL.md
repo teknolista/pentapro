@@ -3,7 +3,7 @@ name: pentapro-engine
 description: Implement, test, verify, measure or release the PentaPRO Engine Rust CLI. Use for changes in src/, test/, scripts/engine/, the parity ledger, the OpenSpec compatibility facade, platform portability or the engine CI and release tooling; use software-factory for the change lifecycle, peer-review for independent assessment and cybersec for security audits.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Develop the PentaPRO Engine
@@ -38,8 +38,8 @@ Read the repository `AGENTS.md`, the active change under `pentapro/changes/`, th
 ## 4. Produce reproducible evidence
 
 - Performance: `python3 scripts/engine/perf.py --binary target/release/pentapro --output <run>/performance.json`. Archive planning is measured at the transaction boundary with `strace` (lock to first journal write); no dry-run surface exists.
-- Security: `python3 scripts/engine/advisory_review.py --lock Cargo.lock --db <pinned advisory-db> --output <run>/advisory-review.json`. Exit 1 means a locked version matches an applicable advisory; upgrade or record an explicit disposition.
-- Release: `python3 scripts/engine/release_manifest.py --output dist/` writes the manifest, licence inventory, CycloneDX SBOM, notices and checksums. Regenerate the capability matrix with `--commit <sha>` from `Cargo.toml`'s version.
+- Security: `python3 scripts/engine/advisory_review.py --lock Cargo.lock --db <pinned advisory-db> --db-commit <sha> --output <run>/advisory-review.json`. Exit 1 means a locked version matches an applicable advisory; upgrade or record an explicit disposition. Exit 2 means the database input failed closed. Run `--help` or a fixture test before trusting a result; the CLI removes a stale output only after parsing.
+- Release: `python3 scripts/engine/release_manifest.py --output dist/` writes the manifest, licence inventory, CycloneDX SBOM, notices and checksums. Regenerate the capability matrix with `--commit <sha>`; the version is read from `Cargo.toml`.
 
 ## 5. Respect the release gate
 
@@ -58,10 +58,13 @@ bash scripts/verify.sh
 
 Report changed behavior, affected modules, the commands actually executed, platform coverage and every remaining limit. A green Linux suite does not certify Windows or macOS; say so.
 
+Authored routing and evidence cases live in [evals/scenarios.md](evals/scenarios.md); they are briefs, not executed host trials.
+
 ## Common failure modes
 
 - Undeclared test target: the file exists, the test never runs.
 - Linux-only clippy on a `cfg(windows)` file: CI fails on `unused import` or similar.
 - Copying the version string in generated artifacts by hand instead of reading `Cargo.toml`.
 - Treating `list` as specs: it defaults to changes; use `--specs`, and read `name` (changes) versus `id` (show output).
+- Testing only a helper function: run the CLI `--help` and a fixture; the advisory entrypoint once crashed before `parse_args`.
 - `receipt exec` requires a real Git root, not an empty `.git` directory.

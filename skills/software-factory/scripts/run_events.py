@@ -120,15 +120,16 @@ def validate_history(events, run_id):
     return ids, invocations
 
 
-def run_target(project, run_id):
+def run_target(project, run_id, require_branch=True):
     project = state.project_root(project)
     run_path = state.record_path(project, run_id)
     record = state.read_json(run_path)
     state.validate(record)  # A completed or in-progress record may have source drift.
     state.require(record['run_id'] == run_id and state.same_root(record['repository']['root'], project),
                   'Record project/run identity mismatch')
-    state.require(record['repository']['branch'] == state.branch(project),
-                  'Branch changed; reconcile execution identity')
+    if require_branch:
+        state.require(record['repository']['branch'] == state.branch(project),
+                      'Branch changed; reconcile execution identity')
     return run_path
 
 
@@ -189,7 +190,7 @@ def append(project, run_id, event):
 
 
 def summary(project, run_id):
-    run_path = run_target(project, run_id)
+    run_path = run_target(project, run_id, require_branch=False)
     with state.locked(run_path):
         events = read_events(run_path.parent / 'events.jsonl', run_id)
     _, invocations = validate_history(events, run_id)

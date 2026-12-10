@@ -209,10 +209,10 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--db", type=Path, required=True)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--db-commit", default=None, help="Revision of the advisory database checkout")
+    args = parser.parse_args(argv)
     # Remove a previous result before reviewing so a failed run cannot leave a stale pass.
     if args.output and args.output.is_file():
         args.output.unlink()
-    args = parser.parse_args(argv)
     try:
         result = review(args.lock.resolve(), args.db.resolve(), args.db_commit)
     except ValueError as error:

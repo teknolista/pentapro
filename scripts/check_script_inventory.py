@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "docs" / "script-inventory-manifest.json"
 ALLOWED = {"test", "fixture-or-overlay", "helper", "check", "optional-smoke", "optional-example"}
 PATTERNS = [
-    "scripts/*.py", "scripts/tests/*.py", "scripts/tests/*.mjs",
+    "scripts/*.py", "scripts/engine/*.py", "scripts/engine/tests/*.py", "scripts/tests/*.py", "scripts/tests/*.mjs",
     "evals/*.py", "evals/**/*.py",
     "skills/*/scripts/*.py", "skills/*/scripts/tests/*", "skills/*/scripts/tests/*/*",
     "plugin/opencode.mjs", "test/differential.py", "test/fixtures/*.mjs",

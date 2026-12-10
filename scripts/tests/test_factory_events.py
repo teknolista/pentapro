@@ -173,6 +173,16 @@ class FactoryEventsTests(unittest.TestCase):
         self.assertEqual(self.path.read_bytes(), before)
         self.assertFalse(lock.exists())
 
+    def test_summary_reads_archived_run_after_branch_change_but_append_refuses(self):
+        self.append(self.request())
+        self.append(self.transition('dispatch-1', 'dispatched'))
+        self.append(self.transition('completion-1', 'completed', at='2026-11-23T12:02:00+00:00'))
+        self.git('checkout', '-q', '-b', 'merged-feature')
+        info = events.summary(self.root, 'sample-run')
+        self.assertEqual(info['outcomes'], {'completed': 1})
+        with self.assertRaisesRegex(ValueError, 'Branch changed'):
+            self.append(self.request('request-2', 'invocation-2', 'task-2'))
+
     def test_cli_standalone_installed_copy(self):
         installed = Path(self.temp.name) / 'installed' / 'scripts'
         installed.mkdir(parents=True)

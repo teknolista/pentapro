@@ -1,4 +1,7 @@
+import contextlib
 import importlib.util
+import io
+import json
 import pathlib
 import tempfile
 import unittest
@@ -145,6 +148,89 @@ class AdvisoryReviewTest(unittest.TestCase):
         for requirement, version, expected in cases:
             got = advisory_review.satisfies(advisory_review.parse_version(version), requirement)
             self.assertEqual(got, expected, f"{requirement} against {version}")
+
+
+    def test_main_help_parses_arguments_before_file_access(self):
+        output = io.StringIO()
+        with self.assertRaises(SystemExit) as raised, contextlib.redirect_stdout(output):
+            advisory_review.main(["--help"])
+        self.assertEqual(raised.exception.code, 0)
+        self.assertIn("--db-commit", output.getvalue())
+
+    def test_main_writes_output_and_replaces_stale_result(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            db = root / "db"
+            write_advisory(db, "alpha", "RUSTSEC-0101", [">= 1.2.0"])
+            write_lock(root, [("alpha", "1.2.3")])
+            output = root / "review.json"
+            output.write_text('{"status":"pass","stale":true}\n')
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = advisory_review.main([
+                    "--lock", str(root / "Cargo.lock"),
+                    "--db", str(db),
+                    "--db-commit", "deadbeef",
+                    "--output", str(output),
+                ])
+            self.assertEqual(code, 0)
+            result = json.loads(output.read_text())
+            self.assertEqual(result["status"], "pass")
+            self.assertEqual(result["database_commit"], "deadbeef")
+            self.assertNotIn("stale", result)
+
+    def test_main_returns_one_on_finding_and_writes_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            db = root / "db"
+            write_advisory(db, "alpha", "RUSTSEC-0102", [">= 2.0.0"])
+            write_lock(root, [("alpha", "1.0.0")])
+            output = root / "review.json"
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = advisory_review.main([
+                    "--lock", str(root / "Cargo.lock"),
+                    "--db", str(db),
+                    "--output", str(output),
+                ])
+            self.assertEqual(code, 1)
+            result = json.loads(output.read_text())
+            self.assertEqual(result["status"], "fail")
+            self.assertEqual(result["findings"][0]["advisory"], "RUSTSEC-0102")
+
+    def test_main_fails_closed_and_removes_stale_output(self):
+        for kind in ("missing", "empty", "malformed"):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as tmp:
+                root = pathlib.Path(tmp)
+                write_lock(root, [("alpha", "1.0.0")])
+                db = root / "db"
+                if kind == "empty":
+                    (db / "crates").mkdir(parents=True)
+                elif kind == "malformed":
+                    directory = db / "crates" / "alpha"
+                    directory.mkdir(parents=True)
+                    (directory / "RUSTSEC-9999.md").write_text("not a toml block\n")
+                output = root / "review.json"
+                output.write_text('{"status":"pass"}\n')
+                stderr = io.StringIO()
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(stderr):
+                    code = advisory_review.main([
+                        "--lock", str(root / "Cargo.lock"),
+                        "--db", str(db),
+                        "--output", str(output),
+                    ])
+                self.assertEqual(code, 2)
+                self.assertIn("failed closed", stderr.getvalue())
+                self.assertFalse(output.exists())
+
+    def test_main_does_not_delete_output_when_arguments_are_invalid(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            output = root / "review.json"
+            output.write_text('{"status":"pass"}\n')
+            stderr = io.StringIO()
+            with self.assertRaises(SystemExit) as raised, contextlib.redirect_stderr(stderr):
+                advisory_review.main(["--lock", str(root / "Cargo.lock"), "--output", str(output)])
+            self.assertEqual(raised.exception.code, 2)
+            self.assertTrue(output.exists())
 
 
 if __name__ == "__main__":

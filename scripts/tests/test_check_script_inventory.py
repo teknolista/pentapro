@@ -12,6 +12,18 @@ class ScriptInventoryTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("OK:", r.stdout)
 
+    def test_engine_subdirectory_file_missing_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            (tmp / "scripts" / "engine").mkdir(parents=True)
+            (tmp / "docs").mkdir()
+            (tmp / "scripts" / "engine" / "probe.py").write_text("print(1)\n")
+            (tmp / "docs" / "script-inventory-manifest.json").write_text("{}\n")
+            (tmp / "scripts" / "check_script_inventory.py").write_text(SCRIPT.read_text())
+            r = subprocess.run([sys.executable, str(tmp / "scripts" / "check_script_inventory.py")], cwd=tmp, capture_output=True, text=True)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("scripts/engine/probe.py", r.stderr)
+
     def test_missing_file_fails(self):
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)

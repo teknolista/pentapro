@@ -1,5 +1,8 @@
 # Independent verification — 1.0 readiness closure
 
+Post-acceptance note (2026-12-10): this verification covers `b91ba57`. The corrected final snapshot is owned by `engine-i10-reconciliation/verification.md` in the reconciliation run (pending).
+
+
 ## Round 1 — `verify-rr-01` on `b8f2ebf` (2026-12-10)
 
 Verdict: **FAIL for acceptance** (2 blocking gaps), pass for the source-level claims.

@@ -6,6 +6,7 @@
 git clone --depth 1 https://github.com/rustsec/advisory-db.git /tmp/advisory-db
 DB=$(git -C /tmp/advisory-db rev-parse HEAD)
 python3 scripts/engine/advisory_review.py --lock Cargo.lock --db /tmp/advisory-db \
+  --db-commit "$DB" \
   --output docs/agents/runs/<run>/advisory-review.json
 ```
 

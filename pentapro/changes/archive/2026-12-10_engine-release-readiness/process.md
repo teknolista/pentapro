@@ -1,3 +1,5 @@
+Post-acceptance note (2026-12-10): RR-T6..RR-T9 were completed; the original checkboxes were left stale. `ERRATA.md` records the correction and this file preserves the original task state.
+
 # PROCESS — tasks and decisions
 
 ## Decisions

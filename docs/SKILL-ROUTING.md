@@ -36,6 +36,7 @@ For a first project pilot, follow the [pilot setup](../README.md#start-a-pilot).
 | Concrete HTTP API server changes | [HTTP API](../skills/http-api/SKILL.md) | Handler and integration implementation against the caller contract |
 | Concrete MCP server changes | [MCP Server](../skills/mcp-server/SKILL.md) | Protocol capabilities, transport, and actual downstream behavior |
 | Hosted backend deployment plan, infrastructure/pipeline configuration, authorized rollout, live verification or operational recovery | [Production Operations](../skills/production-operations/SKILL.md) | Target identity, deployed revision and operational effects |
+| PentaPRO Engine source, tests, parity ledger, platform portability, CI or release evidence | [PentaPRO Engine](../skills/pentapro-engine/SKILL.md) | Engine invariants only; lifecycle stays with Software Factory, assessment with Peer Review and security with Cybersecurity |
 
 The earlier closure round added four portable owners and brought the collection to **21**. Production Operations brought it to **22**, Setup PentaPRO to **23**, and Software Factory to the then **24**. See [upstream dispositions](COLLECTION-REVIEW.md).
 
@@ -45,6 +46,7 @@ The earlier closure round added four portable owners and brought the collection 
 - [Software Factory](../skills/software-factory/SKILL.md) — Coordinate an explicitly requested multi-agent delivery run across existing owners, authorized publication, archival and retrospective.
 
 - [Technical Research](../skills/technical-research/SKILL.md) — Resolve technical uncertainty with traceable evidence.
+- [PentaPRO Engine](../skills/pentapro-engine/SKILL.md) — Implement, test, measure and release the Engine Rust CLI with its parity, platform and evidence rules.
 
 - [Git Ship](../skills/git-ship/SKILL.md) — Review, commit, publish or prepare the PR for the authorized Git snapshot.
 
@@ -166,4 +168,4 @@ Software Factory owns the [run-record contract](../skills/software-factory/refer
 
 ## Platform UI ownership migration
 
-The current collection has **26** skills. `ui-design` is retired in source; choose `ui-design-web`, `ui-design-android` or `ui-design-terminal` by outcome and platform. Mixed tasks may use multiple owners for distinct deliverables. [Migration and custom-installation preservation](ui-skill-migration.md) describes resource destinations and safe adoption. Historical integration decisions above retain their dates and original package counts.
+The current collection has **27** skills. `ui-design` is retired in source; choose `ui-design-web`, `ui-design-android` or `ui-design-terminal` by outcome and platform. Mixed tasks may use multiple owners for distinct deliverables. [Migration and custom-installation preservation](ui-skill-migration.md) describes resource destinations and safe adoption. Historical integration decisions above retain their dates and original package counts.

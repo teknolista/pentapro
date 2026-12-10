@@ -291,3 +291,29 @@ Dated persistence/publication notes below describe each entry's original observa
 - Proposed prevention and applicability limits: treat the strict gate as a readiness signal, not a target to game; keep unavailable evidence explicit and never convert a missing runner into a pass. Applies to any all-or-nothing evidence gate.
 - Status: validated in context.
 - Next verification: execute the platform matrix and close the listed rows, then rerun strict parity.
+
+## LL-026 — Test the CLI entrypoint, not only the helper function
+
+- Date: 2026-12-10.
+- Source role/task: orchestrator, `engine-i10-reconciliation` REC-1/REC-2.
+- Context: the I10 advisory review had unit tests for its range logic but none for `main()`.
+- Trigger and observation: the final snapshot inserted the stale-output deletion before `parse_args`, so every CLI invocation, including `--help`, raised `UnboundLocalError`. The unit suite stayed green because it called `review()` directly.
+- Evidence reference and gaps: [reconciliation contract](../../pentapro/changes/archive/2026-12-10_engine-i10-reconciliation/product.md), [advisory recheck](runs/engine-i10-reconciliation/advisory-recheck.md); the defect was reproduced with `python3 scripts/engine/advisory_review.py --help` before the fix.
+- Cause and confidence: confirmed by the traceback and by adding a failing CLI test before the fix; the core function itself was correct.
+- Correction and observed result: the entrypoint now parses first, removes a stale output only after parsing, and the suite covers help, success, finding, fail-closed and invalid-argument cases. The pinned recheck returns the same zero-finding result.
+- Proposed prevention and applicability limits: for every maintenance or release-evidence script, add at least one `main()`/CLI test or a `--help` smoke in addition to helper tests. This applies to scripts that touch files or external evidence, not to pure library helpers.
+- Status: validated in context.
+- Next verification: keep the CLI test in the suite and run `--help` in the evidence recipe.
+
+## LL-027 — Rebind independent gates after any post-review snapshot change
+
+- Date: 2026-12-10.
+- Source role/task: orchestrator, `engine-i10-reconciliation` REC-3/REC-4.
+- Context: `review-rr-02` and `verify-rr-02` ran on `b91ba57`; the final fixes and the advisory regression landed in `de65ca3`, and the change was archived in `c8adff1`.
+- Trigger and observation: the run record marked the review/verification gates passed with a source hash from the later commit, but the reports named the earlier snapshot. The final commit was therefore never independently checked, and the advisory regression escaped.
+- Evidence reference and gaps: [I10 review](runs/engine-release-readiness/review.md) and [verification](runs/engine-release-readiness/verification.md) name `b91ba57`; the reconciliation run owns the corrected recheck.
+- Cause and confidence: confirmed by comparing the report snapshots with `git log b91ba57..de65ca3` and the gate source hash; this is a process defect, not an inference about reviewer intent.
+- Correction and observed result: the reconciliation created a new run, fixed the code and records, and dispatched verifier/reviewer on the corrected source snapshot before acceptance. The earlier reports remain historical evidence for their snapshot.
+- Proposed prevention and applicability limits: after any review or verification, record the exact source hash with the report; if the source changes, reset the gate or run a recheck on the new hash. Do not relabel an earlier report as final. Applies to all factory gates, especially release and security evidence.
+- Status: in test.
+- Next verification: inspect the reconciliation reports for the corrected source hash and the absence of open blocking findings.

@@ -15,7 +15,7 @@ Use this checklist before claiming a host/project is ready for PentaPRO skills o
 |---|---|---|---:|---|
 | H-01 | Environment | Required runtimes/tools present (Git, Python/Node/Rust as needed by selected workflow). | All | Tool versions, OS, shell. |
 | H-02 | Installation scope | Exactly one effective installation route selected per host/project (plugin or skills CLI copy/link), duplicates inspected. | All | Installed path, discovery output, duplicate check. |
-| H-03 | Skill discovery | Host discovers expected PentaPRO skills; for current inventory expect **26 skills**. | Skills use | Host skill list/screenshot/log; count and missing IDs. |
+| H-03 | Skill discovery | Host discovers expected PentaPRO skills; for current inventory expect **27 skills**. | Skills use | Host skill list/screenshot/log; count and missing IDs. |
 | H-04 | Skill invocation | A representative skill loads and reads its own packaged resources. | Skills use | Skill invoked, resource read, no path escape. |
 | H-05 | Setup | `setup-pentapro` ran in target project with project-local scope; existing files/decisions preserved. | Project setup | Files changed, preservation notes, unresolved prompts. |
 | H-06 | Agent/role discovery | If factory roles used: 6 roles visible/resolvable in selected host; logical names map to host identities. | Factory | Host agent list, role IDs, model/effort config. |
@@ -31,7 +31,7 @@ Use this checklist before claiming a host/project is ready for PentaPRO skills o
 - **Codex**: Project-local plugin install may still involve user cache/scope behavior; verify effective scope. Skills CLI is the fully project-contained fallback.
 - **GitHub Copilot CLI**: Native plugin behavior depends on installed CLI; `--plugin-dir` is useful for project-local session testing.
 - **OpenCode V2**: Historical 2026-11-21 snapshot (24-skill bundle) observed empty plugin/skill registry on 2.0.31; treat native discovery as unproven until revalidated on target version. Use skills CLI fallback.
-- **Antigravity CLI**: Historical 2026-11-21 snapshot (24-skill bundle) passed strict validation; revalidate 26-skill export before claiming current pass.
+- **Antigravity CLI**: Historical 2026-11-21 snapshot (24-skill bundle) passed strict validation; revalidate 27-skill export before claiming current pass.
 
 ## Evidence template
 

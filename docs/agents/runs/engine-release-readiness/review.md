@@ -1,5 +1,8 @@
 # Independent review — 1.0 readiness closure
 
+Post-acceptance note (2026-12-10): this review covers `b91ba57`. The corrected final snapshot is owned by `engine-i10-reconciliation/review.md` in the reconciliation run (pending).
+
+
 ## Round 1 — `review-rr-01` on `b8f2ebf` (2026-12-10)
 
 Verdict: **3 blocking findings**, not approved.

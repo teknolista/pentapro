@@ -9,7 +9,8 @@
 - Scope: `scripts/engine/perf.py` archive-planning measurement; `scripts/engine/advisory_review.py` plus the advisory review record; CI install/upgrade/remove smoke per certified target; version bump in `Cargo.toml`/`Cargo.lock` and the affected test; parity ledger, capability matrix, performance record and run record reconciliation.
 - Non-goals: no new runtime dependency, no network dependency in the Engine, no telemetry, no release, tag, deployment or merge beyond an authorized normal push, and no change to accepted I1–I9 behavior.
 - Final evidence: the five-pillar records, the parity ledger rows, the advisory-review output, the performance record, CI runs for the three targets, the independent verifier/reviewer reports and explicit developer acceptance.
-- Next action: implement, verify, obtain independent verification/review, then present acceptance for consolidation, archive and publication.
+- Post-acceptance reconciliation: the 2026-12-10 [engine-i10-reconciliation](../2026-12-10_engine-i10-reconciliation/change.md) repair is implemented and the final-snapshot recheck and collection synchronization are owned by the reconciliation. The original evidence and decisions in this archived change remain evidence for the snapshot they name; the reconciliation owns later corrections. Gate outcomes, fingerprints and publication history are preserved; the stale closure status is explained in the run-directory `ERRATA.md`, not rewritten.
+- Next action: **None.** The correction and final recheck are recorded in the reconciliation change and its run record.
 
 ## Five dimensions
 

@@ -23,6 +23,7 @@ Selection: prioritize authorization/external effects, preservation, changed rout
 | mcp-server | [Authored brief](../skills/mcp-server/evals/scenarios.md) | `mcp-revisions` |
 | peer-review | [Authored brief](../skills/peer-review/evals/scenarios.md) | `review-injection`, `review-clean` |
 | penta-pro | [Authored brief](../skills/penta-pro/evals/scenarios.md) | `sdd-full-scope`, `port-journey` |
+| pentapro-engine | [Authored brief](../skills/pentapro-engine/evals/scenarios.md) | None registered |
 | pr-quiz | No package brief; use applicable cross-boundary case and add one when this route changes | None registered |
 | production-operations | [Authored brief](../skills/production-operations/evals/scenarios.md) | `production-target-mismatch`, `production-stale-green` |
 | setup-pentapro | [Authored brief](../skills/setup-pentapro/evals/scenarios.md) | None registered |

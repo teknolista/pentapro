@@ -1,5 +1,8 @@
 # Dependency advisory review (2026-12-10)
 
+Post-acceptance note (2026-12-10): the advisory CLI entrypoint regressed after this record; the corrected snapshot was rechecked in [engine-i10-reconciliation](../engine-i10-reconciliation/advisory-recheck.md). The `status: pass` result is unchanged.
+
+
 Closes `I9-BOUND-12`.
 
 ## Inputs

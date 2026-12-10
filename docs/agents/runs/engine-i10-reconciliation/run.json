@@ -1,0 +1,318 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-i10-reconciliation",
+  "record_version": 14,
+  "objective": "Correct the I10 advisory CLI regression, recheck the final snapshot independently, synchronize the I10/collection records and refresh the installed collection.",
+  "contracts": [
+    "pentapro/changes/archive/2026-12-10_engine-i10-reconciliation/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "adea54073a37d0f021783a5e1211d2a15e366662"
+  },
+  "orchestrator": "main-session",
+  "state": "ARCHIVE",
+  "snapshot": {
+    "fingerprint": "3e6ae4c1df715b56f02d8a91e4fbda242d7b0269adb2d8f004ccbef3a4aef49d",
+    "head": "adea54073a37d0f021783a5e1211d2a15e366662"
+  },
+  "gates": [
+    {
+      "id": "rec-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "efad08ad1b3a0ad80957a629a7fef3dc004349198ca88af1d3c63f3496201c66",
+      "evidence": "docs/agents/runs/engine-i10-reconciliation/spec-review.md",
+      "reason": "Final contract PASS WITH NOTES; editorial notes applied; the reviewed implementation source is efad08a."
+    },
+    {
+      "id": "rec-cli",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "efad08ad1b3a0ad80957a629a7fef3dc004349198ca88af1d3c63f3496201c66",
+      "evidence": "scripts/engine/advisory_review.py; scripts/tests/test_advisory_review.py; docs/agents/runs/engine-i10-reconciliation/advisory-recheck.json",
+      "reason": "CLI --help exits 0; fixtures cover 0/1/2; the entrypoint regression test fails when the bug is reintroduced; pinned recheck at b6bd079d passes."
+    },
+    {
+      "id": "rec-parity",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "efad08ad1b3a0ad80957a629a7fef3dc004349198ca88af1d3c63f3496201c66",
+      "evidence": "cargo test --test parity",
+      "reason": "Strict parity passes with 290 rows / 92 surfaces / 241 matrix rows / 0 open."
+    },
+    {
+      "id": "rec-checks",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "efad08ad1b3a0ad80957a629a7fef3dc004349198ca88af1d3c63f3496201c66",
+      "evidence": "scripts/verify.sh; /tmp/opencode/rec-verify3.log",
+      "reason": "fmt, clippy, 645 Rust tests, Python suites, Node suites and verify.sh pass on the corrected source."
+    },
+    {
+      "id": "rec-docs",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "efad08ad1b3a0ad80957a629a7fef3dc004349198ca88af1d3c63f3496201c66",
+      "evidence": "scripts/validate_collection.py; repository invariant grep",
+      "reason": "Collection validation 0 issues; current-tense counts agree on 27/3.6.1; historical files are dated."
+    },
+    {
+      "id": "rec-install",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "efad08ad1b3a0ad80957a629a7fef3dc004349198ca88af1d3c63f3496201c66",
+      "evidence": "docs/agents/runs/engine-i10-reconciliation/collection-smoke.md; verify-rec-05",
+      "reason": "Installed skills/catalog/plugin equal source at final 0416794; 18 profiles current; smoke rechecked by verify-rec-05."
+    },
+    {
+      "id": "rec-verify",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "efad08ad1b3a0ad80957a629a7fef3dc004349198ca88af1d3c63f3496201c66",
+      "evidence": "docs/agents/runs/engine-i10-reconciliation/verification.md",
+      "reason": "verify-rec-01 found B1; verify-rec-02 resolved install; verify-rec-03/04/05/06 confirm final source efad08a with no blocking finding."
+    },
+    {
+      "id": "rec-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "efad08ad1b3a0ad80957a629a7fef3dc004349198ca88af1d3c63f3496201c66",
+      "evidence": "docs/agents/runs/engine-i10-reconciliation/review.md",
+      "reason": "review-rec-01/03 requested record/doc changes; review-rec-02 and review-rec-04 confirm them resolved with no blocking finding on final source efad08a."
+    },
+    {
+      "id": "rec-accept",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "efad08ad1b3a0ad80957a629a7fef3dc004349198ca88af1d3c63f3496201c66",
+      "evidence": "pentapro/changes/archive/2026-12-10_engine-i10-reconciliation/change.md; docs/agents/runs/engine-i10-reconciliation/verification.md; docs/agents/runs/engine-i10-reconciliation/review.md",
+      "reason": "The developer instructed on 2026-12-10 to proceed with the recommended corrections, refresh the installed collection and invoke factory_shipper for normal commit/push. That is the scoped acceptance and publication authority; no tag, release or deployment is granted."
+    },
+    {
+      "id": "rec-ci",
+      "kind": "check",
+      "required": true,
+      "status": "pending",
+      "basis": "all",
+      "snapshot": null,
+      "evidence": null,
+      "reason": null
+    },
+    {
+      "id": "rec-close",
+      "kind": "check",
+      "required": true,
+      "status": "pending",
+      "basis": "all",
+      "snapshot": null,
+      "evidence": null,
+      "reason": null
+    }
+  ],
+  "tasks": [
+    {
+      "id": "rec-t1-advisory",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i10-reconciliation/"
+    },
+    {
+      "id": "rec-t2-recheck",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i10-reconciliation/"
+    },
+    {
+      "id": "rec-t3-summary",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i10-reconciliation/"
+    },
+    {
+      "id": "rec-t4-inventory",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i10-reconciliation/"
+    },
+    {
+      "id": "rec-t5-i10-records",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i10-reconciliation/"
+    },
+    {
+      "id": "rec-t6-root-docs",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i10-reconciliation/"
+    },
+    {
+      "id": "rec-t7-collection-docs",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i10-reconciliation/"
+    },
+    {
+      "id": "rec-t8-skill",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i10-reconciliation/"
+    },
+    {
+      "id": "rec-t9-install",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i10-reconciliation/"
+    },
+    {
+      "id": "rec-t10-checks",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i10-reconciliation/"
+    },
+    {
+      "id": "rec-t11-recheck",
+      "owner": "orchestrator",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "rec-t12-lessons",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/lessons-learned.md; docs/agents/runs/engine-i10-reconciliation/retrospective.md"
+    },
+    {
+      "id": "rec-t13-ship",
+      "owner": "orchestrator",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "operations": [
+    {
+      "id": "op-commit-reconciliation",
+      "kind": "commit",
+      "authorization": "Developer authorized the recommended corrections and normal commit/push on 2026-12-10",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "op-push-reconciliation",
+      "kind": "push",
+      "authorization": "Developer authorized the recommended corrections and normal commit/push on 2026-12-10",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Ship through factory_shipper, record the shipped commit/source equality, CI and receipts.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "d66598183749671842d33c754999c09149b33c9bf50f2bb7f426e913e5cf1695"
+    },
+    {
+      "record_version": 2,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "c23510f0dc910d41ba8560dfa33a8174e5f125abe176d8ff18707946a19c382a"
+    },
+    {
+      "record_version": 3,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "ed70f10a1784e28b1446253fb8d0f3ccb35e8201c3a8a50fb519310323f088cf"
+    },
+    {
+      "record_version": 4,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "66570a1d4f23aa8ef11afb07b82d4e0c651e38819b6452ec95de0848c2a426ef"
+    },
+    {
+      "record_version": 5,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "e206a16156d6c71a32d5658b9296245e2e125b859f7c769da3bb1e9f9dec0563"
+    },
+    {
+      "record_version": 6,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "55a90e7e7bfc47da1f8e205666df25228252afc3cb6564a1341f96b4389fb0c3"
+    },
+    {
+      "record_version": 7,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "55a90e7e7bfc47da1f8e205666df25228252afc3cb6564a1341f96b4389fb0c3"
+    },
+    {
+      "record_version": 8,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "4ab8b8127c160530d0d70ab90b7ef87ffba860c8a3cfb87c61b49f7b8e21b561"
+    },
+    {
+      "record_version": 9,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "4ab8b8127c160530d0d70ab90b7ef87ffba860c8a3cfb87c61b49f7b8e21b561"
+    },
+    {
+      "record_version": 10,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "4ab8b8127c160530d0d70ab90b7ef87ffba860c8a3cfb87c61b49f7b8e21b561"
+    },
+    {
+      "record_version": 11,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "4ab8b8127c160530d0d70ab90b7ef87ffba860c8a3cfb87c61b49f7b8e21b561"
+    },
+    {
+      "record_version": 12,
+      "state": "ARCHIVE",
+      "orchestrator": "main-session",
+      "snapshot": "31b2522000bdcefe267d3df3ff30eabf213da8052ca79bef87a7cb12c80f1bc3"
+    },
+    {
+      "record_version": 13,
+      "state": "ARCHIVE",
+      "orchestrator": "main-session",
+      "snapshot": "31b2522000bdcefe267d3df3ff30eabf213da8052ca79bef87a7cb12c80f1bc3"
+    },
+    {
+      "record_version": 14,
+      "state": "ARCHIVE",
+      "orchestrator": "main-session",
+      "snapshot": "3e6ae4c1df715b56f02d8a91e4fbda242d7b0269adb2d8f004ccbef3a4aef49d"
+    }
+  ]
+}

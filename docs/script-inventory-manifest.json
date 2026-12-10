@@ -43,6 +43,22 @@
     "classification": "helper",
     "test_status": "direct: scripts/tests/test_check_script_inventory.py"
   },
+  "scripts/engine/advisory_review.py": {
+    "classification": "helper",
+    "test_status": "direct: scripts/tests/test_advisory_review.py (core and main/CLI)"
+  },
+  "scripts/engine/capability_matrix.py": {
+    "classification": "helper",
+    "test_status": "direct: scripts/tests/test_capability_matrix.py"
+  },
+  "scripts/engine/perf.py": {
+    "classification": "helper",
+    "test_status": "direct: scripts/tests/test_perf.py"
+  },
+  "scripts/engine/release_manifest.py": {
+    "classification": "helper",
+    "test_status": "direct: scripts/tests/test_release_manifest.py"
+  },
   "scripts/eval_isolation.py": {
     "classification": "helper",
     "test_status": "see docs/factory-script-inventory.md"
