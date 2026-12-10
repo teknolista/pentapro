@@ -168,7 +168,8 @@ impl Ctx {
         };
         if record_meta.file_type().is_symlink()
             || !record_meta.is_file()
-            || !crate::platform::single_link(&record_meta)
+            || !crate::platform::single_link_path(&record, &record_meta)
+                .map_err(|e| error("unsafe_path", e.0))?
         {
             return Err(error("unsafe_path", "Refusing unsafe run record"));
         }
@@ -301,7 +302,8 @@ pub(crate) fn managed_file(root: &Path, relative: &str, label: &str) -> Result<P
     })?;
     if metadata.file_type().is_symlink()
         || !metadata.is_file()
-        || !crate::platform::single_link(&metadata)
+        || !crate::platform::single_link_path(&full, &metadata)
+            .map_err(|e| error("unsafe_path", e.0))?
     {
         return Err(error(
             "unsafe_path",

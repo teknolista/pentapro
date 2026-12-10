@@ -7,9 +7,10 @@
 use serde_json::Value;
 use std::{
     fs,
-    path::PathBuf,
-    process::{Command, Output},
+    path::{Path, PathBuf},
+    process::{Command, Output, Stdio},
     sync::atomic::{AtomicUsize, Ordering},
+    time::{Duration, Instant},
 };
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
@@ -228,5 +229,240 @@ fn native_windows_journey() {
         verify.status.success(),
         "{}",
         String::from_utf8_lossy(&verify.stderr)
+    );
+}
+
+fn seed_repository(temp: &Temp) {
+    let project = temp.project();
+    temp.git(&["init", "-q"]);
+    temp.git(&["config", "user.email", "test@example.com"]);
+    temp.git(&["config", "user.name", "Test"]);
+    fs::write(project.join("README.md"), "seed\n").unwrap();
+    temp.git(&["add", "README.md"]);
+    temp.git(&["commit", "-qm", "seed"]);
+}
+
+fn powershell_path(path: &Path) -> String {
+    path.to_string_lossy().replace('\'', "''")
+}
+
+#[test]
+fn hard_link_guard_refuses_two_links_and_symlinks() {
+    let temp = Temp::new();
+    let project = temp.project();
+    seed_repository(&temp);
+
+    let init = temp.run(&[
+        "run",
+        "init",
+        "--run-id",
+        "single",
+        "--objective",
+        "link guard",
+        "--json",
+    ]);
+    assert!(
+        init.status.success(),
+        "{}",
+        String::from_utf8_lossy(&init.stderr)
+    );
+    let check = temp.run(&["run", "check", "--run-id", "single", "--json"]);
+    assert!(
+        check.status.success(),
+        "one-link record was refused: {}",
+        String::from_utf8_lossy(&check.stderr)
+    );
+
+    let record = project.join("docs/agents/runs/single/run.json");
+    let linked = project.join("docs/agents/runs/single/run.linked.json");
+    fs::hard_link(&record, &linked).unwrap();
+    let refused = temp.run(&["run", "check", "--run-id", "single", "--json"]);
+    assert!(!refused.status.success(), "two-link record was accepted");
+    assert!(
+        String::from_utf8_lossy(&refused.stderr).contains("Refusing"),
+        "{}",
+        String::from_utf8_lossy(&refused.stderr)
+    );
+    fs::remove_file(&linked).unwrap();
+
+    let symlink = project.join("docs/agents/runs/symlink/run.json");
+    fs::create_dir_all(symlink.parent().unwrap()).unwrap();
+    match std::os::windows::fs::symlink_file(&record, &symlink) {
+        Ok(()) => {
+            let refused = temp.run(&["run", "check", "--run-id", "symlink", "--json"]);
+            assert!(!refused.status.success(), "symlinked record was accepted");
+            assert!(
+                String::from_utf8_lossy(&refused.stderr).contains("Refusing"),
+                "{}",
+                String::from_utf8_lossy(&refused.stderr)
+            );
+        }
+        Err(error) => panic!(
+            "I11-WIN-LINK unavailable: cannot create a file symlink ({error}); enable Developer Mode or run elevated"
+        ),
+    }
+}
+
+#[test]
+fn delayed_grandchild_tree_is_terminated() {
+    let temp = Temp::new();
+    let project = temp.project();
+    seed_repository(&temp);
+
+    // Positive control: the grandchild writes its delayed marker when not killed.
+    let control = project.join("control");
+    fs::create_dir_all(&control).unwrap();
+    let control_ready = control.join("ready.txt");
+    let control_pid = control.join("pid.txt");
+    let control_final = control.join("final.txt");
+    let control_script = control.join("grandchild.ps1");
+    fs::write(
+        &control_script,
+        format!(
+            "[System.IO.File]::WriteAllText('{}', [string]$PID)\n\
+             [System.IO.File]::WriteAllText('{}', 'ready')\n\
+             Start-Sleep -Seconds 12\n\
+             [System.IO.File]::WriteAllText('{}', 'final')\n",
+            powershell_path(&control_pid),
+            powershell_path(&control_ready),
+            powershell_path(&control_final)
+        ),
+    )
+    .unwrap();
+    let control_run = temp.run(&[
+        "receipt",
+        "exec",
+        "--repo",
+        project.to_str().unwrap(),
+        "--receipt",
+        control.join("receipt.json").to_str().unwrap(),
+        "--timeout",
+        "30",
+        "--",
+        "powershell",
+        "-NoProfile",
+        "-NonInteractive",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        control_script.to_str().unwrap(),
+    ]);
+    assert!(
+        control_run.status.success(),
+        "positive control failed: {}",
+        String::from_utf8_lossy(&control_run.stderr)
+    );
+    assert!(
+        control_final.is_file(),
+        "positive control did not write the final marker"
+    );
+
+    // Negative case: the direct child sleeps while the grandchild writes a
+    // readiness marker and a delayed final marker.
+    let timeout_dir = project.join("timeout");
+    fs::create_dir_all(&timeout_dir).unwrap();
+    let ready = timeout_dir.join("ready.txt");
+    let pid_file = timeout_dir.join("pid.txt");
+    let final_marker = timeout_dir.join("final.txt");
+    let grandchild = timeout_dir.join("grandchild.ps1");
+    fs::write(
+        &grandchild,
+        format!(
+            "[System.IO.File]::WriteAllText('{}', [string]$PID)\n\
+             [System.IO.File]::WriteAllText('{}', 'ready')\n\
+             Start-Sleep -Seconds 12\n\
+             [System.IO.File]::WriteAllText('{}', 'final')\n",
+            powershell_path(&pid_file),
+            powershell_path(&ready),
+            powershell_path(&final_marker)
+        ),
+    )
+    .unwrap();
+    let child_script = timeout_dir.join("child.ps1");
+    fs::write(
+        &child_script,
+        format!(
+            "Start-Process -FilePath 'powershell' -ArgumentList @('-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File','{}') -WindowStyle Hidden\n\
+             Start-Sleep -Seconds 60\n",
+            powershell_path(&grandchild)
+        ),
+    )
+    .unwrap();
+
+    // A decoy named taskkill.exe in the project cwd must not be selected. If it
+    // were, `cmd.exe /PID ... /T /F` would not understand the arguments and the
+    // grandchild would survive this test.
+    let system_root = std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".to_owned());
+    let decoy_source = PathBuf::from(system_root).join("System32").join("cmd.exe");
+    fs::copy(decoy_source, project.join("taskkill.exe")).unwrap();
+
+    let exec = Command::new(env!("CARGO_BIN_EXE_pentapro"))
+        .current_dir(&project)
+        .env("HOME", temp.home())
+        .env_remove("USERPROFILE")
+        .env_remove("APPDATA")
+        .env_remove("LOCALAPPDATA")
+        .args([
+            "receipt",
+            "exec",
+            "--repo",
+            project.to_str().unwrap(),
+            "--receipt",
+            timeout_dir.join("receipt.json").to_str().unwrap(),
+            "--timeout",
+            "6",
+            "--",
+            "powershell",
+            "-NoProfile",
+            "-NonInteractive",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            child_script.to_str().unwrap(),
+        ])
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+
+    let deadline = Instant::now() + Duration::from_secs(4);
+    while !ready.exists() && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    assert!(
+        ready.exists(),
+        "grandchild did not become ready before the timeout"
+    );
+
+    let output = exec.wait_with_output().unwrap();
+    assert_eq!(
+        output.status.code(),
+        Some(124),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+
+    // Wait at least twice the final-marker delay before asserting absence.
+    std::thread::sleep(Duration::from_secs(25));
+    assert!(
+        !final_marker.exists(),
+        "grandchild survived the tree termination"
+    );
+
+    let pid = fs::read_to_string(&pid_file).unwrap().trim().to_owned();
+    let alive = Command::new("powershell")
+        .args([
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            &format!(
+                "if (Get-Process -Id {pid} -ErrorAction SilentlyContinue) {{ Write-Output alive }}"
+            ),
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        !String::from_utf8_lossy(&alive.stdout).contains("alive"),
+        "grandchild PID {pid} is still alive"
     );
 }

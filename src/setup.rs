@@ -513,17 +513,20 @@ fn array<'a>(value: &'a Value, key: &str) -> Result<&'a [Value]> {
 fn run_record(root: &Path, run_id: &str) -> Result<PathBuf> {
     let path = closeout::safe_join(root, &format!("docs/agents/runs/{run_id}/run.json"))?;
     match fs::symlink_metadata(&path) {
-        Ok(metadata)
-            if metadata.file_type().is_symlink()
+        Ok(metadata) => {
+            let unsafe_record = metadata.file_type().is_symlink()
                 || !metadata.is_file()
-                || !crate::platform::single_link(&metadata) =>
-        {
-            Err(error(
-                "unsafe_path",
-                format!("Refusing unsafe run record: docs/agents/runs/{run_id}/run.json"),
-            ))
+                || !crate::platform::single_link_path(&path, &metadata)
+                    .map_err(|e| error("unsafe_path", e.0))?;
+            if unsafe_record {
+                Err(error(
+                    "unsafe_path",
+                    format!("Refusing unsafe run record: docs/agents/runs/{run_id}/run.json"),
+                ))
+            } else {
+                Ok(path)
+            }
         }
-        Ok(_) => Ok(path),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
             Err(error("not_found", format!("Run does not exist: {run_id}")))
         }

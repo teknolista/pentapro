@@ -168,7 +168,8 @@ pub(crate) fn ledger(ctx: &Ctx) -> Result<Vec<Record>> {
     };
     if metadata.file_type().is_symlink()
         || !metadata.is_file()
-        || !crate::platform::single_link(&metadata)
+        || !crate::platform::single_link_path(&path, &metadata)
+            .map_err(|e| error("unsafe_path", e.0))?
     {
         return Err(error("unsafe_path", "Refusing unsafe delivery ledger"));
     }
@@ -243,7 +244,8 @@ fn write_line(ctx: &Ctx, value: &Value) -> Result<()> {
     if let Ok(metadata) = fs::symlink_metadata(&path)
         && (metadata.file_type().is_symlink()
             || !metadata.is_file()
-            || !crate::platform::single_link(&metadata))
+            || !crate::platform::single_link_path(&path, &metadata)
+                .map_err(|e| error("unsafe_path", e.0))?)
     {
         return Err(error("unsafe_path", "Refusing unsafe delivery ledger"));
     }

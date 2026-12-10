@@ -857,3 +857,29 @@ fn human_output_is_plain_text_for_run_commands() {
         &["Snapshot: stale", "Reconcile: findings present"],
     );
 }
+
+#[test]
+fn missing_run_id_is_a_usage_error() {
+    let temp = Temp::new();
+    temp.seed();
+    for args in [
+        &["run", "init", "--objective", "x"][..],
+        &["run", "check"][..],
+        &[
+            "run",
+            "save",
+            "--input",
+            "candidate.json",
+            "--expect-version",
+            "1",
+        ][..],
+        &["run", "status"][..],
+        &["run", "reconcile"][..],
+    ] {
+        let output = run(&temp.0, args);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert_eq!(output.status.code(), Some(2), "{args:?}: {stderr}");
+        assert!(stderr.contains("usage_error"), "{args:?}: {stderr}");
+        assert!(!stderr.contains("invalid_content"), "{args:?}: {stderr}");
+    }
+}

@@ -240,7 +240,8 @@ pub(crate) fn all(ctx: &Ctx) -> Result<BTreeMap<String, Approval>> {
         let metadata = fs::symlink_metadata(&path).map_err(|e| super::io_error(&path, e))?;
         if metadata.file_type().is_symlink()
             || !metadata.is_file()
-            || !crate::platform::single_link(&metadata)
+            || !crate::platform::single_link_path(&path, &metadata)
+                .map_err(|e| error("unsafe_path", e.0))?
         {
             return Err(error("unsafe_path", "Refusing unsafe approval file"));
         }

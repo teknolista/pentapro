@@ -279,7 +279,8 @@ fn read_events(path: &Path, run_id: &str) -> Result<Vec<Value>> {
         Err(e) => return Err(error("io_error", format!("{}: {e}", path.display()))),
     };
     if !metadata.is_file()
-        || !crate::platform::single_link(&metadata)
+        || !crate::platform::single_link_path(path, &metadata)
+            .map_err(|e| error("invalid_content", e.0))?
         || metadata.file_type().is_symlink()
     {
         return Err(error(
@@ -296,7 +297,7 @@ fn read_events(path: &Path, run_id: &str) -> Result<Vec<Value>> {
         .metadata()
         .map_err(|e| error("io_error", format!("{}: {e}", path.display())))?;
     if !opened.is_file()
-        || !crate::platform::single_link(&opened)
+        || !crate::platform::single_link_file(&file).map_err(|e| error("invalid_content", e.0))?
         || !crate::platform::same_file(&opened, &metadata)
     {
         return Err(error(
@@ -359,7 +360,9 @@ pub fn append(project: &Path, run_id: &str, event: Value) -> Result<serde_json::
     let opened = file
         .metadata()
         .map_err(|e| error("io_error", format!("{}: {e}", path.display())))?;
-    if !opened.is_file() || !crate::platform::single_link(&opened) {
+    if !opened.is_file()
+        || !crate::platform::single_link_file(&file).map_err(|e| error("invalid_content", e.0))?
+    {
         return Err(error("invalid_content", "Refusing non-regular event file"));
     }
     file.write_all(payload.as_bytes())

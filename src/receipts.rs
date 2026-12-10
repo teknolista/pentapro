@@ -66,15 +66,111 @@ fn interrupted() -> i32 {
     }
 }
 
+#[cfg(unix)]
 fn terminate(_child: &mut Child, pid: i32) {
-    #[cfg(unix)]
+    unsafe { libc::kill(-pid, libc::SIGKILL) };
+}
+
+#[cfg(test)]
+thread_local! {
+    static TEST_TASKKILL_MISSING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+#[cfg(not(unix))]
+fn terminate(child: &mut Child, pid: i32) {
+    #[cfg(test)]
     {
-        unsafe { libc::kill(-pid, libc::SIGKILL) };
+        // Test-only seam: forces the helper to be unavailable so the
+        // failed-helper path can be exercised end to end. Thread-local keeps
+        // parallel unit tests independent.
+        if TEST_TASKKILL_MISSING.with(std::cell::Cell::get) {
+            windows_tree::terminate_tree_with(None, child, pid);
+            return;
+        }
     }
-    #[cfg(not(unix))]
-    {
-        let _ = pid;
-        let _ = _child.kill();
+    windows_tree::terminate_tree(child, pid);
+}
+
+/// Windows timeout termination: an absolute System32 `taskkill /T /F`, bounded
+/// to five seconds, followed by an unconditional `child.kill()` so a failed
+/// helper can never leave `child.wait()` blocked.
+#[cfg(windows)]
+mod windows_tree {
+    use std::ffi::OsString;
+    use std::os::windows::ffi::OsStringExt;
+    use std::os::windows::process::CommandExt;
+    use std::path::PathBuf;
+    use std::process::{Child, Command, Stdio};
+    use std::time::{Duration, Instant};
+
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    const MAX_SYSTEM_DIRECTORY: usize = 32_768;
+    const HELPER_BOUND: Duration = Duration::from_secs(5);
+
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn GetSystemDirectoryW(buffer: *mut u16, size: u32) -> u32;
+    }
+
+    fn system_taskkill() -> Option<PathBuf> {
+        let mut buffer = vec![0u16; MAX_SYSTEM_DIRECTORY];
+        let length = unsafe { GetSystemDirectoryW(buffer.as_mut_ptr(), buffer.len() as u32) };
+        if length == 0 || length as usize >= buffer.len() {
+            return None;
+        }
+        buffer.truncate(length as usize);
+        let directory = PathBuf::from(OsString::from_wide(&buffer));
+        let tool = directory.join("taskkill.exe");
+        (tool.is_absolute() && tool.is_file()).then_some(tool)
+    }
+
+    #[cfg(test)]
+    pub fn resolved_taskkill_is_system_absolute() -> bool {
+        system_taskkill().is_some_and(|path| {
+            path.is_absolute()
+                && path
+                    .parent()
+                    .and_then(|parent| parent.file_name())
+                    .and_then(|name| name.to_str())
+                    .is_some_and(|name| name.eq_ignore_ascii_case("System32"))
+        })
+    }
+
+    pub fn terminate_tree(child: &mut Child, pid: i32) {
+        terminate_tree_with(system_taskkill(), child, pid);
+    }
+
+    pub fn terminate_tree_with(tool: Option<PathBuf>, child: &mut Child, pid: i32) {
+        if let Some(tool) = tool.filter(|path| path.is_absolute() && path.is_file()) {
+            let mut command = Command::new(tool);
+            command
+                .arg("/PID")
+                .arg(pid.to_string())
+                .arg("/T")
+                .arg("/F")
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .creation_flags(CREATE_NO_WINDOW)
+                .current_dir(std::env::temp_dir());
+            if let Ok(mut helper) = command.spawn() {
+                let deadline = Instant::now() + HELPER_BOUND;
+                loop {
+                    match helper.try_wait() {
+                        Ok(Some(_)) | Err(_) => break,
+                        Ok(None) => {
+                            if Instant::now() >= deadline {
+                                let _ = helper.kill();
+                                let _ = helper.wait();
+                                break;
+                            }
+                            std::thread::sleep(Duration::from_millis(25));
+                        }
+                    }
+                }
+            }
+        }
+        let _ = child.kill();
     }
 }
 
@@ -315,29 +411,106 @@ pub fn exec(repo: &Path, receipt: &Path, timeout: f64, argv: &[OsString]) -> Res
     })
 }
 
-fn publish(target: &Path, value: &Value) -> Result<()> {
-    let parent = target.parent().unwrap();
-    let temp = parent.join(format!(
-        ".receipt-{}-{}",
+static TEMP_COUNTER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// Removes the publication temp file when dropped, including every error path.
+struct TempGuard {
+    path: PathBuf,
+}
+
+impl Drop for TempGuard {
+    fn drop(&mut self) {
+        let _ = fs::remove_file(&self.path);
+    }
+}
+
+#[derive(Clone, Copy, Default)]
+struct PublishFaults {
+    write: bool,
+    sync: bool,
+    link: bool,
+}
+
+fn temp_path(target: &Path) -> PathBuf {
+    use std::sync::atomic::Ordering;
+    let parent = target.parent().unwrap_or_else(|| Path::new("."));
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|duration| duration.as_nanos())
+        .unwrap_or(0);
+    let counter = TEMP_COUNTER.fetch_add(1, Ordering::Relaxed);
+    let name = target
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    parent.join(format!(
+        ".receipt-{}-{}-{}-{}",
         std::process::id(),
-        target.file_name().unwrap().to_string_lossy()
-    ));
-    let mut file = fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .private()
-        .open(&temp)
-        .map_err(|e| error("io_error", format!("{}: {e}", temp.display())))?;
-    file.write_all(value.pretty().as_bytes())
-        .and_then(|_| file.sync_all())
-        .map_err(|e| error("io_error", format!("{}: {e}", temp.display())))?;
-    drop(file);
-    fs::hard_link(&temp, target).map_err(|e| {
-        let _ = fs::remove_file(&temp);
-        error("io_error", format!("{}: {e}", target.display()))
-    })?;
-    let _ = fs::remove_file(&temp);
-    Ok(())
+        nanos,
+        counter,
+        name
+    ))
+}
+
+fn publish(target: &Path, value: &Value) -> Result<()> {
+    publish_with(target, value, PublishFaults::default())
+}
+
+fn publish_with(target: &Path, value: &Value, faults: PublishFaults) -> Result<()> {
+    let mut last = None;
+    for _ in 0..32 {
+        let temp = temp_path(target);
+        let mut file = match fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .private()
+            .open(&temp)
+        {
+            Ok(file) => file,
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+                // Never remove a file this process did not create.
+                last = Some(e);
+                continue;
+            }
+            Err(e) => {
+                return Err(error("io_error", format!("{}: {e}", temp.display())));
+            }
+        };
+        let guard = TempGuard { path: temp.clone() };
+        if faults.write {
+            return Err(error(
+                "io_error",
+                format!("{}: injected write failure", temp.display()),
+            ));
+        }
+        let written = file.write_all(value.pretty().as_bytes()).and_then(|_| {
+            if faults.sync {
+                return Err(std::io::Error::other("injected sync failure"));
+            }
+            file.sync_all()
+        });
+        drop(file);
+        if let Err(e) = written {
+            return Err(error("io_error", format!("{}: {e}", temp.display())));
+        }
+        if faults.link {
+            return Err(error(
+                "io_error",
+                format!("{}: injected hard-link failure", target.display()),
+            ));
+        }
+        if let Err(e) = fs::hard_link(&temp, target) {
+            return Err(error("io_error", format!("{}: {e}", target.display())));
+        }
+        // The guard removes the temp; a removal failure is best-effort and does
+        // not invalidate the published target.
+        drop(guard);
+        return Ok(());
+    }
+    let detail = last
+        .map(|e| e.to_string())
+        .unwrap_or_else(|| "no unique temp name".to_owned());
+    Err(error("io_error", format!("{}: {detail}", target.display())))
 }
 
 pub(crate) fn validate_receipt(value: &Value) -> Result<()> {
@@ -423,7 +596,12 @@ pub fn verify(
     expect_head: Option<&str>,
     expect_sha256: Option<&str>,
 ) -> Result<serde_json::Value> {
-    let _ = repo;
+    if !repo.is_dir() {
+        return Err(error(
+            "usage_error",
+            format!("--repo must be an existing directory: {}", repo.display()),
+        ));
+    }
     let metadata = match fs::symlink_metadata(receipt) {
         Ok(metadata) => metadata,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
@@ -433,7 +611,8 @@ pub fn verify(
     };
     if !metadata.is_file()
         || metadata.file_type().is_symlink()
-        || !crate::platform::single_link(&metadata)
+        || !crate::platform::single_link_path(receipt, &metadata)
+            .map_err(|e| error("invalid_content", e.0))?
     {
         return Err(error("invalid_content", "Receipt must be a regular file"));
     }
@@ -695,5 +874,185 @@ pub fn cli_os(args: &[OsString]) -> i32 {
             0
         }
         Err(error) => fail(&full, json, error),
+    }
+}
+
+#[cfg(all(test, unix))]
+mod publication_tests {
+    use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    fn temp_dir() -> PathBuf {
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let dir =
+            std::env::temp_dir().join(format!("pentapro-publish-{}-{nanos}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    fn sample() -> Value {
+        Value::object([("version", Value::int(1))])
+    }
+
+    fn temps(dir: &Path) -> Vec<String> {
+        let mut names: Vec<String> = fs::read_dir(dir)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+            .filter(|name| name.starts_with(".receipt-"))
+            .collect();
+        names.sort();
+        names
+    }
+
+    #[test]
+    fn stale_and_same_pid_temp_names_do_not_block_publication() {
+        let dir = temp_dir();
+        let target = dir.join("receipt.json");
+        let stale_name = format!(".receipt-{}-receipt.json", std::process::id());
+        let stale = dir.join(&stale_name);
+        fs::write(&stale, b"stale").unwrap();
+
+        publish(&target, &sample()).unwrap();
+        publish(&dir.join("second.json"), &sample()).unwrap();
+
+        assert!(target.is_file());
+        assert!(dir.join("second.json").is_file());
+        assert!(stale.is_file(), "the old-style temp must not be reused");
+        assert_eq!(
+            temps(&dir),
+            vec![stale_name],
+            "only the pre-existing temp may remain"
+        );
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn every_error_path_removes_the_temp() {
+        for (label, faults) in [
+            (
+                "write",
+                PublishFaults {
+                    write: true,
+                    ..PublishFaults::default()
+                },
+            ),
+            (
+                "sync",
+                PublishFaults {
+                    sync: true,
+                    ..PublishFaults::default()
+                },
+            ),
+            (
+                "link",
+                PublishFaults {
+                    link: true,
+                    ..PublishFaults::default()
+                },
+            ),
+        ] {
+            let dir = temp_dir();
+            let target = dir.join(format!("{label}.json"));
+            let failure = publish_with(&target, &sample(), faults).unwrap_err();
+            assert_eq!(failure.code, "io_error");
+            assert!(!target.exists(), "{label}: target must not exist");
+            assert!(
+                temps(&dir).is_empty(),
+                "{label}: temp leaked {:?}",
+                temps(&dir)
+            );
+            let _ = fs::remove_dir_all(&dir);
+        }
+    }
+}
+
+#[cfg(all(test, windows))]
+mod windows_tests {
+    use super::*;
+
+    fn temp_git_dir() -> PathBuf {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let dir =
+            std::env::temp_dir().join(format!("pentapro-exec-{}-{nanos}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        // `receipt::exec` compares `canonicalize(parent)` with the supplied
+        // parent; Windows canonicalization yields a verbatim `\\?\` path.
+        let dir = fs::canonicalize(&dir).unwrap();
+        let git = |args: &[&str]| {
+            let status = Command::new("git")
+                .args(args)
+                .current_dir(&dir)
+                .status()
+                .unwrap();
+            assert!(status.success(), "git {args:?}");
+        };
+        git(&["init", "-q"]);
+        git(&["config", "user.email", "test@example.com"]);
+        git(&["config", "user.name", "Test"]);
+        fs::write(dir.join("README.md"), "seed\n").unwrap();
+        git(&["add", "README.md"]);
+        git(&["commit", "-qm", "seed"]);
+        dir
+    }
+
+    #[test]
+    fn taskkill_resolution_is_absolute_system32() {
+        assert!(
+            windows_tree::resolved_taskkill_is_system_absolute(),
+            "taskkill must resolve to an absolute System32 path"
+        );
+    }
+
+    #[test]
+    fn failed_helper_still_kills_the_direct_child() {
+        let mut child = Command::new("cmd")
+            .args(["/C", "ping -n 60 127.0.0.1 > nul"])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .unwrap();
+        assert!(
+            child.try_wait().unwrap().is_none(),
+            "the direct child must be alive before termination"
+        );
+        let started = Instant::now();
+        let pid = child.id() as i32;
+        windows_tree::terminate_tree_with(
+            Some(PathBuf::from(r"C:\__pentapro_missing_taskkill.exe")),
+            &mut child,
+            pid,
+        );
+        let status = child.wait().unwrap();
+        assert!(started.elapsed() < Duration::from_secs(8));
+        assert!(!status.success());
+    }
+
+    #[test]
+    fn failed_helper_receipt_exec_returns_124() {
+        let dir = temp_git_dir();
+        let receipt = dir.join("receipt.json");
+        TEST_TASKKILL_MISSING.with(|flag| flag.set(true));
+        let started = Instant::now();
+        let argv = vec![
+            OsString::from("cmd"),
+            OsString::from("/C"),
+            OsString::from("ping -n 60 127.0.0.1 > nul"),
+        ];
+        let code = exec(&dir, &receipt, 2.0, &argv).unwrap();
+        TEST_TASKKILL_MISSING.with(|flag| flag.set(false));
+        assert_eq!(code, 124);
+        assert!(started.elapsed() < Duration::from_secs(8));
+        assert!(
+            receipt.is_file(),
+            "the timed-out receipt must still publish"
+        );
+        let _ = fs::remove_dir_all(&dir);
     }
 }

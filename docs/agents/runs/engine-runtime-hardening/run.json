@@ -1,0 +1,333 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-runtime-hardening",
+  "record_version": 16,
+  "objective": "Specify and, only after spec review, implement I11 runtime hardening without new surfaces, formats or dependencies.",
+  "contracts": [
+    "pentapro/changes/archive/2026-12-10_engine-runtime-hardening/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "5eb71a91c6eebc6f67f8c50604ba7e3d0e5e1ab9"
+  },
+  "orchestrator": "main-session",
+  "state": "ARCHIVE",
+  "snapshot": {
+    "fingerprint": "6130f6d64d1dbee4c479aa5d79c13616c3c408ee62fb53c5a4d1588033e7078e",
+    "head": "5eb71a91c6eebc6f67f8c50604ba7e3d0e5e1ab9"
+  },
+  "gates": [
+    {
+      "id": "i11-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "575d03e4c9c80150d5d5fb56311eb5219b9165bd6c61fad77a10a34eed5e6ffd",
+      "evidence": "docs/agents/runs/engine-runtime-hardening/spec-review-i11.md",
+      "reason": "i11-spec-06 PASS WITH NOTES. At archival the basis was rebased from `change` to `source` because `change` hashes only active change records; the reviewed contract text is preserved at the archive path and no requirement changed."
+    },
+    {
+      "id": "i11-win-link",
+      "kind": "check",
+      "required": true,
+      "status": "unavailable",
+      "basis": "source",
+      "snapshot": null,
+      "evidence": "docs/agents/runs/engine-runtime-hardening/implementation-evidence.md",
+      "reason": "Cross-target check/clippy pass; the Windows journey was not executed on this Linux host."
+    },
+    {
+      "id": "i11-win-tree",
+      "kind": "check",
+      "required": true,
+      "status": "unavailable",
+      "basis": "source",
+      "snapshot": null,
+      "evidence": "docs/agents/runs/engine-runtime-hardening/implementation-evidence.md",
+      "reason": "Cross-target check/clippy pass; the Windows delayed-grandchild journey was not executed on this Linux host."
+    },
+    {
+      "id": "i11-json",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "575d03e4c9c80150d5d5fb56311eb5219b9165bd6c61fad77a10a34eed5e6ffd",
+      "evidence": "docs/agents/runs/engine-runtime-hardening/implementation-evidence.md",
+      "reason": "Depth 127/128 accepted and 129 rejected; the four caller probes return their existing codes."
+    },
+    {
+      "id": "i11-cli",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "575d03e4c9c80150d5d5fb56311eb5219b9165bd6c61fad77a10a34eed5e6ffd",
+      "evidence": "docs/agents/runs/engine-runtime-hardening/implementation-evidence.md",
+      "reason": "Five run forms without --run-id exit 2 with usage_error."
+    },
+    {
+      "id": "i11-rcp",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "575d03e4c9c80150d5d5fb56311eb5219b9165bd6c61fad77a10a34eed5e6ffd",
+      "evidence": "docs/agents/runs/engine-runtime-hardening/implementation-evidence.md",
+      "reason": "Unique temp, bounded retries, cleanup on write/sync/link failure (Linux unit) and --repo validation (CLI)."
+    },
+    {
+      "id": "i11-reg",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "575d03e4c9c80150d5d5fb56311eb5219b9165bd6c61fad77a10a34eed5e6ffd",
+      "evidence": "docs/agents/runs/engine-runtime-hardening/implementation-evidence.md",
+      "reason": "cargo test --locked, strict parity and scripts/verify.sh pass; no dependency or schema change."
+    },
+    {
+      "id": "i11-verify",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "575d03e4c9c80150d5d5fb56311eb5219b9165bd6c61fad77a10a34eed5e6ffd",
+      "evidence": "docs/agents/runs/engine-runtime-hardening/verify-i11-03.md",
+      "reason": "i11-verify-03: no blocking findings; Windows/CI gaps are tracked by their own gates."
+    },
+    {
+      "id": "i11-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "575d03e4c9c80150d5d5fb56311eb5219b9165bd6c61fad77a10a34eed5e6ffd",
+      "evidence": "docs/agents/runs/engine-runtime-hardening/review-i11-03.md",
+      "reason": "i11-review-03: no blocking findings; Windows rows unverified."
+    },
+    {
+      "id": "i11-ci",
+      "kind": "check",
+      "required": true,
+      "status": "unavailable",
+      "basis": "source",
+      "snapshot": null,
+      "evidence": null,
+      "reason": "No CI run exists; publication is authorized only as a normal push, not as CI evidence."
+    },
+    {
+      "id": "i11-accept",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "6130f6d64d1dbee4c479aa5d79c13616c3c408ee62fb53c5a4d1588033e7078e",
+      "evidence": "pentapro/changes/archive/2026-12-10_engine-runtime-hardening/change.md",
+      "reason": "Developer accepted the delivered set on 2026-12-10, authorized archival and a normal push, and accepted the unavailable Windows/CI gates as a declared deviation."
+    },
+    {
+      "id": "i11-close",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "6130f6d64d1dbee4c479aa5d79c13616c3c408ee62fb53c5a4d1588033e7078e",
+      "evidence": "pentapro/changes/archive/2026-12-10_engine-runtime-hardening/change.md",
+      "reason": "Archived 2026-12-10 with the declared Windows deviation recorded in change.md and process.md I11-D-09."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "i11-t1-contract",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/engine-runtime-hardening/"
+    },
+    {
+      "id": "i11-t2-spec",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-runtime-hardening/spec-review-i11.md"
+    },
+    {
+      "id": "i11-t3-winlinks",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-runtime-hardening/implementation-evidence.md"
+    },
+    {
+      "id": "i11-t4-wintree",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-runtime-hardening/implementation-evidence.md"
+    },
+    {
+      "id": "i11-t5-json",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-runtime-hardening/implementation-evidence.md"
+    },
+    {
+      "id": "i11-t6-exit",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-runtime-hardening/implementation-evidence.md"
+    },
+    {
+      "id": "i11-t7-receipt",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-runtime-hardening/implementation-evidence.md"
+    },
+    {
+      "id": "i11-t8-gates",
+      "owner": "orchestrator",
+      "status": "blocked",
+      "evidence": "docs/agents/runs/engine-runtime-hardening/implementation-evidence.md (local and cross-target compile gates pass; Windows execution unavailable)"
+    },
+    {
+      "id": "i11-t9-review",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-runtime-hardening/review-i11-03.md"
+    },
+    {
+      "id": "i11-t10-close",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/archive/2026-12-10_engine-runtime-hardening/change.md"
+    }
+  ],
+  "operations": [
+    {
+      "id": "op-archive",
+      "kind": "archive",
+      "status": "confirmed",
+      "authorization": "Developer instruction 2026-12-10: approve the delivered set, archive the change, publish through factory-shipper.",
+      "expected_revision": null,
+      "observation": "Moved from pentapro/changes/engine-runtime-hardening/ to pentapro/changes/archive/2026-12-10_engine-runtime-hardening/."
+    },
+    {
+      "id": "op-commit",
+      "kind": "commit",
+      "status": "planned",
+      "authorization": "Developer instruction 2026-12-10: approve the delivered set, archive the change, publish through factory-shipper.",
+      "expected_revision": "5eb71a91c6eebc6f67f8c50604ba7e3d0e5e1ab9",
+      "observation": null
+    },
+    {
+      "id": "op-push",
+      "kind": "push",
+      "status": "planned",
+      "authorization": "Developer instruction 2026-12-10: approve the delivered set, archive the change, publish through factory-shipper.",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [
+    "I11-WIN-LINK, I11-WIN-TREE and I11-CI remain unavailable: the Windows journeys, the Windows-only unit tests and the CI matrix were not executed. The developer accepted this as a declared deviation; no Windows support is claimed.",
+    "No tag, release or deployment authority was granted."
+  ],
+  "next_action": "Execute the Windows journeys and the CI matrix on a Windows runner before any Windows support claim; no further I11 change for this increment.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "1b5d3026fc21b8ab62c7c5ede7ff0ebbf354f16a8f4ac95550fed49ef7e9a1e0"
+    },
+    {
+      "record_version": 2,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "1b5d3026fc21b8ab62c7c5ede7ff0ebbf354f16a8f4ac95550fed49ef7e9a1e0"
+    },
+    {
+      "record_version": 3,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "5845995671de52f9e5920e5b19b0c0d19b79fa35e78b2880de43eccad5484a3d"
+    },
+    {
+      "record_version": 4,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "995f29f4406a7a7f19003b39827ac5f3ba75354ec30ce5b181438577b2f3f08c"
+    },
+    {
+      "record_version": 5,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "74a9fb0adfd6f064286cde95417514a235ecada668f9b0f4c90113cdf418e5f9"
+    },
+    {
+      "record_version": 6,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "2103ac7dc48148e497159df453ede1131f8539c94523a5d7598895759cfeae1e"
+    },
+    {
+      "record_version": 7,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "3add43638388a5fb256dbdb384ee3422b7844e303b1b639abe7eaa30a3547213"
+    },
+    {
+      "record_version": 8,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "e666fb09c7539f5406018503230658d0299d25bcd67309c076f9c574f385d682"
+    },
+    {
+      "record_version": 9,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "8c0c7c4944272c17ba4582c3e45e023f5eb2728500565c661eef64496f2634ac"
+    },
+    {
+      "record_version": 10,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "2eceb8cd2bf4cdce03a342cecca9f0481da2673d209880c99263393ebf858af4"
+    },
+    {
+      "record_version": 11,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "cd2641f5ec2b0b6879e0e1755cf8dcda9f4b162a9c3abe131a30a644dbfaca28"
+    },
+    {
+      "record_version": 12,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "a786b11ada88cb6c6fc80057bdf2049a9b28513b6bbfc02b34d3a7a78386f4f9"
+    },
+    {
+      "record_version": 13,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "c96858c75b083f54cf7c32fb0c0bb950241337a1b6bf5a0d8cf60935776afe77"
+    },
+    {
+      "record_version": 14,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "c96858c75b083f54cf7c32fb0c0bb950241337a1b6bf5a0d8cf60935776afe77"
+    },
+    {
+      "record_version": 15,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "fade0b6271c8abc41e5014d6e5b75fbefa1b08b87f742a8f6c9f4819b1b73daf"
+    },
+    {
+      "record_version": 16,
+      "state": "ARCHIVE",
+      "orchestrator": "main-session",
+      "snapshot": "6130f6d64d1dbee4c479aa5d79c13616c3c408ee62fb53c5a4d1588033e7078e"
+    }
+  ]
+}

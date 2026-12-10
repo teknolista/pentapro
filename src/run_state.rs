@@ -722,7 +722,9 @@ pub(crate) fn record_path(project: &Path, run_id: &str) -> Result<PathBuf> {
         )?;
         if path == target.as_path() {
             require(
-                metadata.is_file() && crate::platform::single_link(&metadata),
+                metadata.is_file()
+                    && crate::platform::single_link_path(path, &metadata)
+                        .map_err(|e| error("unsafe_path", e.0))?,
                 "Refusing non-regular or hard-linked record",
             )?;
         } else {
@@ -785,7 +787,8 @@ pub(crate) fn atomic_write(target: &Path, record: &Value) -> Result<()> {
     if let Ok(metadata) = fs::symlink_metadata(target)
         && (metadata.file_type().is_symlink()
             || !metadata.is_file()
-            || !crate::platform::single_link(&metadata))
+            || !crate::platform::single_link_path(target, &metadata)
+                .map_err(|e| error("unsafe_path", e.0))?)
     {
         return Err(error("unsafe_path", "Refusing unsafe state target"));
     }
@@ -1170,7 +1173,8 @@ fn open_invocations(target: &Path) -> Result<usize> {
     };
     if metadata.file_type().is_symlink()
         || !metadata.is_file()
-        || !crate::platform::single_link(&metadata)
+        || !crate::platform::single_link_path(&path, &metadata)
+            .map_err(|e| error("unsafe_path", e.0))?
     {
         return Err(error(
             "unsafe_path",
@@ -1432,7 +1436,7 @@ fn fail(command: &str, json: bool, error: Error) -> i32 {
     } else {
         eprintln!("{}: {}", error.code, error.message);
     }
-    1
+    if error.code == "usage_error" { 2 } else { 1 }
 }
 
 pub fn cli(args: &[String]) -> i32 {
@@ -1451,7 +1455,7 @@ pub fn cli(args: &[String]) -> i32 {
                 return fail(
                     &command,
                     parsed.json,
-                    error("invalid_content", "--run-id required"),
+                    error("usage_error", "--run-id required"),
                 );
             }
         };
@@ -1476,7 +1480,7 @@ pub fn cli(args: &[String]) -> i32 {
             let run_id = parsed
                 .run_id
                 .as_deref()
-                .ok_or_else(|| error("invalid_content", "--run-id required"))?;
+                .ok_or_else(|| error("usage_error", "--run-id required"))?;
             let objective = parsed
                 .objective
                 .as_deref()
@@ -1500,7 +1504,7 @@ pub fn cli(args: &[String]) -> i32 {
             let run_id = parsed
                 .run_id
                 .as_deref()
-                .ok_or_else(|| error("invalid_content", "--run-id required"))?;
+                .ok_or_else(|| error("usage_error", "--run-id required"))?;
             let root = project_root(&parsed.project)?;
             let snapshot = fingerprint(&root)?;
             let (_target, record) = read_checked(&root, run_id, Some(&snapshot))?;
@@ -1512,7 +1516,7 @@ pub fn cli(args: &[String]) -> i32 {
             let run_id = parsed
                 .run_id
                 .as_deref()
-                .ok_or_else(|| error("invalid_content", "--run-id required"))?;
+                .ok_or_else(|| error("usage_error", "--run-id required"))?;
             let input = parsed
                 .input
                 .as_ref()

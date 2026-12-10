@@ -259,7 +259,10 @@ fn collect_files(root: &Path, relative: &str) -> Result<Vec<String>> {
         }
         if metadata.is_dir() {
             out.extend(collect_files(root, &child)?);
-        } else if metadata.is_file() && crate::platform::single_link(&metadata) {
+        } else if metadata.is_file()
+            && crate::platform::single_link_path(&entry.path(), &metadata)
+                .map_err(|e| error("unsafe_path", e.0))?
+        {
             out.push(child);
         } else {
             return Err(error(

@@ -226,7 +226,9 @@ fn walk(
                 format!("Non-regular bundle entry: {child}"),
             ));
         }
-        if !crate::platform::single_link(&metadata) {
+        if !crate::platform::single_link_path(&path, &metadata)
+            .map_err(|e| error("unsafe_path", e.0))?
+        {
             return Err(error(
                 "unsafe_path",
                 format!("Hard-linked bundle entry: {child}"),

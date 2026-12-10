@@ -1,0 +1,17 @@
+# Change: engine-runtime-hardening
+
+- Status: **Accepted and archived (2026-12-10) with a declared deviation.** Implementation, independent verification and independent review are complete, and the Linux and cross-target gates pass. The developer accepted the increment while `I11-WIN-LINK`, `I11-WIN-TREE` and `I11-CI` remained unavailable because the Windows journeys were not executed; that decision explicitly overrides R8 and acceptance criterion 9 for this increment. Those rows stay unverified and are not converted into passes.
+- Increment: I11 (sequential after accepted/archived/published I10 and its reconciliation; I12 transaction assurance follows).
+- Baseline: published `main` revision `5eb71a91c6eebc6f67f8c50604ba7e3d0e5e1ab9`; accepted I1–I10 behavior, formats and records remain authoritative.
+- Authority: the 2026-12-10 developer instruction authorized opening I11, completing the five-pillar contract and behavior/oracle matrix, then running spec review. It does **not** authorize implementation before that review, and does not grant tag, release, deployment or unrelated publication authority.
+- Acceptance authority: on 2026-12-10 the developer reviewed the delivered set, approved the increment, authorized archival and a normal push, and accepted the open Windows gate as a declared deviation. The approval does not convert the unavailable rows into passes and grants no tag, release, deployment or merge.
+- Problem and value: I10 left deterministic runtime/portability gaps: Windows hard-link detection is a no-op; Windows process-tree termination is only `child.kill()`; `strict_json` has unbounded recursion; missing `--run-id` uses the wrong exit class; receipt temp names are deterministic and `receipt verify --repo` is only nominally accepted. These are correctness, portability and defensive-hardening gaps, not new product surfaces.
+- Outcome target: a bounded hardening increment that closes those gaps without adding a CLI surface, changing accepted record formats or adding a runtime dependency.
+- Scope: `src/platform.rs` and the guarded call sites (Windows link count), `src/receipts.rs` (tree termination, temp naming and `--repo` validation), `src/strict_json.rs` (depth bound), `src/run_state.rs` (usage exit class), affected tests/journeys, and the narrow `skills/software-factory/references/run-records.md` qualification about Windows cleanup.
+- Non-goals: Engine `events summary` branch tolerance (it would reverse accepted I6-EVENT-01/I6-EVENT-23 and is deferred to a separate supersession change); I12 transaction assurance (`TX-09`, fault injection, multi-file/power-loss durability, TOCTOU/race); release/tag/deploy; advisory feed; differential-oracle re-execution; host/model trials; new CLI flags or output fields; changes to `run.json`/`events.jsonl`/receipt schemas; new runtime crates.
+- Final evidence: the five pillar records, the behavior/oracle matrix, unit/integration/Windows journey tests, Linux and Windows-target fmt/clippy/check, `cargo test`, strict parity, `scripts/verify.sh`, independent verifier/reviewer reports, and CI on the three certified targets.
+- Next action: **None for this change.** A follow-up must execute the Windows journeys and the CI matrix on a Windows runner before any Windows support claim. No tag, release, deployment or merge beyond the authorized normal push.
+
+## Five dimensions
+
+[PRODUCT](product.md), [PROJECT](project.md), [PRODUCTION](production.md), [PROOF](proof.md), [PROCESS](process.md), [behavior/oracle matrix](oracle-matrix.md).

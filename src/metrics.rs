@@ -57,7 +57,8 @@ pub(crate) fn cli(args: &[String]) -> i32 {
         })?;
         if metadata.file_type().is_symlink()
             || !metadata.is_file()
-            || !crate::platform::single_link(&metadata)
+            || !crate::platform::single_link_path(&record_path, &metadata)
+                .map_err(|e| error("unsafe_path", e.0))?
         {
             return Err(error("unsafe_path", "Refusing unsafe run record"));
         }
@@ -91,7 +92,7 @@ fn read_ledger(path: &Path) -> Result<Vec<Value>> {
             "Metrics ledger must be a regular file",
         ));
     }
-    if !crate::platform::single_link(&metadata) {
+    if !crate::platform::single_link_path(path, &metadata).map_err(|e| error("unsafe_path", e.0))? {
         return Err(error(
             "unsafe_path",
             "Metrics ledger must not be hard-linked",

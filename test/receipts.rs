@@ -608,3 +608,150 @@ fn human_output_for_exec_and_verify() {
         String::from_utf8_lossy(&verified.stderr)
     );
 }
+
+#[test]
+fn verify_repo_must_be_an_existing_directory() {
+    let temp = Temp::new();
+    temp.seed();
+    let out = exec(&temp, "ok.json", &["sh", "-c", "exit 0"]);
+    assert_eq!(out.status.code(), Some(0));
+
+    let verified = run(
+        &temp.0,
+        &[
+            "receipt",
+            "verify",
+            "--repo",
+            temp.0.to_str().unwrap(),
+            "--receipt",
+            "ok.json",
+            "--json",
+        ],
+    );
+    assert!(
+        verified.status.success(),
+        "relative receipt with an existing repo: {}",
+        String::from_utf8_lossy(&verified.stderr)
+    );
+
+    let missing = temp.0.join("missing-dir");
+    let out = run(
+        &temp.0,
+        &[
+            "receipt",
+            "verify",
+            "--repo",
+            missing.to_str().unwrap(),
+            "--receipt",
+            "ok.json",
+            "--json",
+        ],
+    );
+    assert_eq!(out.status.code(), Some(2));
+
+    fs::write(temp.0.join("regular.txt"), b"x").unwrap();
+    let regular = temp.0.join("regular.txt");
+    let out = run(
+        &temp.0,
+        &[
+            "receipt",
+            "verify",
+            "--repo",
+            regular.to_str().unwrap(),
+            "--receipt",
+            "ok.json",
+            "--json",
+        ],
+    );
+    assert_eq!(out.status.code(), Some(2));
+
+    let out = run(
+        &temp.0,
+        &[
+            "receipt",
+            "verify",
+            "--repo",
+            missing.to_str().unwrap(),
+            "--receipt",
+            "absent.json",
+            "--json",
+        ],
+    );
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(out.status.code(), Some(2), "{stderr}");
+    assert!(stderr.contains("usage_error"), "{stderr}");
+}
+
+#[test]
+fn verify_resolves_relative_receipts_from_cwd_and_accepts_absolute_external() {
+    let repo = Temp::new();
+    repo.seed();
+    let other = Temp::new();
+    other.seed();
+
+    // cwd contains the receipt; `--repo` points at a different existing repo.
+    let out = exec(&repo, "cwd.json", &["sh", "-c", "exit 0"]);
+    assert_eq!(out.status.code(), Some(0));
+    let verified = run(
+        &repo.0,
+        &[
+            "receipt",
+            "verify",
+            "--repo",
+            other.0.to_str().unwrap(),
+            "--receipt",
+            "cwd.json",
+            "--json",
+        ],
+    );
+    assert!(
+        verified.status.success(),
+        "a relative receipt must resolve from cwd, not --repo: {}",
+        String::from_utf8_lossy(&verified.stderr)
+    );
+
+    // An absolute receipt outside the repo remains valid.
+    let external = Temp::new();
+    external.seed();
+    let receipt = external.0.join("external.json");
+    let out = run(
+        &repo.0,
+        &[
+            "receipt",
+            "exec",
+            "--repo",
+            repo.0.to_str().unwrap(),
+            "--receipt",
+            receipt.to_str().unwrap(),
+            "--timeout",
+            "5",
+            "--",
+            "sh",
+            "-c",
+            "exit 0",
+        ],
+    );
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let verified = run(
+        &repo.0,
+        &[
+            "receipt",
+            "verify",
+            "--repo",
+            other.0.to_str().unwrap(),
+            "--receipt",
+            receipt.to_str().unwrap(),
+            "--json",
+        ],
+    );
+    assert!(
+        verified.status.success(),
+        "an absolute external receipt must remain valid: {}",
+        String::from_utf8_lossy(&verified.stderr)
+    );
+}

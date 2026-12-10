@@ -377,9 +377,15 @@ pub fn python_ascii_bytes(bytes: &[u8]) -> String {
     out
 }
 
+/// Maximum number of nested arrays/objects accepted by the strict reader.
+///
+/// Committed PentaPRO records are shallow (measured maximum depth 5); the bound
+/// only stops adversarial or accidental recursion from exhausting the stack.
+pub const MAX_DEPTH: usize = 128;
+
 pub fn parse(bytes: &[u8]) -> Result<Value> {
     let mut parser = Parser { bytes, index: 0 };
-    let value = parser.value()?;
+    let value = parser.value(0)?;
     parser.whitespace();
     if parser.index != bytes.len() {
         return Err(err("trailing characters after JSON value"));
@@ -418,15 +424,15 @@ impl<'a> Parser<'a> {
         }
     }
 
-    fn value(&mut self) -> Result<Value> {
+    fn value(&mut self, depth: usize) -> Result<Value> {
         self.whitespace();
         match self.peek() {
             Some(b'n') => self.literal(b"null", Value::Null),
             Some(b't') => self.literal(b"true", Value::Bool(true)),
             Some(b'f') => self.literal(b"false", Value::Bool(false)),
             Some(b'"') => self.string().map(Value::String),
-            Some(b'[') => self.array(),
-            Some(b'{') => self.object(),
+            Some(b'[') => self.array(depth),
+            Some(b'{') => self.object(depth),
             Some(b'-' | b'0'..=b'9') => self.number().map(Value::Number),
             Some(other) => Err(err(format!("unexpected byte {} at {}", other, self.index))),
             None => Err(err("unexpected end of JSON")),
@@ -583,8 +589,11 @@ impl<'a> Parser<'a> {
         Ok(value)
     }
 
-    fn array(&mut self) -> Result<Value> {
+    fn array(&mut self, depth: usize) -> Result<Value> {
         self.expect(b'[')?;
+        if depth + 1 > MAX_DEPTH {
+            return Err(err(format!("JSON nesting exceeds {MAX_DEPTH}")));
+        }
         self.whitespace();
         let mut items = Vec::new();
         if self.peek() == Some(b']') {
@@ -592,7 +601,7 @@ impl<'a> Parser<'a> {
             return Ok(Value::Array(items));
         }
         loop {
-            items.push(self.value()?);
+            items.push(self.value(depth + 1)?);
             self.whitespace();
             match self.peek() {
                 Some(b',') => {
@@ -608,8 +617,11 @@ impl<'a> Parser<'a> {
         }
     }
 
-    fn object(&mut self) -> Result<Value> {
+    fn object(&mut self, depth: usize) -> Result<Value> {
         self.expect(b'{')?;
+        if depth + 1 > MAX_DEPTH {
+            return Err(err(format!("JSON nesting exceeds {MAX_DEPTH}")));
+        }
         self.whitespace();
         let mut items: Vec<(String, Value)> = Vec::new();
         if self.peek() == Some(b'}') {
@@ -626,7 +638,7 @@ impl<'a> Parser<'a> {
             }
             self.whitespace();
             self.expect(b':')?;
-            let value = self.value()?;
+            let value = self.value(depth + 1)?;
             items.push((key, value));
             self.whitespace();
             match self.peek() {
@@ -678,5 +690,33 @@ mod tests {
     #[test]
     fn rejects_trailing_data() {
         assert!(parse(br#"{} x"#).is_err());
+    }
+
+    #[test]
+    fn enforces_the_nesting_bound() {
+        let nested = |depth: usize| {
+            let mut text = String::new();
+            text.push_str(&"[".repeat(depth));
+            text.push_str(&"]".repeat(depth));
+            text
+        };
+        assert!(parse(nested(MAX_DEPTH - 1).as_bytes()).is_ok());
+        assert!(parse(nested(MAX_DEPTH).as_bytes()).is_ok());
+        let error = parse(nested(MAX_DEPTH + 1).as_bytes()).unwrap_err();
+        assert!(error.0.contains("nesting exceeds"), "{}", error.0);
+
+        let objects = |depth: usize| {
+            let mut text = String::new();
+            for _ in 0..depth {
+                text.push_str("{\"k\":");
+            }
+            text.push_str("null");
+            for _ in 0..depth {
+                text.push('}');
+            }
+            text
+        };
+        assert!(parse(objects(MAX_DEPTH).as_bytes()).is_ok());
+        assert!(parse(objects(MAX_DEPTH + 1).as_bytes()).is_err());
     }
 }

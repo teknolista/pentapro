@@ -48,7 +48,8 @@ pub(crate) fn read_plan(path: &Path) -> Result<Value> {
     };
     if metadata.file_type().is_symlink()
         || !metadata.is_file()
-        || !crate::platform::single_link(&metadata)
+        || !crate::platform::single_link_path(path, &metadata)
+            .map_err(|e| error("unsafe_path", e.0))?
     {
         return Err(error(
             "unsafe_path",
@@ -656,7 +657,8 @@ fn read_regular(path: &Path) -> Result<Vec<u8>> {
         .map_err(|e| error("evidence_missing", format!("{}: {e}", path.display())))?;
     if !metadata.is_file()
         || metadata.file_type().is_symlink()
-        || !crate::platform::single_link(&metadata)
+        || !crate::platform::single_link_path(path, &metadata)
+            .map_err(|e| error("evidence_missing", e.0))?
     {
         return Err(error(
             "evidence_missing",
