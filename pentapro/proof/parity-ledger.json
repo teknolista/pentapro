@@ -4584,7 +4584,7 @@
       "probe": null,
       "human_review": {
         "reviewer": "engine-release-readiness orchestrator",
-        "reason": "Archive planning is measured on a medium change (50 added requirements): p50 2.62 ms, p95 3.06 ms over five fresh projects, without adding a dry-run surface."
+        "reason": "Archive planning is measured on a medium change (50 added requirements): p50 2.88 ms, p95 3.20 ms over five isolated fresh projects, without adding a dry-run surface."
       },
       "owner": "I9",
       "decision": null
@@ -4605,6 +4605,23 @@
       },
       "owner": "I9",
       "decision": null
+    },
+    {
+      "id": "MX-REL-01",
+      "surface_key": "matrix#effect:i9-rel-01",
+      "kind": "effect",
+      "matrix": "I9-REL-01",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R47",
+      "source": "version gate: candidate 1.0.0 after all 1.0 readiness gates",
+      "evidence": "Cargo.toml; Cargo.lock; test/version.rs; docs/agents/runs/engine-release-readiness/proof.md; docs/agents/runs/engine-release-readiness/verification.md; docs/agents/runs/engine-release-readiness/review.md; https://github.com/teknolista/pentapro/actions/runs/48537479261",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-release-readiness orchestrator",
+        "reason": "G-PARITY (strict), G-XPLAT, G-DIST, G-LICENSE, G-PERF, G-VERIFY and G-REVIEW pass on the fixed snapshot: the independent verifier and reviewer reported no remaining blocking finding, CI is green on the three targets with the install/upgrade/remove/rollback smoke, and the native version reports 1.0.0 as a candidate while the facade still reports 2.2.0. No tag, release or deployment is claimed."
+      },
+      "owner": "I9",
+      "decision": "I9-D-15"
     }
   ]
 }

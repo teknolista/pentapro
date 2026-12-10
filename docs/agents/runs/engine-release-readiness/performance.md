@@ -10,7 +10,7 @@
 | Rust | rustc 1.100.1 (20ddd0171 2026-11-25) |
 | Profile | release (`cargo build --release --locked`) |
 | Binary | `target/release/pentapro`, `pentapro 1.0.0`, 14.584 MiB, commit `f79a77b8e555` |
-| Harness | `scripts/engine/perf.py`, 100 specs / 10,000 requirements / 100 changes / 1,000 artifacts |
+| Harness | `scripts/engine/perf.py`, 100 specs / 10,000 requirements / 100 changes / 800 change notes |
 
 Raw results: [performance.json](performance.json).
 
@@ -18,15 +18,15 @@ Raw results: [performance.json](performance.json).
 
 | Scenario | Input | p50 / p95 | Budget | Disposition |
 | --- | --- | --- | --- | --- |
-| `--version` | fresh process | 2.05 / 2.05 ms (cold) | p95 ≤ 30 ms | PASS |
-| `list --json` | full corpus | 5.26 / 5.26 ms (cold) | non-gating | — |
-| `show --type spec --json` | one spec | 5.11 / 5.11 ms (cold) | non-gating | — |
-| `status --change --json` | one change | 2.84 / 2.84 ms (cold) | p95 ≤ 150 cold / 75 warm | PASS |
-| `task next --json` | 100-task plan | 37.22 / 37.22 ms (cold) | p95 ≤ 150 cold / 75 warm | PASS |
-| `validate --all --json` | 10,000 requirements | 258.37 / 258.37 ms (cold) | p95 ≤ 2 s | PASS |
-| `archive execution` | 10 specs / 1 change | 41.63 ms (single execution) | non-gating | — |
+| `--version` | fresh process | 2.22 / 2.22 ms (cold) | p95 ≤ 30 ms | PASS |
+| `list --json` | full corpus | 4.54 / 4.54 ms (cold) | non-gating | — |
+| `show --type spec --json` | one spec | 4.47 / 4.47 ms (cold) | non-gating | — |
+| `status --change --json` | one change | 2.73 / 2.73 ms (cold) | p95 ≤ 150 cold / 75 warm | PASS |
+| `task next --json` | 100-task plan | 41.44 / 41.44 ms (cold) | p95 ≤ 150 cold / 75 warm | PASS |
+| `validate --all --json` | 10,000 requirements | 254.95 / 254.95 ms (cold) | p95 ≤ 2 s | PASS |
+| `archive execution` | 10 specs / 1 change | 41.62 ms (single execution) | non-gating | — |
 | **`archive planning`** | **medium change / 50 added requirements** | **2.88 / 3.20 ms** (5 fresh projects) | non-gating p95 observation | **measured** |
-| Peak RSS | 10,000-requirement corpus | 7.00 MiB | ≤ 150 MiB | PASS |
+| Peak RSS | 10,000-requirement corpus | 7.13 MiB | ≤ 150 MiB | PASS |
 | Release binary | Linux x86_64 | 14.584 MiB | ≤ 25 MiB | PASS |
 
 ## Archive-planning method
@@ -34,8 +34,8 @@ Raw results: [performance.json](performance.json).
 No dry-run surface is added. The harness runs the existing archive transaction under
 `strace -f -ttt -e trace=mkdir,openat` and measures the interval between creating the
 exclusive `.pentapro-engine.lock` and creating the first
-`.pentapro/archive/<txn>/` directory. That interval is exactly the read, validation
-and delta-planning work that precedes any project mutation. Five independent copies
+`.pentapro/archive/<txn>/` directory. That interval is the post-lock planning and staging preparation that precedes any project
+mutation; validation and root resolution run before the lock. Five independent copies
 of the medium change are measured, each with its own `HOME`; the median is 2.88 ms and the p95 is 3.20 ms.
 
 Limits: `strace` adds syscall overhead, so the number is slightly conservative; if
@@ -45,6 +45,6 @@ environment.
 
 ## Notes
 
-- `task next` remains the closest scenario to its budget (37 ms cold against 75 ms warm).
+- `task next` remains the closest scenario to its budget (41 ms cold against 75 ms warm).
 - No parallelism gain is claimed; the Engine has no parallel execution path.
 - Timing applies to this reference environment only; CI timing is a smoke guardrail.

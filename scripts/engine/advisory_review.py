@@ -75,7 +75,8 @@ def bounds(text: str):
     if operator == "=":
         return low, True, low, True
     if operator in {"^", ""}:
-        index = next((i for i, n in enumerate(numbers) if n), 2)
+        components = value.count(".") + 1
+        index = next((i for i in range(components) if numbers[i]), components - 1)
         high = bump(numbers, ("major", "minor", "patch")[index])
         return low, True, high, False
     if operator == "~":
@@ -208,6 +209,9 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--db", type=Path, required=True)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--db-commit", default=None, help="Revision of the advisory database checkout")
+    # Remove a previous result before reviewing so a failed run cannot leave a stale pass.
+    if args.output and args.output.is_file():
+        args.output.unlink()
     args = parser.parse_args(argv)
     try:
         result = review(args.lock.resolve(), args.db.resolve(), args.db_commit)

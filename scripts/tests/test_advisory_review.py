@@ -131,6 +131,21 @@ class AdvisoryReviewTest(unittest.TestCase):
             self.assertEqual(result["status"], "pass")
             self.assertEqual(result["informational"][0]["kind"], "unmaintained")
 
+    def test_caret_bounds_for_zero_versions(self):
+        cases = [
+            ("^0", "0.4.0", True),
+            ("^0", "1.0.0", False),
+            ("^0.0", "0.4.0", False),
+            ("^0.0", "0.0.9", True),
+            ("0.0.1", "0.0.1", True),
+            ("0.0.1", "0.0.2", False),
+            ("^0.2.3", "0.2.9", True),
+            ("^0.2.3", "0.3.0", False),
+        ]
+        for requirement, version, expected in cases:
+            got = advisory_review.satisfies(advisory_review.parse_version(version), requirement)
+            self.assertEqual(got, expected, f"{requirement} against {version}")
+
 
 if __name__ == "__main__":
     unittest.main()
