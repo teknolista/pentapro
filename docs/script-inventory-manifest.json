@@ -59,13 +59,25 @@
     "classification": "helper",
     "test_status": "see docs/factory-script-inventory.md"
   },
+  "scripts/tests/test_advisory_review.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
   "scripts/tests/test_agent_profiles.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_capability_matrix.py": {
     "classification": "test",
     "test_status": "see docs/factory-script-inventory.md"
   },
   "scripts/tests/test_check_script_inventory.py": {
     "classification": "test",
     "test_status": "self-checking test artifact"
+  },
+  "scripts/tests/test_clean_checkout_paths.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
   },
   "scripts/tests/test_command_evidence.py": {
     "classification": "test",
@@ -119,7 +131,15 @@
     "classification": "test",
     "test_status": "see docs/factory-script-inventory.md"
   },
+  "scripts/tests/test_perf.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
   "scripts/tests/test_receipt_oracle.py": {
+    "classification": "test",
+    "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_release_manifest.py": {
     "classification": "test",
     "test_status": "see docs/factory-script-inventory.md"
   },
@@ -205,22 +225,6 @@
   },
   "test/fixtures/generate-i3-fuzz.mjs": {
     "classification": "fixture-or-overlay",
-    "test_status": "see docs/factory-script-inventory.md"
-  },
-  "scripts/tests/test_clean_checkout_paths.py": {
-    "classification": "test",
-    "test_status": "see docs/factory-script-inventory.md"
-  },
-  "scripts/tests/test_release_manifest.py": {
-    "classification": "test",
-    "test_status": "see docs/factory-script-inventory.md"
-  },
-  "scripts/tests/test_perf.py": {
-    "classification": "test",
-    "test_status": "see docs/factory-script-inventory.md"
-  },
-  "scripts/tests/test_capability_matrix.py": {
-    "classification": "test",
     "test_status": "see docs/factory-script-inventory.md"
   }
 }

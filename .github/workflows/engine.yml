@@ -39,6 +39,21 @@ jobs:
           cargo build --release --locked
           ls -l target/release/pentapro
           sha256sum target/release/pentapro
+      - name: Install, upgrade, remove smoke
+        run: |
+          set -eu
+          root="$(mktemp -d)"
+          mkdir -p "$root/bin" "$root/project"
+          echo keep > "$root/project/data.txt"
+          cp target/release/pentapro "$root/bin/pentapro.previous"
+          cp target/release/pentapro "$root/bin/pentapro"
+          "$root/bin/pentapro" --version
+          cp "$root/bin/pentapro.previous" "$root/bin/pentapro"
+          "$root/bin/pentapro" --version
+          rm -f "$root/bin/pentapro"
+          test ! -e "$root/bin/pentapro"
+          test -f "$root/project/data.txt"
+          rm -rf "$root"
 
   macos:
     runs-on: macos-latest
@@ -73,6 +88,21 @@ jobs:
           cargo build --release --locked
           ls -l target/release/pentapro
           sha256sum target/release/pentapro
+      - name: Install, upgrade, remove smoke
+        run: |
+          set -eu
+          root="$(mktemp -d)"
+          mkdir -p "$root/bin" "$root/project"
+          echo keep > "$root/project/data.txt"
+          cp target/release/pentapro "$root/bin/pentapro.previous"
+          cp target/release/pentapro "$root/bin/pentapro"
+          "$root/bin/pentapro" --version
+          cp "$root/bin/pentapro.previous" "$root/bin/pentapro"
+          "$root/bin/pentapro" --version
+          rm -f "$root/bin/pentapro"
+          test ! -e "$root/bin/pentapro"
+          test -f "$root/project/data.txt"
+          rm -rf "$root"
 
   windows:
     runs-on: windows-2022
@@ -100,3 +130,21 @@ jobs:
           cargo build --release --locked
           Get-Item target/release/pentapro.exe | Select-Object Length,FullName
           Get-FileHash target/release/pentapro.exe -Algorithm SHA256
+      - name: Install, upgrade, remove smoke
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP "install-smoke"
+          Remove-Item $root -Recurse -Force -ErrorAction SilentlyContinue
+          $bin = Join-Path $root "bin"
+          New-Item -ItemType Directory -Path $bin -Force | Out-Null
+          New-Item -ItemType Directory -Path (Join-Path $root "project") -Force | Out-Null
+          Set-Content -Path (Join-Path $root "project/data.txt") -Value "keep"
+          Copy-Item target/release/pentapro.exe (Join-Path $bin "pentapro.previous")
+          Copy-Item target/release/pentapro.exe (Join-Path $bin "pentapro.exe")
+          & (Join-Path $bin "pentapro.exe") --version
+          Copy-Item (Join-Path $bin "pentapro.previous") (Join-Path $bin "pentapro.exe") -Force
+          & (Join-Path $bin "pentapro.exe") --version
+          Remove-Item (Join-Path $bin "pentapro.exe")
+          if (Test-Path (Join-Path $bin "pentapro.exe")) { throw "binary not removed" }
+          if (-not (Test-Path (Join-Path $root "project/data.txt"))) { throw "project data lost" }
+          Remove-Item $root -Recurse -Force

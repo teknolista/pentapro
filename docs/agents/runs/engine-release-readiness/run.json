@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-release-readiness",
+  "record_version": 1,
+  "objective": "Close the I9 1.0-readiness rows (archive planning, advisory review, version gate) and produce independent verification/review, then publish the accepted 1.0.0 candidate.",
+  "contracts": [
+    "pentapro/changes/engine-release-readiness/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "i9/engine-full-parity-ci",
+    "base_commit": "2b9d9897285c8073923ca42eddfa8240639b4414"
+  },
+  "orchestrator": "main-session",
+  "state": "INTAKE",
+  "snapshot": {
+    "fingerprint": "af2de31e655a71601b2bdf17d6a6d4b28eaed4ecc38c73aeba4073f02e82ab43",
+    "head": "2b9d9897285c8073923ca42eddfa8240639b4414"
+  },
+  "gates": [],
+  "tasks": [],
+  "operations": [],
+  "blockers": [],
+  "next_action": "Define scope, required gates and role packets.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "af2de31e655a71601b2bdf17d6a6d4b28eaed4ecc38c73aeba4073f02e82ab43"
+    }
+  ]
+}

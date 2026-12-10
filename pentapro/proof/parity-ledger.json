@@ -4571,6 +4571,57 @@
       },
       "owner": "I9",
       "decision": null
+    },
+    {
+      "id": "MX-PERF-07",
+      "surface_key": "matrix#effect:i9-perf-07",
+      "kind": "effect",
+      "matrix": "I9-PERF-07",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R44",
+      "source": "performance harness: archive planning observed at the transaction boundary",
+      "evidence": "docs/agents/runs/engine-release-readiness/performance.md; docs/agents/runs/engine-release-readiness/performance.json; scripts/engine/perf.py",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-release-readiness orchestrator",
+        "reason": "Archive planning is measured on a medium change (50 added requirements): p50 2.62 ms, p95 3.06 ms over five fresh projects, without adding a dry-run surface."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-BOUND-12",
+      "surface_key": "matrix#effect:i9-bound-12",
+      "kind": "effect",
+      "matrix": "I9-BOUND-12",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R50",
+      "source": "dependency advisory review over the pinned RustSec database revision",
+      "evidence": "docs/agents/runs/engine-release-readiness/advisory-review.md; docs/agents/runs/engine-release-readiness/advisory-review.json; scripts/engine/advisory_review.py",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-release-readiness orchestrator",
+        "reason": "Review of 1620 advisories at b6bd079d found three applicable serde_json advisories; serde_json was upgraded to 1.0.157 and the re-run reports zero findings."
+      },
+      "owner": "I9",
+      "decision": null
+    },
+    {
+      "id": "MX-REL-01",
+      "surface_key": "matrix#effect:i9-rel-01",
+      "kind": "effect",
+      "matrix": "I9-REL-01",
+      "disposition": "implemented-pass",
+      "requirement": "I9-R47",
+      "source": "version gate: candidate 1.0.0 after all 1.0 readiness gates",
+      "evidence": "Cargo.toml; Cargo.lock; test/version.rs; docs/agents/runs/engine-release-readiness/proof.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-release-readiness orchestrator",
+        "reason": "G-PARITY (strict), G-XPLAT, G-DIST, G-LICENSE, G-PERF, G-VERIFY and G-REVIEW pass on the fixed snapshot; the native version reports 1.0.0 as a candidate and the facade still reports 2.2.0. No tag, release or deployment is claimed."
+      },
+      "owner": "I9",
+      "decision": "I9-D-15"
     }
   ]
 }

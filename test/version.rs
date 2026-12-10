@@ -127,7 +127,7 @@ fn native_version_stays_engine_version() {
     let t = Temp::new();
     let out = t.run(&["--version"]);
     assert!(out.status.success());
-    assert_eq!(String::from_utf8_lossy(&out.stdout), "pentapro 0.1.0\n");
+    assert_eq!(String::from_utf8_lossy(&out.stdout), "pentapro 1.0.0\n");
 }
 
 #[test]

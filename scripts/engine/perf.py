@@ -240,6 +240,112 @@ def hashlib_sha256(path: pathlib.Path) -> str:
     return digest.hexdigest()
 
 
+def write_planning_fixture(root: pathlib.Path, requirements: int) -> None:
+    """Create a valid medium change so archive planning has real work to do."""
+    openspec = root / "openspec"
+    (openspec / "changes").mkdir(parents=True, exist_ok=True)
+    (openspec / "changes/archive").mkdir(parents=True, exist_ok=True)
+    (openspec / "specs").mkdir(parents=True, exist_ok=True)
+    (openspec / "config.yaml").write_text("schema: spec-driven\n", encoding="utf-8")
+    change = openspec / "changes/medium"
+    (change / "specs/core").mkdir(parents=True, exist_ok=True)
+    (change / "proposal.md").write_text(
+        "# Proposal\n\n## Why\n\nA medium change provides a stable archive-planning fixture.\n\n"
+        "## What Changes\n\n- Add requirements.\n\n## Capabilities\n\n### New Capabilities\n\n"
+        "- core: base capability\n\n### Modified Capabilities\n\n## Impact\n\nnone\n",
+        encoding="utf-8",
+    )
+    lines = ["## ADDED Requirements", ""]
+    for index in range(requirements):
+        lines += [
+            f"### Requirement: Item {index}",
+            f"The system SHALL provide planning item {index}.",
+            "",
+            f"#### Scenario: Works {index}",
+            f"- **WHEN** item {index} is used",
+            "- **THEN** it works",
+            "",
+        ]
+    (change / "specs/core/spec.md").write_text("\n".join(lines), encoding="utf-8")
+    (change / "tasks.md").write_text("# Tasks\n\n- [x] 1.1 Implement it\n", encoding="utf-8")
+
+
+STRACE_LINE = __import__("re").compile(r"^\s*(\d+)\s+(\d+\.\d+)\s+(openat|mkdir)\((.*)$")
+
+
+def archive_planning_ms(
+    binary: pathlib.Path, fixture: pathlib.Path, iterations: int, env: dict[str, str]
+) -> dict | None:
+    """Measure lock-acquired to first-journal-write as the archive planning phase.
+
+    No extra CLI surface is added: strace timestamps the exclusive lock creation
+    and the first staged journal write, and the interval between them is the
+    read/validate/plan work that precedes any project mutation.
+    """
+    strace = shutil.which("strace")
+    if strace is None:
+        return None
+    samples = []
+    for attempt in range(iterations):
+        copy = fixture.parent / f"planning-{attempt}"
+        shutil.copytree(fixture, copy)
+        log = fixture.parent / f"planning-{attempt}.strace"
+        subprocess.run(
+            [
+                strace,
+                "-f",
+                "-ttt",
+                "-e",
+                "trace=mkdir,openat",
+                "-o",
+                str(log),
+                "--",
+                str(binary),
+                "compat",
+                "openspec",
+                "archive",
+                "medium",
+                "--yes",
+                "--json",
+            ],
+            cwd=copy,
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=True,
+        )
+        lock_at = None
+        journal_at = None
+        for line in log.read_text(errors="replace").splitlines():
+            match = STRACE_LINE.match(line)
+            if not match:
+                continue
+            stamp, call, rest = float(match.group(2)), match.group(3), match.group(4)
+            path = rest.split('"', 2)[1] if '"' in rest else ""
+            if lock_at is None and path.endswith(".pentapro-engine.lock"):
+                lock_at = stamp
+            if (
+                lock_at is not None
+                and journal_at is None
+                and "/.pentapro/archive/" in path
+                and call == "mkdir"
+                and rest.rstrip().endswith("= 0")
+            ):
+                journal_at = stamp
+        if lock_at is None or journal_at is None or journal_at < lock_at:
+            return None
+        samples.append((journal_at - lock_at) * 1000)
+        shutil.rmtree(copy, ignore_errors=True)
+        log.unlink(missing_ok=True)
+    return {
+        "p50_ms": round(percentile(samples, 0.50), 3),
+        "p95_ms": round(percentile(samples, 0.95), 3),
+        "min_ms": round(min(samples), 3),
+        "max_ms": round(max(samples), 3),
+        "iterations": len(samples),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", type=pathlib.Path, required=True)
@@ -307,6 +413,22 @@ def main(argv: list[str] | None = None) -> int:
                 "budget": "non-gating observation (single execution; no dry-run)",
             }
         )
+        planning_root = work / "archive-planning"
+        write_planning_fixture(planning_root, requirements=50)
+        planning_env = env.copy()
+        planning_env["HOME"] = str(planning_root / "home")
+        (planning_root / "home").mkdir(exist_ok=True)
+        planning = archive_planning_ms(binary, planning_root, max(3, args.iterations // 2), planning_env)
+        if planning is not None:
+            scenarios.append(
+                {
+                    "name": "archive_planning",
+                    "input": "medium change / 50 added requirements",
+                    "cold": planning,
+                    "warm": None,
+                    "budget": "non-gating p95 observation (lock acquired to first journal write)",
+                }
+            )
         rss = peak_rss_mib(base + ["validate", "--all", "--json"], work, env)
         report = {
             "environment": environment(binary, commit),
@@ -318,9 +440,12 @@ def main(argv: list[str] | None = None) -> int:
                 "target_aspiration": ">=2x",
                 "gating": False,
             },
-            "not_measured": [
-                "archive planning (the Engine has no separate dry-run mode; execution measured instead)",
+            "not_measured": [] if planning is not None else [
+                "archive planning (strace unavailable; the phase boundary could not be observed)"
             ],
+            "methods": {
+                "archive_planning": "strace timestamps from exclusive-lock creation to the first staged journal write; no engine surface added",
+            },
             "budgets": {
                 "peak_rss_mib": 150,
                 "binary_mib": 25,

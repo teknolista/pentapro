@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "lock": "/home/dever/workspace/teknolista/pentapro/Cargo.lock",
+  "database": "/tmp/opencode/advisory-db",
+  "locked_packages": 85,
+  "advisories_in_database": 1620,
+  "advisories_matching_locked_packages": 18,
+  "advisories_withdrawn_matching": 0,
+  "findings": [],
+  "status": "pass"
+}
