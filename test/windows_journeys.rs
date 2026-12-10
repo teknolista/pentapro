@@ -52,6 +52,19 @@ impl Temp {
             .unwrap()
     }
 
+    fn git(&self, args: &[&str]) {
+        let out = Command::new("git")
+            .args(args)
+            .current_dir(self.project())
+            .output()
+            .unwrap();
+        assert!(
+            out.status.success(),
+            "git {args:?}: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+
     fn json(&self, args: &[&str]) -> Value {
         let out = self.run(args);
         assert!(
@@ -99,7 +112,7 @@ fn native_windows_journey() {
         String::from_utf8_lossy(&dry_run.stderr)
     );
 
-    let list = temp.json(&["compat", "openspec", "list", "--json"]);
+    let list = temp.json(&["compat", "openspec", "list", "--specs", "--json"]);
     assert_eq!(list["specs"][0]["id"], "alpha");
 
     let show = temp.json(&[
@@ -136,7 +149,7 @@ fn native_windows_journey() {
             .as_array()
             .unwrap()
             .iter()
-            .any(|change| change["id"] == "add-feature")
+            .any(|change| change["name"] == "add-feature")
     );
 
     let change = temp.json(&[
@@ -170,7 +183,12 @@ fn native_windows_journey() {
         String::from_utf8_lossy(&doctor.stderr)
     );
 
-    fs::create_dir_all(project.join(".git")).unwrap();
+    temp.git(&["init", "-q"]);
+    temp.git(&["config", "user.email", "test@example.com"]);
+    temp.git(&["config", "user.name", "Test"]);
+    fs::write(project.join("README.md"), "seed\n").unwrap();
+    temp.git(&["add", "README.md"]);
+    temp.git(&["commit", "-qm", "seed"]);
     let receipt = project.join(".git/receipt.json");
     let exec = Command::new(env!("CARGO_BIN_EXE_pentapro"))
         .current_dir(&project)
