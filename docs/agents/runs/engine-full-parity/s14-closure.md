@@ -82,6 +82,28 @@ standing in for `cmd /c exit 0`) and passes end to end.
 `cargo fmt --all --check` pass locally. The failed runs are retained here as
 evidence; Windows CI for the correction commit is the gate.
 
+## Publication (2026-12-10)
+
+- Primary closure commit: `2d7caedd8cf36e6e11658b877aafc951ac429288`
+  ("chore(engine): archive I9 change and consolidate parity ledger"), created by
+  the `factory-shipper` invocation `ship-i9-01`.
+- Corrections found by the Windows job: `c7b9174889f0c75ff75cd0126b5bda33f019ed2f`
+  (unused import) and `37732467dddbbee56deebdda623cf7752634e676` (journey against
+  real `list`/`update`/receipt contracts).
+- Green certification of the final tree: engine run
+  [48527080753](https://github.com/teknolista/pentapro/actions/runs/48527080753)
+  on Linux x86_64, macOS arm64 and Windows x86_64; collection run
+  [48527080921](https://github.com/teknolista/pentapro/actions/runs/48527080921).
+- Branch `i9/engine-full-parity-ci` and `main` both point at the published line;
+  no merge commit, force push, tag, release or deployment.
+- Red runs retained as evidence: [48523591694](https://github.com/teknolista/pentapro/actions/runs/48523591694)
+  (unused import), [48525877421](https://github.com/teknolista/pentapro/actions/runs/48525877421)
+  (journey contract mismatches).
+- The run record is frozen at `record_version` 35 with `snapshot.head` naming the
+  certified delivery commit `3773246`; the later administrative record updates are
+  ordinary commits, not a receipt-only closeout, because the run still has
+  required 1.0-readiness gates open.
+
 ## Still open (1.0 readiness only)
 
 - `I9-PERF-07` — archive planning has no separate mode and is not measured.
