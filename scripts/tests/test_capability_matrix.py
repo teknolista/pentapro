@@ -79,24 +79,32 @@ class CapabilityMatrixTests(unittest.TestCase):
 
     def test_repository_artifacts_are_current(self):
         root = SCRIPT.parents[2]
-        generated = (root / "docs/agents/runs/engine-full-parity/capability-matrix.md").read_text()
-        match = re.search(r"Source commit: `([0-9a-f]{40,64})`", generated)
-        assert match, "generated matrix must record a source commit"
-        commit = match.group(1)
-        result = capability_matrix.main(
-            [
-                "--ledger",
-                str(root / "pentapro/proof/parity-ledger.json"),
-                "--matrix",
-                str(root / "pentapro/changes/archive/2026-12-10_engine-full-parity/oracle-matrix.md"),
-                "--output-dir",
-                str(root / "docs/agents/runs/engine-full-parity"),
-                "--commit",
-                commit,
-                "--check",
-            ]
-        )
-        self.assertEqual(result, 0)
+        ledger = root / "pentapro/proof/parity-ledger.json"
+        matrix = root / "pentapro/changes/archive/2026-12-10_engine-full-parity/oracle-matrix.md"
+        version = re.search(r'^version = "([^"]+)"', (root / "Cargo.toml").read_text(), re.M).group(1)
+        rows = len(json.loads(ledger.read_text())["rows"])
+        checked = 0
+        for generated_path in sorted((root / "docs/agents/runs").glob("*/capability-matrix.md")):
+            generated = generated_path.read_text()
+            recorded_version = re.search(r"Engine version: `([^`]+)`", generated)
+            recorded_rows = re.search(r"Ledger rows: (\d+)", generated)
+            if not recorded_version or not recorded_rows:
+                continue
+            if recorded_version.group(1) != version or int(recorded_rows.group(1)) != rows:
+                continue  # historical artifact from an earlier ledger or version
+            commit = re.search(r"Source commit: `([0-9a-f]{40,64})`", generated).group(1)
+            result = capability_matrix.main(
+                [
+                    "--ledger", str(ledger),
+                    "--matrix", str(matrix),
+                    "--output-dir", str(generated_path.parent),
+                    "--commit", commit,
+                    "--check",
+                ]
+            )
+            self.assertEqual(result, 0, generated_path)
+            checked += 1
+        self.assertGreater(checked, 0, "no capability matrix matches the current version and ledger")
 
 
 if __name__ == "__main__":

@@ -156,15 +156,25 @@ def write_or_check(path: pathlib.Path, content: str, check: bool) -> bool:
     return True
 
 
+def package_version() -> str:
+    """Read the Engine version from Cargo.toml so generated artifacts cannot drift."""
+    text = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
+    match = re.search(r'^version\s*=\s*"([^"]+)"', text, re.M)
+    if not match:
+        raise SystemExit("Cargo.toml has no package version")
+    return match.group(1)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ledger", type=pathlib.Path, required=True)
     parser.add_argument("--matrix", type=pathlib.Path, required=True)
     parser.add_argument("--output-dir", type=pathlib.Path, required=True)
-    parser.add_argument("--version", default="0.1.0")
+    parser.add_argument("--version", default=None)
     parser.add_argument("--commit", default=None)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
+    version = args.version or package_version()
     commit = args.commit or subprocess.run(
         ["git", "-C", str(ROOT), "rev-parse", "HEAD"],
         check=True,
@@ -175,13 +185,13 @@ def main(argv: list[str] | None = None) -> int:
     matrix = matrix_rows(args.matrix.read_text(encoding="utf-8"))
     ok = write_or_check(
         args.output_dir / "capability-matrix.md",
-        render_matrix(ledger, matrix, args.version, commit),
+        render_matrix(ledger, matrix, version, commit),
         args.check,
     )
     ok = (
         write_or_check(
             args.output_dir / "release-notes-draft.md",
-            render_release_notes(ledger, matrix, args.version, commit),
+            render_release_notes(ledger, matrix, version, commit),
             args.check,
         )
         and ok
