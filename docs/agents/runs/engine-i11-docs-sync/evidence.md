@@ -25,11 +25,16 @@ installed project collection.
 
 | Command | Result |
 | --- | --- |
-| `bash scripts/verify.sh` | exit 0 — 744 Markdown, 2457 local links/anchors, 27 version checks, 0 issues; Python 223 tests OK (1 skipped); Node suites OK; `git diff --check` clean |
+| `bash scripts/verify.sh` | exit 0 — 745 Markdown, 2457 local links/anchors, 27 version checks, 0 issues; Python 223 tests OK (1 skipped); Node suites OK; `git diff --check` clean |
 | `python3 scripts/package_plugin.py --check` | exit 0 |
 | `python3 scripts/validate_collection.py` | exit 0, 0 issues |
 | `./target/debug/pentapro lessons check --lessons docs/agents/lessons-learned.md` | no findings for LL-028/LL-029/LL-030; earlier legacy statuses unchanged |
 | `python3 skills/setup-pentapro/scripts/check_agent_profiles.py --project "$PWD" --host opencode --host antigravity` | `status: current` for all six roles |
+
+## Count note
+
+The Markdown count is reported for the final file set, which includes this evidence file
+(745); the first run before its creation reported 744.
 
 ## Limits
 
