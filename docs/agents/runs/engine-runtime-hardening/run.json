@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-runtime-hardening",
-  "record_version": 19,
+  "record_version": 20,
   "objective": "Specify and, only after spec review, implement I11 runtime hardening without new surfaces, formats or dependencies.",
   "contracts": [
     "pentapro/changes/archive/2026-12-10_engine-runtime-hardening/change.md"
@@ -14,8 +14,8 @@
   "orchestrator": "main-session",
   "state": "DONE",
   "snapshot": {
-    "fingerprint": "425cd9635750811dd4c5a7963e75f4d19f5569eab763d622f0940e12ce8119b0",
-    "head": "89dea4136209d20fac657a2339fa108ec267ac6f"
+    "fingerprint": "69d8ce15066c9089a769a91aadc248115f26e220b4571ea0fd557d25837ca4dd",
+    "head": "7f47ca75a9cf12a27cad974fbc98682d5fe64c3c"
   },
   "gates": [
     {
@@ -124,7 +124,7 @@
       "required": true,
       "status": "passed",
       "basis": "all",
-      "snapshot": "425cd9635750811dd4c5a7963e75f4d19f5569eab763d622f0940e12ce8119b0",
+      "snapshot": "69d8ce15066c9089a769a91aadc248115f26e220b4571ea0fd557d25837ca4dd",
       "evidence": "pentapro/changes/archive/2026-12-10_engine-runtime-hardening/change.md",
       "reason": "Developer accepted the delivered set on 2026-12-10, authorized archival and a normal push, and accepted the unavailable Windows/CI gates as a declared deviation."
     },
@@ -134,7 +134,7 @@
       "required": true,
       "status": "passed",
       "basis": "all",
-      "snapshot": "425cd9635750811dd4c5a7963e75f4d19f5569eab763d622f0940e12ce8119b0",
+      "snapshot": "69d8ce15066c9089a769a91aadc248115f26e220b4571ea0fd557d25837ca4dd",
       "evidence": "pentapro/changes/archive/2026-12-10_engine-runtime-hardening/change.md",
       "reason": "Archived 2026-12-10 with the declared Windows deviation recorded in change.md and process.md I11-D-09."
     }
@@ -216,7 +216,7 @@
       "status": "confirmed",
       "authorization": "Developer instruction 2026-12-10: approve the delivered set, archive the change, publish through factory-shipper.",
       "expected_revision": "5eb71a91c6eebc6f67f8c50604ba7e3d0e5e1ab9",
-      "observation": "Commit 89886f6 created by factory-shipper i11-ship-01 and pushed to refs/heads/main; git ls-remote origin refs/heads/main returned 89886f6d3f2bf278ccdcd2d1d602366eab5939f1. Windows journeys and the CI matrix were not executed, so the Windows and CI rows remain unavailable."
+      "observation": "Commit 89886f6 created by factory-shipper i11-ship-01 and pushed to refs/heads/main; git ls-remote returned the same SHA. CI run 48630821476 later verified the Windows and CI rows."
     },
     {
       "id": "op-push",
@@ -224,11 +224,27 @@
       "status": "confirmed",
       "authorization": "Developer instruction 2026-12-10: approve the delivered set, archive the change, publish through factory-shipper.",
       "expected_revision": "89886f6d3f2bf278ccdcd2d1d602366eab5939f1",
-      "observation": "Commit 89886f6 created by factory-shipper i11-ship-01 and pushed to refs/heads/main; git ls-remote origin refs/heads/main returned 89886f6d3f2bf278ccdcd2d1d602366eab5939f1. Windows journeys and the CI matrix were not executed, so the Windows and CI rows remain unavailable."
+      "observation": "Commit 89886f6 created by factory-shipper i11-ship-01 and pushed to refs/heads/main; git ls-remote returned the same SHA. CI run 48630821476 later verified the Windows and CI rows."
+    },
+    {
+      "id": "op-commit-ci-closure",
+      "kind": "commit",
+      "status": "confirmed",
+      "authorization": "Developer instruction 2026-12-10/11: resolve the last pending item and publish through factory-shipper.",
+      "expected_revision": "7f47ca75a9cf12a27cad974fbc98682d5fe64c3c",
+      "observation": "Commit 7f47ca7 created by factory-shipper i11-ship-02 with the CI-closure records and plugin 3.6.2 metadata; parent 89dea41."
+    },
+    {
+      "id": "op-push-ci-closure",
+      "kind": "push",
+      "status": "confirmed",
+      "authorization": "Developer instruction 2026-12-10/11: resolve the last pending item and publish through factory-shipper.",
+      "expected_revision": "7f47ca75a9cf12a27cad974fbc98682d5fe64c3c",
+      "observation": "Pushed 89dea41..7f47ca7 to refs/heads/main; git ls-remote origin refs/heads/main returned 7f47ca75a9cf12a27cad974fbc98682d5fe64c3c; Validate skill collection run 48634456814 succeeded."
     }
   ],
   "blockers": [],
-  "next_action": "None for I11: the change is archived, published and CI-verified on Linux x86_64, macOS arm64 and Windows Server 2022 x86_64. No tag, release or deployment is authorized.",
+  "next_action": "None for I11: archived, published and CI-verified (run 48630821476 on 89886f6). No tag, release or deployment is authorized.",
   "history": [
     {
       "record_version": 1,
@@ -343,6 +359,12 @@
       "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "425cd9635750811dd4c5a7963e75f4d19f5569eab763d622f0940e12ce8119b0"
+    },
+    {
+      "record_version": 20,
+      "state": "DONE",
+      "orchestrator": "main-session",
+      "snapshot": "69d8ce15066c9089a769a91aadc248115f26e220b4571ea0fd557d25837ca4dd"
     }
   ]
 }

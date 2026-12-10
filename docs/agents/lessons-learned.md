@@ -343,3 +343,16 @@ Dated persistence/publication notes below describe each entry's original observa
 - Proposed prevention and applicability limits: keep compile, lint and cross-target checks as evidence for buildability only; a behavioral row needs an execution on the target platform, and a missing runner stays `unavailable` rather than being folded into a pass. Applies to platform-gated code, FFI and OS-specific process or filesystem behavior.
 - Status: validated in context
 - Next verification or supersession reference: a follow-up run must execute the Windows journeys and the CI matrix before any Windows support claim.
+
+## LL-030 — Include the invocation's own dispatch events in the delivery scope
+
+- ID and date: LL-030, 2026-12-10.
+- Source role and task: factory-shipper `i11-ship-02`, post-CI correction publication.
+- Project, environment and snapshot: PentaPRO collection, local Linux session shipping commit `7f47ca7` as a normal push to `main`.
+- Trigger and observation: the shipper handoff listed the expected files and omitted `docs/agents/runs/engine-runtime-hardening/events.jsonl`, which the orchestrator had just updated with this invocation's `dispatch_requested` and `dispatched` records. Strict scope checking would have dropped intended record bytes from the primary commit.
+- Evidence reference and gaps: the diff was exactly two appended lines naming the live session ID, the dispatch `input_snapshot` equalled `run.json`'s fingerprint, and `run_state.py check` exited 0 with the file present; see [run record](runs/engine-runtime-hardening/run.json).
+- Cause and confidence (confirmed or hypothesis): confirmed handoff omission; not evidence that unrelated record changes are safe to include.
+- Correction and observed result: the shipper included the two-line append, reported it as a scope deviation, and the commit and push succeeded with the remote ref matching.
+- Proposed prevention and applicability limits: role packets should state "plus the orchestrator's dispatch events for this invocation", and any unexpected record diff must be verified as dispatch-only, append-only and fingerprint-consistent before inclusion. Applies to managed delivery handoffs; a record diff with substantive content still needs explicit authorization.
+- Status: proposed
+- Next verification or supersession reference: apply the wording in the next factory-shipper handoff and confirm no scope deviation is reported.
