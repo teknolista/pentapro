@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-runtime-hardening",
-  "record_version": 20,
+  "record_version": 21,
   "objective": "Specify and, only after spec review, implement I11 runtime hardening without new surfaces, formats or dependencies.",
   "contracts": [
     "pentapro/changes/archive/2026-12-10_engine-runtime-hardening/change.md"
@@ -15,7 +15,7 @@
   "state": "DONE",
   "snapshot": {
     "fingerprint": "69d8ce15066c9089a769a91aadc248115f26e220b4571ea0fd557d25837ca4dd",
-    "head": "7f47ca75a9cf12a27cad974fbc98682d5fe64c3c"
+    "head": "85ae7c99971776cad2b968247d3a81ea831b3709"
   },
   "gates": [
     {
@@ -116,7 +116,7 @@
       "basis": "source",
       "snapshot": "aa48f672180e10072125fc7c4760472516c6edd7c7619742e3e0a8cf2a9b4830",
       "evidence": "docs/agents/runs/engine-runtime-hardening/ci-i11-01.md",
-      "reason": "CI run 48630821476 green on ubuntu-24.04 x86_64, macOS 26.7.3 arm64 and Windows Server 2022 x86_64; Windows journey executed."
+      "reason": "CI run 48630821476 green on ubuntu-24.04 x86_64, macOS 26.7.3 arm64 and Windows Server 2022 x86_64 with the Windows journey executed; run 48635673706 confirmed the same matrix green on the final commit 85ae7c9 after a runner-less macOS job was re-run."
     },
     {
       "id": "i11-accept",
@@ -241,10 +241,26 @@
       "authorization": "Developer instruction 2026-12-10/11: resolve the last pending item and publish through factory-shipper.",
       "expected_revision": "7f47ca75a9cf12a27cad974fbc98682d5fe64c3c",
       "observation": "Pushed 89dea41..7f47ca7 to refs/heads/main; git ls-remote origin refs/heads/main returned 7f47ca75a9cf12a27cad974fbc98682d5fe64c3c; Validate skill collection run 48634456814 succeeded."
+    },
+    {
+      "id": "op-commit-receipt",
+      "kind": "commit",
+      "status": "confirmed",
+      "authorization": "Developer instruction 2026-12-10/11: resolve the last pending item and publish through factory-shipper.",
+      "expected_revision": "85ae7c99971776cad2b968247d3a81ea831b3709",
+      "observation": "Commit 85ae7c9 created by factory-shipper i11-ship-02 for the receipt-only closeout (run.json, events.jsonl, lessons LL-030); parent 7f47ca7."
+    },
+    {
+      "id": "op-push-receipt",
+      "kind": "push",
+      "status": "confirmed",
+      "authorization": "Developer instruction 2026-12-10/11: resolve the last pending item and publish through factory-shipper.",
+      "expected_revision": "85ae7c99971776cad2b968247d3a81ea831b3709",
+      "observation": "Pushed 7f47ca7..85ae7c9 to refs/heads/main; git ls-remote returned 85ae7c99971776cad2b968247d3a81ea831b3709; Validate skill collection run 48635673534 succeeded and Validate Rust engine run 48635673706 is green on all three jobs after the macOS re-run."
     }
   ],
   "blockers": [],
-  "next_action": "None for I11: archived, published and CI-verified (run 48630821476 on 89886f6). No tag, release or deployment is authorized.",
+  "next_action": "None for I11: archived, published and CI-verified on Linux x86_64, macOS arm64 and Windows Server 2022 x86_64 at commit 85ae7c9. No tag, release or deployment is authorized.",
   "history": [
     {
       "record_version": 1,
@@ -362,6 +378,12 @@
     },
     {
       "record_version": 20,
+      "state": "DONE",
+      "orchestrator": "main-session",
+      "snapshot": "69d8ce15066c9089a769a91aadc248115f26e220b4571ea0fd557d25837ca4dd"
+    },
+    {
+      "record_version": 21,
       "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "69d8ce15066c9089a769a91aadc248115f26e220b4571ea0fd557d25837ca4dd"
