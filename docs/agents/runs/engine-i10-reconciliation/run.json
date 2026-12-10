@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-i10-reconciliation",
-  "record_version": 17,
+  "record_version": 18,
   "objective": "Correct the I10 advisory CLI regression, recheck the final snapshot independently, synchronize the I10/collection records and refresh the installed collection.",
   "contracts": [
     "pentapro/changes/archive/2026-12-10_engine-i10-reconciliation/change.md"
@@ -15,7 +15,7 @@
   "state": "DONE",
   "snapshot": {
     "fingerprint": "3e6ae4c1df715b56f02d8a91e4fbda242d7b0269adb2d8f004ccbef3a4aef49d",
-    "head": "9e5d690fb9bf4719d3919d6c744fe1579dc1a0fa"
+    "head": "77588d0ac45b41bdd896f2b34c881501bb1bcd93"
   },
   "gates": [
     {
@@ -228,7 +228,7 @@
     }
   ],
   "blockers": [],
-  "next_action": "Published at 9e5d690; receipt-only closeout is the final administrative commit.",
+  "next_action": "Published at 9e5d690; receipt documented in RECEIPT.md; no further action.",
   "history": [
     {
       "record_version": 1,
@@ -328,6 +328,12 @@
     },
     {
       "record_version": 17,
+      "state": "DONE",
+      "orchestrator": "main-session",
+      "snapshot": "3e6ae4c1df715b56f02d8a91e4fbda242d7b0269adb2d8f004ccbef3a4aef49d"
+    },
+    {
+      "record_version": 18,
       "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "3e6ae4c1df715b56f02d8a91e4fbda242d7b0269adb2d8f004ccbef3a4aef49d"
