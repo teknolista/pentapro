@@ -38,4 +38,4 @@ Close the deterministic runtime and portability gaps left by I10 without adding 
 - The strict JSON bound is an Engine safety limit; valid PentaPRO records are shallow and the Python helpers do not impose the same bound.
 - `taskkill` is an absolute System32 executable invoked without a shell; its own execution is bounded and falls back to `child.kill()`.
 - No new dependency is allowed. If the Windows handle/link-count or tree termination cannot be implemented without one, implementation stops for explicit approval.
-- Declared deviation (2026-12-10): the developer accepted I11 while I11-WIN-LINK, I11-WIN-TREE and I11-CI were `unavailable`. Those rows remain unverified, no Windows support is claimed, and a follow-up must execute the Windows journeys and CI matrix.
+- Declared deviation (2026-12-10): the developer accepted I11 while I11-WIN-LINK, I11-WIN-TREE and I11-CI were `unavailable`. CI run 48630821476 closed it the same day by executing the Windows journeys on `windows-2022` and passing the Linux and macOS jobs; the claim stays scoped to those runners.

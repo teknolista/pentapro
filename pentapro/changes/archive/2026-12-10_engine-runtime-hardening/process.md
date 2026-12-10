@@ -12,7 +12,7 @@
 | I11-D-06 | Receipt temp names are unique and cleaned on every error path; `--repo` is validated but path resolution stays cwd-based. |
 | I11-D-07 | TOCTOU/race, `TX-09` and durability are deferred to the planned I12. The residual limits originate in accepted I9 (Windows link guard, commit `94228d1`), I6 (`strict_json`, receipt temp, `--repo`) and I7 (closeout read guards), not I5. |
 | I11-D-08 | Engine `events summary` parity is out of scope; it would supersede accepted I6-EVENT-01/I6-EVENT-23 and needs a separate change/authorization. |
-| I11-D-09 | The 2026-12-10 developer decision accepted the increment with `I11-WIN-LINK`, `I11-WIN-TREE` and `I11-CI` unavailable (declared deviation). The rows stay unverified, no Windows support is claimed, and a follow-up owns the Windows journeys and CI matrix. |
+| I11-D-09 | The 2026-12-10 developer decision accepted the increment with `I11-WIN-LINK`, `I11-WIN-TREE` and `I11-CI` unavailable (declared deviation). CI run 48630821476 closed the deviation the same day: the `windows-2022` job executed `test/windows_journeys.rs` (3/3, including the hard-link and delayed-grandchild cases) and the Linux and macOS jobs passed. The claim stays scoped to those runners. |
 
 ## Tasks
 
@@ -23,7 +23,7 @@
 - [x] I11-T5 — bound `strict_json` depth and add caller-specific error tests.
 - [x] I11-T6 — correct missing-`--run-id` exit classes and add CLI tests.
 - [x] I11-T7 — unique receipt temp, cleanup and `--repo` validation.
-- [ ] I11-T8 — run local, cross-target and Windows gates; fix in-scope failures. Local and cross-target compile/lint gates pass; Windows execution remained unavailable on this host.
+- [x] I11-T8 — run local, cross-target and Windows gates; fix in-scope failures. Local and cross-target compile/lint gates pass, and CI run 48630821476 executed the Windows journeys and passed all three target jobs; see `docs/agents/runs/engine-runtime-hardening/ci-i11-01.md`.
 - [x] I11-T9 — independent verification and review on the fixed snapshot. `i11-verify-03` and `i11-review-03`: no blocking findings; Windows rows remain unverified.
 - [x] I11-T10 — present acceptance, consolidate/archive and publish only as authorized. Accepted and archived 2026-12-10 with the declared Windows deviation; normal push authorized.
 

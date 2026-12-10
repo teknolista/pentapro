@@ -1,10 +1,12 @@
 # I11 behavior/oracle matrix
 
-**Status: implemented; accepted with a declared deviation (2026-12-10).** The
-Linux and cross-target evidence is final. The Windows link/process rows remain
-unexecuted on a Linux host and are `unavailable`, not passes; a follow-up must
-run them on a Windows runner. Each row's planned evidence locator is filled by
-`docs/agents/runs/engine-runtime-hardening/implementation-evidence.md`.
+**Status: implemented, independently verified and CI-verified (2026-12-10).** Linux
+and cross-target evidence was final before acceptance; CI run 48630821476 then
+executed the Windows link/process journeys on `windows-2022` (3/3) and passed the
+Linux x86_64 and macOS arm64 jobs, closing the deviation recorded at acceptance.
+Each row's evidence locator is filled by
+`docs/agents/runs/engine-runtime-hardening/implementation-evidence.md` and
+[CI verification](../../../../docs/agents/runs/engine-runtime-hardening/ci-i11-01.md).
 
 | ID | Requirement | Behavior / oracle | Source | Planned evidence |
 | --- | --- | --- | --- | --- |

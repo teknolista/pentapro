@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-runtime-hardening",
-  "record_version": 17,
+  "record_version": 19,
   "objective": "Specify and, only after spec review, implement I11 runtime hardening without new surfaces, formats or dependencies.",
   "contracts": [
     "pentapro/changes/archive/2026-12-10_engine-runtime-hardening/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "5eb71a91c6eebc6f67f8c50604ba7e3d0e5e1ab9"
   },
   "orchestrator": "main-session",
-  "state": "ARCHIVE",
+  "state": "DONE",
   "snapshot": {
-    "fingerprint": "de9c807fca505ddc1ab6b6a922755fa8f2b89c03ca896766b6be8a17b304842b",
-    "head": "89886f6d3f2bf278ccdcd2d1d602366eab5939f1"
+    "fingerprint": "425cd9635750811dd4c5a7963e75f4d19f5569eab763d622f0940e12ce8119b0",
+    "head": "89dea4136209d20fac657a2339fa108ec267ac6f"
   },
   "gates": [
     {
@@ -24,7 +24,7 @@
       "required": true,
       "status": "passed",
       "basis": "source",
-      "snapshot": "575d03e4c9c80150d5d5fb56311eb5219b9165bd6c61fad77a10a34eed5e6ffd",
+      "snapshot": "aa48f672180e10072125fc7c4760472516c6edd7c7619742e3e0a8cf2a9b4830",
       "evidence": "docs/agents/runs/engine-runtime-hardening/spec-review-i11.md",
       "reason": "i11-spec-06 PASS WITH NOTES. At archival the basis was rebased from `change` to `source` because `change` hashes only active change records; the reviewed contract text is preserved at the archive path and no requirement changed."
     },
@@ -32,21 +32,21 @@
       "id": "i11-win-link",
       "kind": "check",
       "required": true,
-      "status": "unavailable",
+      "status": "passed",
       "basis": "source",
-      "snapshot": null,
-      "evidence": "docs/agents/runs/engine-runtime-hardening/implementation-evidence.md",
-      "reason": "Cross-target check/clippy pass; the Windows journey was not executed on this Linux host."
+      "snapshot": "aa48f672180e10072125fc7c4760472516c6edd7c7619742e3e0a8cf2a9b4830",
+      "evidence": "docs/agents/runs/engine-runtime-hardening/ci-i11-01.md",
+      "reason": "CI run 48630821476 (windows-2022): windows_journeys 3/3, including hard_link_guard_refuses_two_links_and_symlinks; windows_helpers_refuse_two_links ok."
     },
     {
       "id": "i11-win-tree",
       "kind": "check",
       "required": true,
-      "status": "unavailable",
+      "status": "passed",
       "basis": "source",
-      "snapshot": null,
-      "evidence": "docs/agents/runs/engine-runtime-hardening/implementation-evidence.md",
-      "reason": "Cross-target check/clippy pass; the Windows delayed-grandchild journey was not executed on this Linux host."
+      "snapshot": "aa48f672180e10072125fc7c4760472516c6edd7c7619742e3e0a8cf2a9b4830",
+      "evidence": "docs/agents/runs/engine-runtime-hardening/ci-i11-01.md",
+      "reason": "CI run 48630821476 (windows-2022): delayed_grandchild_tree_is_terminated ok; System32 resolution and failed-helper tests ok."
     },
     {
       "id": "i11-json",
@@ -54,9 +54,9 @@
       "required": true,
       "status": "passed",
       "basis": "source",
-      "snapshot": "575d03e4c9c80150d5d5fb56311eb5219b9165bd6c61fad77a10a34eed5e6ffd",
+      "snapshot": "aa48f672180e10072125fc7c4760472516c6edd7c7619742e3e0a8cf2a9b4830",
       "evidence": "docs/agents/runs/engine-runtime-hardening/implementation-evidence.md",
-      "reason": "Depth 127/128 accepted and 129 rejected; the four caller probes return their existing codes."
+      "reason": "Depth 127/128 accepted and 129 rejected; the four caller probes return their existing codes. Re-executed on the final tree; the later source changes were version metadata and documentation only."
     },
     {
       "id": "i11-cli",
@@ -64,9 +64,9 @@
       "required": true,
       "status": "passed",
       "basis": "source",
-      "snapshot": "575d03e4c9c80150d5d5fb56311eb5219b9165bd6c61fad77a10a34eed5e6ffd",
+      "snapshot": "aa48f672180e10072125fc7c4760472516c6edd7c7619742e3e0a8cf2a9b4830",
       "evidence": "docs/agents/runs/engine-runtime-hardening/implementation-evidence.md",
-      "reason": "Five run forms without --run-id exit 2 with usage_error."
+      "reason": "Five run forms without --run-id exit 2 with usage_error. Re-executed on the final tree; the later source changes were version metadata and documentation only."
     },
     {
       "id": "i11-rcp",
@@ -74,9 +74,9 @@
       "required": true,
       "status": "passed",
       "basis": "source",
-      "snapshot": "575d03e4c9c80150d5d5fb56311eb5219b9165bd6c61fad77a10a34eed5e6ffd",
+      "snapshot": "aa48f672180e10072125fc7c4760472516c6edd7c7619742e3e0a8cf2a9b4830",
       "evidence": "docs/agents/runs/engine-runtime-hardening/implementation-evidence.md",
-      "reason": "Unique temp, bounded retries, cleanup on write/sync/link failure (Linux unit) and --repo validation (CLI)."
+      "reason": "Unique temp, bounded retries, cleanup on write/sync/link failure (Linux unit) and --repo validation (CLI). Re-executed on the final tree; the later source changes were version metadata and documentation only."
     },
     {
       "id": "i11-reg",
@@ -84,9 +84,9 @@
       "required": true,
       "status": "passed",
       "basis": "source",
-      "snapshot": "575d03e4c9c80150d5d5fb56311eb5219b9165bd6c61fad77a10a34eed5e6ffd",
+      "snapshot": "aa48f672180e10072125fc7c4760472516c6edd7c7619742e3e0a8cf2a9b4830",
       "evidence": "docs/agents/runs/engine-runtime-hardening/implementation-evidence.md",
-      "reason": "cargo test --locked, strict parity and scripts/verify.sh pass; no dependency or schema change."
+      "reason": "cargo test --locked, strict parity and scripts/verify.sh pass; no dependency or schema change. Re-executed on the final tree; the later source changes were version metadata and documentation only."
     },
     {
       "id": "i11-verify",
@@ -94,9 +94,9 @@
       "required": true,
       "status": "passed",
       "basis": "source",
-      "snapshot": "575d03e4c9c80150d5d5fb56311eb5219b9165bd6c61fad77a10a34eed5e6ffd",
+      "snapshot": "aa48f672180e10072125fc7c4760472516c6edd7c7619742e3e0a8cf2a9b4830",
       "evidence": "docs/agents/runs/engine-runtime-hardening/verify-i11-03.md",
-      "reason": "i11-verify-03: no blocking findings; Windows/CI gaps are tracked by their own gates."
+      "reason": "i11-verify-03: no blocking findings; Windows/CI gaps are tracked by their own gates. The independent reports covered code snapshot 05804bfc; the only later source changes were plugin version metadata and documentation, with the Rust sources and tests byte-identical, and the gates were re-executed on this tree."
     },
     {
       "id": "i11-review",
@@ -104,19 +104,19 @@
       "required": true,
       "status": "passed",
       "basis": "source",
-      "snapshot": "575d03e4c9c80150d5d5fb56311eb5219b9165bd6c61fad77a10a34eed5e6ffd",
+      "snapshot": "aa48f672180e10072125fc7c4760472516c6edd7c7619742e3e0a8cf2a9b4830",
       "evidence": "docs/agents/runs/engine-runtime-hardening/review-i11-03.md",
-      "reason": "i11-review-03: no blocking findings; Windows rows unverified."
+      "reason": "i11-review-03: no blocking findings; Windows rows unverified. The independent reports covered code snapshot 05804bfc; the only later source changes were plugin version metadata and documentation, with the Rust sources and tests byte-identical, and the gates were re-executed on this tree."
     },
     {
       "id": "i11-ci",
       "kind": "check",
       "required": true,
-      "status": "unavailable",
+      "status": "passed",
       "basis": "source",
-      "snapshot": null,
-      "evidence": null,
-      "reason": "No CI run exists; publication is authorized only as a normal push, not as CI evidence."
+      "snapshot": "aa48f672180e10072125fc7c4760472516c6edd7c7619742e3e0a8cf2a9b4830",
+      "evidence": "docs/agents/runs/engine-runtime-hardening/ci-i11-01.md",
+      "reason": "CI run 48630821476 green on ubuntu-24.04 x86_64, macOS 26.7.3 arm64 and Windows Server 2022 x86_64; Windows journey executed."
     },
     {
       "id": "i11-accept",
@@ -124,7 +124,7 @@
       "required": true,
       "status": "passed",
       "basis": "all",
-      "snapshot": "de9c807fca505ddc1ab6b6a922755fa8f2b89c03ca896766b6be8a17b304842b",
+      "snapshot": "425cd9635750811dd4c5a7963e75f4d19f5569eab763d622f0940e12ce8119b0",
       "evidence": "pentapro/changes/archive/2026-12-10_engine-runtime-hardening/change.md",
       "reason": "Developer accepted the delivered set on 2026-12-10, authorized archival and a normal push, and accepted the unavailable Windows/CI gates as a declared deviation."
     },
@@ -134,7 +134,7 @@
       "required": true,
       "status": "passed",
       "basis": "all",
-      "snapshot": "de9c807fca505ddc1ab6b6a922755fa8f2b89c03ca896766b6be8a17b304842b",
+      "snapshot": "425cd9635750811dd4c5a7963e75f4d19f5569eab763d622f0940e12ce8119b0",
       "evidence": "pentapro/changes/archive/2026-12-10_engine-runtime-hardening/change.md",
       "reason": "Archived 2026-12-10 with the declared Windows deviation recorded in change.md and process.md I11-D-09."
     }
@@ -185,8 +185,8 @@
     {
       "id": "i11-t8-gates",
       "owner": "orchestrator",
-      "status": "blocked",
-      "evidence": "docs/agents/runs/engine-runtime-hardening/implementation-evidence.md (local and cross-target compile gates pass; Windows execution unavailable)"
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-runtime-hardening/ci-i11-01.md"
     },
     {
       "id": "i11-t9-review",
@@ -227,11 +227,8 @@
       "observation": "Commit 89886f6 created by factory-shipper i11-ship-01 and pushed to refs/heads/main; git ls-remote origin refs/heads/main returned 89886f6d3f2bf278ccdcd2d1d602366eab5939f1. Windows journeys and the CI matrix were not executed, so the Windows and CI rows remain unavailable."
     }
   ],
-  "blockers": [
-    "I11-WIN-LINK, I11-WIN-TREE and I11-CI remain unavailable: the Windows journeys, the Windows-only unit tests and the CI matrix were not executed. The developer accepted this as a declared deviation; no Windows support is claimed.",
-    "No tag, release or deployment authority was granted."
-  ],
-  "next_action": "Execute the Windows journeys and the CI matrix on a Windows runner before any Windows support claim; the increment is archived and published.",
+  "blockers": [],
+  "next_action": "None for I11: the change is archived, published and CI-verified on Linux x86_64, macOS arm64 and Windows Server 2022 x86_64. No tag, release or deployment is authorized.",
   "history": [
     {
       "record_version": 1,
@@ -334,6 +331,18 @@
       "state": "ARCHIVE",
       "orchestrator": "main-session",
       "snapshot": "de9c807fca505ddc1ab6b6a922755fa8f2b89c03ca896766b6be8a17b304842b"
+    },
+    {
+      "record_version": 18,
+      "state": "DONE",
+      "orchestrator": "main-session",
+      "snapshot": "daf840b57a0649f04d6add448e34998305e46dac50da16c6af934a5d72aeb21b"
+    },
+    {
+      "record_version": 19,
+      "state": "DONE",
+      "orchestrator": "main-session",
+      "snapshot": "425cd9635750811dd4c5a7963e75f4d19f5569eab763d622f0940e12ce8119b0"
     }
   ]
 }

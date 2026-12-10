@@ -124,3 +124,7 @@ The collection adds `pentapro-engine` 1.0.0, a dedicated owner for Engine source
 ## Post-I10 reconciliation bundle 3.6.1
 
 `pentapro-engine` 1.0.1 updates the advisory command to record `--db-commit`, adds an authored evaluation brief and records the `main()`/CLI regression lesson. The plugin patch version follows the skill patch. The reconciliation also fixes the advisory CLI entrypoint, makes the read-only run-events summary tolerate branch drift, extends script-inventory coverage to `scripts/engine/` and synchronizes the I10/collection documents. No new skill, host profile, dependency or Engine command is introduced.
+
+## I11 runtime-hardening bundle 3.6.2
+
+The patch version follows the Software Factory reference change required by the I11 increment: the Windows cleanup qualification in `software-factory/references/run-records.md` now distinguishes the Rust `pentapro receipt exec` journey from the POSIX-only Python helper. No skill, host profile, dependency or Engine command is added, and per-skill versions stay unchanged. The installed project collection (`.agents/skills`, `.agents/plugin`) is refreshed from this source tree.
