@@ -7,11 +7,11 @@ The collection's skill instructions and reusable artifacts are written in Englis
 > [!IMPORTANT]
 > These skills are still in development. They are based on my personal experience developing my own applications and may need adjustments for other projects, teams, models, and workflows.
 >
-> All 26 skills are distributed under the [MIT License](LICENSE), with source attribution in the [third-party notices](THIRD-PARTY-NOTICES.md).
+> All 27 skills are distributed under the [MIT License](LICENSE), with source attribution in the [third-party notices](THIRD-PARTY-NOTICES.md).
 >
 > Feedback from actual use, constructive criticism, and suggestions are very welcome through [GitHub Issues](https://github.com/teknolista/pentapro/issues).
 
-## PentaPRO Engine (early development)
+## PentaPRO Engine (1.0 candidate)
 
 The Rust Engine provides a local, noninteractive CLI for native PentaPRO specifications and an OpenSpec compatibility slice. It initializes pending pillar scaffolds, creates and lists changes, shows their files, performs structural validation, and (in the compatibility slice) reads and validates typed OpenSpec items. Its results do not establish semantic readiness or approval. Increments I1–I9 are accepted and archived; each change and run record owns its recorded publication status. I9 delivered full offline OpenSpec parity, native Linux/macOS/Windows certification, per-target release builds, licensing/SBOM tooling and measured performance. I10 is in progress: it measures archive planning, completes the dependency advisory review (with `serde_json` upgraded), adds per-target install/upgrade/remove/rollback smoke and sets the native `1.0.0` candidate, pending independent verification and review. That candidate is not a released 1.0: tag, release and deployment remain separate authority. Read parity status from the consolidated [parity ledger](pentapro/proof/parity-ledger.json) and the current [run record](docs/agents/runs/engine-release-readiness/run.json), not from this summary. The [Engine roadmap](pentapro/process/engine-roadmap.md) owns the increment sequence. I4 added the noninteractive stores/worksets/root/environment surface; its accepted scope, deferrals and evidence are recorded in the [archived I4 change](pentapro/changes/archive/2026-12-04_engine-stores-worksets/change.md). I5 adds the static `view` dashboard, engine-native completions and `__complete`, local `version` with an offline `--check`/`install` refusal, global `config`/profiles, skills-only `init`/`update` integrations, interactive store/workset prompts and `workset open`/`.code-workspace`; its reviewed contract and residual limits are in the [archived I5 change](pentapro/changes/archive/2026-12-05_engine-extended-parity/change.md). I6 adds deterministic task plans, compare-and-swap run checkpoints, append-only invocation events, command receipts, criterion evidence and receipt-backed TDD evidence; its accepted contract, limits and delivery state are in the [archived I6 change](pentapro/changes/archive/2026-12-07_engine-task-state/change.md). I7 adds approval-bound, loss-aware closeout and delivery records for consolidation, archive and publication planning; its accepted contract is in the [archived I7 change](pentapro/changes/archive/2026-12-08_engine-approved-delivery/change.md). I8 adds the six project-scoped automation families described below; its accepted contract, behavior/oracle matrix and residual limits are in the [archived I8 change](pentapro/changes/archive/2026-12-09_engine-host-automation/change.md). The 2026-12-04 [I1–I3 conformance audit](docs/engine-conformance-i1-i3.md) was static (file and status review); it did not re-run `cargo`, `clippy` or the differential harness.
 
@@ -170,15 +170,15 @@ enabled = true
 
 The Codex catalog advertises a plugin; availability alone does not establish installation. Restart the app and install PentaPRO from the local Plugins Directory. The host uses its user cache and can save user-level enable choices; inspect those choices before claiming project-only activation. For installation wholly contained in the project, use the recommended skills CLI route. Codex loads project configuration only in trusted projects, subject to managed policy. Inspect availability with `codex plugin list --marketplace pentapro-project --available --json`. This establishes discovery, not agent/model execution. [Codex packaging](https://developers.openai.com/plugins/build/plugins) · [Copilot CLI reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference) · [OpenCode plugins](https://opencode.ai/docs/plugins/) · [Antigravity plugins](https://antigravity.google/docs/plugins)
 
-**Validation status (current):** the current bundle contains **26 skills** (see [Available skills](#available-skills)); **native host revalidation for the 26-skill inventory is pending**. Before claiming host readiness, use the [host readiness checklist](docs/host-readiness-checklist.md) and record evidence.
+**Validation status (current):** the current bundle contains **27 skills** (see [Available skills](#available-skills)); **native host revalidation for the 27-skill inventory is pending**. Before claiming host readiness, use the [host readiness checklist](docs/host-readiness-checklist.md) and record evidence.
 
-**Historical snapshot (2026-11-21, 24-skill bundle):** exported Antigravity bundles passed native strict validation with 24 skills; Codex discovered the root marketplace and exported local bundle; Copilot CLI was unavailable in the maintenance environment; installed OpenCode 2.0.31 returned an empty plugin/skill registry even for a minimal control plugin. These are historical observations, not current 26-skill certification. Use the skills CLI fallback until your target client's plugin discovery is confirmed. Offline adapter/export tests do not certify all host versions. See [distribution design and checks](docs/plugin-distribution.md).
+**Historical snapshot (2026-11-21, 24-skill bundle):** exported Antigravity bundles passed native strict validation with 24 skills; Codex discovered the root marketplace and exported local bundle; Copilot CLI was unavailable in the maintenance environment; installed OpenCode 2.0.31 returned an empty plugin/skill registry even for a minimal control plugin. These are historical observations, not current 27-skill certification. Use the skills CLI fallback until your target client's plugin discovery is confirmed. Offline adapter/export tests do not certify all host versions. See [distribution design and checks](docs/plugin-distribution.md).
 
 ## Contents
 
 - [PentaPRO — AI software development collection](#pentapro--ai-software-development-collection)
   - [Contents](#contents)
-  - [PentaPRO Engine (early development)](#pentapro-engine-early-development)
+  - [PentaPRO Engine (1.0 candidate)](#pentapro-engine-10-candidate)
     - [Engine automation families (I8)](#engine-automation-families-i8)
     - [Engine differential harness (manual)](#engine-differential-harness-manual)
   - [Install PentaPRO](#install-pentapro)
@@ -235,6 +235,7 @@ The Codex catalog advertises a plugin; availability alone does not establish ins
     - [Continuous improvement with PDSA](#continuous-improvement-with-pdsa)
   - [Production Operations](#production-operations)
   - [Technical Research](#technical-research)
+  - [PentaPRO Engine](#pentapro-engine)
   - [Git Ship](#git-ship)
   - [Agent Instructions](#agent-instructions)
   - [Native Android implementation and testing](#native-android-implementation-and-testing)
@@ -271,6 +272,7 @@ The Codex catalog advertises a plugin; availability alone does not establish ins
 | [Software Factory](skills/software-factory/SKILL.md) | 1.4.0 | Coordinate an explicitly requested multi-agent run across specification, implementation, independent review, authorized delivery and retrospective. |
 | [Production Operations](#production-operations) | 1.0.2 | Plan and configure hosted backends, deploy verified artifacts, and operate or recover the service. |
 | [Technical Research](#technical-research) | 1.2.0 | Resolve technical uncertainty with traceable evidence. |
+| [PentaPRO Engine](skills/pentapro-engine/SKILL.md) | 1.0.0 | Implement, test, measure and release the Engine Rust CLI with its parity, platform and evidence rules. |
 | [Git Ship](#git-ship) | 2.2.1 | Review, commit, publish or prepare the PR for the authorized Git snapshot. |
 | [Agent Instructions](#agent-instructions) | 1.2.1 | Maintain portable software-development agent guidance. |
 | [Android modules](skills/android-module-structure/SKILL.md) | 1.4.1 | Implement native Gradle/module configuration; specification belongs to PentaPRO. |
@@ -285,7 +287,7 @@ The Codex catalog advertises a plugin; availability alone does not establish ins
 
 The [routing and consolidation map](docs/SKILL-ROUTING.md) records the 14 Android/quiz source skills. The [closure review](docs/COLLECTION-REVIEW.md) maps all 54 entrypoints in the two requested upstream repositories. Four Android UI skills are internal UI Design Android procedures; Android security is a Cybersecurity reference. Those five overlapping names are deliberately not separate installable skills.
 
-The current collection contains **26 skills**. It is a curated adaptation, not a mirror of upstream packages. Matt Pocock or Superpowers are not required as separate installations.
+The current collection contains **27 skills**. It is a curated adaptation, not a mirror of upstream packages. Matt Pocock or Superpowers are not required as separate installations.
 
 ## Quick start
 
@@ -349,7 +351,7 @@ npx skills@latest add teknolista/pentapro --skill penta-pro -a codex
 npx skills@latest add teknolista/pentapro --list
 ```
 
-The wildcard command installs all 26 skills, including `setup-pentapro`. Quoting `'*'` passes the wildcard to the installer.
+The wildcard command installs all 27 skills, including `setup-pentapro`. Quoting `'*'` passes the wildcard to the installer.
 
 ```bash
 npx skills@latest add teknolista/pentapro --skill '*' -a codex -y
@@ -391,6 +393,7 @@ your-project/.agents/skills/production-operations/SKILL.md
 your-project/.agents/skills/software-delivery/SKILL.md
 your-project/.agents/skills/software-factory/SKILL.md
 your-project/.agents/skills/technical-research/SKILL.md
+your-project/.agents/skills/pentapro-engine/SKILL.md
 your-project/.agents/skills/ui-design-web/SKILL.md
 your-project/.agents/skills/ui-design-android/SKILL.md
 your-project/.agents/skills/ui-design-terminal/SKILL.md
@@ -833,6 +836,11 @@ The [deployment brief](skills/production-operations/assets/deployment-brief.md) 
 ## Technical Research
 
 Resolve technical uncertainty with traceable evidence. Read [skills/technical-research/SKILL.md](skills/technical-research/SKILL.md) for scope and conditional resources. Invoke `$technical-research` for this outcome. Existing project tools, contracts and authorization remain authoritative.
+
+
+## PentaPRO Engine
+
+Use `$pentapro-engine` when working on the Engine itself: `src/`, `test/`, `scripts/engine/`, the parity ledger or the Engine CI and release tooling. The skill orients the agent in the module map, enforces one ledger row per pinned surface and a pinned registry hash, requires every integration test target to be declared in `Cargo.toml`, reminds that a `#![cfg(windows)]` file is invisible to Linux clippy, and names the evidence commands for performance, advisories, release artifacts and the capability matrix. Lifecycle stays with [Software Factory](#software-factory), independent assessment with [Peer Review](#peer-review) and security review with [Cybersecurity](#cybersecurity). See [the skill](skills/pentapro-engine/SKILL.md) and the [parity ledger reference](skills/pentapro-engine/references/parity-ledger.md).
 
 ## Git Ship
 

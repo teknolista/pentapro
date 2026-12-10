@@ -1,6 +1,6 @@
 {
   "name": "pentapro",
-  "version": "3.5.0",
+  "version": "3.6.0",
   "description": "PentaPRO: software development skills, factory agents and evidence-based continuous improvement.",
   "author": {
     "name": "Teknolista",
@@ -33,6 +33,7 @@
     "./skills/mcp-server",
     "./skills/peer-review",
     "./skills/penta-pro",
+    "./skills/pentapro-engine",
     "./skills/pr-quiz",
     "./skills/production-operations",
     "./skills/setup-pentapro",

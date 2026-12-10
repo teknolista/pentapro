@@ -102,6 +102,12 @@
     "autoinvoke": true
   },
   {
+    "id": "pentapro-engine",
+    "description": "Implement, test, verify, measure or release the PentaPRO Engine Rust CLI. Use for changes in src/, test/, scripts/engine/, the parity ledger, the OpenSpec compatibility facade, platform portability or the engine CI and release tooling; use software-factory for the change lifecycle, peer-review for independent assessment and cybersec for security audits.",
+    "path": "skills/pentapro-engine/SKILL.md",
+    "autoinvoke": true
+  },
+  {
     "id": "pr-quiz",
     "description": "Create or regenerate a decision-comprehension quiz for a GitHub pull request when explicitly requested. Use for PR quizzes or their optional grading workflow; not code review, security assessment, test validation, or automatic action after creating a PR.",
     "path": "skills/pr-quiz/SKILL.md",

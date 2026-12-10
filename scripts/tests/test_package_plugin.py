@@ -134,7 +134,7 @@ class PluginPackagingTests(unittest.TestCase):
         result = subprocess.run(['agy', 'plugin', 'validate', '--strict', '--json', str(output)], capture_output=True, text=True, timeout=20)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         data = json.loads(result.stdout)
-        self.assertEqual(data['components']['skills'], 26)
+        self.assertEqual(data['components']['skills'], len(list((self.source / 'skills').glob('*/SKILL.md'))))
         self.assertEqual(data['components']['hooks'], 0)
 
     @unittest.skipUnless(shutil.which('codex'), 'optional Codex CLI')
