@@ -5,9 +5,10 @@
     "cpu": "Intel(R) Core(TM) i5-3230M CPU @ 2.60GHz",
     "memory_gib": 7.64,
     "rust": "rustc 1.100.1 (20ddd0171 2026-11-25)",
-    "commit": "2b9d9897285c8073923ca42eddfa8240639b4414",
+    "commit": "f79a77b8e555cd63cb7624d94b9ed1b79bca11ab",
+    "binary_version": "pentapro 1.0.0",
     "binary": "/home/dever/workspace/teknolista/pentapro/target/release/pentapro",
-    "binary_sha256": "e7ea82c1d26dcd8ebfcd1018cabbb05edcb189bc5fd0b651e663bd8ffc51f2d6",
+    "binary_sha256": "48e5b5642ba62ffcd609918450ac418c40e95ecfafb490b0e9faa9e18bf7139c",
     "binary_mib": 14.584
   },
   "scenarios": [
@@ -15,17 +16,17 @@
       "name": "version",
       "input": "startup p95 <= 30 ms",
       "cold": {
-        "p50_ms": 2.167,
-        "p95_ms": 2.167,
-        "min_ms": 2.167,
-        "max_ms": 2.167,
+        "p50_ms": 2.22,
+        "p95_ms": 2.22,
+        "min_ms": 2.22,
+        "max_ms": 2.22,
         "iterations": 1
       },
       "warm": {
-        "p50_ms": 2.198,
-        "p95_ms": 2.611,
-        "min_ms": 2.047,
-        "max_ms": 2.611,
+        "p50_ms": 2.01,
+        "p95_ms": 2.229,
+        "min_ms": 1.79,
+        "max_ms": 2.229,
         "iterations": 10
       },
       "budget": "startup p95 <= 30 ms"
@@ -34,17 +35,17 @@
       "name": "list",
       "input": "non-gating p95 observation",
       "cold": {
-        "p50_ms": 5.262,
-        "p95_ms": 5.262,
-        "min_ms": 5.262,
-        "max_ms": 5.262,
+        "p50_ms": 4.544,
+        "p95_ms": 4.544,
+        "min_ms": 4.544,
+        "max_ms": 4.544,
         "iterations": 1
       },
       "warm": {
-        "p50_ms": 4.935,
-        "p95_ms": 5.492,
-        "min_ms": 4.265,
-        "max_ms": 5.492,
+        "p50_ms": 4.252,
+        "p95_ms": 4.403,
+        "min_ms": 4.208,
+        "max_ms": 4.403,
         "iterations": 10
       },
       "budget": "non-gating p95 observation"
@@ -53,17 +54,17 @@
       "name": "show",
       "input": "non-gating p95 observation",
       "cold": {
-        "p50_ms": 5.107,
-        "p95_ms": 5.107,
-        "min_ms": 5.107,
-        "max_ms": 5.107,
+        "p50_ms": 4.469,
+        "p95_ms": 4.469,
+        "min_ms": 4.469,
+        "max_ms": 4.469,
         "iterations": 1
       },
       "warm": {
-        "p50_ms": 4.921,
-        "p95_ms": 6.899,
-        "min_ms": 4.651,
-        "max_ms": 6.899,
+        "p50_ms": 4.605,
+        "p95_ms": 4.663,
+        "min_ms": 4.54,
+        "max_ms": 4.663,
         "iterations": 10
       },
       "budget": "non-gating p95 observation"
@@ -72,17 +73,17 @@
       "name": "status",
       "input": "status p95 <= 150 ms cold / 75 ms warm",
       "cold": {
-        "p50_ms": 2.843,
-        "p95_ms": 2.843,
-        "min_ms": 2.843,
-        "max_ms": 2.843,
+        "p50_ms": 2.732,
+        "p95_ms": 2.732,
+        "min_ms": 2.732,
+        "max_ms": 2.732,
         "iterations": 1
       },
       "warm": {
-        "p50_ms": 2.99,
-        "p95_ms": 3.854,
-        "min_ms": 2.818,
-        "max_ms": 3.854,
+        "p50_ms": 3.021,
+        "p95_ms": 3.76,
+        "min_ms": 2.907,
+        "max_ms": 3.76,
         "iterations": 10
       },
       "budget": "status p95 <= 150 ms cold / 75 ms warm"
@@ -91,17 +92,17 @@
       "name": "task_next",
       "input": "task next p95 <= 150 ms cold / 75 ms warm",
       "cold": {
-        "p50_ms": 37.218,
-        "p95_ms": 37.218,
-        "min_ms": 37.218,
-        "max_ms": 37.218,
+        "p50_ms": 41.442,
+        "p95_ms": 41.442,
+        "min_ms": 41.442,
+        "max_ms": 41.442,
         "iterations": 1
       },
       "warm": {
-        "p50_ms": 40.973,
-        "p95_ms": 41.679,
-        "min_ms": 35.326,
-        "max_ms": 41.679,
+        "p50_ms": 39.58,
+        "p95_ms": 43.529,
+        "min_ms": 38.216,
+        "max_ms": 43.529,
         "iterations": 10
       },
       "budget": "task next p95 <= 150 ms cold / 75 ms warm"
@@ -110,17 +111,17 @@
       "name": "validate_all",
       "input": "validate --all p95 <= 2000 ms",
       "cold": {
-        "p50_ms": 258.368,
-        "p95_ms": 258.368,
-        "min_ms": 258.368,
-        "max_ms": 258.368,
+        "p50_ms": 254.951,
+        "p95_ms": 254.951,
+        "min_ms": 254.951,
+        "max_ms": 254.951,
         "iterations": 1
       },
       "warm": {
-        "p50_ms": 249.389,
-        "p95_ms": 252.235,
-        "min_ms": 246.923,
-        "max_ms": 252.235,
+        "p50_ms": 243.493,
+        "p95_ms": 254.619,
+        "min_ms": 241.786,
+        "max_ms": 254.619,
         "iterations": 3
       },
       "budget": "validate --all p95 <= 2000 ms"
@@ -129,8 +130,8 @@
       "name": "archive_execution",
       "input": "10 specs / 1 change",
       "cold": {
-        "p50_ms": 38.846,
-        "p95_ms": 38.846,
+        "p50_ms": 41.625,
+        "p95_ms": 41.625,
         "iterations": 1
       },
       "warm": null,
@@ -140,17 +141,17 @@
       "name": "archive_planning",
       "input": "medium change / 50 added requirements",
       "cold": {
-        "p50_ms": 2.618,
-        "p95_ms": 3.059,
-        "min_ms": 2.504,
-        "max_ms": 3.059,
+        "p50_ms": 2.876,
+        "p95_ms": 3.196,
+        "min_ms": 2.158,
+        "max_ms": 3.196,
         "iterations": 5
       },
       "warm": null,
       "budget": "non-gating p95 observation (lock acquired to first journal write)"
     }
   ],
-  "peak_rss_mib": 7.0,
+  "peak_rss_mib": 7.125,
   "parallelism": {
     "gain": 1.0,
     "status": "no parallel execution path exists; no Engine cache is claimed",

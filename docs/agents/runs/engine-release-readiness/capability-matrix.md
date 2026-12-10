@@ -4,11 +4,11 @@ Generated from the parity ledger by `scripts/engine/capability_matrix.py`.
 Do not edit by hand; regenerate after a ledger change.
 
 - Engine version: `1.0.0`
-- Source commit: `0b7f7466dab8aa7296137dd343365ba8a15fa4e2`
+- Source commit: `f79a77b8e555cd63cb7624d94b9ed1b79bca11ab`
 - Upstream: openspec 2.2.0 (`f1cd852f4edce22b8df9548a4df889172ca8ff25`)
-- Ledger rows: 290
+- Ledger rows: 289
 - Matrix rows: 241
-- Open matrix rows: 0
+- Open matrix rows: 1
 
 ## Dispositions
 
@@ -16,7 +16,7 @@ Do not edit by hand; regenerate after a ledger change.
 | --- | ---: |
 | `approved-safety-divergence` | 6 |
 | `implemented-divergence` | 2 |
-| `implemented-pass` | 282 |
+| `implemented-pass` | 281 |
 
 ## Matrix coverage
 
@@ -241,7 +241,7 @@ Do not edit by hand; regenerate after a ledger change.
 | `I9-PERF-14` | Peak RSS on the 10,000-requirement corpus is measured against ≤150 MiB. | 1 | implemented-pass |
 | `I9-PERF-15` | Bounded-parallelism gain and the ≥2× aspiration are measured/reported, not treated as 1.0 gates; no Engine cache is claimed. | 1 | implemented-pass |
 | `I9-PERF-16` | The Engine has no persistent cache in 1.0; the §9.2 cache-hit goal is an explicit design divergence and "warm" means OS file cache only. | 1 | implemented-pass |
-| `I9-REL-01` | Native version may report 1.0.0 as a candidate only after G-PARITY, G-XPLAT, G-DIST, G-LICENSE, G-PERF, G-VERIFY and G-REVIEW; a released 1.0 claim a… | 1 | implemented-pass |
+| `I9-REL-01` | Native version may report 1.0.0 as a candidate only after G-PARITY, G-XPLAT, G-DIST, G-LICENSE, G-PERF, G-VERIFY and G-REVIEW; a released 1.0 claim a… | 0 | open |
 | `I9-REL-02` | Compat version continues to report target 2.2.0. | 1 | implemented-pass |
 | `I9-REL-03` | Release notes/capability matrix/known limits are prepared from evidence. | 1 | implemented-pass |
 | `I9-REL-04` | Tag/release/publish/deploy/merge require separate G-RELEASE authority. | 1 | implemented-pass |
@@ -266,4 +266,4 @@ Do not edit by hand; regenerate after a ledger change.
 
 ## Open matrix rows
 
-None.
+- `I9-REL-01` — Native version may report 1.0.0 as a candidate only after G-PARITY, G-XPLAT, G-DIST, G-LICENSE, G-PERF, G-VERIFY and G-REVIEW; a released 1.0 claim a…

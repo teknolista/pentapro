@@ -2,10 +2,38 @@
   "schema_version": 1,
   "lock": "/home/dever/workspace/teknolista/pentapro/Cargo.lock",
   "database": "/tmp/opencode/advisory-db",
+  "database_commit": "b6bd079d7ce4e1ea314929f0f34728f9a4bef488",
   "locked_packages": 85,
   "advisories_in_database": 1620,
   "advisories_matching_locked_packages": 18,
   "advisories_withdrawn_matching": 0,
+  "informational": [
+    {
+      "advisory": "RUSTSEC-2024-0404",
+      "package": "anstream",
+      "kind": "unsound"
+    },
+    {
+      "advisory": "RUSTSEC-2020-0070",
+      "package": "lock_api",
+      "kind": "unsound"
+    },
+    {
+      "advisory": "RUSTSEC-2020-0081",
+      "package": "mio",
+      "kind": "unsound"
+    },
+    {
+      "advisory": "RUSTSEC-2026-0486",
+      "package": "rustix",
+      "kind": "unsound"
+    },
+    {
+      "advisory": "RUSTSEC-2018-0018",
+      "package": "smallvec",
+      "kind": "unsound"
+    }
+  ],
   "findings": [],
   "status": "pass"
 }

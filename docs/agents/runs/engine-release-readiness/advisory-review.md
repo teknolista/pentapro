@@ -13,6 +13,7 @@ Closes `I9-BOUND-12`.
 | Advisories matching a locked package | 18 |
 | Withdrawn matching advisories | 0 |
 | Reviewer | `scripts/engine/advisory_review.py` (stdlib only, no network, no subprocess) |
+| Informational advisories on locked packages | 5 (`unsound`: `anstream`, `lock_api`, `mio`, `rustix`, `smallvec`) |
 
 Method: the reviewer parses the TOML front matter embedded in every
 `crates/*/RUSTSEC-*.md`, keeps advisories whose `package` is locked, and treats a
@@ -33,7 +34,9 @@ The first review found three applicable advisories on `serde_json 1.0.154`:
 
 Remediation: `cargo update -p serde_json --precise 1.0.157`; the full suite (645
 tests), formatting and clippy pass after the update. The re-run reports
-`status: pass` with zero findings.
+`status: pass` with zero findings. Five `informational` advisories on locked
+packages are reported as warnings (not gate failures) and are unchanged by the
+upgrade.
 
 ## Re-run
 
@@ -47,7 +50,9 @@ Raw result: [advisory-review.json](advisory-review.json).
 
 ## Limits
 
-The review reflects one database revision and the current lockfile; it is not a
+The machine-readable result records `database_commit` so the revision is verifiable
+without the Markdown. A missing, empty or malformed database fails closed. The
+review reflects one database revision and the current lockfile; it is not a
 legal opinion, an exploitability proof or a substitute for monitoring future
 advisories. Unknown or unsupported advisory ranges fail closed. A withdrawn
 advisory is counted and ignored.

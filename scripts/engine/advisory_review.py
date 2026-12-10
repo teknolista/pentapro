@@ -139,7 +139,7 @@ def read_advisory(path: Path) -> dict | None:
     }
 
 
-def review(lock: Path, db: Path) -> dict:
+def review(lock: Path, db: Path, database_commit: str | None = None) -> dict:
     locked = tomllib.loads(lock.read_text())["package"]
     packages = {}
     for entry in locked:
@@ -191,6 +191,7 @@ def review(lock: Path, db: Path) -> dict:
         "schema_version": 1,
         "lock": str(lock),
         "database": str(db),
+        "database_commit": database_commit,
         "locked_packages": len(packages),
         "advisories_in_database": total,
         "advisories_matching_locked_packages": relevant,
@@ -206,9 +207,10 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--lock", type=Path, required=True)
     parser.add_argument("--db", type=Path, required=True)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--db-commit", default=None, help="Revision of the advisory database checkout")
     args = parser.parse_args(argv)
     try:
-        result = review(args.lock.resolve(), args.db.resolve())
+        result = review(args.lock.resolve(), args.db.resolve(), args.db_commit)
     except ValueError as error:
         print(f"advisory review failed closed: {error}", file=sys.stderr)
         return 2

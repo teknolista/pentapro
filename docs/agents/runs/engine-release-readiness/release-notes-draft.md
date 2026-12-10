@@ -5,7 +5,7 @@ Publication, tagging, merge and deployment require separate G-RELEASE
 authority. No 1.0 claim is made while matrix rows remain open.
 
 - Version: `1.0.0`
-- Commit: `0b7f7466dab8aa7296137dd343365ba8a15fa4e2`
+- Commit: `f79a77b8e555cd63cb7624d94b9ed1b79bca11ab`
 - OpenSpec baseline: 2.2.0 (`f1cd852f4edce22b8df9548a4df889172ca8ff25`)
 
 ## Covered capabilities
@@ -14,11 +14,11 @@ authority. No 1.0 claim is made while matrix rows remain open.
 | --- | ---: |
 | `approved-safety-divergence` | 6 |
 | `implemented-divergence` | 2 |
-| `implemented-pass` | 282 |
+| `implemented-pass` | 281 |
 
 ## Known gaps
 
-None.
+- `I9-REL-01`
 
 ## Limits
 
