@@ -99,13 +99,7 @@ fn native_windows_journey() {
     assert_eq!(list["specs"][0]["id"], "alpha");
 
     let show = temp.json(&[
-        "compat",
-        "openspec",
-        "show",
-        "alpha",
-        "--type",
-        "spec",
-        "--json",
+        "compat", "openspec", "show", "alpha", "--type", "spec", "--json",
     ]);
     assert_eq!(show["id"], "alpha");
 
@@ -115,16 +109,20 @@ fn native_windows_journey() {
         "{}",
         String::from_utf8_lossy(&created.stderr)
     );
-    assert!(project
-        .join("openspec/changes/add-feature/.openspec.yaml")
-        .is_file());
+    assert!(
+        project
+            .join("openspec/changes/add-feature/.openspec.yaml")
+            .is_file()
+    );
 
     let changes = temp.json(&["compat", "openspec", "list", "--json"]);
-    assert!(changes["changes"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .any(|change| change["id"] == "add-feature"));
+    assert!(
+        changes["changes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|change| change["id"] == "add-feature")
+    );
 
     let change = temp.json(&[
         "compat",

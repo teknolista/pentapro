@@ -27,18 +27,18 @@ I9 is proven when, on a fixed reviewed snapshot:
 | --- | --- | --- | --- |
 | G-SPEC-REVIEW | Dependent implementation planning | Independent spec-review report on this saved contract; blocking findings resolved; reviewed contract snapshot recorded | **Passed 2026-12-09** (`spec-i9-01` FAIL → `spec-i9-02` PASS WITH NOTES) |
 | G-DECISIONS | Implementation | Explicit developer approval of I9-D-01..25, including `crossterm`, accepted external effects, archive recovery, parity ledger design and platform/licence/performance/security scope | **Passed 2026-12-09** (`decisions-i9-approval.md`) |
-| G-IMPL | Parity/platform verification | Implemented slices, targeted tests, `fmt`/`clippy`/build results and changed-path list | **In progress (S1)** |
-| G-PARITY | 1.0 readiness | Ledger inventory check, probe manifest, matrix cross-reference, differential/black-box evidence for every required row, no required row lacking evidence, approved divergences recorded | Pending |
-| G-XPLAT | 1.0 readiness | Native CI evidence for Linux x86_64, macOS arm64 and Windows x86_64; build-only/roadmap rows labelled | Pending |
-| G-DIST | 1.0 readiness | Release artifacts, checksums, install/upgrade/remove/rollback journeys, compatibility matrix | Pending |
-| G-LICENSE | 1.0 readiness | MIT/OpenSpec notices, dependency licence inventory, SBOM, unknown-licence disposition | Pending |
-| G-PERF | 1.0 readiness | Reference environment, measured p50/p95, binary size, budget dispositions | Pending |
-| G-VERIFY | Result acceptance | Independent verifier report on a fixed snapshot with commands, exit codes, coverage and gaps | Pending |
-| G-REVIEW | Result acceptance | Fresh independent reviewer report; blocking findings resolved | Pending |
-| G-SECURITY | 1.0 readiness | Threat-model report, parser/resource limits, dependency advisories, cross-project references and critical security regressions | Pending |
-| G-ACCEPT | Consolidation/archive/publication | Explicit developer acceptance of the reviewed result and stated closure scope | Pending |
-| G-CLOSE | Programme closure | Consolidation/archive/publication receipts per accepted authority; roadmap/index reconciled | Pending |
-| G-RELEASE | Tag/release/deploy/merge | Separate explicit developer release authority and recorded published identity | Not granted by I9 |
+| G-IMPL | Parity/platform verification | Implemented slices, targeted tests, `fmt`/`clippy`/build results and changed-path list | **Passed 2026-12-09** (S1–S13; 645 Rust tests, fmt/clippy clean, `scripts/verify.sh` rc 0) |
+| G-PARITY | 1.0 readiness | Ledger inventory check, probe manifest, matrix cross-reference, differential/black-box evidence for every required row, no required row lacking evidence, approved divergences recorded | **Pending — 3 required rows open** (`I9-PERF-07`, `I9-BOUND-12`, `I9-REL-01`); structural run passes 287 rows / 92 surfaces / 241 matrix rows |
+| G-XPLAT | 1.0 readiness | Native CI evidence for Linux x86_64, macOS arm64 and Windows x86_64; build-only/roadmap rows labelled | **Passed 2026-12-09** (runs 48424795215, 48427361067, 48429867124) |
+| G-DIST | 1.0 readiness | Release artifacts, checksums, install/upgrade/remove/rollback journeys, compatibility matrix | **Pending** — per-target release builds and sizes pass; per-target install/upgrade/remove journeys not run |
+| G-LICENSE | 1.0 readiness | MIT/OpenSpec notices, dependency licence inventory, SBOM, unknown-licence disposition | **Passed 2026-12-09** for the Linux artifact (86 dependencies, 0 unknown) |
+| G-PERF | 1.0 readiness | Reference environment, measured p50/p95, binary size, budget dispositions | **Pending** — Linux budgets and per-target sizes pass; archive planning unmeasured (`I9-PERF-07`) |
+| G-VERIFY | Result acceptance | Independent verifier report on a fixed snapshot with commands, exit codes, coverage and gaps | **Not run** — orchestrator-executed checks recorded; no independent verifier dispatched |
+| G-REVIEW | Result acceptance | Fresh independent reviewer report; blocking findings resolved | **Not run** — orchestrator self-review recorded; no independent reviewer dispatched |
+| G-SECURITY | 1.0 readiness | Threat-model report, parser/resource limits, dependency advisories, cross-project references and critical security regressions | **Pending** — threat-model delta and controls recorded; `I9-BOUND-12` advisory review open |
+| G-ACCEPT | Consolidation/archive/publication | Explicit developer acceptance of the reviewed result and stated closure scope | **Passed 2026-12-10** — developer accepted the implemented set, with the three open 1.0 rows and the missing independent verify/review disclosed |
+| G-CLOSE | Programme closure | Consolidation/archive/publication receipts per accepted authority; roadmap/index reconciled | **Passed 2026-12-10** — consolidated, archived, committed and pushed |
+| G-RELEASE | Tag/release/deploy/merge | Separate explicit developer release authority and recorded published identity | Not granted by I9: normal push/merge authorized; no tag, release or deployment |
 
 A gate is not passed by a plan, a review verdict, a test count or elapsed time. G-SPEC-REVIEW is not result acceptance. G-DECISIONS is not release authority. G-RELEASE is outside the I9 acceptance unless the developer explicitly grants it.
 

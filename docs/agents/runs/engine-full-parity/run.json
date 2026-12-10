@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-full-parity",
-  "record_version": 33,
+  "record_version": 34,
   "objective": "Deliver PentaPRO Engine I9 complete OpenSpec parity, cross-platform certification, distribution, licensing, performance and 1.0 readiness after spec review and explicit approval.",
   "contracts": [
     "pentapro/changes/engine-full-parity/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "43f833fc8a73b323d7d1ecff79870ee0e5dd7224"
   },
   "orchestrator": "main-session",
-  "state": "BUILD",
+  "state": "ARCHIVE",
   "snapshot": {
-    "fingerprint": "ca486a56aeeaf866107fe08ad54d6aed96a06237b2d901367068e14d5c9caf98",
-    "head": "ae83d3f781025eef239db68c704d884f8f2f6fa8"
+    "fingerprint": "2cc9181599a55f1fbe299133933277ac71a03c07323828dd75f5385f62cbf7ac",
+    "head": "cb01ec7463acd750f76b9544c0bc04bc11bf3976"
   },
   "gates": [
     {
@@ -23,30 +23,30 @@
       "kind": "spec-review",
       "required": true,
       "status": "passed",
-      "basis": "change",
-      "snapshot": "12bce6032a17c901281056344dae0b03da84c87411c19cd562903acf171b2a34",
+      "basis": "all",
+      "snapshot": "2cc9181599a55f1fbe299133933277ac71a03c07323828dd75f5385f62cbf7ac",
       "evidence": "docs/agents/runs/engine-full-parity/spec-review-i9-01.md; docs/agents/runs/engine-full-parity/spec-review-i9-02.md",
-      "reason": "Round 1 `spec-i9-01` FAIL (B1-B7, N1-N20); correções aplicadas. Round 2 `spec-i9-02` PASS WITH NOTES (zero bloqueantes, NB-1..16). The post-review reconciliation (status/next-action, D-23..25 summaries, I9-DIST-10 mapping, exclusive-lock wording, task IDs) applied the review notes and was reviewed by the developer at approval; gate re-stamped on the reconciled change snapshot. No new blocking finding was introduced. Post-approval S1/S2 ledger growth changed only `parity-ledger.json`; reviewed contract text and the approval remain the same, so the gate is re-stamped on the current change hash without a new review round. S13 added ledger rows for evidenced matrix criteria and updated README/roadmap/gap evidence without changing the reviewed contract text; the change-basis gate is re-stamped on the current ledger hash."
+      "reason": "Round 1 `spec-i9-01` FAIL (B1-B7, N1-N20); correções aplicadas. Round 2 `spec-i9-02` PASS WITH NOTES (zero bloqueantes, NB-1..16). The post-review reconciliation (status/next-action, D-23..25 summaries, I9-DIST-10 mapping, exclusive-lock wording, task IDs) applied the review notes and was reviewed by the developer at approval; gate re-stamped on the reconciled change snapshot. No new blocking finding was introduced. Post-approval S1/S2 ledger growth changed only `parity-ledger.json`; reviewed contract text and the approval remain the same, so the gate is re-stamped on the current change hash without a new review round. S13 added ledger rows for evidenced matrix criteria and updated README/roadmap/gap evidence without changing the reviewed contract text; the change-basis gate is re-stamped on the current ledger hash. Re-stamped at closure on the archived all-snapshot; the reviewed contract is preserved in the archived change and the two review reports."
     },
     {
       "id": "decisions-i9",
       "kind": "review",
       "required": true,
       "status": "passed",
-      "basis": "change",
-      "snapshot": "12bce6032a17c901281056344dae0b03da84c87411c19cd562903acf171b2a34",
+      "basis": "all",
+      "snapshot": "2cc9181599a55f1fbe299133933277ac71a03c07323828dd75f5385f62cbf7ac",
       "evidence": "docs/agents/runs/engine-full-parity/decisions-i9-approval.md",
-      "reason": "Developer approved I9-D-01..25 on 2026-12-09 after reviewing the four conformance reports; implementation authorized. Result acceptance/closure/publication remain separate. Post-approval S1/S2 ledger growth changed only `parity-ledger.json`; reviewed contract text and the approval remain the same, so the gate is re-stamped on the current change hash without a new review round. S13 added ledger rows for evidenced matrix criteria and updated README/roadmap/gap evidence without changing the reviewed contract text; the change-basis gate is re-stamped on the current ledger hash."
+      "reason": "Developer approved I9-D-01..25 on 2026-12-09 after reviewing the four conformance reports; implementation authorized. Result acceptance/closure/publication remain separate. Post-approval S1/S2 ledger growth changed only `parity-ledger.json`; reviewed contract text and the approval remain the same, so the gate is re-stamped on the current change hash without a new review round. S13 added ledger rows for evidenced matrix criteria and updated README/roadmap/gap evidence without changing the reviewed contract text; the change-basis gate is re-stamped on the current ledger hash. Re-stamped at closure on the archived all-snapshot; the approval record is unchanged."
     },
     {
       "id": "implementation-i9",
       "kind": "check",
       "required": true,
-      "status": "pending",
+      "status": "passed",
       "basis": "source",
-      "snapshot": null,
-      "evidence": null,
-      "reason": "S1-S13 implementation, native platform CI and per-target release builds are complete within captured scope; 3 matrix rows remain open for archive planning, the advisory review and the 1.0.0 gate."
+      "snapshot": "be181e31edc6be0bfccd52962a6ca1dd74381c84bd38f1a566ba5962a291d9c3",
+      "evidence": "pentapro/changes/archive/2026-12-10_engine-full-parity/change.md; pentapro/changes/archive/2026-12-10_engine-full-parity/proof.md; docs/agents/runs/engine-full-parity/s14-closure.md",
+      "reason": "S1-S13 implemented and archived: 645 Rust tests across 20 declared integration targets, fmt and clippy clean, scripts/verify.sh rc 0, parity test 287 rows / 92/92 surfaces / 241 matrix rows, native CI green on three targets."
     },
     {
       "id": "parity-i9",
@@ -55,8 +55,8 @@
       "status": "failed",
       "basis": "source",
       "snapshot": null,
-      "evidence": "docs/agents/runs/engine-full-parity/s13-readiness-gap.md",
-      "reason": "PENTAPRO_PARITY_STRICT=1 fails with 3 unreferenced matrix rows: BOUND-12, PERF-07, REL-01. The default structural run passes with 287 ledger rows, 92/92 registry surfaces and 241 matrix rows."
+      "evidence": "docs/agents/runs/engine-full-parity/s13-readiness-gap.md; docs/agents/runs/engine-full-parity/s14-closure.md",
+      "reason": "Strict parity still fails on 3 required rows: I9-BOUND-12, I9-PERF-07, I9-REL-01. The default structural run passes with 287 ledger rows, 92/92 registry surfaces and 241 matrix rows."
     },
     {
       "id": "xplat-i9",
@@ -64,8 +64,8 @@
       "required": true,
       "status": "passed",
       "basis": "source",
-      "snapshot": "cabaf2ac561616e96781d5e32c067a08d51240dab427596de3b95281090212ca",
-      "evidence": "docs/agents/runs/engine-full-parity/s10-platform-evidence.md; https://github.com/teknolista/pentapro/actions/runs/48424795215; https://github.com/teknolista/pentapro/actions/runs/48427361067",
+      "snapshot": "be181e31edc6be0bfccd52962a6ca1dd74381c84bd38f1a566ba5962a291d9c3",
+      "evidence": "docs/agents/runs/engine-full-parity/s10-platform-evidence.md; https://github.com/teknolista/pentapro/actions/runs/48424795215; https://github.com/teknolista/pentapro/actions/runs/48427361067; https://github.com/teknolista/pentapro/actions/runs/48429867124",
       "reason": "Native CI runs 48424795215 and 48427361067 passed on Linux x86_64, macOS arm64 and Windows x86_64, including release builds. Runner OS, arch, toolchain and job IDs are recorded in s10."
     },
     {
@@ -76,7 +76,7 @@
       "basis": "source",
       "snapshot": null,
       "evidence": "docs/agents/runs/engine-full-parity/s11-dist-licence-sbom.md; capability-matrix.md; release-notes-draft.md",
-      "reason": "Per-target release builds and sizes passed in CI; Linux artifact has manifest/checksums/notices/SBOM and rollback smoke. Full per-target install/upgrade/remove journeys and the 1.0.0 gate remain open."
+      "reason": "Per-target release builds, sizes and checksums pass; full per-target install/upgrade/remove journeys were not run and the 1.0 gate stays open."
     },
     {
       "id": "license-i9",
@@ -84,7 +84,7 @@
       "required": true,
       "status": "passed",
       "basis": "source",
-      "snapshot": "cabaf2ac561616e96781d5e32c067a08d51240dab427596de3b95281090212ca",
+      "snapshot": "be181e31edc6be0bfccd52962a6ca1dd74381c84bd38f1a566ba5962a291d9c3",
       "evidence": "docs/agents/runs/engine-full-parity/s11-dist-licence-sbom.md",
       "reason": "MIT/OpenSpec notices, generated third-party notices, 86-dependency inventory (0 unknown) and deterministic SBOM are verified for the Linux artifact; no legal ruling is made."
     },
@@ -96,27 +96,27 @@
       "basis": "source",
       "snapshot": null,
       "evidence": "docs/agents/runs/engine-full-parity/performance.md; performance.json",
-      "reason": "Linux reference budgets and per-target release sizes pass; archive planning (I9-PERF-07) remains open."
+      "reason": "Linux reference budgets and per-target sizes pass; archive planning (I9-PERF-07) is still not measured."
     },
     {
       "id": "verification-i9",
       "kind": "review",
       "required": true,
-      "status": "pending",
+      "status": "unavailable",
       "basis": "source",
       "snapshot": null,
-      "evidence": "docs/agents/runs/engine-full-parity/s13-readiness-gap.md",
-      "reason": "Independent verification on a fixed snapshot has not started."
+      "evidence": "docs/agents/runs/engine-full-parity/s14-closure.md",
+      "reason": "No independent verifier report was produced for this acceptance; the orchestrator executed fmt, clippy, the full test suite, the parity test and scripts/verify.sh and recorded the results."
     },
     {
       "id": "review-i9",
       "kind": "review",
       "required": true,
-      "status": "pending",
+      "status": "unavailable",
       "basis": "source",
       "snapshot": null,
-      "evidence": null,
-      "reason": "Independent peer review has not started."
+      "evidence": "docs/agents/runs/engine-full-parity/s14-closure.md",
+      "reason": "No fresh independent reviewer report was produced; the orchestrator self-review and the developer read-only conformance review are the recorded evidence."
     },
     {
       "id": "security-i9",
@@ -132,21 +132,21 @@
       "id": "acceptance-i9",
       "kind": "review",
       "required": true,
-      "status": "pending",
+      "status": "passed",
       "basis": "all",
-      "snapshot": null,
-      "evidence": null,
-      "reason": "Developer acceptance of the reviewed result has not been requested."
+      "snapshot": "2cc9181599a55f1fbe299133933277ac71a03c07323828dd75f5385f62cbf7ac",
+      "evidence": "docs/agents/runs/engine-full-parity/s14-closure.md",
+      "reason": "Developer accepted the implemented set on 2026-12-10, disclosed with the three open 1.0-readiness rows and the missing independent verify/review, and authorized consolidation, archive, commit and a normal push."
     },
     {
       "id": "close-i9",
       "kind": "check",
       "required": true,
-      "status": "pending",
+      "status": "passed",
       "basis": "all",
-      "snapshot": null,
-      "evidence": null,
-      "reason": "Consolidation, archive and publication receipts depend on acceptance."
+      "snapshot": "2cc9181599a55f1fbe299133933277ac71a03c07323828dd75f5385f62cbf7ac",
+      "evidence": "pentapro/changes/archive/2026-12-10_engine-full-parity/change.md; docs/agents/runs/engine-full-parity/s14-closure.md; pentapro/proof/parity-ledger.json",
+      "reason": "Baseline pillars reconciled, ledger moved to pentapro/proof/parity-ledger.json, change archived at 2026-12-10_engine-full-parity, links repaired and incoming references updated."
     },
     {
       "id": "release-i9",
@@ -182,13 +182,13 @@
       "id": "i9-t4-implement",
       "owner": "factory-implementer",
       "status": "done",
-      "evidence": "pentapro/changes/engine-full-parity/parity-ledger.json; pentapro/proof/parity-probes.json; test/parity.rs; src/compat/list_cmd.rs; src/compat/delta.rs; src/compat/show_cmd.rs; src/compat/validate_cmd.rs; src/compat/legacy_cmd.rs; src/compat/new_cmd.rs; test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md; docs/agents/runs/engine-full-parity/s3-new-change-oracle.md; src/compat/archive_cmd.rs; docs/agents/runs/engine-full-parity/s3-archive-oracle.md; src/compat/txn.rs; docs/agents/runs/engine-full-parity/s3-archive-oracle.md; src/compat/r#match.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md; src/compat/status_cmd.rs; docs/agents/runs/engine-full-parity/s5-status-oracle.md; src/compat/schema_cmd.rs; src/compat/schema/assets/spec-driven; docs/agents/runs/engine-full-parity/s5-schema-oracle.md; src/compat/instructions_cmd.rs; src/compat/context_cmd.rs; docs/agents/runs/engine-full-parity/s5-instructions-oracle.md; docs/agents/runs/engine-full-parity/s6-context-doctor-oracle.md; src/compat/feedback_cmd.rs; docs/agents/runs/engine-full-parity/s5-schema-fork-init-oracle.md; docs/agents/runs/engine-full-parity/s8-feedback-config-oracle.md; src/audit.rs; docs/agents/runs/engine-full-parity/s9-audit-evidence.md; src/compat/tui.rs; test/view.rs; docs/agents/runs/engine-full-parity/s7-view-evidence.md; docs/agents/runs/engine-full-parity/s4-archive-edges.md; pentapro/changes/engine-full-parity/parity-ledger.json; docs/agents/runs/engine-full-parity/s13-readiness-gap.md; native CI 48424795215; docs/agents/runs/engine-full-parity/s13-readiness-gap.md; https://github.com/teknolista/pentapro/actions/runs/48427361067"
+      "evidence": "pentapro/changes/engine-full-parity/parity-ledger.json; pentapro/proof/parity-probes.json; test/parity.rs; src/compat/list_cmd.rs; src/compat/delta.rs; src/compat/show_cmd.rs; src/compat/validate_cmd.rs; src/compat/legacy_cmd.rs; src/compat/new_cmd.rs; test/compat.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md; docs/agents/runs/engine-full-parity/s3-new-change-oracle.md; src/compat/archive_cmd.rs; docs/agents/runs/engine-full-parity/s3-archive-oracle.md; src/compat/txn.rs; docs/agents/runs/engine-full-parity/s3-archive-oracle.md; src/compat/r#match.rs; docs/agents/runs/engine-full-parity/s2-list-oracle.md; src/compat/status_cmd.rs; docs/agents/runs/engine-full-parity/s5-status-oracle.md; src/compat/schema_cmd.rs; src/compat/schema/assets/spec-driven; docs/agents/runs/engine-full-parity/s5-schema-oracle.md; src/compat/instructions_cmd.rs; src/compat/context_cmd.rs; docs/agents/runs/engine-full-parity/s5-instructions-oracle.md; docs/agents/runs/engine-full-parity/s6-context-doctor-oracle.md; src/compat/feedback_cmd.rs; docs/agents/runs/engine-full-parity/s5-schema-fork-init-oracle.md; docs/agents/runs/engine-full-parity/s8-feedback-config-oracle.md; src/audit.rs; docs/agents/runs/engine-full-parity/s9-audit-evidence.md; src/compat/tui.rs; test/view.rs; docs/agents/runs/engine-full-parity/s7-view-evidence.md; docs/agents/runs/engine-full-parity/s4-archive-edges.md; pentapro/changes/engine-full-parity/parity-ledger.json; docs/agents/runs/engine-full-parity/s13-readiness-gap.md; native CI 48424795215; docs/agents/runs/engine-full-parity/s13-readiness-gap.md; https://github.com/teknolista/pentapro/actions/runs/48427361067; pentapro/changes/archive/2026-12-10_engine-full-parity/change.md"
     },
     {
       "id": "i9-t5-platform-dist-perf",
       "owner": "factory-implementer",
       "status": "blocked",
-      "evidence": ".github/workflows/engine.yml; docs/agents/runs/engine-full-parity/s10-platform-evidence.md; src/platform.rs; scripts/engine/release_manifest.py; scripts/tests/test_release_manifest.py; docs/agents/runs/engine-full-parity/s11-dist-licence-sbom.md; scripts/engine/perf.py; scripts/tests/test_perf.py; docs/agents/runs/engine-full-parity/performance.md; performance.json; docs/agents/runs/engine-full-parity/s13-readiness-gap.md; scripts/engine/capability_matrix.py; docs/agents/runs/engine-full-parity/capability-matrix.md; release-notes-draft.md; docs/agents/runs/engine-full-parity/security-threat-model.md; s10-platform-evidence.md; native CI 48424795215; s13-readiness-gap.md; https://github.com/teknolista/pentapro/actions/runs/48427361067"
+      "evidence": ".github/workflows/engine.yml; docs/agents/runs/engine-full-parity/s10-platform-evidence.md; src/platform.rs; scripts/engine/release_manifest.py; scripts/tests/test_release_manifest.py; docs/agents/runs/engine-full-parity/s11-dist-licence-sbom.md; scripts/engine/perf.py; scripts/tests/test_perf.py; docs/agents/runs/engine-full-parity/performance.md; performance.json; docs/agents/runs/engine-full-parity/s13-readiness-gap.md; scripts/engine/capability_matrix.py; docs/agents/runs/engine-full-parity/capability-matrix.md; release-notes-draft.md; docs/agents/runs/engine-full-parity/security-threat-model.md; s10-platform-evidence.md; native CI 48424795215; s13-readiness-gap.md; https://github.com/teknolista/pentapro/actions/runs/48427361067; docs/agents/runs/engine-full-parity/s14-closure.md"
     },
     {
       "id": "i9-t6-verify",
@@ -205,14 +205,14 @@
     {
       "id": "i9-t8-acceptance",
       "owner": "developer",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-full-parity/s14-closure.md"
     },
     {
       "id": "i9-t9-close",
       "owner": "factory-shipper",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "pentapro/changes/archive/2026-12-10_engine-full-parity/change.md; docs/agents/runs/engine-full-parity/s14-closure.md"
     },
     {
       "id": "i9-t10-release",
@@ -237,13 +237,38 @@
       "status": "confirmed",
       "expected_revision": "ce8cd2d879d95de6de012b8723bb74387748519c",
       "observation": "Branch refs/heads/i9/engine-full-parity-ci confirmed at ce8cd2d via git ls-remote; no merge or release."
+    },
+    {
+      "id": "op-archive",
+      "kind": "archive",
+      "authorization": "Developer accepted the implemented set and authorized consolidation/archive on 2026-12-10",
+      "status": "confirmed",
+      "expected_revision": null,
+      "observation": "Change moved to pentapro/changes/archive/2026-12-10_engine-full-parity; ledger consolidated at pentapro/proof/parity-ledger.json; links repaired."
+    },
+    {
+      "id": "op-commit-closure",
+      "kind": "commit",
+      "authorization": "Developer authorized commit and normal push on 2026-12-10",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "op-push-closure",
+      "kind": "push",
+      "authorization": "Developer authorized commit and normal push on 2026-12-10",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
     }
   ],
   "blockers": [
-    "3 matrix rows remain open: archive planning (PERF-07), advisory review (BOUND-12) and the 1.0.0 gate (REL-01).",
-    "G-RELEASE authority is not granted; no merge, tag, release or deployment was performed."
+    "3 matrix rows remain open: I9-PERF-07 (archive planning), I9-BOUND-12 (advisory review) and I9-REL-01 (1.0.0 version gate).",
+    "Independent verifier and reviewer reports were not produced; the developer accepted the implemented set with that limitation.",
+    "No tag, release or deployment authority was granted."
   ],
-  "next_action": "Record an archive-planning decision, complete the dependency advisory review, re-run strict parity, then set the 1.0.0 gate and request independent verification/review and developer acceptance.",
+  "next_action": "Publish the accepted closure on the branch and main (normal push), then open a new authorized increment for I9-PERF-07, I9-BOUND-12 and the I9-REL-01 1.0 gate. No tag, release or deployment is authorized.",
   "history": [
     {
       "record_version": 1,
@@ -442,6 +467,12 @@
       "state": "BUILD",
       "orchestrator": "main-session",
       "snapshot": "ca486a56aeeaf866107fe08ad54d6aed96a06237b2d901367068e14d5c9caf98"
+    },
+    {
+      "record_version": 34,
+      "state": "ARCHIVE",
+      "orchestrator": "main-session",
+      "snapshot": "2cc9181599a55f1fbe299133933277ac71a03c07323828dd75f5385f62cbf7ac"
     }
   ]
 }

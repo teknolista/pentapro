@@ -21,8 +21,8 @@ const REGISTRY_REL: &str = "src/compat/completion/assets/command-registry.json";
 const ACTIVE_LEDGER_REL: &str = "pentapro/changes/engine-full-parity/parity-ledger.json";
 const CONSOLIDATED_LEDGER_REL: &str = "pentapro/proof/parity-ledger.json";
 const PROBES_REL: &str = "pentapro/proof/parity-probes.json";
-const MATRIX_REL: &str = "pentapro/changes/engine-full-parity/oracle-matrix.md";
-const PRODUCT_REL: &str = "pentapro/changes/engine-full-parity/product.md";
+const MATRIX_REL: &str = "pentapro/changes/archive/2026-12-10_engine-full-parity/oracle-matrix.md";
+const PRODUCT_REL: &str = "pentapro/changes/archive/2026-12-10_engine-full-parity/product.md";
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]

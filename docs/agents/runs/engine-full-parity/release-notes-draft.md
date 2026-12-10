@@ -5,7 +5,7 @@ Publication, tagging, merge and deployment require separate G-RELEASE
 authority. No 1.0 claim is made while matrix rows remain open.
 
 - Version: `0.1.0`
-- Commit: `ae83d3f781025eef239db68c704d884f8f2f6fa8`
+- Commit: `cb01ec7463acd750f76b9544c0bc04bc11bf3976`
 - OpenSpec baseline: 2.2.0 (`f1cd852f4edce22b8df9548a4df889172ca8ff25`)
 
 ## Covered capabilities

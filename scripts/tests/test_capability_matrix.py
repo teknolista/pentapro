@@ -86,9 +86,9 @@ class CapabilityMatrixTests(unittest.TestCase):
         result = capability_matrix.main(
             [
                 "--ledger",
-                str(root / "pentapro/changes/engine-full-parity/parity-ledger.json"),
+                str(root / "pentapro/proof/parity-ledger.json"),
                 "--matrix",
-                str(root / "pentapro/changes/engine-full-parity/oracle-matrix.md"),
+                str(root / "pentapro/changes/archive/2026-12-10_engine-full-parity/oracle-matrix.md"),
                 "--output-dir",
                 str(root / "docs/agents/runs/engine-full-parity"),
                 "--commit",

@@ -19,12 +19,21 @@
 | `cargo check --all-targets --target x86_64-apple-darwin` | PASS |
 | `fmt`, `clippy -D warnings`, `scripts/verify.sh` | PASS |
 
-## Not yet done (honest status)
+## Pre-certification status (superseded)
 
-- The macOS and Windows CI jobs have **not been executed**; no native run ID/commit/toolchain evidence exists. Neither platform is certified by this increment.
-- Windows hard-link counting is not exposed by stable std; the single-link check is a documented no-op there. Windows process-tree cleanup is `child.kill()` only, not a job object; this is recorded as a platform limit.
-- I8 Unix-behaviour tests are skipped on Windows, so Windows regression coverage is the portable suite, not the full Linux suite.
-- No XPLAT row is marked `implemented-pass`; G-XPLAT remains pending until native CI evidence exists.
+The following was the honest state before native CI ran; it is retained as
+history and is superseded by the certification section below.
+
+- ~~The macOS and Windows CI jobs have not been executed; no native run
+  ID/commit/toolchain evidence exists.~~ Superseded: runs 48424795215 and
+  48427361067 executed both jobs natively and are recorded below.
+- Windows hard-link counting is not exposed by stable std; the single-link check
+  is a documented no-op there. Windows process-tree cleanup is `child.kill()`
+  only, not a job object; this is recorded as a platform limit.
+- I8 Unix-behaviour tests are skipped on Windows, so Windows regression coverage
+  is the portable suite, not the full Linux suite.
+- ~~No XPLAT row is marked `implemented-pass`; G-XPLAT remains pending.~~
+  Superseded: the XPLAT rows reference the native runs below and G-XPLAT passes.
 
 ## Native CI certification (2026-12-09)
 

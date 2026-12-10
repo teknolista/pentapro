@@ -19,4 +19,18 @@ uploading remain separate authority.
 
 `capability_matrix.py` projects the parity ledger into `capability-matrix.md`
 and `release-notes-draft.md`. It is deterministic; `--check` fails when the
-committed artifacts are stale.
+committed artifacts are stale. Pass `--commit <sha>` so the generated header
+names the source revision being certified.
+
+`perf.py` measures the recorded release budgets against a generated corpus
+(100 specs, 10,000 requirements, 100 changes, 1,000 artifacts). It is
+stdlib-only, spawns one fresh process per sample, performs no network call and
+writes a machine-readable result file.
+
+```sh
+cargo build --release --locked
+python3 scripts/engine/perf.py --binary target/release/pentapro --output docs/agents/runs/<run>/performance.json
+```
+
+Timings apply to the recorded reference environment; the harness reports
+p50/p95 and never turns an observation into a universal speed claim.

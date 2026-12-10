@@ -2761,7 +2761,7 @@
       "disposition": "implemented-pass",
       "requirement": "I9-R53",
       "source": "native I9 matrix evidence: I9-BOUND-10",
-      "evidence": "pentapro/changes/engine-full-parity/product.md",
+      "evidence": "pentapro/changes/archive/2026-12-10_engine-full-parity/product.md",
       "probe": null,
       "human_review": {
         "reviewer": "engine-full-parity orchestrator",
@@ -3900,7 +3900,7 @@
       "disposition": "implemented-pass",
       "requirement": "I9-R49",
       "source": "native I9 matrix evidence: I9-REL-04",
-      "evidence": "pentapro/changes/engine-full-parity/production.md",
+      "evidence": "pentapro/changes/archive/2026-12-10_engine-full-parity/production.md",
       "probe": null,
       "human_review": {
         "reviewer": "engine-full-parity orchestrator",

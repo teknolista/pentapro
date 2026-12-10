@@ -48,7 +48,10 @@ establish remote truth or semantic correctness.
 
 ## Verification
 
-- Linux: `cargo test`, `cargo clippy --all-targets -- -D warnings`,
-  `scripts/verify.sh` and the differential harness pass.
-- Cross-target compilation passes, but native macOS/Windows execution is not
-  claimed; see `s10-platform-evidence.md`.
+- Linux: `cargo test` (645 tests), `cargo clippy --all-targets -- -D warnings`,
+  `scripts/verify.sh` and the differential harness pass on the certified
+  snapshot.
+- Native macOS arm64 and Windows x86_64 execution is claimed only through the
+  recorded CI runs 48424795215 and 48427361067; see
+  `s10-platform-evidence.md`. Windows hard-link counting and process-tree
+  guarantees remain explicit limits.

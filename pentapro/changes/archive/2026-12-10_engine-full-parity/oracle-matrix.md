@@ -4,7 +4,7 @@ Status: **Reviewed contract and oracle — 2026-12-09. Round 1 spec review (`spe
 
 ## Oracle identity and recovery method
 
-- **Contract oracle:** this change's [PRODUCT](product.md), [PROJECT](project.md) and [PRODUCTION](production.md), the accepted I1 stable requirements [`ENG-001`–`ENG-034`](../archive/2026-11-26_engine-foundation/product.md#stable-requirements-all-additions-pending-implementation-unless-i1), the target specification [§3–§9](../../../docs/pentapro-engine-especificacao-inicial-rust.md) (`OS-01`–`OS-18`, `PP-01`–`PP-26`), and the accepted I8 [change](../archive/2026-12-09_engine-host-automation/change.md).
+- **Contract oracle:** this change's [PRODUCT](product.md), [PROJECT](project.md) and [PRODUCTION](production.md), the accepted I1 stable requirements [`ENG-001`–`ENG-034`](../2026-11-26_engine-foundation/product.md#stable-requirements-all-additions-pending-implementation-unless-i1), the target specification [§3–§9](../../../../docs/pentapro-engine-especificacao-inicial-rust.md) (`OS-01`–`OS-18`, `PP-01`–`PP-26`), and the accepted I8 [change](../2026-12-09_engine-host-automation/change.md).
 - **Compatibility oracle:** OpenSpec 2.2.0 at commit `f1cd852f4edce22b8df9548a4df889172ca8ff25`, its command registry (`src/compat/completion/assets/command-registry.json`), source, tests and documentation. The registry SHA-256 is `c58d3c5e64085879cb62bee85f4338882fd90892a8c8e075f255cad5cc691810`. The oracle is a development/QA input, never a runtime dependency.
 - **No external oracle:** the native `audit report`/`archive recover`, the parity-ledger schema, the release manifest, the SBOM generator and the performance harness are Engine-owned formats. Targeted Rust and black-box tests are their evidence.
 - **Regression oracle:** accepted I1–I8 suites and formats (`run.json` v1, `events.jsonl` v1, plan/events/receipts/TDD, closeout/delivery, setup/metrics).
@@ -332,29 +332,29 @@ These rows inventory accepted behavior. They are not gaps and I9 does not reimpl
 
 | ID | Contract | Source anchor | Evidence |
 | --- | --- | --- | --- |
-| I9-ACCEPT-01 | `store setup` including `--path`, `--init-git`, `--no-init-git`, `--remote` and `--json` keeps accepted I4 behavior. | [I4 matrix](../archive/2026-12-04_engine-stores-worksets/oracle-matrix.md) | `i9-accept-store-setup` |
-| I9-ACCEPT-02 | `store register` keeps its accepted path/id/`--yes`/`--json` behavior. | [I4 matrix](../archive/2026-12-04_engine-stores-worksets/oracle-matrix.md) | `i9-accept-store-register` |
-| I9-ACCEPT-03 | `store unregister` forgets a registration without deleting files. | [I4 matrix](../archive/2026-12-04_engine-stores-worksets/oracle-matrix.md) | `i9-accept-store-unregister` |
-| I9-ACCEPT-04 | `store remove` with `--yes` deletes the local folder as accepted. | [I4 matrix](../archive/2026-12-04_engine-stores-worksets/oracle-matrix.md) | `i9-accept-store-remove` |
-| I9-ACCEPT-05 | `store list`/`ls --json` keeps accepted output/order. | [I4 matrix](../archive/2026-12-04_engine-stores-worksets/oracle-matrix.md) | `i9-accept-store-list` |
-| I9-ACCEPT-06 | `store doctor [id] --json` keeps accepted diagnostics. | [I4 matrix](../archive/2026-12-04_engine-stores-worksets/oracle-matrix.md) | `i9-accept-store-doctor` |
-| I9-ACCEPT-07 | The accepted global store-registry write and scoped `git init`/initial commit from `store setup --init-git` remain unchanged. | [I4 production](../archive/2026-12-04_engine-stores-worksets/production.md) | `i9-accept-store-global` |
-| I9-ACCEPT-08 | Store root/selection and legacy `project.md`/registry preservation remain unchanged. | [I4 matrix](../archive/2026-12-04_engine-stores-worksets/oracle-matrix.md) | `i9-accept-store-root` |
-| I9-ACCEPT-10 | `workset create` with `--member`, `--tool` and `--json` keeps accepted behavior. | [I5 matrix](../archive/2026-12-05_engine-extended-parity/oracle-matrix.md) | `i9-accept-workset-create` |
-| I9-ACCEPT-11 | `workset list`/`ls --json` keeps accepted output/order. | [I5 matrix](../archive/2026-12-05_engine-extended-parity/oracle-matrix.md) | `i9-accept-workset-list` |
-| I9-ACCEPT-12 | `workset open` with `--tool` keeps its accepted opener-spawn effect. | [I5 matrix](../archive/2026-12-05_engine-extended-parity/oracle-matrix.md) | `i9-accept-workset-open` |
-| I9-ACCEPT-13 | `workset remove` with `--yes` never touches member folders. | [I5 matrix](../archive/2026-12-05_engine-extended-parity/oracle-matrix.md) | `i9-accept-workset-remove` |
-| I9-ACCEPT-14 | The accepted global `worksets.yaml` state remains unchanged. | [I5 production](../archive/2026-12-05_engine-extended-parity/production.md) | `i9-accept-workset-state` |
-| I9-ACCEPT-15 | `workset open` `.code-workspace` output keeps accepted content/path behavior. | [I5 matrix](../archive/2026-12-05_engine-extended-parity/oracle-matrix.md) | `i9-accept-workset-workspace` |
-| I9-ACCEPT-16 | Workset member resolution, invalid paths and noninteractive selection remain unchanged. | [I5 matrix](../archive/2026-12-05_engine-extended-parity/oracle-matrix.md) | `i9-accept-workset-resolution` |
-| I9-ACCEPT-20 | Pinned OPSX instruction assets (`propose`, `explore`, `apply`, `update`, `sync`, `archive`) remain host-executed skill content, not Engine CLI commands. | [I5 project](../archive/2026-12-05_engine-extended-parity/project.md) | `i9-accept-opsx-core` |
-| I9-ACCEPT-21 | Optional OPSX assets (`new`, `continue`, `ff`, `bulk-archive`, `verify`, `onboard`) remain skill content. | [I5 project](../archive/2026-12-05_engine-extended-parity/project.md) | `i9-accept-opsx-optional` |
-| I9-ACCEPT-22 | Host execution of OPSX instructions is outside the Engine and remains `unverified` by it. | [I8 product](../archive/2026-12-09_engine-host-automation/product.md) | `i9-accept-opsx-host` |
-| I9-ACCEPT-23 | Pinned instruction assets are not rewritten by I9. | [I5 project](../archive/2026-12-05_engine-extended-parity/project.md) | `i9-accept-opsx-assets` |
-| I9-ACCEPT-30 | Completion install/uninstall keeps its accepted marked shell-profile edit, completion script/backup in the user completion directory and backup behavior. | [I5 production](../archive/2026-12-05_engine-extended-parity/production.md) | `i9-accept-completion` |
-| I9-ACCEPT-31 | Project `init`/`update` keeps the accepted `projects.json` and profile-migration effects. | [I5 production](../archive/2026-12-05_engine-extended-parity/production.md) | `i9-accept-projects` |
-| I9-ACCEPT-32 | Global `config`/profile keeps its accepted atomic 0600 write behavior. | [I5 production](../archive/2026-12-05_engine-extended-parity/production.md) | `i9-accept-config` |
-| I9-ACCEPT-33 | `receipt exec` keeps its accepted explicit-argv subprocess behavior. | [I6 production](../archive/2026-12-07_engine-task-state/production.md) | `i9-accept-receipt-exec` |
+| I9-ACCEPT-01 | `store setup` including `--path`, `--init-git`, `--no-init-git`, `--remote` and `--json` keeps accepted I4 behavior. | [I4 matrix](../2026-12-04_engine-stores-worksets/oracle-matrix.md) | `i9-accept-store-setup` |
+| I9-ACCEPT-02 | `store register` keeps its accepted path/id/`--yes`/`--json` behavior. | [I4 matrix](../2026-12-04_engine-stores-worksets/oracle-matrix.md) | `i9-accept-store-register` |
+| I9-ACCEPT-03 | `store unregister` forgets a registration without deleting files. | [I4 matrix](../2026-12-04_engine-stores-worksets/oracle-matrix.md) | `i9-accept-store-unregister` |
+| I9-ACCEPT-04 | `store remove` with `--yes` deletes the local folder as accepted. | [I4 matrix](../2026-12-04_engine-stores-worksets/oracle-matrix.md) | `i9-accept-store-remove` |
+| I9-ACCEPT-05 | `store list`/`ls --json` keeps accepted output/order. | [I4 matrix](../2026-12-04_engine-stores-worksets/oracle-matrix.md) | `i9-accept-store-list` |
+| I9-ACCEPT-06 | `store doctor [id] --json` keeps accepted diagnostics. | [I4 matrix](../2026-12-04_engine-stores-worksets/oracle-matrix.md) | `i9-accept-store-doctor` |
+| I9-ACCEPT-07 | The accepted global store-registry write and scoped `git init`/initial commit from `store setup --init-git` remain unchanged. | [I4 production](../2026-12-04_engine-stores-worksets/production.md) | `i9-accept-store-global` |
+| I9-ACCEPT-08 | Store root/selection and legacy `project.md`/registry preservation remain unchanged. | [I4 matrix](../2026-12-04_engine-stores-worksets/oracle-matrix.md) | `i9-accept-store-root` |
+| I9-ACCEPT-10 | `workset create` with `--member`, `--tool` and `--json` keeps accepted behavior. | [I5 matrix](../2026-12-05_engine-extended-parity/oracle-matrix.md) | `i9-accept-workset-create` |
+| I9-ACCEPT-11 | `workset list`/`ls --json` keeps accepted output/order. | [I5 matrix](../2026-12-05_engine-extended-parity/oracle-matrix.md) | `i9-accept-workset-list` |
+| I9-ACCEPT-12 | `workset open` with `--tool` keeps its accepted opener-spawn effect. | [I5 matrix](../2026-12-05_engine-extended-parity/oracle-matrix.md) | `i9-accept-workset-open` |
+| I9-ACCEPT-13 | `workset remove` with `--yes` never touches member folders. | [I5 matrix](../2026-12-05_engine-extended-parity/oracle-matrix.md) | `i9-accept-workset-remove` |
+| I9-ACCEPT-14 | The accepted global `worksets.yaml` state remains unchanged. | [I5 production](../2026-12-05_engine-extended-parity/production.md) | `i9-accept-workset-state` |
+| I9-ACCEPT-15 | `workset open` `.code-workspace` output keeps accepted content/path behavior. | [I5 matrix](../2026-12-05_engine-extended-parity/oracle-matrix.md) | `i9-accept-workset-workspace` |
+| I9-ACCEPT-16 | Workset member resolution, invalid paths and noninteractive selection remain unchanged. | [I5 matrix](../2026-12-05_engine-extended-parity/oracle-matrix.md) | `i9-accept-workset-resolution` |
+| I9-ACCEPT-20 | Pinned OPSX instruction assets (`propose`, `explore`, `apply`, `update`, `sync`, `archive`) remain host-executed skill content, not Engine CLI commands. | [I5 project](../2026-12-05_engine-extended-parity/project.md) | `i9-accept-opsx-core` |
+| I9-ACCEPT-21 | Optional OPSX assets (`new`, `continue`, `ff`, `bulk-archive`, `verify`, `onboard`) remain skill content. | [I5 project](../2026-12-05_engine-extended-parity/project.md) | `i9-accept-opsx-optional` |
+| I9-ACCEPT-22 | Host execution of OPSX instructions is outside the Engine and remains `unverified` by it. | [I8 product](../2026-12-09_engine-host-automation/product.md) | `i9-accept-opsx-host` |
+| I9-ACCEPT-23 | Pinned instruction assets are not rewritten by I9. | [I5 project](../2026-12-05_engine-extended-parity/project.md) | `i9-accept-opsx-assets` |
+| I9-ACCEPT-30 | Completion install/uninstall keeps its accepted marked shell-profile edit, completion script/backup in the user completion directory and backup behavior. | [I5 production](../2026-12-05_engine-extended-parity/production.md) | `i9-accept-completion` |
+| I9-ACCEPT-31 | Project `init`/`update` keeps the accepted `projects.json` and profile-migration effects. | [I5 production](../2026-12-05_engine-extended-parity/production.md) | `i9-accept-projects` |
+| I9-ACCEPT-32 | Global `config`/profile keeps its accepted atomic 0600 write behavior. | [I5 production](../2026-12-05_engine-extended-parity/production.md) | `i9-accept-config` |
+| I9-ACCEPT-33 | `receipt exec` keeps its accepted explicit-argv subprocess behavior. | [I6 production](../2026-12-07_engine-task-state/production.md) | `i9-accept-receipt-exec` |
 
 ## 9. Native process audit
 

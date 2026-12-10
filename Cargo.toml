@@ -102,3 +102,7 @@ path = "test/delivery.rs"
 [[test]]
 name = "i8"
 path = "test/i8.rs"
+
+[[test]]
+name = "windows_journeys"
+path = "test/windows_journeys.rs"
