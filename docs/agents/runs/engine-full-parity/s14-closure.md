@@ -69,10 +69,15 @@ the target exposed a file that had never been linted. The Linux clippy evidence
 could not observe it, and the earlier Windows runs predate the declaration.
 
 Correction: `Path` was removed from the `std::path` import (only `PathBuf` is
-used). `cargo clippy --all-targets --target x86_64-pc-windows-msvc -- -D warnings`
-now exits 0 locally, and `cargo fmt --all --check` still passes. The failed run is
-retained here as evidence; no green Windows claim is made for the primary
-commit. Windows CI for the correction commit is the gate.
+used), and the journey itself was corrected to call the real surface
+(`compat openspec update --dry-run --json` instead of a non-existent native
+`update`) and to write a proposal plus an `ADDED` delta so `show --type change`
+and `validate --all` exercise a valid change instead of a delta-less scaffold.
+`cargo clippy --all-targets --target x86_64-pc-windows-msvc -- -D warnings`,
+`cargo check --tests --target x86_64-pc-windows-msvc` and
+`cargo fmt --all --check` pass locally; the journey logic was reproduced
+manually against the Linux binary. The failed run is retained here as evidence.
+Windows CI for the correction commit is the gate.
 
 ## Still open (1.0 readiness only)
 

@@ -65,6 +65,10 @@ impl Temp {
 
 const SPEC: &str = "# Alpha Specification\n\n## Purpose\n\nAlpha purpose.\n\n## Requirements\n\n### Requirement: Alpha\nThe system SHALL alpha.\n\n#### Scenario: Alpha\n- **WHEN** alpha\n- **THEN** beta\n";
 
+const PROPOSAL: &str = "# Proposal\n\n## Why\n\nNeed the feature for the journey.\n\n## What Changes\n\n- Add beta.\n\n## Capabilities\n\n### New Capabilities\n\n### Modified Capabilities\n\n- alpha: add beta\n\n## Impact\n\nnone\n";
+
+const DELTA: &str = "## ADDED Requirements\n### Requirement: Beta\nThe system SHALL beta.\n\n#### Scenario: Beta\n- **WHEN** beta\n- **THEN** gamma\n";
+
 #[test]
 fn native_windows_journey() {
     let temp = Temp::new();
@@ -88,7 +92,7 @@ fn native_windows_journey() {
         String::from_utf8_lossy(&init.stderr)
     );
     assert!(project.join("pentapro/product").is_dir());
-    let dry_run = temp.run(&["update", "--dry-run", "--json"]);
+    let dry_run = temp.run(&["compat", "openspec", "update", "--dry-run", "--json"]);
     assert!(
         dry_run.status.success(),
         "{}",
@@ -114,6 +118,17 @@ fn native_windows_journey() {
             .join("openspec/changes/add-feature/.openspec.yaml")
             .is_file()
     );
+    fs::create_dir_all(project.join("openspec/changes/add-feature/specs/alpha")).unwrap();
+    fs::write(
+        project.join("openspec/changes/add-feature/proposal.md"),
+        PROPOSAL,
+    )
+    .unwrap();
+    fs::write(
+        project.join("openspec/changes/add-feature/specs/alpha/spec.md"),
+        DELTA,
+    )
+    .unwrap();
 
     let changes = temp.json(&["compat", "openspec", "list", "--json"]);
     assert!(
