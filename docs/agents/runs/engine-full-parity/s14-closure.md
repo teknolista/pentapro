@@ -58,6 +58,22 @@
   links gained the extra archive level and incoming links were repaired.
 - Unaffected accepted I1–I8 requirements, scenarios and records were preserved.
 
+## Post-publication correction (2026-12-10)
+
+The primary shipment committed and pushed the closure, then the `Validate Rust
+engine` CI run [48523591694](https://github.com/teknolista/pentapro/actions/runs/48523591694)
+failed in the Windows job's `Check lints` step with
+`error: unused import: Path` at `test/windows_journeys.rs:10`. The cause is
+structural: `#![cfg(windows)]` excludes the file from Linux clippy, so declaring
+the target exposed a file that had never been linted. The Linux clippy evidence
+could not observe it, and the earlier Windows runs predate the declaration.
+
+Correction: `Path` was removed from the `std::path` import (only `PathBuf` is
+used). `cargo clippy --all-targets --target x86_64-pc-windows-msvc -- -D warnings`
+now exits 0 locally, and `cargo fmt --all --check` still passes. The failed run is
+retained here as evidence; no green Windows claim is made for the primary
+commit. Windows CI for the correction commit is the gate.
+
 ## Still open (1.0 readiness only)
 
 - `I9-PERF-07` — archive planning has no separate mode and is not measured.
