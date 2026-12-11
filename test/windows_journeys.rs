@@ -371,7 +371,7 @@ fn delayed_grandchild_tree_is_terminated() {
         format!(
             "[System.IO.File]::WriteAllText('{}', [string]$PID)\n\
              [System.IO.File]::WriteAllText('{}', 'ready')\n\
-             Start-Sleep -Seconds 12\n\
+             Start-Sleep -Seconds 30\n\
              [System.IO.File]::WriteAllText('{}', 'final')\n",
             powershell_path(&pid_file),
             powershell_path(&ready),
@@ -411,7 +411,7 @@ fn delayed_grandchild_tree_is_terminated() {
             "--receipt",
             timeout_dir.join("receipt.json").to_str().unwrap(),
             "--timeout",
-            "6",
+            "20",
             "--",
             "powershell",
             "-NoProfile",
@@ -426,7 +426,7 @@ fn delayed_grandchild_tree_is_terminated() {
         .spawn()
         .unwrap();
 
-    let deadline = Instant::now() + Duration::from_secs(4);
+    let deadline = Instant::now() + Duration::from_secs(20);
     while !ready.exists() && Instant::now() < deadline {
         std::thread::sleep(Duration::from_millis(50));
     }
@@ -444,7 +444,7 @@ fn delayed_grandchild_tree_is_terminated() {
     );
 
     // Wait at least twice the final-marker delay before asserting absence.
-    std::thread::sleep(Duration::from_secs(25));
+    std::thread::sleep(Duration::from_secs(60));
     assert!(
         !final_marker.exists(),
         "grandchild survived the tree termination"

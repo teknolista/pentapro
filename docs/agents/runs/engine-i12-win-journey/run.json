@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-i12-win-journey",
+  "record_version": 2,
+  "objective": "Stabilize the Windows delayed-grandchild journey timing after two CI flakes, then publish and verify.",
+  "contracts": [
+    "test/windows_journeys.rs"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "d06e9fa3fb068c190dc303332ea66ca97f4e372f"
+  },
+  "orchestrator": "main-session",
+  "state": "RECORDS",
+  "snapshot": {
+    "fingerprint": "70c4cdaa291e46fe2366e47b75f2b76f30978822de77a48b6fef030718d75c23",
+    "head": "d06e9fa3fb068c190dc303332ea66ca97f4e372f"
+  },
+  "gates": [
+    {
+      "id": "wj-checks",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "70c4cdaa291e46fe2366e47b75f2b76f30978822de77a48b6fef030718d75c23",
+      "evidence": "docs/agents/runs/engine-i12-win-journey/evidence.md",
+      "reason": "fmt, Windows-target test check, 678 Rust tests, scripts/verify.sh (782 Markdown, 2542 links, 0 issues; Python 227) and the triage reconciliation test pass."
+    },
+    {
+      "id": "wj-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "70c4cdaa291e46fe2366e47b75f2b76f30978822de77a48b6fef030718d75c23",
+      "evidence": "docs/agents/runs/engine-i12-win-journey/evidence.md",
+      "reason": "Continuation of the approved I12 follow-up: the same authorized task fixes the second timing flake found in CI. Normal commit/push only."
+    },
+    {
+      "id": "wj-ci",
+      "kind": "check",
+      "required": false,
+      "status": "unavailable",
+      "basis": "all",
+      "snapshot": null,
+      "evidence": null,
+      "reason": "The Windows journey runs only in CI; observed after the push."
+    },
+    {
+      "id": "wj-close",
+      "kind": "check",
+      "required": true,
+      "status": "pending",
+      "basis": "all",
+      "snapshot": null,
+      "evidence": null,
+      "reason": "Commit, push and CI observation in progress."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "wj-t1-fix",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i12-win-journey/evidence.md"
+    },
+    {
+      "id": "wj-t2-ship",
+      "owner": "factory-shipper",
+      "status": "running",
+      "evidence": "docs/agents/runs/engine-i12-win-journey/run.json"
+    },
+    {
+      "id": "wj-t3-close",
+      "owner": "orchestrator",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "operations": [
+    {
+      "id": "op-commit",
+      "kind": "commit",
+      "authorization": "2026-12-11 developer approval of the I12 follow-ups (continuation)",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "op-push",
+      "kind": "push",
+      "authorization": "2026-12-11 developer approval (normal push only)",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Ship the Windows journey timing fix with one normal commit and push, then record CI and close the run.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "70c4cdaa291e46fe2366e47b75f2b76f30978822de77a48b6fef030718d75c23"
+    },
+    {
+      "record_version": 2,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "70c4cdaa291e46fe2366e47b75f2b76f30978822de77a48b6fef030718d75c23"
+    }
+  ]
+}

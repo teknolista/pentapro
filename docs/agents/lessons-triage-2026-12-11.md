@@ -48,7 +48,7 @@ Validity: 29 hold, 3 hold with a narrowed scope (`LL-008`, `LL-023`, `LL-029`), 
 | LL-025 | Holds | Check | Strict parity gate fails on honest gaps | Covered |
 | LL-026 | Holds | Test | New `scripts/tests/test_capture_integrations_assets.py` (help and refusal); inventory updated | Implemented now |
 | LL-027 | Holds | Check | `run_state.py` gate/source binding; round-6/7 rebinding in I12 | Covered |
-| LL-028 | Holds | Test | `test/windows_journeys.rs` keeps delay 12 s > timeout 6 s and waits 25 s; stabilization retained | Covered |
+| LL-028 | Holds | Test | `test/windows_journeys.rs` keeps delay 30 s > timeout 20 s with a 20 s readiness deadline and a 60 s post-termination wait (2× the delay) | Covered |
 | LL-029 | Holds (narrowed) | Check | CI executes macOS/Windows; cross-target checks stay buildability-only | Covered |
 | LL-030 | Holds | Instruction | Added to `references/roles.md`: shipper packet includes this invocation's dispatch events | Implemented now |
 | LL-031 | Holds | Test | I12 closeout crash matrices assert stage × direction × property | Covered |
