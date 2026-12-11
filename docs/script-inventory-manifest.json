@@ -87,6 +87,10 @@
     "classification": "test",
     "test_status": "see docs/factory-script-inventory.md"
   },
+  "scripts/tests/test_capture_integrations_assets.py": {
+    "classification": "test",
+    "test_status": "Test artifact / runner; recursive testing is unnecessary"
+  },
   "scripts/tests/test_check_script_inventory.py": {
     "classification": "test",
     "test_status": "self-checking test artifact"
@@ -134,6 +138,10 @@
   "scripts/tests/test_instruction_ownership.py": {
     "classification": "test",
     "test_status": "see docs/factory-script-inventory.md"
+  },
+  "scripts/tests/test_lessons_triage.py": {
+    "classification": "test",
+    "test_status": "Test artifact / runner; recursive testing is unnecessary"
   },
   "scripts/tests/test_opencode_plugin.mjs": {
     "classification": "test",

@@ -12,7 +12,7 @@ Execute the authorized task through its specialist skills. Capture useful check 
 
 ## Study
 
-Compare observations with the expected outcome. Classify an apparent failure as introduced, inherited, environment-related or unknown using evidence. Separate confirmed causes from hypotheses. A passing check proves only its coverage on the tested snapshot; a single successful workaround does not establish a general solution or prevention measure.
+Compare observations with the expected outcome. When an artifact cites counts, versions or hashes, derive them from the final command output and re-read the evidence before delivery; a corrected gate reason can coexist with a stale evidence table. Classify an apparent failure as introduced, inherited, environment-related or unknown using evidence. Separate confirmed causes from hypotheses. A passing check proves only its coverage on the tested snapshot; a single successful workaround does not establish a general solution or prevention measure.
 
 ## Act
 

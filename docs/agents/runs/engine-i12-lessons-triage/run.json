@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-i12-lessons-triage",
+  "record_version": 3,
+  "objective": "Triage all 33 lessons for validity and implementability, implement the actionable preventions, record the matrix and publish.",
+  "contracts": [
+    "docs/agents/lessons-triage-2026-12-11.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "6ac69f8db050bd90f25de8584b25d4f315cfe08f"
+  },
+  "orchestrator": "main-session",
+  "state": "RECORDS",
+  "snapshot": {
+    "fingerprint": "12e2d41ac34f2a6a5a541f618464684a2e67a231fa3989420e6f80e211cd113d",
+    "head": "6ac69f8db050bd90f25de8584b25d4f315cfe08f"
+  },
+  "gates": [
+    {
+      "id": "lt-checks",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "12e2d41ac34f2a6a5a541f618464684a2e67a231fa3989420e6f80e211cd113d",
+      "evidence": "docs/agents/runs/engine-i12-lessons-triage/evidence.md",
+      "reason": "scripts/verify.sh (781 Markdown, 2542 links, 0 issues; Python 227 including the capture CLI and triage reconciliation controls), plugin metadata, collection validation, script inventory (63), fmt, 678 Rust tests and strict parity pass."
+    },
+    {
+      "id": "lt-triage",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "12e2d41ac34f2a6a5a541f618464684a2e67a231fa3989420e6f80e211cd113d",
+      "evidence": "docs/agents/lessons-triage-2026-12-11.md",
+      "reason": "All 33 lessons classified: 29 hold, 3 hold narrowed, 1 superseded; 4 implemented, 22 covered, 6 guidance. No entry found demonstrably wrong; history not rewritten."
+    },
+    {
+      "id": "lt-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "12e2d41ac34f2a6a5a541f618464684a2e67a231fa3989420e6f80e211cd113d",
+      "evidence": "docs/agents/runs/engine-i12-lessons-triage/evidence.md",
+      "reason": "2026-12-11 developer instruction approved the suggested triage and its implementation; normal commit/push only."
+    },
+    {
+      "id": "lt-ci",
+      "kind": "check",
+      "required": false,
+      "status": "unavailable",
+      "basis": "all",
+      "snapshot": null,
+      "evidence": null,
+      "reason": "CI requires the published revision; observed after the push."
+    },
+    {
+      "id": "lt-close",
+      "kind": "check",
+      "required": true,
+      "status": "pending",
+      "basis": "all",
+      "snapshot": null,
+      "evidence": null,
+      "reason": "Commit, push and CI observation in progress."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "lt-t1-triage",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/lessons-triage-2026-12-11.md"
+    },
+    {
+      "id": "lt-t2-implement",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i12-lessons-triage/evidence.md"
+    },
+    {
+      "id": "lt-t3-ship",
+      "owner": "factory-shipper",
+      "status": "running",
+      "evidence": "docs/agents/runs/engine-i12-lessons-triage/run.json"
+    },
+    {
+      "id": "lt-t4-close",
+      "owner": "orchestrator",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "operations": [
+    {
+      "id": "op-commit",
+      "kind": "commit",
+      "authorization": "2026-12-11 developer approval of the lessons triage",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "op-push",
+      "kind": "push",
+      "authorization": "2026-12-11 developer approval (normal push only)",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Ship the lessons triage and implemented preventions with one normal commit and push, then record CI and close the run.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "57b055e55b1345e05581e27f93627e993c71712a482d6bbe7eca6c5ea87e06bb"
+    },
+    {
+      "record_version": 2,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "57b055e55b1345e05581e27f93627e993c71712a482d6bbe7eca6c5ea87e06bb"
+    },
+    {
+      "record_version": 3,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "12e2d41ac34f2a6a5a541f618464684a2e67a231fa3989420e6f80e211cd113d"
+    }
+  ]
+}

@@ -37,6 +37,7 @@ source snapshot and never override those owners.
 ## Reviews and dated evidence
 
 - [Review history index](reviews.md) — entry point for dated review reports.
+- [Lessons triage (2026-12-11)](agents/lessons-triage-2026-12-11.md) — validity and implementability review of all 33 lessons; four preventions implemented and one retired.
 - [Maintenance review (2026-11-26)](maintenance-review-2026-11-26.md) and [earlier final follow-up](maintenance-final-follow-up-2026-11-21.md).
 - [Harness assessment (2026-11-25)](harness-review-2026-11-25.md) and [earlier assessment (2026-11-23)](harness-review-2026-11-23.md).
 - [Closing audit (2026-11-21)](maintenance-review-2026-11-21.md), [review follow-up (2026-11-22)](review-followup-2026-11-22.md) and [native SDD review](native-sdd-review.md).
