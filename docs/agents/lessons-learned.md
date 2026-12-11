@@ -8,7 +8,7 @@ The Engine's read-only `pentapro lessons check` validates this record against th
 
 ## Validity and implementability review
 
-The [2026-12-11 triage](lessons-triage-2026-12-11.md) classifies every entry by present validity, implementable artifact type, existing control and disposition. It does not rewrite historical prose; `LL-012` is retired by a new review, and the four actionable preventions are implemented.
+The [2026-12-11 triage](lessons-triage-2026-12-11.md) classifies the 33 entries present at review time by present validity, implementable artifact type, existing control and disposition. It does not rewrite historical prose; `LL-012` is retired by a new review, and the four actionable preventions are implemented.
 
 ## Legacy schema boundary and check policy (2026-12-11)
 
@@ -404,3 +404,16 @@ Dated persistence/publication notes below describe each entry's original observa
 - Proposed prevention and applicability limits: treat lesson consolidation as a checkpoint before presenting a result for acceptance, and keep late candidates explicitly marked local rather than silently absent. Applies to factory runs that collect role lessons; publication of lessons follows the authorized commit.
 - Status: in test
 - Next verification or supersession reference: confirm on the next increment that lessons are present in the run record's closure task before the acceptance gate.
+
+## LL-034 — Treat coupled test-timing constants as one invariant set
+
+- ID and date: LL-034, 2026-12-11.
+- Source role and task: orchestrator and factory-shipper, `engine-i12-win-journey` after two CI flakes in `delayed_grandchild_tree_is_terminated`.
+- Project, environment and snapshot: PentaPro Engine, `windows-2022` CI runner; source `ffc928552de493be2f09a96adfae9154cb470c3a` and its two failing predecessors on byte-identical source.
+- Trigger and observation: the first failure was the positive control's 30 s receipt timeout while it slept 12 s; after that was fixed, the negative case failed its 4 s readiness deadline while the receipt timeout was 6 s. The same source had passed on `216198e`.
+- Evidence reference and gaps: [CI verification](../agents/runs/engine-i12-win-journey/ci-i12-win-journey.md), runs 48876053893 (journey 3/3) and prior failures on `f6fbf8c`/`d06e9fa`; no local Windows reproduction.
+- Cause and confidence (confirmed or hypothesis): confirmed margin insufficiency, not a termination defect; each constant was reviewed alone instead of as a set.
+- Correction and observed result: the negative case now uses a 30 s delay, 20 s timeout, 20 s readiness deadline and 60 s post-termination wait; CI passed 3/3 in 83 s with exit-124, absent marker and dead-PID assertions unchanged.
+- Proposed prevention and applicability limits: review readiness, timeout, delay and post-wait together as one invariant set (readiness within the timeout, delay strictly above the timeout, wait at least twice the delay) and document the chosen constants beside the test. Applies to timing-based positive/negative oracles; no fixed margin is provably sufficient on an arbitrarily slow runner.
+- Status: validated in context
+- Next verification or supersession reference: audit other timing-based tests for the same coupling and keep the documented margins when constants change.

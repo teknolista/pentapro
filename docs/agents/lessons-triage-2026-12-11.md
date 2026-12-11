@@ -1,6 +1,6 @@
 # Lessons triage — 2026-12-11
 
-Review of all 33 entries in [lessons-learned.md](lessons-learned.md) for validity and implementability. Read-only against the code and artifacts listed; no historical entry was rewritten. The legacy boundary (`LL-001`–`LL-030`) remains frozen, and the four actionable preventions were implemented in this maintenance.
+Review of the 33 entries present at review time (`LL-001`–`LL-033`) in [lessons-learned.md](lessons-learned.md) for validity and implementability. `LL-034` (coupled test-timing constants) was persisted after this review and is not part of the matrix. Read-only against the code and artifacts listed; no historical entry was rewritten. The legacy boundary (`LL-001`–`LL-030`) remains frozen, and the four actionable preventions were implemented in this maintenance.
 
 ## Method
 
