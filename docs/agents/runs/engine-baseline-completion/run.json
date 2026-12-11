@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-baseline-completion",
-  "record_version": 5,
+  "record_version": 6,
   "objective": "Consolidate the accepted I11 baseline and I12 completion into the current pillars, correct documentation desynchronization, refresh the installed collection and publish under explicit developer approval.",
   "contracts": [
     "pentapro/process/engine-roadmap.md",
@@ -15,10 +15,10 @@
     "base_commit": "0ece4cbc3520d2659eec622045d9d251d9b09a63"
   },
   "orchestrator": "main-session",
-  "state": "SHIP",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "0a4eea7dfd9614c6b49f70e0d87587e9f59689c3182de4c3f42e748b3363dc24",
-    "head": "0ece4cbc3520d2659eec622045d9d251d9b09a63"
+    "head": "a8927f16c29295aad57167c1270483d33927d9b4"
   },
   "gates": [
     {
@@ -96,14 +96,14 @@
     {
       "id": "ebc-t6-ship",
       "owner": "factory-shipper",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-baseline-completion/run.json"
     },
     {
       "id": "ebc-t7-ci-close",
       "owner": "orchestrator",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-baseline-completion/run.json"
     }
   ],
   "operations": [
@@ -111,21 +111,21 @@
       "id": "ebc-op-commit",
       "kind": "commit",
       "authorization": "2026-12-11 developer instruction approving the set and requesting publication through factory-shipper",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "a8927f16c29295aad57167c1270483d33927d9b4",
+      "observation": "Commit a8927f16c29295aad57167c1270483d33927d9b4 on main: 15 files, +326/-22; reviewed and published by factory-shipper."
     },
     {
       "id": "ebc-op-push",
       "kind": "push",
       "authorization": "2026-12-11 developer instruction approving the set and requesting normal repository publication",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "a8927f16c29295aad57167c1270483d33927d9b4",
+      "observation": "git ls-remote origin refs/heads/main returned a8927f16c29295aad57167c1270483d33927d9b4; CI runs 48892281681 (rust, macOS, windows) and 48892281750 (collection) succeeded; no tag/release/deploy/merge."
     }
   ],
   "blockers": [],
-  "next_action": "Dispatch factory-shipper for the authorized normal commit and push; verify the remote ref and CI, then close the receipt.",
+  "next_action": "None: published at a8927f1 with CI green; tracked records freeze after this receipt-only closeout.",
   "history": [
     {
       "record_version": 1,
@@ -154,6 +154,12 @@
     {
       "record_version": 5,
       "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "0a4eea7dfd9614c6b49f70e0d87587e9f59689c3182de4c3f42e748b3363dc24"
+    },
+    {
+      "record_version": 6,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "0a4eea7dfd9614c6b49f70e0d87587e9f59689c3182de4c3f42e748b3363dc24"
     }
