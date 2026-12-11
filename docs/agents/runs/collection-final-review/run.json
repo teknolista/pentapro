@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "collection-final-review",
-  "record_version": 4,
+  "record_version": 5,
   "objective": "Final review of the I12 and follow-up changes, skills, agents, factory process, harness, scripts and documentation; correct findings, refresh the installed collection and publish.",
   "contracts": [
     "docs/agents/lessons-triage-2026-12-11.md"
@@ -12,10 +12,10 @@
     "base_commit": "e5b3eaef5241e31b0f890d286f0f8f699d3555b5"
   },
   "orchestrator": "main-session",
-  "state": "RECORDS",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "91bbcba265f8c15ef3ff81a0e46a93c105c6ab29bd0841407bd121fd47bdd656",
-    "head": "e5b3eaef5241e31b0f890d286f0f8f699d3555b5"
+    "head": "077cab3585eead3fb16a1714f464d225d2e1e239"
   },
   "gates": [
     {
@@ -51,22 +51,22 @@
     {
       "id": "fr-ci",
       "kind": "check",
-      "required": false,
-      "status": "unavailable",
+      "required": true,
+      "status": "passed",
       "basis": "all",
-      "snapshot": null,
-      "evidence": null,
-      "reason": "CI requires the published revision; observed after the push."
+      "snapshot": "91bbcba265f8c15ef3ff81a0e46a93c105c6ab29bd0841407bd121fd47bdd656",
+      "evidence": "docs/agents/runs/collection-final-review/ci-collection-final-review.md",
+      "reason": "Runs 48880405759 (rust, macOS, Windows) and 48880405864 on 077cab3 passed; the collection job revalidated 785 Markdown, 2543 links and 27 versions with 0 issues."
     },
     {
       "id": "fr-close",
       "kind": "check",
       "required": true,
-      "status": "pending",
+      "status": "passed",
       "basis": "all",
-      "snapshot": null,
-      "evidence": null,
-      "reason": "Commit, push and CI observation in progress."
+      "snapshot": "91bbcba265f8c15ef3ff81a0e46a93c105c6ab29bd0841407bd121fd47bdd656",
+      "evidence": "docs/agents/runs/collection-final-review/ci-collection-final-review.md",
+      "reason": "Final-review corrections published in one normal commit at 077cab3; CI green; no tag/release/deploy/merge."
     }
   ],
   "tasks": [
@@ -85,14 +85,14 @@
     {
       "id": "fr-t3-ship",
       "owner": "factory-shipper",
-      "status": "running",
+      "status": "done",
       "evidence": "docs/agents/runs/collection-final-review/run.json"
     },
     {
       "id": "fr-t4-close",
       "owner": "orchestrator",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "docs/agents/runs/collection-final-review/ci-collection-final-review.md"
     }
   ],
   "operations": [
@@ -100,21 +100,21 @@
       "id": "op-commit",
       "kind": "commit",
       "authorization": "2026-12-11 developer instruction for the final review and corrections",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "077cab3585eead3fb16a1714f464d225d2e1e239",
+      "observation": "Commit 077cab3 on main: 6 files, +202/-3; published by factory-shipper."
     },
     {
       "id": "op-push",
       "kind": "push",
       "authorization": "2026-12-11 developer instruction (normal push only)",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "077cab3585eead3fb16a1714f464d225d2e1e239",
+      "observation": "git ls-remote origin refs/heads/main returned 077cab3; no tag/release/deploy/merge."
     }
   ],
   "blockers": [],
-  "next_action": "Ship the final-review corrections with one normal commit and push, then record CI and close the run.",
+  "next_action": "None: the final review is published at 077cab3 and CI-verified. Remaining candidates stay in the run return for separate adoption.",
   "history": [
     {
       "record_version": 1,
@@ -137,6 +137,12 @@
     {
       "record_version": 4,
       "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "91bbcba265f8c15ef3ff81a0e46a93c105c6ab29bd0841407bd121fd47bdd656"
+    },
+    {
+      "record_version": 5,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "91bbcba265f8c15ef3ff81a0e46a93c105c6ab29bd0841407bd121fd47bdd656"
     }
