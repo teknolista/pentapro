@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-transaction-assurance",
-  "record_version": 17,
+  "record_version": 18,
   "objective": "Specify I12 transaction assurance across the closeout and setup journals, then implement only after an independent spec review passes.",
   "contracts": [
     "pentapro/changes/archive/2026-12-11_engine-transaction-assurance/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "6a16c77654a70544c9a9318fc8b380cae0db165e"
   },
   "orchestrator": "main-session",
-  "state": "ARCHIVE",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "604162534a3da569e92f2ba37a0fe3dea6a9ee48598f739bc760eb5fd30f60d3",
-    "head": "6a16c77654a70544c9a9318fc8b380cae0db165e"
+    "head": "e8babd25785d71ed413263886c990d24c08266e6"
   },
   "gates": [
     {
@@ -71,22 +71,22 @@
     {
       "id": "i12-ci",
       "kind": "check",
-      "required": false,
-      "status": "unavailable",
+      "required": true,
+      "status": "passed",
       "basis": "source",
-      "snapshot": null,
-      "evidence": null,
-      "reason": "Declared deviation at acceptance: CI requires the published revision, so it closes on the published commit; blocks only the portability claim."
+      "snapshot": "7826e4d4df79fac5b1382cccceb9de84403cc46cacac8b96abd64659ead68a20",
+      "evidence": "https://github.com/teknolista/pentapro/actions/runs/48780891534",
+      "reason": "CI run 48780891534 on e8babd2 passed rust (ubuntu-24.04), macos and windows (windows-2022); windows executed 339 tests including windows_journeys 3/3, and the collection workflow run 48780891443 passed. Unix-gated crash/read matrices remain Unix evidence."
     },
     {
       "id": "i12-close",
       "kind": "check",
       "required": true,
-      "status": "pending",
+      "status": "passed",
       "basis": "all",
-      "snapshot": null,
-      "evidence": null,
-      "reason": "Commit and normal push in progress; i12-ci closes on the published commit."
+      "snapshot": "604162534a3da569e92f2ba37a0fe3dea6a9ee48598f739bc760eb5fd30f60d3",
+      "evidence": "pentapro/changes/archive/2026-12-11_engine-transaction-assurance/change.md",
+      "reason": "Change archived with links validated, one normal commit and push confirmed at e8babd2, and CI green; receipt-only record commit follows."
     }
   ],
   "tasks": [
@@ -153,8 +153,8 @@
     {
       "id": "i12-t11-close",
       "owner": "factory-shipper",
-      "status": "running",
-      "evidence": "pentapro/changes/archive/2026-12-11_engine-transaction-assurance/change.md"
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-transaction-assurance/run.json"
     }
   ],
   "operations": [
@@ -170,21 +170,21 @@
       "id": "op-commit",
       "kind": "commit",
       "authorization": "2026-12-11 developer acceptance (normal commit and push)",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "e8babd25785d71ed413263886c990d24c08266e6",
+      "observation": "Commit e8babd2 on main: 38 files, +4416/-152; verified by factory-shipper."
     },
     {
       "id": "op-push",
       "kind": "push",
       "authorization": "2026-12-11 developer acceptance (normal push, no tag/release/deploy/merge)",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "e8babd25785d71ed413263886c990d24c08266e6",
+      "observation": "git ls-remote origin refs/heads/main returned e8babd2; no tag/release/deploy/merge."
     }
   ],
   "blockers": [],
-  "next_action": "Ship the accepted archived change with one normal commit and push, then close i12-ci on the published commit and publish the receipt-only record commit.",
+  "next_action": "None for I12: archived, published and CI-verified at e8babd2. Follow-up documentation correction (stale round-6/source citations in the archived change.md, process.md, oracle-matrix.md and roadmap paragraph) and the separate I11 baseline/\"only Linux\" correction remain outside this change.",
   "history": [
     {
       "record_version": 1,
@@ -285,6 +285,12 @@
     {
       "record_version": 17,
       "state": "ARCHIVE",
+      "orchestrator": "main-session",
+      "snapshot": "604162534a3da569e92f2ba37a0fe3dea6a9ee48598f739bc760eb5fd30f60d3"
+    },
+    {
+      "record_version": 18,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "604162534a3da569e92f2ba37a0fe3dea6a9ee48598f739bc760eb5fd30f60d3"
     }
