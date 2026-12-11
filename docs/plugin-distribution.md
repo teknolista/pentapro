@@ -29,14 +29,14 @@ Never install both routes for the same host without inspecting effective discove
 
 ## Validation status (current + historical)
 
-**Current inventory:** 27 skills (see `plugin.json` and `README.md`). The 2026-11-21 snapshots below are **historical** and were recorded when the bundle contained 24 skills; **native revalidation for the current 27-skill inventory is pending**. Do not read the historical counts as current state.
+**Current inventory:** 27 skills (see `plugin.json` and `README.md`). The 2026-11-21 snapshots below are **historical** and were recorded when the bundle contained 24 skills. On 2026-12-11, project-local discovery recorded 27/27 skills in GitHub Copilot CLI 1.0.124 and the six factory roles in OpenCode 2.5.1 and Antigravity CLI 1.5.28; Codex, Claude Code and Cursor were not installed for a native probe. These observations cover project-local installation, not native plugin-cache or registry behavior; native plugin revalidation remains pending where noted. Do not read the historical counts as current state.
 
 | Host | Current 27-skill status | Last recorded evidence | Fallback / note |
 | --- | --- | --- | --- |
 | Codex | Pending native revalidation | 2026-11-21 historical: discovered bundle from local marketplace (24-skill snapshot) | Use skills CLI or export+marketplace config; inspect effective scope/cache. |
-| GitHub Copilot CLI | Pending native revalidation | 2026-11-21 historical: CLI unavailable on maintenance host (24-skill manifest prepared) | Use `--plugin-dir` or skills CLI fallback. |
-| OpenCode V2 | Pending native revalidation | 2026-11-21 historical: 2.0.31 runtime registry empty for PentaPRO and control (24-skill snapshot) | Use skills CLI fallback until target client discovery is validated. |
-| Antigravity CLI | Pending native revalidation | 2026-11-21 historical: strict validation passed for clean export (24-skill snapshot) | Re-run `agy plugin validate --strict` on a 27-skill export before claiming current native pass. |
+| GitHub Copilot CLI | Project-local 27/27 skills listed | 2026-12-11: `copilot skill list` listed all 27 project skills; native plugin route not re-probed | Use `--plugin-dir` or skills CLI fallback; revalidate the plugin route before claiming it. |
+| OpenCode V2 | Project-local roles 6/6; 27 skills installed | 2026-12-11: `opencode debug agents` listed 6/6 factory roles and `.agents/skills` contains 27 skills; native V2 plugin registry remains unproven (2026-11-21 empty-registry snapshot) | Use the project skills/roles and skills CLI fallback; do not claim the V2 plugin route without a target-version probe. |
+| Antigravity CLI | Project-local 6/6 roles discovered | 2026-12-11: `agy agent` listed all six factory roles; 27-skill native export revalidation pending | Re-run `agy plugin validate --strict` on a 27-skill export before claiming a current native pass. |
 
 ## Historical validation record — 2026-11-21 (24-skill snapshot)
 
@@ -48,7 +48,7 @@ Never install both routes for the same host without inspecting effective discove
 - OpenCode 2.0.31's runtime registry stayed empty for both PentaPRO and a minimal JavaScript control, using explicit project config and automatic `.opencode/plugins` discovery. An empty session and an explicit deep-object `location[directory]` API query did not change that result. The scoped private server was terminated after each attempt. Native runtime success is not claimed; use the skills CLI fallback until the target client's plugin API/discovery is validated.
 - The Copilot command on this host is a launcher without an installed Copilot CLI. Copilot native install remains unexecuted; the shipped manifest follows its documented legacy format. No user-wide installation or automatic update was performed for any host.
 
-The maintenance run passed 106 Python tests (including the two native probes) and 47 Node tests, the 24-skill collection/link validator, metadata freshness and 15 evaluation-case checks. These ran with Python 3.12.6 and Node.js 27.0.0-alpha.0.0.0 rather than the CI Node.js 24 runtime; CI execution remains pending publication. No live model-based setup or shipping trial was run. **Historical snapshot counts; current CI and local checks should be re-recorded after 27-skill revalidation.**
+The maintenance run passed 106 Python tests (including the two native probes) and 47 Node tests, the 24-skill collection/link validator, metadata freshness and 15 evaluation-case checks. These ran with Python 3.12.6 and Node.js 27.0.0-alpha.0.0.0 rather than the CI Node.js 24 runtime. No live model-based setup or shipping trial was run. **Historical snapshot counts.** Current CI and local checks are recorded in the current README, the host readiness checklist and the archived engine run records, not in this 24-skill snapshot.
 
 Run the full README/CI offline suite after source/package changes. `package_plugin.py --check` guards metadata freshness; existing collection checks guard links, versions and standalone skill portability. Optional native probes are not a six-host workflow trial, a PDSA effectiveness benchmark, or a security certification.
 
@@ -128,3 +128,15 @@ The collection adds `pentapro-engine` 1.0.0, a dedicated owner for Engine source
 ## I11 runtime-hardening bundle 3.6.2
 
 The patch version follows the Software Factory reference change required by the I11 increment: the Windows cleanup qualification in `software-factory/references/run-records.md` now distinguishes the Rust `pentapro receipt exec` journey from the POSIX-only Python helper. No skill, host profile, dependency or Engine command is added, and per-skill versions stay unchanged. The installed project collection (`.agents/skills`, `.agents/plugin`) is refreshed from this source tree.
+
+## I12 documentation sync bundle 3.6.3
+
+The I12 documentation synchronization adds the missing I11/I12 PROOF sections, standardizes hyphenated factory role IDs with the underscore host-name mapping, and adds authored evaluation briefs for `agent-instructions` and `pr-quiz`. No Engine command, dependency or accepted contract changes. The installed project collection is refreshed from the same source tree.
+
+## I12 follow-up bundle 3.6.5
+
+The I12 follow-up stabilizes the Windows journey timing margins, adds authored briefs for the seven Android routes and `technical-research`, records the legacy lesson-schema boundary and the 2026-12-11 host discovery evidence, and includes the I12 follow-up run record. The plugin patch version advances to 3.6.5; no 3.6.4 package was recorded.
+
+## Lessons triage bundle 3.6.6
+
+The 2026-12-11 lessons triage classifies all 33 entries present at review, retires `LL-012` and implements four preventions: count reconciliation in `docs/agents/continuous-improvement.md`, capture CLI controls, the shipper packet's dispatch-event scope, and lesson persistence before acceptance. `software-factory` advances to 1.4.1 and the script inventory to 63 in-scope files. No Engine command, dependency or accepted contract changes.

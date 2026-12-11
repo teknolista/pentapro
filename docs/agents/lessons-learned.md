@@ -417,3 +417,16 @@ Dated persistence/publication notes below describe each entry's original observa
 - Proposed prevention and applicability limits: review readiness, timeout, delay and post-wait together as one invariant set (readiness within the timeout, delay strictly above the timeout, wait at least twice the delay) and document the chosen constants beside the test. Applies to timing-based positive/negative oracles; no fixed margin is provably sufficient on an arbitrarily slow runner.
 - Status: validated in context
 - Next verification or supersession reference: audit other timing-based tests for the same coupling and keep the documented margins when constants change.
+
+## LL-035 — Consolidate every accepted increment into all five pillars
+
+- ID and date: LL-035, 2026-12-11.
+- Source role and task: orchestrator, `engine-baseline-completion` review and documentation maintenance.
+- Project, environment and snapshot: PentaPRO collection, Linux host; `0ece4cb` plus the uncommitted documentation synchronization.
+- Trigger and observation: I11 was accepted, archived and CI-closed, but only PROOF and the README carried the result. PRODUCT, PROJECT and PRODUCTION still asserted the superseded I6 receipt/`strict_json`/`--run-id`/`--repo` limits and the I9 Windows hard-link/process-tree limits. The I12 change had explicitly deferred "the separate I11 baseline consolidation", but no closure task owned it.
+- Evidence reference and gaps: archived I11 and I12 records, `pentapro/product/features.md`, `pentapro/project/architecture.md` and `pentapro/production/operations.md` at `0ece4cb`; the orchestrator's pre-publication audit found the drift, not a failing automated check.
+- Cause and confidence (confirmed or hypothesis): confirmed; consolidation was treated as follow-up work rather than a required closure step, so a PROOF-only entry left the current baseline describing replaced behavior.
+- Correction and observed result: added the I11 section and explicit supersession notes to the three pillars, linked the accepted I11 contract and CI run, and recorded the oracle-matrix exception for readiness-only changes. The local checks in the run evidence passed after the edit; independent review followed on the final tree.
+- Proposed prevention and applicability limits: at every accepted increment, reconcile all five pillars or record the unaffected dimensions with a reason; make the consolidation an explicit closure task, not an implicit follow-up. Applies to accepted changes that alter behavior or documented limits; purely administrative changes may cite unchanged dimensions instead of inventing product requirements.
+- Status: proposed
+- Next verification or supersession reference: confirm on the next increment that all affected pillars are updated in the same closure, or that unchanged dimensions are explicitly recorded.

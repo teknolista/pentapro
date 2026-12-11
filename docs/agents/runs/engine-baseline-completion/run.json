@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-baseline-completion",
+  "record_version": 5,
+  "objective": "Consolidate the accepted I11 baseline and I12 completion into the current pillars, correct documentation desynchronization, refresh the installed collection and publish under explicit developer approval.",
+  "contracts": [
+    "pentapro/process/engine-roadmap.md",
+    "pentapro/changes/archive/2026-12-10_engine-runtime-hardening/change.md",
+    "pentapro/changes/archive/2026-12-11_engine-transaction-assurance/change.md",
+    "docs/plugin-distribution.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "0ece4cbc3520d2659eec622045d9d251d9b09a63"
+  },
+  "orchestrator": "main-session",
+  "state": "SHIP",
+  "snapshot": {
+    "fingerprint": "0a4eea7dfd9614c6b49f70e0d87587e9f59689c3182de4c3f42e748b3363dc24",
+    "head": "0ece4cbc3520d2659eec622045d9d251d9b09a63"
+  },
+  "gates": [
+    {
+      "id": "ebc-docs",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "0a4eea7dfd9614c6b49f70e0d87587e9f59689c3182de4c3f42e748b3363dc24",
+      "evidence": "docs/agents/runs/engine-baseline-completion/evidence.md",
+      "reason": "Collection synchronization, validator (788 Markdown/2557 links/27 versions/0 issues), script inventory (63), evaluation cases (20), plugin metadata, lessons check (35 entries) and installed-collection byte comparison pass."
+    },
+    {
+      "id": "ebc-tests",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "46817fb449687e8aa2aafbe3414ab23a9542fa2e691c7216fddb4708fce7dc52",
+      "evidence": "docs/agents/runs/engine-baseline-completion/evidence.md",
+      "reason": "cargo test --locked 678 passed; strict parity passed; fmt and clippy clean; scripts/verify.sh exit 0."
+    },
+    {
+      "id": "ebc-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "0a4eea7dfd9614c6b49f70e0d87587e9f59689c3182de4c3f42e748b3363dc24",
+      "evidence": "docs/agents/runs/engine-baseline-completion/review-final.md",
+      "reason": "ebc-review-02 (attempt 2) returned no blocking findings on the corrected final tree; all five round-1 blockers and four notes were confirmed resolved."
+    },
+    {
+      "id": "ebc-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "0a4eea7dfd9614c6b49f70e0d87587e9f59689c3182de4c3f42e748b3363dc24",
+      "evidence": "docs/agents/runs/engine-baseline-completion/evidence.md",
+      "reason": "2026-12-11 developer instruction approved the audited set, authorized correction of the review findings, archiving of any remaining change, publication through factory-shipper and the installed-collection refresh."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "ebc-t1-audit",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-baseline-completion/evidence.md"
+    },
+    {
+      "id": "ebc-t2-fix",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-baseline-completion/evidence.md"
+    },
+    {
+      "id": "ebc-t3-collection",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-baseline-completion/evidence.md"
+    },
+    {
+      "id": "ebc-t4-review",
+      "owner": "factory-reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-baseline-completion/review-final.md"
+    },
+    {
+      "id": "ebc-t5-accept",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-baseline-completion/evidence.md"
+    },
+    {
+      "id": "ebc-t6-ship",
+      "owner": "factory-shipper",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "ebc-t7-ci-close",
+      "owner": "orchestrator",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "operations": [
+    {
+      "id": "ebc-op-commit",
+      "kind": "commit",
+      "authorization": "2026-12-11 developer instruction approving the set and requesting publication through factory-shipper",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "ebc-op-push",
+      "kind": "push",
+      "authorization": "2026-12-11 developer instruction approving the set and requesting normal repository publication",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Dispatch factory-shipper for the authorized normal commit and push; verify the remote ref and CI, then close the receipt.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "91bbcba265f8c15ef3ff81a0e46a93c105c6ab29bd0841407bd121fd47bdd656"
+    },
+    {
+      "record_version": 2,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "4006a5c9ba0a0cfafc8eb30849291ea31417b8c21327a5bdedcea19ed0ff04bf"
+    },
+    {
+      "record_version": 3,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "8d17ec06ac9ddcafaa7e09d57df3d54aaa561e98c86d333dbe71c43df1b11929"
+    },
+    {
+      "record_version": 4,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "0a4eea7dfd9614c6b49f70e0d87587e9f59689c3182de4c3f42e748b3363dc24"
+    },
+    {
+      "record_version": 5,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "0a4eea7dfd9614c6b49f70e0d87587e9f59689c3182de4c3f42e748b3363dc24"
+    }
+  ]
+}
