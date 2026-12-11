@@ -471,6 +471,7 @@ pub(crate) fn consolidate(ctx: &Ctx, input: &std::path::Path) -> Result<Value> {
     }
     let mut journal =
         super::transaction::create(ctx, "consolidate", &plan.id, &approval.id, journal_files)?;
+    crate::tx_fault::crash("after-journal".to_owned());
     if let Err(failure) = (|| {
         super::transaction::begin(ctx, &mut journal)?;
         super::transaction::apply_remaining(ctx, &mut journal)?;

@@ -314,12 +314,128 @@ pub(crate) fn managed_file(root: &Path, relative: &str, label: &str) -> Result<P
 }
 
 pub(crate) fn read_managed(root: &Path, relative: &str, label: &str) -> Result<Vec<u8>> {
-    let full = managed_file(root, relative, label)?;
-    let metadata = fs::metadata(&full).map_err(|e| io_error(&full, e))?;
+    let full = safe_join(root, relative)?;
+    ensure_no_symlink_parent(root, &full)?;
+    read_file_handle(&full, label, "invalid_content")
+}
+
+/// Read a transaction-owned file (journal, staged copy, backup, target) once.
+pub(crate) fn read_transaction_file(path: &Path, label: &str) -> Result<Vec<u8>> {
+    read_file_handle(path, label, "io_error")
+}
+
+pub(crate) struct PublicationFile {
+    pub bytes: Vec<u8>,
+    pub identity: crate::platform::FileIdentity,
+    pub links: u64,
+}
+
+/// Read an Engine publication temp; only the cleanup path may accept two links.
+pub(crate) fn read_publication_file(path: &Path, label: &str) -> Result<PublicationFile> {
+    let mut file = open_transaction(path, label, "io_error")?;
+    let metadata = file.metadata().map_err(|e| io_error(path, e))?;
+    if metadata.file_type().is_symlink()
+        || !metadata.is_file()
+        || crate::platform::is_reparse_file(&file)
+            .map_err(|e| error("unsafe_path", e.to_string()))?
+    {
+        return Err(error(
+            "unsafe_path",
+            format!("Refusing non-regular or linked {label}: {}", path.display()),
+        ));
+    }
     if metadata.len() > MAX_FILE {
         return Err(error("invalid_content", format!("{label} is too large")));
     }
-    fs::read(&full).map_err(|e| io_error(&full, e))
+    let links =
+        crate::platform::link_count_file(&file).map_err(|e| error("unsafe_path", e.to_string()))?;
+    if !(1..=2).contains(&links) {
+        return Err(error(
+            "unsafe_path",
+            format!("Refusing unexpected {label} link count: {}", path.display()),
+        ));
+    }
+    let identity =
+        crate::platform::file_identity(&file).map_err(|e| error("unsafe_path", e.to_string()))?;
+    let mut bytes = Vec::new();
+    std::io::Read::read_to_end(&mut file, &mut bytes).map_err(|e| io_error(path, e))?;
+    if bytes.len() as u64 > MAX_FILE {
+        return Err(error("invalid_content", format!("{label} is too large")));
+    }
+    Ok(PublicationFile {
+        bytes,
+        identity,
+        links,
+    })
+}
+
+fn read_file_handle(path: &Path, label: &str, missing_code: &'static str) -> Result<Vec<u8>> {
+    let mut file = open_transaction(path, label, missing_code)?;
+    let metadata = file.metadata().map_err(|e| io_error(path, e))?;
+    if metadata.file_type().is_symlink()
+        || !metadata.is_file()
+        || crate::platform::is_reparse_file(&file)
+            .map_err(|e| error("unsafe_path", e.to_string()))?
+    {
+        return Err(error(
+            "unsafe_path",
+            format!("Refusing non-regular or linked {label}: {}", path.display()),
+        ));
+    }
+    let links =
+        crate::platform::link_count_file(&file).map_err(|e| error("unsafe_path", e.to_string()))?;
+    if links != 1 {
+        return Err(error(
+            "unsafe_path",
+            format!("Refusing non-regular or linked {label}: {}", path.display()),
+        ));
+    }
+    if metadata.len() > MAX_FILE {
+        return Err(error("invalid_content", format!("{label} is too large")));
+    }
+    let mut bytes = Vec::new();
+    std::io::Read::read_to_end(&mut file, &mut bytes).map_err(|e| io_error(path, e))?;
+    if bytes.len() as u64 > MAX_FILE {
+        return Err(error("invalid_content", format!("{label} is too large")));
+    }
+    Ok(bytes)
+}
+
+fn open_transaction(path: &Path, label: &str, missing_code: &'static str) -> Result<fs::File> {
+    crate::platform::open_read_nofollow(path).map_err(|e| {
+        if e.kind() == io::ErrorKind::NotFound {
+            return error(missing_code, format!("Missing {label}: {}", path.display()));
+        }
+        if let Some(code) = e.raw_os_error()
+            && (code == libc_eloop() || code == libc_enotdir())
+        {
+            return error(
+                "unsafe_path",
+                format!("Refusing to follow a linked {label}: {}", path.display()),
+            );
+        }
+        io_error(path, e)
+    })
+}
+
+#[cfg(unix)]
+fn libc_eloop() -> i32 {
+    libc::ELOOP
+}
+
+#[cfg(unix)]
+fn libc_enotdir() -> i32 {
+    libc::ENOTDIR
+}
+
+#[cfg(not(unix))]
+fn libc_eloop() -> i32 {
+    -1
+}
+
+#[cfg(not(unix))]
+fn libc_enotdir() -> i32 {
+    -1
 }
 
 pub(crate) fn read_absolute(path: &Path) -> Result<Vec<u8>> {
@@ -377,7 +493,219 @@ pub(crate) fn atomic_write_bytes(target: &Path, bytes: &[u8], mode: u32) -> Resu
         let _ = fs::remove_file(&temporary);
         return Err(io_error(target, e));
     }
+    sync_directory(parent)?;
     Ok(())
+}
+
+pub(crate) fn publication_temp(target: &Path, tx: &str, index: usize) -> PathBuf {
+    let parent = target.parent().unwrap_or_else(|| Path::new("."));
+    let digest = sha256(format!("{tx}:{index}").as_bytes());
+    parent.join(format!(".pentapro-tx-{}.tmp", &digest[..16]))
+}
+
+pub(crate) fn cleanup_publication_temp(
+    target: &Path,
+    tx: &str,
+    index: usize,
+    after: &str,
+) -> Result<()> {
+    let temp = publication_temp(target, tx, index);
+    match fs::symlink_metadata(&temp) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(()),
+        Err(e) => return Err(io_error(&temp, e)),
+        Ok(_) => {}
+    }
+    let staged = read_publication_file(&temp, "publication temp")?;
+    if sha256(&staged.bytes) != after {
+        return Err(error(
+            "transaction_conflict",
+            format!("Unexpected publication temp: {}", temp.display()),
+        ));
+    }
+    if staged.links == 2 {
+        if matches!(
+            fs::symlink_metadata(target),
+            Err(e) if e.kind() == io::ErrorKind::NotFound
+        ) {
+            return Err(error(
+                "transaction_conflict",
+                format!(
+                    "Publication temp is linked but the target is missing: {}",
+                    target.display()
+                ),
+            ));
+        }
+        let current = read_publication_file(target, "publication target")?;
+        if current.identity != staged.identity || sha256(&current.bytes) != after {
+            return Err(error(
+                "transaction_conflict",
+                format!(
+                    "Publication temp is linked to an unexpected target: {}",
+                    target.display()
+                ),
+            ));
+        }
+    }
+    remove_temp(&temp)?;
+    sync_directory(
+        temp.parent()
+            .ok_or_else(|| error("unsafe_path", "Publication temp has no parent"))?,
+    )
+}
+
+pub(crate) fn publish_new(
+    target: &Path,
+    bytes: &[u8],
+    mode: u32,
+    tx: &str,
+    index: usize,
+    after: &str,
+) -> Result<()> {
+    cleanup_publication_temp(target, tx, index, after)?;
+    let temp = publication_temp(target, tx, index);
+    write_publication_temp(&temp, bytes, mode)?;
+    crate::tx_fault::crash(format!("after-temp-{index}"));
+    if let Err(e) = fs::hard_link(&temp, target) {
+        let _ = fs::remove_file(&temp);
+        if e.kind() == io::ErrorKind::AlreadyExists {
+            return Err(error(
+                "transaction_conflict",
+                format!("Target already exists: {}", target.display()),
+            ));
+        }
+        return Err(io_error(target, e));
+    }
+    crate::tx_fault::crash(format!("after-link-{index}"));
+    let linked = read_publication_file(&temp, "publication temp")?;
+    let file = crate::platform::open_read_nofollow(target).map_err(|e| {
+        let _ = fs::remove_file(&temp);
+        io_error(target, e)
+    })?;
+    let identity = crate::platform::file_identity(&file).map_err(|e| {
+        let _ = fs::remove_file(&temp);
+        error("unsafe_path", e.to_string())
+    })?;
+    if identity != linked.identity || sha256(&linked.bytes) != after {
+        let _ = fs::remove_file(&temp);
+        return Err(error(
+            "transaction_conflict",
+            format!("Publication target changed: {}", target.display()),
+        ));
+    }
+    #[cfg(unix)]
+    if let Err(e) = file.sync_all() {
+        let _ = fs::remove_file(&temp);
+        return Err(io_error(target, e));
+    }
+    #[cfg(not(unix))]
+    let _ = &file;
+    drop(file);
+    remove_temp(&temp)?;
+    sync_directory(
+        target
+            .parent()
+            .ok_or_else(|| error("unsafe_path", "Target has no parent"))?,
+    )
+}
+
+pub(crate) fn publish_replace(
+    target: &Path,
+    bytes: &[u8],
+    mode: u32,
+    tx: &str,
+    index: usize,
+    after: &str,
+) -> Result<()> {
+    cleanup_publication_temp(target, tx, index, after)?;
+    let temp = publication_temp(target, tx, index);
+    write_publication_temp(&temp, bytes, mode)?;
+    crate::tx_fault::crash(format!("after-temp-{index}"));
+    if let Err(e) = fs::rename(&temp, target) {
+        let _ = fs::remove_file(&temp);
+        return Err(io_error(target, e));
+    }
+    sync_directory(
+        target
+            .parent()
+            .ok_or_else(|| error("unsafe_path", "Target has no parent"))?,
+    )
+}
+
+fn write_publication_temp(path: &Path, bytes: &[u8], mode: u32) -> Result<()> {
+    let mut file = fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .private_mode(mode)
+        .open(path)
+        .map_err(|e| {
+            if e.kind() == io::ErrorKind::AlreadyExists {
+                error(
+                    "transaction_conflict",
+                    format!("Publication temp already exists: {}", path.display()),
+                )
+            } else {
+                io_error(path, e)
+            }
+        })?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        if let Err(e) = file.set_permissions(fs::Permissions::from_mode(mode)) {
+            let _ = fs::remove_file(path);
+            return Err(io_error(path, e));
+        }
+    }
+    if let Err(e) = file.write_all(bytes) {
+        let _ = fs::remove_file(path);
+        return Err(io_error(path, e));
+    }
+    if let Err(e) = file.sync_all() {
+        let _ = fs::remove_file(path);
+        return Err(io_error(path, e));
+    }
+    drop(file);
+    Ok(())
+}
+
+fn remove_temp(path: &Path) -> Result<()> {
+    fs::remove_file(path).map_err(|e| io_error(path, e))
+}
+
+pub(crate) fn remove_file_durable(path: &Path) -> Result<()> {
+    let metadata = fs::symlink_metadata(path).map_err(|e| io_error(path, e))?;
+    if metadata.file_type().is_symlink()
+        || !metadata.is_file()
+        || !crate::platform::single_link_path(path, &metadata)
+            .map_err(|e| error("unsafe_path", e.0))?
+    {
+        return Err(error(
+            "unsafe_path",
+            format!(
+                "Refusing to remove non-regular or linked file: {}",
+                path.display()
+            ),
+        ));
+    }
+    fs::remove_file(path).map_err(|e| io_error(path, e))?;
+    sync_directory(
+        path.parent()
+            .ok_or_else(|| error("unsafe_path", "Removed file has no parent"))?,
+    )
+}
+
+fn sync_directory(path: &Path) -> Result<()> {
+    match crate::platform::sync_dir(path) {
+        Ok(()) => Ok(()),
+        Err(e)
+            if matches!(
+                e.kind(),
+                io::ErrorKind::InvalidInput | io::ErrorKind::Unsupported
+            ) =>
+        {
+            Ok(())
+        }
+        Err(e) => Err(io_error(path, e)),
+    }
 }
 
 pub(crate) fn create_dir_safe(root: &Path, relative: &str) -> Result<PathBuf> {
@@ -1133,4 +1461,177 @@ fn status(ctx: &Ctx, reconcile: bool) -> Result<(Value, bool)> {
         ("findings", strings(&findings)),
     ]);
     Ok((data, reconcile && !findings.is_empty()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    fn scratch(name: &str) -> PathBuf {
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let dir = std::env::temp_dir().join(format!(
+            "pentapro-closeout-unit-{name}-{}-{nanos}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn publication_new_is_no_clobber_and_single_link() {
+        let dir = scratch("publish");
+        let target = dir.join("target.txt");
+        let after = sha256(b"planned");
+        publish_new(&target, b"planned", 0o644, "tx", 0, &after).unwrap();
+        assert_eq!(fs::read(&target).unwrap(), b"planned");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt;
+            assert_eq!(fs::metadata(&target).unwrap().nlink(), 1);
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(
+                fs::metadata(&target).unwrap().permissions().mode() & 0o777,
+                0o644
+            );
+        }
+        let temp = publication_temp(&target, "tx", 0);
+        assert!(!temp.exists());
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&target, fs::Permissions::from_mode(0o600)).unwrap();
+        }
+        let err = publish_new(&target, b"other", 0o644, "tx", 0, &sha256(b"other")).unwrap_err();
+        assert_eq!(err.code, "transaction_conflict");
+        assert_eq!(fs::read(&target).unwrap(), b"planned");
+        assert!(!publication_temp(&target, "tx", 0).exists());
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(
+                fs::metadata(&target).unwrap().permissions().mode() & 0o777,
+                0o600
+            );
+        }
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn publication_cleanup_repairs_a_two_link_pair_and_refuses_mismatch() {
+        let dir = scratch("two-link");
+        let target = dir.join("target.txt");
+        let after = sha256(b"planned");
+        let temp = publication_temp(&target, "tx", 1);
+        fs::write(&temp, b"planned").unwrap();
+        fs::hard_link(&temp, &target).unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt;
+            assert_eq!(fs::metadata(&target).unwrap().nlink(), 2);
+        }
+        cleanup_publication_temp(&target, "tx", 1, &after).unwrap();
+        assert!(!temp.exists());
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt;
+            assert_eq!(fs::metadata(&target).unwrap().nlink(), 1);
+        }
+
+        let bad = publication_temp(&target, "tx", 2);
+        fs::write(&bad, b"different").unwrap();
+        let err = cleanup_publication_temp(&target, "tx", 2, &after).unwrap_err();
+        assert_eq!(err.code, "transaction_conflict");
+        assert!(bad.exists());
+
+        let foreign = publication_temp(&target, "tx", 4);
+        fs::write(&foreign, b"planned").unwrap();
+        fs::hard_link(&foreign, dir.join("other.txt")).unwrap();
+        fs::write(&target, b"planned").unwrap();
+        let err = cleanup_publication_temp(&target, "tx", 4, &after).unwrap_err();
+        assert_eq!(err.code, "transaction_conflict");
+        assert!(foreign.exists());
+        assert_eq!(fs::read(dir.join("other.txt")).unwrap(), b"planned");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn publication_replace_uses_the_intended_mode_and_removes_the_temp() {
+        let dir = scratch("replace");
+        let target = dir.join("target.txt");
+        fs::write(&target, b"old").unwrap();
+        let after = sha256(b"new");
+        publish_replace(&target, b"new", 0o600, "tx", 3, &after).unwrap();
+        assert_eq!(fs::read(&target).unwrap(), b"new");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(
+                fs::metadata(&target).unwrap().permissions().mode() & 0o777,
+                0o600
+            );
+        }
+        assert!(!publication_temp(&target, "tx", 3).exists());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn transaction_reads_refuse_symlink_hard_link_and_fifo() {
+        let root = scratch("read");
+        fs::write(root.join("regular.txt"), b"ok").unwrap();
+        assert_eq!(read_managed(&root, "regular.txt", "file").unwrap(), b"ok");
+
+        std::os::unix::fs::symlink("regular.txt", root.join("link.txt")).unwrap();
+        assert_eq!(
+            read_managed(&root, "link.txt", "file").unwrap_err().code,
+            "unsafe_path"
+        );
+
+        fs::hard_link(root.join("regular.txt"), root.join("hard.txt")).unwrap();
+        assert_eq!(
+            read_managed(&root, "hard.txt", "file").unwrap_err().code,
+            "unsafe_path"
+        );
+
+        let fifo = root.join("pipe");
+        let path = std::ffi::CString::new(fifo.to_string_lossy().as_bytes()).unwrap();
+        assert_eq!(unsafe { libc::mkfifo(path.as_ptr(), 0o600) }, 0);
+        assert_eq!(
+            read_transaction_file(&fifo, "file").unwrap_err().code,
+            "unsafe_path"
+        );
+
+        let sparse = root.join("sparse");
+        let file = fs::File::create(&sparse).unwrap();
+        file.set_len(MAX_FILE + 1).unwrap();
+        assert_eq!(
+            read_transaction_file(&sparse, "file").unwrap_err().code,
+            "invalid_content"
+        );
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn directory_sync_succeeds_on_a_normal_directory() {
+        let dir = scratch("sync-dir");
+        assert!(crate::platform::sync_dir(&dir).is_ok());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn publication_temp_is_derived_from_the_publication_index() {
+        let target = Path::new("root/target.txt");
+        let first = publication_temp(target, "tx", 0);
+        let second = publication_temp(target, "tx", 1000);
+        assert_ne!(first, second);
+        assert!(first.to_string_lossy().contains(".pentapro-tx-"));
+        assert!(second.to_string_lossy().contains(".pentapro-tx-"));
+    }
 }

@@ -18,6 +18,7 @@ mod spec_parser;
 mod strict_json;
 mod tdd;
 mod time_util;
+mod tx_fault;
 use clap::{Parser, Subcommand};
 use serde_json::json;
 use std::path::PathBuf;

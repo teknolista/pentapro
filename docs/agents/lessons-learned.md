@@ -357,3 +357,42 @@ Dated persistence/publication notes below describe each entry's original observa
 - Proposed prevention and applicability limits: role packets should state "plus the orchestrator's dispatch events for this invocation", and any unexpected record diff must be verified as dispatch-only, append-only and fingerprint-consistent before inclusion. Applies to managed delivery handoffs; a record diff with substantive content still needs explicit authorization.
 - Status: proposed
 - Next verification or supersession reference: apply the wording in the next factory-shipper handoff and confirm no scope deviation is reported.
+
+## LL-031 — Drive crash-matrix assertions from a stage × direction × property table
+
+- ID and date: LL-031, 2026-12-11.
+- Source role and task: orchestrator and factory-reviewer, `engine-transaction-assurance` I12-T8/T10.
+- Project, environment and snapshot: PentaPRO Engine I12, Linux host; reviewed source `88a9a3ee`; re-verified after the evidence-strengthening batch.
+- Trigger and observation: two independent re-reviews found that crash tests combined `complete` and `rollback` in one function and satisfied required properties in only one direction: archive rollback lacked the terminal `rolled_back` status, restored per-file bytes and a second rollback, and the add completion lacked a second complete run.
+- Evidence reference and gaps: [review round 3](runs/engine-transaction-assurance/review-i12-03.md), [verification round 3](runs/engine-transaction-assurance/verify-i12-03.md); both recorded the gap as non-blocking because the shared path was covered elsewhere.
+- Cause and confidence (confirmed or hypothesis): confirmed by direct test inspection; shared helper functions and a single combined fixture made checklist completion easy without per-direction assertions.
+- Correction and observed result: the archive rollback branch now asserts `rolled_back`, each plan `source_sha256` and a second idempotent rollback; the add and multi-file completion paths assert terminal status and a second complete. The strengthened matrix passes.
+- Proposed prevention and applicability limits: derive every crash-matrix assertion from an explicit stage × recovery-direction × property table and require terminal status, exact bytes, link/temp state and idempotent second recovery for both directions. Applies to journaled recovery tests; a property may be justified as covered elsewhere only with a named locator.
+- Status: validated in context
+- Next verification or supersession reference: keep the per-direction assertions in future transaction increments; review the table when a new boundary is added.
+
+## LL-032 — A refusal test must assert the journal status, not only the refused bytes
+
+- ID and date: LL-032, 2026-12-11.
+- Source role and task: orchestrator and factory-reviewer, `engine-transaction-assurance` I12-T8/T10.
+- Project, environment and snapshot: PentaPRO Engine I12, Linux host; reviewed source `88a9a3ee`.
+- Trigger and observation: external-change and concurrent-target refusal tests asserted exit code, error code, bytes and mode, but not the persisted journal status. The setting of `failed` was only verified by source inspection, so a wrong status write would not have failed the test.
+- Evidence reference and gaps: [review round 3](runs/engine-transaction-assurance/review-i12-03.md) note 2; the implementation path sets `failed` in `apply_actions` and in the recovery wrapper.
+- Cause and confidence (confirmed or hypothesis): confirmed test-coverage gap; no functional defect was observed.
+- Correction and observed result: the setup refusal tests now assert `failed` after the refusal in addition to the unchanged bytes and mode, and the closeout refusal tests parse the exact `error.code` instead of a stderr substring.
+- Proposed prevention and applicability limits: for a refusal path, assert the durable record state (journal/ledger status), the typed error code and the untouched effect. Applies to journaled and ledger-backed operations; substring checks are acceptable only for free-form messages.
+- Status: validated in context
+- Next verification or supersession reference: apply the same pattern to new refusal rows in setup and closeout.
+
+## LL-033 — Persist lessons before freezing the run, not after acceptance
+
+- ID and date: LL-033, 2026-12-11.
+- Source role and task: orchestrator, `engine-transaction-assurance` I12 closure review.
+- Project, environment and snapshot: PentaPRO Engine I12, Linux host; run record v10 at `REVIEW` before the 2026-12-11 batch.
+- Trigger and observation: every I12 role returned lesson candidates, but `docs/agents/lessons-learned.md` ended at LL-030 with no I12 entry while the run was already presented for acceptance. The factory contract assigns persistence to the orchestrator and allows a late entry to remain local, but the omission made the run look complete without its learning.
+- Evidence reference and gaps: [verification](runs/engine-transaction-assurance/verify-i12-03.md), [review](runs/engine-transaction-assurance/review-i12-03.md), [spec review](runs/engine-transaction-assurance/spec-review-i12.md); candidates existed only in role returns.
+- Cause and confidence (confirmed or hypothesis): confirmed; persistence was deferred to a closure step that had not been reached.
+- Correction and observed result: the orchestrator consolidated the I12 lessons in English in this record before re-freezing the snapshot for final verification, and recorded lesson persistence as an explicit handoff item in the closure response instead of an implicit step.
+- Proposed prevention and applicability limits: treat lesson consolidation as a checkpoint before presenting a result for acceptance, and keep late candidates explicitly marked local rather than silently absent. Applies to factory runs that collect role lessons; publication of lessons follows the authorized commit.
+- Status: in test
+- Next verification or supersession reference: confirm on the next increment that lessons are present in the run record's closure task before the acceptance gate.

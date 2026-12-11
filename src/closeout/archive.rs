@@ -669,6 +669,7 @@ pub(crate) fn archive(ctx: &Ctx, input: &Path) -> Result<Value> {
 
     let mut journal =
         super::transaction::create(ctx, "archive", &plan.id, &approval.id, journal_files)?;
+    crate::tx_fault::crash("after-journal".to_owned());
     if let Err(failure) = (|| {
         super::transaction::begin(ctx, &mut journal)?;
         create_dir_safe(&ctx.root, &dest)?;
@@ -681,17 +682,7 @@ pub(crate) fn archive(ctx: &Ctx, input: &Path) -> Result<Value> {
         }
         super::transaction::apply_remaining(ctx, &mut journal)?;
         super::transaction::verify_target_links(ctx, &journal)?;
-        for item in &plan.moves {
-            let source = ctx.root.join(&item.source);
-            let bytes = read_managed(&ctx.root, &item.source, "archive source")?;
-            if sha256(&bytes) != item.source_hash {
-                return Err(error(
-                    "baseline_changed",
-                    format!("Source changed before removal: {}", item.source),
-                ));
-            }
-            fs::remove_file(&source).map_err(|e| super::io_error(&source, e))?;
-        }
+        super::transaction::complete_moves(ctx, &journal)?;
         remove_empty_dirs(&ctx.root.join(&change_dir));
         super::transaction::finish(ctx, &mut journal)
     })() {
@@ -704,7 +695,7 @@ pub(crate) fn archive(ctx: &Ctx, input: &Path) -> Result<Value> {
 fn remove_empty_dirs(path: &Path) {
     if let Ok(entries) = fs::read_dir(path) {
         for entry in entries.flatten() {
-            if entry.path().is_dir() {
+            if entry.file_type().map(|kind| kind.is_dir()).unwrap_or(false) {
                 remove_empty_dirs(&entry.path());
             }
         }

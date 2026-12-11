@@ -83,11 +83,16 @@ impl Drop for Temp {
 }
 
 fn run(dir: &Path, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_pentapro"))
-        .current_dir(dir)
-        .args(args)
-        .output()
-        .unwrap()
+    run_env(dir, args, &[])
+}
+
+fn run_env(dir: &Path, args: &[&str], envs: &[(&str, &str)]) -> Output {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_pentapro"));
+    command.current_dir(dir).args(args);
+    for (key, value) in envs {
+        command.env(key, value);
+    }
+    command.output().unwrap()
 }
 
 fn envelope(output: &Output) -> Value {
@@ -2034,4 +2039,635 @@ fn family_help_is_human_even_with_json_and_usage_errors_stay_typed() {
     assert_eq!(bogus.status.code(), Some(2));
     assert!(bogus.stdout.is_empty());
     assert_eq!(error_code(&bogus), "usage_error");
+}
+
+fn setup_crash_fixture(temp: &Temp) -> (Scratch, PathBuf, PathBuf) {
+    setup_crash_fixture_with_gitignore(temp, None)
+}
+
+fn setup_crash_fixture_with_gitignore(
+    temp: &Temp,
+    gitignore: Option<&str>,
+) -> (Scratch, PathBuf, PathBuf) {
+    seed_setup_project(temp);
+    if let Some(content) = gitignore {
+        temp.write(".gitignore", content);
+    }
+    let scratch = Scratch::new();
+    let plan_path = scratch.join("plan.json");
+    let auth_path = scratch.join("auth.json");
+    let create = serde_json::json!([{
+        "path": "docs/agents/setup-notes.md",
+        "source": "docs/agents/templates/notes.md",
+        "sha256": sha256(b"notes\n")
+    }]);
+    let mut plan = plan_value(
+        temp,
+        "demo",
+        &"0".repeat(64),
+        create,
+        serde_json::json!([".agents/"]),
+    );
+    plan["ensure_lines"] = serde_json::json!([
+        {"path": ".gitignore", "lines": [".agents/"]},
+        {"path": ".gitattributes", "lines": [".opencode/"]}
+    ]);
+    write_plan(temp, &plan, &plan_path);
+    let first = run(
+        temp.path(),
+        &[
+            "setup",
+            "plan",
+            "--plan",
+            plan_path.to_str().unwrap(),
+            "--json",
+        ],
+    );
+    assert!(
+        first.status.success(),
+        "{}",
+        String::from_utf8_lossy(&first.stderr)
+    );
+    let source = envelope(&first)["data"]["current_source"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    plan["snapshot"]["fingerprint"] = serde_json::json!(source);
+    write_plan(temp, &plan, &plan_path);
+    let planned = run(
+        temp.path(),
+        &[
+            "setup",
+            "plan",
+            "--plan",
+            plan_path.to_str().unwrap(),
+            "--json",
+        ],
+    );
+    assert!(
+        planned.status.success(),
+        "{}",
+        String::from_utf8_lossy(&planned.stderr)
+    );
+    let plan_sha = envelope(&planned)["data"]["plan_sha256"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    write_auth(
+        temp,
+        &source,
+        &plan_sha,
+        &auth_path,
+        serde_json::json!(["docs", ".gitignore", ".gitattributes"]),
+    );
+    (scratch, plan_path, auth_path)
+}
+
+fn crash_setup(temp: &Temp, plan: &Path, auth: &Path, stage: &str) -> Output {
+    run_env(
+        temp.path(),
+        &[
+            "setup",
+            "apply",
+            "--plan",
+            plan.to_str().unwrap(),
+            "--authorization",
+            auth.to_str().unwrap(),
+            "--json",
+        ],
+        &[("PENTAPRO_TX_TEST_CRASH", stage)],
+    )
+}
+
+fn recover_setup(temp: &Temp, auth: &Path, action: &str) -> Output {
+    run(
+        temp.path(),
+        &[
+            "setup",
+            "recover",
+            "--run",
+            "demo",
+            "--transaction",
+            "setup-01",
+            "--action",
+            action,
+            "--authorization",
+            auth.to_str().unwrap(),
+            "--json",
+        ],
+    )
+}
+
+fn setup_journal_status(temp: &Temp) -> String {
+    let path = temp.join("docs/agents/runs/demo/setup/setup-01/journal.json");
+    let value: serde_json::Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+    value["status"].as_str().unwrap().to_owned()
+}
+
+fn assert_setup_journal_status(temp: &Temp, expected: &str) {
+    assert_eq!(setup_journal_status(temp), expected);
+}
+
+fn setup_temp_present(dir: &Path) -> bool {
+    fs::read_dir(dir)
+        .map(|entries| {
+            entries.flatten().any(|entry| {
+                entry
+                    .file_name()
+                    .to_string_lossy()
+                    .starts_with(".pentapro-tx-")
+            })
+        })
+        .unwrap_or(false)
+}
+
+fn assert_no_setup_temp(temp: &Temp) {
+    for path in [".", "docs/agents", ".agents"] {
+        assert!(
+            !setup_temp_present(&temp.join(path)),
+            "stale setup temp in {path}"
+        );
+    }
+}
+
+fn assert_setup_complete(temp: &Temp) {
+    use std::os::unix::fs::PermissionsExt;
+    assert_eq!(temp.read("docs/agents/setup-notes.md"), "notes\n");
+    assert_eq!(
+        fs::metadata(temp.join("docs/agents/setup-notes.md"))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777,
+        0o644
+    );
+    assert_eq!(temp.read(".gitignore"), "target\n.agents/\n");
+    assert_eq!(temp.read(".gitattributes"), ".opencode/\n");
+    assert_no_setup_temp(temp);
+}
+
+fn assert_setup_rolled_back(temp: &Temp) {
+    assert_no_setup_temp(temp);
+    assert!(!temp.join("docs/agents/setup-notes.md").exists());
+    assert_eq!(temp.read(".gitignore"), "target\n");
+    assert!(!temp.join(".gitattributes").exists());
+}
+
+#[test]
+fn setup_crash_boundaries_converge() {
+    for stage in [
+        "after-journal",
+        "before-write-0",
+        "after-temp-0",
+        "after-link-0",
+        "after-write-0",
+        "before-state-0",
+        "after-state-0",
+        "before-write-1",
+        "after-temp-1",
+        "after-write-1",
+        "before-state-1",
+        "after-state-1",
+        "before-write-2",
+        "after-temp-2",
+        "after-link-2",
+        "after-write-2",
+        "before-state-2",
+        "after-state-2",
+        "before-finish",
+    ] {
+        let complete = Temp::new();
+        let (_scratch, plan, auth) = setup_crash_fixture(&complete);
+        let out = crash_setup(&complete, &plan, &auth, stage);
+        assert_eq!(out.status.code(), Some(70), "complete stage {stage}");
+        assert_setup_journal_status(&complete, "applying");
+        let create_target = complete.join("docs/agents/setup-notes.md");
+        if stage == "after-journal" || stage == "before-write-0" {
+            assert!(!create_target.exists());
+        } else if stage == "after-temp-0" {
+            assert!(!create_target.exists());
+            assert!(setup_temp_present(&complete.join("docs/agents")));
+        } else if stage == "after-link-0" {
+            use std::os::unix::fs::MetadataExt;
+            assert_eq!(fs::metadata(&create_target).unwrap().nlink(), 2);
+            assert!(setup_temp_present(&complete.join("docs/agents")));
+        } else if matches!(stage, "after-write-0" | "before-state-0" | "after-state-0") {
+            assert!(create_target.exists());
+            assert!(!setup_temp_present(&complete.join("docs/agents")));
+        }
+        if stage == "before-write-1" {
+            assert_eq!(complete.read(".gitignore"), "target\n");
+        } else if stage == "after-temp-1" {
+            assert_eq!(complete.read(".gitignore"), "target\n");
+            assert!(setup_temp_present(complete.path()));
+        } else if matches!(stage, "after-write-1" | "before-state-1" | "after-state-1") {
+            assert_eq!(complete.read(".gitignore"), "target\n.agents/\n");
+        }
+        if stage == "before-write-2" {
+            assert!(!complete.join(".gitattributes").exists());
+        } else if stage == "after-temp-2" {
+            assert!(!complete.join(".gitattributes").exists());
+            assert!(setup_temp_present(complete.path()));
+        } else if stage == "after-link-2" {
+            use std::os::unix::fs::MetadataExt;
+            assert_eq!(
+                fs::metadata(complete.join(".gitattributes"))
+                    .unwrap()
+                    .nlink(),
+                2
+            );
+        } else if matches!(
+            stage,
+            "after-write-2" | "before-state-2" | "after-state-2" | "before-finish"
+        ) {
+            assert_eq!(complete.read(".gitattributes"), ".opencode/\n");
+        }
+        let _ = fs::remove_file(complete.join("docs/agents/runs/demo/.run.lock"));
+        let recovered = recover_setup(&complete, &auth, "complete");
+        assert!(
+            recovered.status.success(),
+            "complete stage {stage}: {}",
+            String::from_utf8_lossy(&recovered.stderr)
+        );
+        assert_setup_complete(&complete);
+        assert_setup_journal_status(&complete, "complete");
+        let again = recover_setup(&complete, &auth, "complete");
+        assert!(again.status.success(), "idempotent complete stage {stage}");
+
+        let rollback = Temp::new();
+        let (_scratch, plan, auth) = setup_crash_fixture(&rollback);
+        let out = crash_setup(&rollback, &plan, &auth, stage);
+        assert_eq!(out.status.code(), Some(70), "rollback stage {stage}");
+        assert_setup_journal_status(&rollback, "applying");
+        let _ = fs::remove_file(rollback.join("docs/agents/runs/demo/.run.lock"));
+        let recovered = recover_setup(&rollback, &auth, "rollback");
+        assert!(
+            recovered.status.success(),
+            "rollback stage {stage}: {}",
+            String::from_utf8_lossy(&recovered.stderr)
+        );
+        assert_setup_rolled_back(&rollback);
+        assert_setup_journal_status(&rollback, "rolled_back");
+        let again = recover_setup(&rollback, &auth, "rollback");
+        assert!(again.status.success(), "idempotent rollback stage {stage}");
+    }
+}
+
+#[test]
+fn setup_skipped_pre_existing_create_survives_rollback() {
+    let temp = Temp::new();
+    temp.write("docs/agents/setup-notes.md", "notes\n");
+    let (_scratch, plan, auth) = setup_crash_fixture(&temp);
+    let out = crash_setup(&temp, &plan, &auth, "before-state-0");
+    assert_eq!(out.status.code(), Some(70));
+    let _ = fs::remove_file(temp.join("docs/agents/runs/demo/.run.lock"));
+    let recovered = recover_setup(&temp, &auth, "rollback");
+    assert!(
+        recovered.status.success(),
+        "{}",
+        String::from_utf8_lossy(&recovered.stderr)
+    );
+    assert_eq!(temp.read("docs/agents/setup-notes.md"), "notes\n");
+    assert_eq!(temp.read(".gitignore"), "target\n");
+    assert!(!temp.join(".gitattributes").exists());
+}
+
+#[test]
+fn setup_completion_refuses_external_change_and_missing_pre_state() {
+    let temp = Temp::new();
+    let (_scratch, plan, auth) = setup_crash_fixture(&temp);
+    let out = crash_setup(&temp, &plan, &auth, "after-write-1");
+    assert_eq!(out.status.code(), Some(70));
+    let _ = fs::remove_file(temp.join("docs/agents/runs/demo/.run.lock"));
+    temp.write(".gitignore", "external\n");
+    fs::set_permissions(temp.join(".gitignore"), fs::Permissions::from_mode(0o600)).unwrap();
+    let recovered = recover_setup(&temp, &auth, "complete");
+    assert_eq!(recovered.status.code(), Some(1));
+    assert_eq!(error_code(&recovered), "conflict");
+    assert_eq!(temp.read(".gitignore"), "external\n");
+    assert_eq!(
+        fs::metadata(temp.join(".gitignore"))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777,
+        0o600
+    );
+    assert_setup_journal_status(&temp, "failed");
+
+    let temp = Temp::new();
+    let (_scratch, plan, auth) = setup_crash_fixture(&temp);
+    let out = crash_setup(&temp, &plan, &auth, "after-journal");
+    assert_eq!(out.status.code(), Some(70));
+    let _ = fs::remove_file(temp.join("docs/agents/runs/demo/.run.lock"));
+    fs::remove_file(temp.join(".gitignore")).unwrap();
+    let recovered = recover_setup(&temp, &auth, "complete");
+    assert_eq!(recovered.status.code(), Some(1));
+    assert_eq!(error_code(&recovered), "conflict");
+    assert!(!temp.join(".gitignore").exists());
+    assert_setup_journal_status(&temp, "failed");
+}
+
+#[test]
+fn setup_satisfied_ensure_lines_stays_skipped_after_completion() {
+    let temp = Temp::new();
+    let (_scratch, plan, auth) =
+        setup_crash_fixture_with_gitignore(&temp, Some("target\n.agents/\n"));
+    let out = crash_setup(&temp, &plan, &auth, "before-state-1");
+    assert_eq!(out.status.code(), Some(70));
+    let _ = fs::remove_file(temp.join("docs/agents/runs/demo/.run.lock"));
+    let recovered = recover_setup(&temp, &auth, "complete");
+    assert!(
+        recovered.status.success(),
+        "{}",
+        String::from_utf8_lossy(&recovered.stderr)
+    );
+    assert_eq!(temp.read(".gitignore"), "target\n.agents/\n");
+    let journal = temp.read("docs/agents/runs/demo/setup/setup-01/journal.json");
+    assert!(journal.contains("\"path\":\".gitignore\""));
+    assert!(journal.contains("\"state\":\"skipped\""));
+}
+
+#[test]
+fn setup_plan_refuses_hard_linked_target() {
+    let temp = Temp::new();
+    seed_setup_project(&temp);
+    let scratch = Scratch::new();
+    let plan_path = scratch.join("plan.json");
+    fs::hard_link(
+        temp.join("README.md"),
+        temp.join("docs/agents/setup-notes.md"),
+    )
+    .unwrap();
+    let create = serde_json::json!([{
+        "path": "docs/agents/setup-notes.md",
+        "source": "docs/agents/templates/notes.md",
+        "sha256": sha256(b"notes\n")
+    }]);
+    let plan = plan_value(
+        &temp,
+        "demo",
+        &"0".repeat(64),
+        create,
+        serde_json::json!([".agents/"]),
+    );
+    write_plan(&temp, &plan, &plan_path);
+    let output = run(
+        temp.path(),
+        &[
+            "setup",
+            "plan",
+            "--plan",
+            plan_path.to_str().unwrap(),
+            "--json",
+        ],
+    );
+    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(error_code(&output), "unsafe_path");
+}
+
+#[test]
+fn setup_pre_existing_create_completion_records_skipped() {
+    let temp = Temp::new();
+    temp.write("docs/agents/setup-notes.md", "notes\n");
+    let (_scratch, plan, auth) = setup_crash_fixture(&temp);
+    let out = crash_setup(&temp, &plan, &auth, "before-state-0");
+    assert_eq!(out.status.code(), Some(70));
+    assert_setup_journal_status(&temp, "applying");
+    let _ = fs::remove_file(temp.join("docs/agents/runs/demo/.run.lock"));
+    let recovered = recover_setup(&temp, &auth, "complete");
+    assert!(
+        recovered.status.success(),
+        "{}",
+        String::from_utf8_lossy(&recovered.stderr)
+    );
+    assert_eq!(temp.read("docs/agents/setup-notes.md"), "notes\n");
+    let journal = temp.read("docs/agents/runs/demo/setup/setup-01/journal.json");
+    assert!(journal.contains("\"path\":\"docs/agents/setup-notes.md\""));
+    assert!(journal.contains("\"state\":\"skipped\""));
+}
+
+#[test]
+fn setup_recovery_refuses_hard_linked_or_symlinked_journal() {
+    let temp = Temp::new();
+    let (_scratch, plan, auth) = setup_crash_fixture(&temp);
+    let apply = run(
+        temp.path(),
+        &[
+            "setup",
+            "apply",
+            "--plan",
+            plan.to_str().unwrap(),
+            "--authorization",
+            auth.to_str().unwrap(),
+            "--json",
+        ],
+    );
+    assert!(apply.status.success());
+    let journal = temp.join("docs/agents/runs/demo/setup/setup-01/journal.json");
+    let link = temp.join("docs/agents/runs/demo/setup/setup-01/journal.link");
+    fs::hard_link(&journal, &link).unwrap();
+    let recovered = recover_setup(&temp, &auth, "complete");
+    assert_eq!(recovered.status.code(), Some(1));
+    assert_eq!(error_code(&recovered), "unsafe_path");
+    fs::remove_file(&link).unwrap();
+
+    let temp = Temp::new();
+    let (_scratch, plan, auth) = setup_crash_fixture(&temp);
+    let apply = run(
+        temp.path(),
+        &[
+            "setup",
+            "apply",
+            "--plan",
+            plan.to_str().unwrap(),
+            "--authorization",
+            auth.to_str().unwrap(),
+            "--json",
+        ],
+    );
+    assert!(apply.status.success());
+    let journal = temp.join("docs/agents/runs/demo/setup/setup-01/journal.json");
+    let copy = temp.join("journal.outside.json");
+    fs::copy(&journal, &copy).unwrap();
+    fs::remove_file(&journal).unwrap();
+    std::os::unix::fs::symlink(&copy, &journal).unwrap();
+    let recovered = recover_setup(&temp, &auth, "complete");
+    assert_eq!(recovered.status.code(), Some(1));
+    assert_eq!(error_code(&recovered), "unsafe_path");
+}
+
+#[test]
+fn setup_absent_ensure_refuses_concurrent_empty_file() {
+    let temp = Temp::new();
+    let (_scratch, plan, auth) = setup_crash_fixture(&temp);
+    let out = crash_setup(&temp, &plan, &auth, "after-journal");
+    assert_eq!(out.status.code(), Some(70));
+    let _ = fs::remove_file(temp.join("docs/agents/runs/demo/.run.lock"));
+    fs::write(temp.join(".gitattributes"), b"").unwrap();
+    fs::set_permissions(
+        temp.join(".gitattributes"),
+        fs::Permissions::from_mode(0o600),
+    )
+    .unwrap();
+    let recovered = recover_setup(&temp, &auth, "complete");
+    assert_eq!(recovered.status.code(), Some(1));
+    assert_eq!(error_code(&recovered), "conflict");
+    assert_eq!(fs::read(temp.join(".gitattributes")).unwrap(), b"");
+    assert_eq!(
+        fs::metadata(temp.join(".gitattributes"))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777,
+        0o600
+    );
+    assert_setup_journal_status(&temp, "failed");
+}
+
+#[test]
+fn setup_interrupted_rollback_is_idempotent() {
+    let temp = Temp::new();
+    let (_scratch, plan, auth) = setup_crash_fixture(&temp);
+    let out = crash_setup(&temp, &plan, &auth, "before-finish");
+    assert_eq!(out.status.code(), Some(70));
+    assert_setup_journal_status(&temp, "applying");
+    let _ = fs::remove_file(temp.join("docs/agents/runs/demo/.run.lock"));
+    let out = run_env(
+        temp.path(),
+        &[
+            "setup",
+            "recover",
+            "--run",
+            "demo",
+            "--transaction",
+            "setup-01",
+            "--action",
+            "rollback",
+            "--authorization",
+            auth.to_str().unwrap(),
+            "--json",
+        ],
+        &[("PENTAPRO_TX_TEST_CRASH", "after-rollback-2")],
+    );
+    assert_eq!(out.status.code(), Some(70));
+    assert_setup_journal_status(&temp, "applying");
+    assert!(!temp.join(".gitattributes").exists());
+    let _ = fs::remove_file(temp.join("docs/agents/runs/demo/.run.lock"));
+    let recovered = recover_setup(&temp, &auth, "rollback");
+    assert!(
+        recovered.status.success(),
+        "{}",
+        String::from_utf8_lossy(&recovered.stderr)
+    );
+    assert_setup_rolled_back(&temp);
+    assert_setup_journal_status(&temp, "rolled_back");
+}
+
+#[test]
+fn setup_journaled_skipped_create_survives_rollback() {
+    let temp = Temp::new();
+    temp.write("docs/agents/setup-notes.md", "notes\n");
+    let (_scratch, plan, auth) = setup_crash_fixture(&temp);
+    let out = crash_setup(&temp, &plan, &auth, "after-state-0");
+    assert_eq!(out.status.code(), Some(70));
+    let journal = temp.read("docs/agents/runs/demo/setup/setup-01/journal.json");
+    assert!(journal.contains("\"state\":\"skipped\""));
+    let _ = fs::remove_file(temp.join("docs/agents/runs/demo/.run.lock"));
+    let recovered = recover_setup(&temp, &auth, "rollback");
+    assert!(
+        recovered.status.success(),
+        "{}",
+        String::from_utf8_lossy(&recovered.stderr)
+    );
+    assert_eq!(temp.read("docs/agents/setup-notes.md"), "notes\n");
+}
+
+#[test]
+fn setup_recovery_refuses_hard_linked_or_oversized_target() {
+    let temp = Temp::new();
+    let (_scratch, plan, auth) = setup_crash_fixture(&temp);
+    let out = crash_setup(&temp, &plan, &auth, "after-journal");
+    assert_eq!(out.status.code(), Some(70));
+    let _ = fs::remove_file(temp.join("docs/agents/runs/demo/.run.lock"));
+    fs::hard_link(temp.join("README.md"), temp.join(".gitattributes")).unwrap();
+    let recovered = recover_setup(&temp, &auth, "complete");
+    assert_eq!(recovered.status.code(), Some(1));
+    assert_eq!(error_code(&recovered), "unsafe_path");
+    assert_eq!(temp.read(".gitattributes"), "seed\n");
+    assert_setup_journal_status(&temp, "failed");
+
+    let temp = Temp::new();
+    let (_scratch, plan, auth) = setup_crash_fixture(&temp);
+    let out = crash_setup(&temp, &plan, &auth, "after-journal");
+    assert_eq!(out.status.code(), Some(70));
+    let _ = fs::remove_file(temp.join("docs/agents/runs/demo/.run.lock"));
+    let sparse = fs::File::create(temp.join(".gitattributes")).unwrap();
+    sparse.set_len(128 * 1024 * 1024 + 1).unwrap();
+    let recovered = recover_setup(&temp, &auth, "complete");
+    assert_eq!(recovered.status.code(), Some(1));
+    assert_eq!(error_code(&recovered), "invalid_content");
+    assert_eq!(
+        fs::metadata(temp.join(".gitattributes")).unwrap().len(),
+        128 * 1024 * 1024 + 1
+    );
+    assert_setup_journal_status(&temp, "failed");
+}
+
+#[test]
+fn setup_apply_refuses_hard_linked_or_oversized_target() {
+    let temp = Temp::new();
+    let (_scratch, plan, auth) = setup_crash_fixture(&temp);
+    fs::hard_link(temp.join("README.md"), temp.join(".gitattributes")).unwrap();
+    let output = run(
+        temp.path(),
+        &[
+            "setup",
+            "apply",
+            "--plan",
+            plan.to_str().unwrap(),
+            "--authorization",
+            auth.to_str().unwrap(),
+            "--json",
+        ],
+    );
+    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(error_code(&output), "unsafe_path");
+    assert_eq!(temp.read(".gitattributes"), "seed\n");
+    assert!(
+        !temp
+            .join("docs/agents/runs/demo/setup/setup-01/journal.json")
+            .exists(),
+        "refused apply must not create a journal"
+    );
+
+    let temp = Temp::new();
+    let (_scratch, plan, auth) =
+        setup_crash_fixture_with_gitignore(&temp, Some("target\n.gitattributes\n"));
+    let sparse = fs::File::create(temp.join(".gitattributes")).unwrap();
+    sparse.set_len(128 * 1024 * 1024 + 1).unwrap();
+    let output = run(
+        temp.path(),
+        &[
+            "setup",
+            "apply",
+            "--plan",
+            plan.to_str().unwrap(),
+            "--authorization",
+            auth.to_str().unwrap(),
+            "--json",
+        ],
+    );
+    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(error_code(&output), "invalid_content");
+    assert_eq!(
+        fs::metadata(temp.join(".gitattributes")).unwrap().len(),
+        128 * 1024 * 1024 + 1
+    );
+    assert!(
+        !temp
+            .join("docs/agents/runs/demo/setup/setup-01/journal.json")
+            .exists(),
+        "refused apply must not create a journal"
+    );
 }

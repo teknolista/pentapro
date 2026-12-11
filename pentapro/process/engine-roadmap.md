@@ -5,7 +5,7 @@ Status: **ativo**. Este documento é o índice vivo do programa PentaPRO Engine.
 ## Decisão de execução (2026-12-02, desenvolvedor)
 
 - Concluir o **PentaPRO Engine primeiro** (código Rust + evidência), depois adaptar o processo da fábrica de software para usar a automação determinística do Engine.
-- Executar **um incremento por vez**, em sequência: **I4 → I5 → I6 → I7 → I8 → I9 → I10 → I11**.
+- Executar **um incremento por vez**, em sequência: **I4 → I5 → I6 → I7 → I8 → I9 → I10 → I11 → I12**.
 - Para cada incremento, seguir o fluxo: **abrir change → spec review → implementar em Rust → verificar + revisar → aceite do dev → consolidar/arquivar/publicar**.
 - Esse fluxo é compatível com a software-factory: abre/resume change, especifica antes de implementação dependente, usa gates independentes de spec/verify/review, exige aceite explícito do dev, e só então consolida/arquiva/publica com autoridade registrada.
 
@@ -31,6 +31,7 @@ Referência de base: OpenSpec 2.2.0, commit `f1cd852f4edce22b8df9548a4df889172ca
 | I9 | Paridade completa e 1.0 | Matriz completa de paridade, licenciamento, cross-platform, distribuição, performance medida; zero lacunas não contabilizadas | ENG-025/026 | Fechamento/1.0 | I4–I8 | [2026-12-10_engine-full-parity](../changes/archive/2026-12-10_engine-full-parity/change.md) | Aceito/arquivado (2026-12-10); 287 linhas de paridade (92/92 superfícies), 241 linhas de matriz, 3 linhas de prontidão 1.0 abertas; versão 0.1.0 |
 | I10 | Fechamento 1.0 | Archive planning medido, revisão de advisories com correção, smoke install/upgrade/remove por alvo, verificação/revisão independentes, versão candidata 1.0.0 | ENG-025/026 | Fechamento/1.0 | I9 | [2026-12-10_engine-release-readiness](../changes/archive/2026-12-10_engine-release-readiness/change.md) | Aceito/arquivado (2026-12-10); versão candidata 1.0.0 |
 | I11 | Runtime hardening | Hard links/process tree Windows, strict_json depth, exit class, receipt temp/`--repo`; sem nova superfície | ENG-025/026 | Hardening | I10 | [2026-12-10_engine-runtime-hardening](../changes/archive/2026-12-10_engine-runtime-hardening/change.md) | Aceito/arquivado (2026-12-10); desvio de aceite fechado pela run 48630821476 — journeys Windows 3/3, Linux x86_64 e macOS arm64 verdes |
+| I12 | Transaction assurance | Recuperação em cada fronteira do journal, publicação sem clobber, leitura no-follow, durabilidade de diretório; sem nova superfície | ENG-017/018/019 | Hardening | I11 | [engine-transaction-assurance](../changes/archive/2026-12-11_engine-transaction-assurance/change.md) | Aceito e arquivado (2026-12-11); verificação/revisão independentes PASS; gates locais verdes; `i12-ci` é desvio declarado e fecha no commit publicado |
 
 ## I9 concluído — paridade, cross-platform e prontidão 1.0 (2026-12-10)
 
@@ -39,6 +40,10 @@ A change [engine-full-parity](../changes/archive/2026-12-10_engine-full-parity/c
 ## I10 concluído — fechamento da prontidão 1.0 (2026-12-10)
 
 A change [engine-release-readiness](../changes/archive/2026-12-10_engine-release-readiness/change.md) foi autorizada pelo desenvolvedor para resolver os três itens de prontidão que o I9 deixou abertos e a verificação/revisão independentes ausentes. Entregas: medição da fase de planejamento do archive sem nova superfície de CLI, revisão de advisories contra o RustSec fixado (com upgrade de `serde_json`), smoke de install/upgrade/remove/rollback em cada runner certificado, verificação e revisão independentes e versão candidata `1.0.0`. A versão `1.0.0` é candidata, não release: tag, release e deployment continuam autoridade separada.
+
+## I12 aceito e arquivado — transaction assurance (2026-12-11)
+
+A change [engine-transaction-assurance](../changes/archive/2026-12-11_engine-transaction-assurance/change.md) entregou o I12, sucessor declarado do I11 para `TX-09`, TOCTOU e durabilidade: o contrato dos cinco pilares e a matriz de comportamento/oracle passaram spec review independente (`i12-spec-04` PASS WITH NOTES, sem bloqueantes), a implementação fechou com os gates locais verdes e a verificação/revisão independentes retornaram PASS (`i12-verify-06` com notas não bloqueantes, `i12-review-06` PASS) sobre `source 94c2b965`. O desenvolvedor aceitou o resultado em 2026-12-11 e autorizou consolidação, arquivamento e push normal; o CI nos três alvos é desvio declarado (`i12-ci`) e fecha no commit publicado. Escopo entregue: convergência de recuperação em cada fronteira do journal de closeout e setup, conclusão de moves, publicação sem clobber, leitura no-follow e sincronização de diretório no Unix, sem nova CLI, schema ou dependência. Multi-file atomicity, power-loss empírico, stale-lock e a transação do arquivo compat OpenSpec permanecem fora de escopo.
 
 ## Regras de governança
 

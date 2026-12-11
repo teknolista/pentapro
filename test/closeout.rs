@@ -108,11 +108,16 @@ impl Temp {
     }
 
     fn run(&self, args: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_pentapro"))
-            .current_dir(&self.root)
-            .args(args)
-            .output()
-            .unwrap()
+        self.run_env(args, &[])
+    }
+
+    fn run_env(&self, args: &[&str], envs: &[(&str, &str)]) -> Output {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_pentapro"));
+        command.current_dir(&self.root).args(args);
+        for (key, value) in envs {
+            command.env(key, value);
+        }
+        command.output().unwrap()
     }
 
     fn json(&self, args: &[&str]) -> Value {
@@ -1920,4 +1925,1009 @@ fn symlinked_state_directories_are_refused() {
     ]);
     assert_eq!(code, 1);
     assert_eq!(error, "unsafe_path");
+}
+
+#[cfg(unix)]
+fn crash_consolidation(temp: &Temp, id: &str, staged: &str, stage: &str) -> Output {
+    let plan = consolidation_plan(temp, id, staged);
+    temp.run_env(
+        &[
+            "change",
+            "consolidate",
+            "--run-id",
+            "demo",
+            "--input",
+            plan.to_str().unwrap(),
+            "--project",
+            ".",
+        ],
+        &[("PENTAPRO_TX_TEST_CRASH", stage)],
+    )
+}
+
+#[cfg(unix)]
+fn recover_closeout(temp: &Temp, id: &str, action: &str) -> Output {
+    temp.run(&[
+        "closeout",
+        "recover",
+        "--run-id",
+        "demo",
+        "--transaction",
+        id,
+        "--action",
+        action,
+        "--project",
+        ".",
+    ])
+}
+
+#[cfg(unix)]
+fn assert_no_publication_temp(temp: &Temp, directory: &str) {
+    let Ok(entries) = fs::read_dir(temp.path(directory)) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        assert!(
+            !name.starts_with(".pentapro-tx-"),
+            "stale publication temp: {name}"
+        );
+    }
+}
+
+#[cfg(unix)]
+fn closeout_journal_status(temp: &Temp, id: &str) -> String {
+    let path = temp.path(&format!(
+        "docs/agents/runs/demo/closeout/transactions/{id}/journal.json"
+    ));
+    let value: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+    value["status"].as_str().unwrap().to_owned()
+}
+
+#[cfg(unix)]
+fn assert_closeout_journal_status(temp: &Temp, id: &str, expected: &str) {
+    assert_eq!(closeout_journal_status(temp, id), expected, "journal {id}");
+}
+
+#[cfg(unix)]
+fn output_error_code(output: &Output) -> String {
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    if stderr.starts_with('{') {
+        serde_json::from_str::<Value>(&stderr).unwrap()["error"]["code"]
+            .as_str()
+            .unwrap()
+            .to_owned()
+    } else {
+        stderr.split(':').next().unwrap_or("").trim().to_owned()
+    }
+}
+
+#[cfg(unix)]
+fn publication_temp_present(directory: &std::path::Path) -> bool {
+    fs::read_dir(directory)
+        .map(|entries| {
+            entries.flatten().any(|entry| {
+                entry
+                    .file_name()
+                    .to_string_lossy()
+                    .starts_with(".pentapro-tx-")
+            })
+        })
+        .unwrap_or(false)
+}
+
+#[cfg(unix)]
+#[test]
+fn closeout_crash_boundaries_converge_for_modify() {
+    for stage in [
+        "after-journal",
+        "before-publish-0",
+        "after-temp-0",
+        "after-publish-0",
+        "after-applied-0",
+        "before-finish",
+    ] {
+        let complete = Temp::new();
+        approve(&complete, "demo-approval-01", &["consolidate"]);
+        let original = fs::read(complete.path("pentapro/product/features.md")).unwrap();
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(
+                complete.path("pentapro/product/features.md"),
+                fs::Permissions::from_mode(0o600),
+            )
+            .unwrap();
+        }
+        let original_mode = {
+            use std::os::unix::fs::PermissionsExt;
+            fs::metadata(complete.path("pentapro/product/features.md"))
+                .unwrap()
+                .permissions()
+                .mode()
+                & 0o777
+        };
+        let out = crash_consolidation(&complete, "demo-consol-01", "ENG-017 base\nI7-R1\n", stage);
+        assert_eq!(out.status.code(), Some(70), "complete stage {stage}");
+        assert_closeout_journal_status(
+            &complete,
+            "demo-consol-01",
+            if stage == "after-journal" {
+                "staged"
+            } else {
+                "applying"
+            },
+        );
+        let expected_pre = if matches!(
+            stage,
+            "after-publish-0" | "after-applied-0" | "before-finish"
+        ) {
+            b"ENG-017 base\nI7-R1\n".as_slice()
+        } else {
+            original.as_slice()
+        };
+        assert_eq!(
+            fs::read(complete.path("pentapro/product/features.md")).unwrap(),
+            expected_pre,
+            "pre-recovery target stage {stage}"
+        );
+        if stage == "after-temp-0" {
+            assert!(publication_temp_present(&complete.path("pentapro/product")));
+        }
+        if stage == "before-publish-0" {
+            assert!(!publication_temp_present(
+                &complete.path("pentapro/product")
+            ));
+        }
+        let _ = fs::remove_file(complete.path("docs/agents/runs/demo/.run.lock"));
+        let recovered = recover_closeout(&complete, "demo-consol-01", "complete");
+        assert!(
+            recovered.status.success(),
+            "complete stage {stage}: {}",
+            String::from_utf8_lossy(&recovered.stderr)
+        );
+        assert_eq!(
+            fs::read_to_string(complete.path("pentapro/product/features.md")).unwrap(),
+            "ENG-017 base\nI7-R1\n",
+            "complete stage {stage}"
+        );
+        assert_closeout_journal_status(&complete, "demo-consol-01", "complete");
+        assert_no_publication_temp(&complete, "pentapro/product");
+        {
+            use std::os::unix::fs::{MetadataExt, PermissionsExt};
+            let metadata = fs::metadata(complete.path("pentapro/product/features.md")).unwrap();
+            assert_eq!(metadata.nlink(), 1, "single link complete stage {stage}");
+            assert_eq!(
+                metadata.permissions().mode() & 0o777,
+                original_mode,
+                "mode complete stage {stage}"
+            );
+        }
+        let again = recover_closeout(&complete, "demo-consol-01", "complete");
+        assert!(again.status.success(), "idempotent complete stage {stage}");
+
+        let rollback = Temp::new();
+        approve(&rollback, "demo-approval-01", &["consolidate"]);
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(
+                rollback.path("pentapro/product/features.md"),
+                fs::Permissions::from_mode(0o600),
+            )
+            .unwrap();
+        }
+        let out = crash_consolidation(&rollback, "demo-consol-01", "ENG-017 base\nI7-R1\n", stage);
+        assert_eq!(out.status.code(), Some(70), "rollback stage {stage}");
+        let _ = fs::remove_file(rollback.path("docs/agents/runs/demo/.run.lock"));
+        let recovered = recover_closeout(&rollback, "demo-consol-01", "rollback");
+        assert!(
+            recovered.status.success(),
+            "rollback stage {stage}: {}",
+            String::from_utf8_lossy(&recovered.stderr)
+        );
+        assert_eq!(
+            fs::read(rollback.path("pentapro/product/features.md")).unwrap(),
+            original,
+            "rollback stage {stage}"
+        );
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(
+                fs::metadata(rollback.path("pentapro/product/features.md"))
+                    .unwrap()
+                    .permissions()
+                    .mode()
+                    & 0o777,
+                0o600,
+                "rollback mode stage {stage}"
+            );
+        }
+        assert_closeout_journal_status(&rollback, "demo-consol-01", "rolled_back");
+        assert_no_publication_temp(&rollback, "pentapro/product");
+        let again = recover_closeout(&rollback, "demo-consol-01", "rollback");
+        assert!(again.status.success(), "idempotent rollback stage {stage}");
+    }
+}
+
+#[cfg(unix)]
+fn consolidation_add_plan(temp: &Temp, id: &str, staged: &str) -> PathBuf {
+    let target = "pentapro/product/nested/new.md";
+    let staged_path = format!("docs/agents/runs/demo/closeout/staged/{id}.md");
+    temp.write(&staged_path, staged.as_bytes());
+    let plan = json!({
+        "schema_version": 1,
+        "plan_id": id,
+        "run_id": "demo",
+        "change_id": "demo",
+        "approval_id": "demo-approval-01",
+        "files": [{
+            "target": target,
+            "operation": "add",
+            "staged_path": staged_path,
+            "final_sha256": sha(staged.as_bytes()),
+            "id_pattern": "\\bI12-R[0-9]+\\b",
+            "base_ids": [],
+            "final_ids": ["I12-R1"],
+            "removed_ids": []
+        }]
+    });
+    temp.write_json(&format!("docs/agents/runs/demo/inputs/{id}.json"), &plan)
+}
+
+#[cfg(unix)]
+#[test]
+fn closeout_add_crash_and_nested_parent_converge() {
+    for stage in [
+        "after-journal",
+        "before-publish-0",
+        "after-temp-0",
+        "after-link-0",
+        "after-publish-0",
+        "after-applied-0",
+        "before-finish",
+    ] {
+        let complete = Temp::new();
+        approve(&complete, "demo-approval-01", &["consolidate"]);
+        let plan = consolidation_add_plan(&complete, "demo-add-01", "I12-R1 nested\n");
+        let out = complete.run_env(
+            &[
+                "change",
+                "consolidate",
+                "--run-id",
+                "demo",
+                "--input",
+                plan.to_str().unwrap(),
+                "--project",
+                ".",
+            ],
+            &[("PENTAPRO_TX_TEST_CRASH", stage)],
+        );
+        assert_eq!(out.status.code(), Some(70), "complete stage {stage}");
+        assert_closeout_journal_status(
+            &complete,
+            "demo-add-01",
+            if stage == "after-journal" {
+                "staged"
+            } else {
+                "applying"
+            },
+        );
+        let target = complete.path("pentapro/product/nested/new.md");
+        let temp_dir = complete.path("pentapro/product/nested");
+        if stage == "after-temp-0" {
+            assert!(!target.exists());
+            assert!(publication_temp_present(&temp_dir));
+        } else if stage == "after-link-0" {
+            use std::os::unix::fs::MetadataExt;
+            assert!(target.exists());
+            assert_eq!(fs::metadata(&target).unwrap().nlink(), 2);
+            assert!(publication_temp_present(&temp_dir));
+        } else if matches!(
+            stage,
+            "after-publish-0" | "after-applied-0" | "before-finish"
+        ) {
+            assert!(target.exists());
+            assert!(!publication_temp_present(&temp_dir));
+        } else {
+            assert!(!target.exists());
+        }
+        if stage == "before-publish-0" {
+            assert!(!publication_temp_present(&temp_dir));
+        }
+        let _ = fs::remove_file(complete.path("docs/agents/runs/demo/.run.lock"));
+        let recovered = recover_closeout(&complete, "demo-add-01", "complete");
+        assert!(
+            recovered.status.success(),
+            "complete stage {stage}: {}",
+            String::from_utf8_lossy(&recovered.stderr)
+        );
+        let target = complete.path("pentapro/product/nested/new.md");
+        assert_eq!(fs::read_to_string(&target).unwrap(), "I12-R1 nested\n");
+        assert_closeout_journal_status(&complete, "demo-add-01", "complete");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt;
+            assert_eq!(fs::metadata(&target).unwrap().nlink(), 1);
+        }
+        assert_no_publication_temp(&complete, "pentapro/product/nested");
+        let again = recover_closeout(&complete, "demo-add-01", "complete");
+        assert!(again.status.success(), "idempotent complete {stage}");
+
+        let rollback = Temp::new();
+        approve(&rollback, "demo-approval-01", &["consolidate"]);
+        let plan = consolidation_add_plan(&rollback, "demo-add-01", "I12-R1 nested\n");
+        let out = rollback.run_env(
+            &[
+                "change",
+                "consolidate",
+                "--run-id",
+                "demo",
+                "--input",
+                plan.to_str().unwrap(),
+                "--project",
+                ".",
+            ],
+            &[("PENTAPRO_TX_TEST_CRASH", stage)],
+        );
+        assert_eq!(out.status.code(), Some(70), "rollback stage {stage}");
+        let _ = fs::remove_file(rollback.path("docs/agents/runs/demo/.run.lock"));
+        let recovered = recover_closeout(&rollback, "demo-add-01", "rollback");
+        assert!(
+            recovered.status.success(),
+            "rollback stage {stage}: {}",
+            String::from_utf8_lossy(&recovered.stderr)
+        );
+        assert!(!rollback.path("pentapro/product/nested/new.md").exists());
+        assert_closeout_journal_status(&rollback, "demo-add-01", "rolled_back");
+        assert_no_publication_temp(&rollback, "pentapro/product/nested");
+        assert!(!rollback.path("pentapro/product/nested").exists());
+        let again = recover_closeout(&rollback, "demo-add-01", "rollback");
+        assert!(again.status.success(), "idempotent rollback {stage}");
+    }
+
+    let temp = Temp::new();
+    approve(&temp, "demo-approval-01", &["consolidate"]);
+    let plan = consolidation_add_plan(&temp, "demo-add-01", "I12-R1 nested\n");
+    let out = temp.run_env(
+        &[
+            "change",
+            "consolidate",
+            "--run-id",
+            "demo",
+            "--input",
+            plan.to_str().unwrap(),
+            "--project",
+            ".",
+        ],
+        &[("PENTAPRO_TX_TEST_CRASH", "after-journal")],
+    );
+    assert_eq!(out.status.code(), Some(70));
+    assert_closeout_journal_status(&temp, "demo-add-01", "staged");
+    let _ = fs::remove_file(temp.path("docs/agents/runs/demo/.run.lock"));
+    let out = temp.run_env(
+        &[
+            "closeout",
+            "recover",
+            "--run-id",
+            "demo",
+            "--transaction",
+            "demo-add-01",
+            "--action",
+            "complete",
+            "--project",
+            ".",
+        ],
+        &[("PENTAPRO_TX_TEST_CRASH", "after-begin")],
+    );
+    assert_eq!(out.status.code(), Some(70));
+    assert_closeout_journal_status(&temp, "demo-add-01", "applying");
+    assert!(!temp.path("pentapro/product/nested/new.md").exists());
+    let _ = fs::remove_file(temp.path("docs/agents/runs/demo/.run.lock"));
+    let recovered = recover_closeout(&temp, "demo-add-01", "complete");
+    assert!(
+        recovered.status.success(),
+        "{}",
+        String::from_utf8_lossy(&recovered.stderr)
+    );
+    assert_eq!(
+        fs::read_to_string(temp.path("pentapro/product/nested/new.md")).unwrap(),
+        "I12-R1 nested\n"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn closeout_archive_crash_boundaries_converge() {
+    for stage in [
+        "after-journal",
+        "before-publish-1000",
+        "after-temp-1000",
+        "after-link-1000",
+        "after-publish-1000",
+        "after-applied-1000",
+        "after-source-remove-1000",
+        "before-finish",
+    ] {
+        let complete = Temp::new();
+        approve(&complete, "demo-approval-01", &["consolidate", "archive"]);
+        run_consolidation(&complete, "demo-consol-01", "ENG-017 base\nI7-R1\n");
+        let plan = archive_plan(
+            &complete,
+            "demo-archive-01",
+            "completed",
+            "demo-approval-01",
+        );
+        let out = complete.run_env(
+            &[
+                "change",
+                "archive",
+                "--run-id",
+                "demo",
+                "--input",
+                plan.to_str().unwrap(),
+                "--project",
+                ".",
+            ],
+            &[("PENTAPRO_TX_TEST_CRASH", stage)],
+        );
+        assert_eq!(out.status.code(), Some(70), "complete stage {stage}");
+        assert_closeout_journal_status(
+            &complete,
+            "demo-archive-01",
+            if stage == "after-journal" {
+                "staged"
+            } else {
+                "applying"
+            },
+        );
+        let archive = complete.path("pentapro/changes/archive/2026-12-08_demo");
+        if stage == "after-temp-1000" {
+            assert!(publication_temp_present(&archive));
+        } else if stage == "after-link-1000" {
+            use std::os::unix::fs::MetadataExt;
+            assert!(
+                fs::read_dir(&archive)
+                    .map(
+                        |entries| entries.flatten().any(|entry| fs::metadata(entry.path())
+                            .map(|m| m.nlink() == 2)
+                            .unwrap_or(false))
+                    )
+                    .unwrap_or(false)
+            );
+        } else if matches!(
+            stage,
+            "after-publish-1000"
+                | "after-applied-1000"
+                | "after-source-remove-1000"
+                | "before-finish"
+        ) {
+            assert!(archive.exists());
+            assert!(!publication_temp_present(&archive));
+        }
+        if stage == "after-source-remove-1000" {
+            assert!(
+                fs::read_dir(complete.path("pentapro/changes/demo"))
+                    .map(|entries| entries.count() < 6)
+                    .unwrap_or(true)
+            );
+        }
+        let _ = fs::remove_file(complete.path("docs/agents/runs/demo/.run.lock"));
+        let recovered = recover_closeout(&complete, "demo-archive-01", "complete");
+        assert!(
+            recovered.status.success(),
+            "complete stage {stage}: {}",
+            String::from_utf8_lossy(&recovered.stderr)
+        );
+        assert!(
+            complete
+                .path("pentapro/changes/archive/2026-12-08_demo/change.md")
+                .is_file()
+        );
+        assert!(!complete.path("pentapro/changes/demo").exists());
+        assert_closeout_journal_status(&complete, "demo-archive-01", "complete");
+        assert_no_publication_temp(&complete, "pentapro/changes/archive/2026-12-08_demo");
+        {
+            use std::os::unix::fs::MetadataExt;
+            let value: Value = serde_json::from_slice(&fs::read(&plan).unwrap()).unwrap();
+            for file in value["files"].as_array().unwrap() {
+                let target = complete.path(file["target"].as_str().unwrap());
+                assert_eq!(
+                    sha(&fs::read(&target).unwrap()),
+                    file["target_sha256"].as_str().unwrap(),
+                    "archive target bytes {stage}"
+                );
+                assert_eq!(fs::metadata(&target).unwrap().nlink(), 1);
+            }
+        }
+        let again = recover_closeout(&complete, "demo-archive-01", "complete");
+        assert!(again.status.success(), "idempotent complete {stage}");
+
+        let rollback = Temp::new();
+        approve(&rollback, "demo-approval-01", &["consolidate", "archive"]);
+        run_consolidation(&rollback, "demo-consol-01", "ENG-017 base\nI7-R1\n");
+        let plan = archive_plan(
+            &rollback,
+            "demo-archive-01",
+            "completed",
+            "demo-approval-01",
+        );
+        let out = rollback.run_env(
+            &[
+                "change",
+                "archive",
+                "--run-id",
+                "demo",
+                "--input",
+                plan.to_str().unwrap(),
+                "--project",
+                ".",
+            ],
+            &[("PENTAPRO_TX_TEST_CRASH", stage)],
+        );
+        assert_eq!(out.status.code(), Some(70), "rollback stage {stage}");
+        assert_closeout_journal_status(
+            &rollback,
+            "demo-archive-01",
+            if stage == "after-journal" {
+                "staged"
+            } else {
+                "applying"
+            },
+        );
+        let _ = fs::remove_file(rollback.path("docs/agents/runs/demo/.run.lock"));
+        let recovered = recover_closeout(&rollback, "demo-archive-01", "rollback");
+        assert!(
+            recovered.status.success(),
+            "rollback stage {stage}: {}",
+            String::from_utf8_lossy(&recovered.stderr)
+        );
+        assert!(rollback.path("pentapro/changes/demo/change.md").is_file());
+        assert!(
+            !rollback
+                .path("pentapro/changes/archive/2026-12-08_demo")
+                .exists()
+        );
+        assert_closeout_journal_status(&rollback, "demo-archive-01", "rolled_back");
+        assert_no_publication_temp(&rollback, "pentapro/changes/archive");
+        {
+            let value: Value = serde_json::from_slice(&fs::read(&plan).unwrap()).unwrap();
+            for file in value["files"].as_array().unwrap() {
+                let source = rollback.path(file["source"].as_str().unwrap());
+                assert_eq!(
+                    sha(&fs::read(&source).unwrap()),
+                    file["source_sha256"].as_str().unwrap(),
+                    "archive source bytes {stage}"
+                );
+                assert!(!rollback.path(file["target"].as_str().unwrap()).exists());
+            }
+        }
+        let again = recover_closeout(&rollback, "demo-archive-01", "rollback");
+        assert!(again.status.success(), "idempotent rollback {stage}");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn closeout_interrupted_rollback_is_idempotent() {
+    let temp = Temp::new();
+    approve(&temp, "demo-approval-01", &["consolidate"]);
+    let original = fs::read(temp.path("pentapro/product/features.md")).unwrap();
+    let staged_modify = "ENG-017 base\nI7-R1\n";
+    let staged_add = "I12-R1 extra\n";
+    temp.write(
+        "docs/agents/runs/demo/closeout/staged/rollback-modify.md",
+        staged_modify.as_bytes(),
+    );
+    temp.write(
+        "docs/agents/runs/demo/closeout/staged/rollback-add.md",
+        staged_add.as_bytes(),
+    );
+    let plan = json!({
+        "schema_version": 1,
+        "plan_id": "demo-rollback-01",
+        "run_id": "demo",
+        "change_id": "demo",
+        "approval_id": "demo-approval-01",
+        "files": [
+            {
+                "target": "pentapro/product/features.md",
+                "operation": "modify",
+                "base_sha256": sha(&original),
+                "staged_path": "docs/agents/runs/demo/closeout/staged/rollback-modify.md",
+                "final_sha256": sha(staged_modify.as_bytes()),
+                "id_pattern": "\\bENG-0(?:17|18)\\b|\\bI7-R\\d+\\b",
+                "base_ids": ["ENG-017"],
+                "final_ids": ["ENG-017", "I7-R1"],
+                "removed_ids": []
+            },
+            {
+                "target": "pentapro/product/other.md",
+                "operation": "add",
+                "staged_path": "docs/agents/runs/demo/closeout/staged/rollback-add.md",
+                "final_sha256": sha(staged_add.as_bytes()),
+                "id_pattern": "\\bI12-R[0-9]+\\b",
+                "base_ids": [],
+                "final_ids": ["I12-R1"],
+                "removed_ids": []
+            }
+        ]
+    });
+    let path = temp.write_json("docs/agents/runs/demo/inputs/rollback.json", &plan);
+    let out = temp.run_env(
+        &[
+            "change",
+            "consolidate",
+            "--run-id",
+            "demo",
+            "--input",
+            path.to_str().unwrap(),
+            "--project",
+            ".",
+        ],
+        &[("PENTAPRO_TX_TEST_CRASH", "before-finish")],
+    );
+    assert_eq!(out.status.code(), Some(70));
+    assert_closeout_journal_status(&temp, "demo-rollback-01", "applying");
+    let _ = fs::remove_file(temp.path("docs/agents/runs/demo/.run.lock"));
+    let out = temp.run_env(
+        &[
+            "closeout",
+            "recover",
+            "--run-id",
+            "demo",
+            "--transaction",
+            "demo-rollback-01",
+            "--action",
+            "rollback",
+            "--project",
+            ".",
+        ],
+        &[("PENTAPRO_TX_TEST_CRASH", "after-rollback-1")],
+    );
+    assert_eq!(out.status.code(), Some(70));
+    assert_closeout_journal_status(&temp, "demo-rollback-01", "applying");
+    assert!(!temp.path("pentapro/product/other.md").exists());
+    assert_eq!(
+        fs::read_to_string(temp.path("pentapro/product/features.md")).unwrap(),
+        staged_modify
+    );
+    let _ = fs::remove_file(temp.path("docs/agents/runs/demo/.run.lock"));
+    let recovered = recover_closeout(&temp, "demo-rollback-01", "rollback");
+    assert!(
+        recovered.status.success(),
+        "{}",
+        String::from_utf8_lossy(&recovered.stderr)
+    );
+    assert_closeout_journal_status(&temp, "demo-rollback-01", "rolled_back");
+    assert_eq!(
+        fs::read(temp.path("pentapro/product/features.md")).unwrap(),
+        original
+    );
+    assert!(!temp.path("pentapro/product/other.md").exists());
+    let again = recover_closeout(&temp, "demo-rollback-01", "rollback");
+    assert!(again.status.success());
+}
+
+#[cfg(unix)]
+#[test]
+fn closeout_multi_file_crash_converges() {
+    let temp = Temp::new();
+    approve(&temp, "demo-approval-01", &["consolidate"]);
+    let original = fs::read(temp.path("pentapro/product/features.md")).unwrap();
+    let staged_modify = "ENG-017 base\nI7-R1\n";
+    let staged_add = "I12-R1 extra\n";
+    temp.write(
+        "docs/agents/runs/demo/closeout/staged/multi-modify.md",
+        staged_modify.as_bytes(),
+    );
+    temp.write(
+        "docs/agents/runs/demo/closeout/staged/multi-add.md",
+        staged_add.as_bytes(),
+    );
+    let plan = json!({
+        "schema_version": 1,
+        "plan_id": "demo-multi-01",
+        "run_id": "demo",
+        "change_id": "demo",
+        "approval_id": "demo-approval-01",
+        "files": [
+            {
+                "target": "pentapro/product/features.md",
+                "operation": "modify",
+                "base_sha256": sha(&original),
+                "staged_path": "docs/agents/runs/demo/closeout/staged/multi-modify.md",
+                "final_sha256": sha(staged_modify.as_bytes()),
+                "id_pattern": "\\bENG-0(?:17|18)\\b|\\bI7-R\\d+\\b",
+                "base_ids": ["ENG-017"],
+                "final_ids": ["ENG-017", "I7-R1"],
+                "removed_ids": []
+            },
+            {
+                "target": "pentapro/product/other.md",
+                "operation": "add",
+                "staged_path": "docs/agents/runs/demo/closeout/staged/multi-add.md",
+                "final_sha256": sha(staged_add.as_bytes()),
+                "id_pattern": "\\bI12-R[0-9]+\\b",
+                "base_ids": [],
+                "final_ids": ["I12-R1"],
+                "removed_ids": []
+            }
+        ]
+    });
+    let path = temp.write_json("docs/agents/runs/demo/inputs/multi.json", &plan);
+    let out = temp.run_env(
+        &[
+            "change",
+            "consolidate",
+            "--run-id",
+            "demo",
+            "--input",
+            path.to_str().unwrap(),
+            "--project",
+            ".",
+        ],
+        &[("PENTAPRO_TX_TEST_CRASH", "after-applied-0")],
+    );
+    assert_eq!(out.status.code(), Some(70));
+    assert_eq!(
+        fs::read_to_string(temp.path("pentapro/product/features.md")).unwrap(),
+        staged_modify,
+        "first file applied before recovery"
+    );
+    assert!(!temp.path("pentapro/product/other.md").exists());
+    assert_closeout_journal_status(&temp, "demo-multi-01", "applying");
+    let _ = fs::remove_file(temp.path("docs/agents/runs/demo/.run.lock"));
+    let recovered = recover_closeout(&temp, "demo-multi-01", "complete");
+    assert!(
+        recovered.status.success(),
+        "{}",
+        String::from_utf8_lossy(&recovered.stderr)
+    );
+    assert_eq!(
+        fs::read_to_string(temp.path("pentapro/product/features.md")).unwrap(),
+        staged_modify
+    );
+    assert_eq!(
+        fs::read_to_string(temp.path("pentapro/product/other.md")).unwrap(),
+        staged_add
+    );
+    assert_closeout_journal_status(&temp, "demo-multi-01", "complete");
+    let again = recover_closeout(&temp, "demo-multi-01", "complete");
+    assert!(again.status.success(), "idempotent complete");
+
+    let temp = Temp::new();
+    approve(&temp, "demo-approval-01", &["consolidate"]);
+    let original = fs::read(temp.path("pentapro/product/features.md")).unwrap();
+    temp.write(
+        "docs/agents/runs/demo/closeout/staged/multi-modify.md",
+        staged_modify.as_bytes(),
+    );
+    temp.write(
+        "docs/agents/runs/demo/closeout/staged/multi-add.md",
+        staged_add.as_bytes(),
+    );
+    let path = temp.write_json("docs/agents/runs/demo/inputs/multi.json", &plan);
+    let out = temp.run_env(
+        &[
+            "change",
+            "consolidate",
+            "--run-id",
+            "demo",
+            "--input",
+            path.to_str().unwrap(),
+            "--project",
+            ".",
+        ],
+        &[("PENTAPRO_TX_TEST_CRASH", "after-applied-0")],
+    );
+    assert_eq!(out.status.code(), Some(70));
+    assert_eq!(
+        fs::read_to_string(temp.path("pentapro/product/features.md")).unwrap(),
+        staged_modify,
+        "first file applied before rollback"
+    );
+    assert!(!temp.path("pentapro/product/other.md").exists());
+    assert_closeout_journal_status(&temp, "demo-multi-01", "applying");
+    let _ = fs::remove_file(temp.path("docs/agents/runs/demo/.run.lock"));
+    let recovered = recover_closeout(&temp, "demo-multi-01", "rollback");
+    assert!(
+        recovered.status.success(),
+        "{}",
+        String::from_utf8_lossy(&recovered.stderr)
+    );
+    assert_eq!(
+        fs::read(temp.path("pentapro/product/features.md")).unwrap(),
+        original
+    );
+    assert!(!temp.path("pentapro/product/other.md").exists());
+    assert_closeout_journal_status(&temp, "demo-multi-01", "rolled_back");
+    let again = recover_closeout(&temp, "demo-multi-01", "rollback");
+    assert!(again.status.success(), "idempotent rollback");
+}
+
+#[cfg(unix)]
+#[test]
+fn closeout_archive_recovery_after_begin_creates_destination() {
+    let temp = Temp::new();
+    approve(&temp, "demo-approval-01", &["consolidate", "archive"]);
+    run_consolidation(&temp, "demo-consol-01", "ENG-017 base\nI7-R1\n");
+    let plan = archive_plan(&temp, "demo-archive-01", "completed", "demo-approval-01");
+    let out = temp.run_env(
+        &[
+            "change",
+            "archive",
+            "--run-id",
+            "demo",
+            "--input",
+            plan.to_str().unwrap(),
+            "--project",
+            ".",
+        ],
+        &[("PENTAPRO_TX_TEST_CRASH", "after-journal")],
+    );
+    assert_eq!(out.status.code(), Some(70));
+    assert_closeout_journal_status(&temp, "demo-archive-01", "staged");
+    let _ = fs::remove_file(temp.path("docs/agents/runs/demo/.run.lock"));
+    let out = temp.run_env(
+        &[
+            "closeout",
+            "recover",
+            "--run-id",
+            "demo",
+            "--transaction",
+            "demo-archive-01",
+            "--action",
+            "complete",
+            "--project",
+            ".",
+        ],
+        &[("PENTAPRO_TX_TEST_CRASH", "after-begin")],
+    );
+    assert_eq!(out.status.code(), Some(70));
+    assert_closeout_journal_status(&temp, "demo-archive-01", "applying");
+    assert!(
+        !temp
+            .path("pentapro/changes/archive/2026-12-08_demo")
+            .exists()
+    );
+    let _ = fs::remove_file(temp.path("docs/agents/runs/demo/.run.lock"));
+    let recovered = recover_closeout(&temp, "demo-archive-01", "complete");
+    assert!(
+        recovered.status.success(),
+        "{}",
+        String::from_utf8_lossy(&recovered.stderr)
+    );
+    assert!(
+        temp.path("pentapro/changes/archive/2026-12-08_demo/change.md")
+            .is_file()
+    );
+    assert!(!temp.path("pentapro/changes/demo").exists());
+    assert_closeout_journal_status(&temp, "demo-archive-01", "complete");
+}
+
+#[cfg(unix)]
+#[test]
+fn closeout_recovery_refuses_third_state_and_applied_changes() {
+    let temp = Temp::new();
+    approve(&temp, "demo-approval-01", &["consolidate"]);
+    let out = crash_consolidation(
+        &temp,
+        "demo-consol-01",
+        "ENG-017 base\nI7-R1\n",
+        "after-applied-0",
+    );
+    assert_eq!(out.status.code(), Some(70));
+    assert_closeout_journal_status(&temp, "demo-consol-01", "applying");
+    let _ = fs::remove_file(temp.path("docs/agents/runs/demo/.run.lock"));
+    use std::os::unix::fs::PermissionsExt;
+    fs::write(temp.path("pentapro/product/features.md"), "external\n").unwrap();
+    fs::set_permissions(
+        temp.path("pentapro/product/features.md"),
+        fs::Permissions::from_mode(0o600),
+    )
+    .unwrap();
+    let recovered = recover_closeout(&temp, "demo-consol-01", "complete");
+    assert_eq!(recovered.status.code(), Some(1));
+    assert_eq!(output_error_code(&recovered), "baseline_changed");
+    assert_eq!(
+        fs::read_to_string(temp.path("pentapro/product/features.md")).unwrap(),
+        "external\n"
+    );
+    assert_eq!(
+        fs::metadata(temp.path("pentapro/product/features.md"))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777,
+        0o600
+    );
+    assert_closeout_journal_status(&temp, "demo-consol-01", "failed");
+    let recovered = recover_closeout(&temp, "demo-consol-01", "rollback");
+    assert_eq!(recovered.status.code(), Some(1));
+    assert_eq!(output_error_code(&recovered), "transaction_conflict");
+    assert_eq!(
+        fs::read_to_string(temp.path("pentapro/product/features.md")).unwrap(),
+        "external\n"
+    );
+    assert_eq!(
+        fs::metadata(temp.path("pentapro/product/features.md"))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777,
+        0o600
+    );
+    assert_closeout_journal_status(&temp, "demo-consol-01", "failed");
+}
+
+#[cfg(unix)]
+#[test]
+fn closeout_move_source_third_state_is_refused() {
+    for action in ["complete", "rollback"] {
+        let temp = Temp::new();
+        approve(&temp, "demo-approval-01", &["consolidate", "archive"]);
+        run_consolidation(&temp, "demo-consol-01", "ENG-017 base\nI7-R1\n");
+        let plan = archive_plan(&temp, "demo-archive-01", "completed", "demo-approval-01");
+        let plan_value: Value = serde_json::from_slice(&fs::read(&plan).unwrap()).unwrap();
+        let first_target = plan_value["files"][0]["target"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        let first_hash = plan_value["files"][0]["target_sha256"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        let out = temp.run_env(
+            &[
+                "change",
+                "archive",
+                "--run-id",
+                "demo",
+                "--input",
+                plan.to_str().unwrap(),
+                "--project",
+                ".",
+            ],
+            &[("PENTAPRO_TX_TEST_CRASH", "after-publish-1000")],
+        );
+        assert_eq!(out.status.code(), Some(70));
+        assert_closeout_journal_status(&temp, "demo-archive-01", "applying");
+        let _ = fs::remove_file(temp.path("docs/agents/runs/demo/.run.lock"));
+        use std::os::unix::fs::PermissionsExt;
+        let source = temp.path("pentapro/changes/demo/change.md");
+        fs::write(&source, "external\n").unwrap();
+        fs::set_permissions(&source, fs::Permissions::from_mode(0o600)).unwrap();
+        let recovered = recover_closeout(&temp, "demo-archive-01", action);
+        assert_eq!(recovered.status.code(), Some(1), "action {action}");
+        let expected = if action == "complete" {
+            "baseline_changed"
+        } else {
+            "transaction_conflict"
+        };
+        assert_eq!(output_error_code(&recovered), expected, "action {action}");
+        assert_eq!(
+            fs::read_to_string(&source).unwrap(),
+            "external\n",
+            "source bytes action {action}"
+        );
+        assert_eq!(
+            fs::metadata(&source).unwrap().permissions().mode() & 0o777,
+            0o600,
+            "source mode action {action}"
+        );
+        let target = temp.path(&first_target);
+        assert_eq!(
+            sha(&fs::read(&target).unwrap()),
+            first_hash,
+            "published target bytes action {action}"
+        );
+        assert_closeout_journal_status(
+            &temp,
+            "demo-archive-01",
+            if action == "complete" {
+                "failed"
+            } else {
+                "applying"
+            },
+        );
+    }
 }

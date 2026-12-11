@@ -126,6 +126,23 @@ mod windows_link {
         Ok(information.number_of_links == 1)
     }
 
+    pub fn handle_identity(file: &File) -> io::Result<super::FileIdentity> {
+        let information = get_information(file.as_raw_handle())?;
+        Ok(super::FileIdentity {
+            volume: information.volume_serial_number as u64,
+            index: ((information.file_index_high as u64) << 32) | information.file_index_low as u64,
+        })
+    }
+
+    pub fn handle_link_count(file: &File) -> io::Result<u64> {
+        Ok(get_information(file.as_raw_handle())?.number_of_links as u64)
+    }
+
+    pub fn handle_is_reparse(file: &File) -> io::Result<bool> {
+        let information = get_information(file.as_raw_handle())?;
+        Ok(information.file_attributes & FILE_ATTRIBUTE_REPARSE_POINT != 0)
+    }
+
     #[cfg(test)]
     pub fn invalid_handle_is_refused() -> io::Result<bool> {
         get_information(std::ptr::null_mut()).map(|information| information.number_of_links == 1)
@@ -207,6 +224,91 @@ pub fn same_file(left: &Metadata, right: &Metadata) -> bool {
     #[cfg(not(unix))]
     {
         left.len() == right.len() && left.modified().ok() == right.modified().ok()
+    }
+}
+
+/// Stable identity of an opened file, used to recognize a two-link publication.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FileIdentity {
+    pub volume: u64,
+    pub index: u64,
+}
+
+/// Read-only open that refuses to follow a leaf symlink and never blocks on a FIFO.
+pub fn open_read_nofollow(path: &Path) -> std::io::Result<File> {
+    let mut options = OpenOptions::new();
+    options.read(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK);
+    }
+    #[cfg(not(unix))]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        const FILE_SHARE_READ: u32 = 0x0000_0001;
+        const FILE_SHARE_WRITE: u32 = 0x0000_0002;
+        const FILE_SHARE_DELETE: u32 = 0x0000_0004;
+        const FILE_FLAG_OPEN_REPARSE_POINT: u32 = 0x0020_0000;
+        options
+            .share_mode(FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE)
+            .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT);
+    }
+    options.open(path)
+}
+
+/// Stable identity from an opened handle.
+pub fn file_identity(file: &File) -> std::io::Result<FileIdentity> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        let metadata = file.metadata()?;
+        Ok(FileIdentity {
+            volume: metadata.dev(),
+            index: metadata.ino(),
+        })
+    }
+    #[cfg(not(unix))]
+    {
+        windows_link::handle_identity(file)
+    }
+}
+
+/// Link count from an opened handle.
+pub fn link_count_file(file: &File) -> std::io::Result<u64> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        Ok(file.metadata()?.nlink())
+    }
+    #[cfg(not(unix))]
+    {
+        windows_link::handle_link_count(file)
+    }
+}
+
+/// Whether an opened handle points at a reparse point (Windows) or symlink (Unix).
+pub fn is_reparse_file(file: &File) -> std::io::Result<bool> {
+    #[cfg(unix)]
+    {
+        Ok(file.metadata()?.file_type().is_symlink())
+    }
+    #[cfg(not(unix))]
+    {
+        windows_link::handle_is_reparse(file)
+    }
+}
+
+/// Flush a directory entry after a rename or removal on Unix.
+pub fn sync_dir(path: &Path) -> std::io::Result<()> {
+    #[cfg(unix)]
+    {
+        File::open(path)?.sync_all()
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = path;
+        Ok(())
     }
 }
 

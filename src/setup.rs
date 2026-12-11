@@ -446,9 +446,30 @@ fn managed_target(root: &Path, path: &str) -> Result<PathBuf> {
             "unsafe_path",
             format!("Refusing non-regular target: {path}"),
         )),
+        Ok(metadata)
+            if !crate::platform::single_link_path(&full, &metadata)
+                .map_err(|e| error("unsafe_path", e.0))? =>
+        {
+            Err(error(
+                "unsafe_path",
+                format!("Refusing linked target: {path}"),
+            ))
+        }
         Ok(_) => Ok(full),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(full),
         Err(e) => Err(closeout::io_error(&full, e)),
+    }
+}
+
+fn read_target(root: &Path, path: &str) -> Result<Option<Vec<u8>>> {
+    let target = managed_target(root, path)?;
+    match fs::symlink_metadata(&target) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(closeout::io_error(&target, e)),
+        Ok(_) => Ok(Some(closeout::read_transaction_file(
+            &target,
+            "setup target",
+        )?)),
     }
 }
 
@@ -461,6 +482,12 @@ fn create_parent(root: &Path, path: &str) -> Result<()> {
         closeout::create_dir_safe(root, &relative)?;
     }
     Ok(())
+}
+
+fn target_mode(root: &Path, path: &str) -> u32 {
+    fs::metadata(root.join(path))
+        .map(|metadata| crate::platform::mode_bits(&metadata).unwrap_or(0))
+        .unwrap_or(0o644)
 }
 
 fn is_legacy_log(path: &str) -> bool {
@@ -542,7 +569,7 @@ fn journal_target(root: &Path, run_id: &str, plan_id: &str) -> Result<PathBuf> {
 }
 
 fn load_journal(path: &Path) -> Result<Journal> {
-    let bytes = closeout::read_absolute(path)?;
+    let bytes = closeout::read_transaction_file(path, "journal")?;
     let value = crate::strict_json::parse(&bytes).map_err(|e| error("invalid_content", e.0))?;
     parse_journal(&value)
 }
@@ -807,7 +834,7 @@ fn save_journal(path: &Path, journal: &mut Journal) -> Result<()> {
 fn verify_completed(root: &Path, journal: &Journal) -> Result<()> {
     for action in &journal.actions {
         let target = managed_target(root, &action.path)?;
-        let bytes = closeout::read_absolute(&target).map_err(|_| {
+        let bytes = closeout::read_transaction_file(&target, "setup target").map_err(|_| {
             error(
                 "conflict",
                 format!("Applied target is missing: {}", action.path),
@@ -822,7 +849,8 @@ fn verify_completed(root: &Path, journal: &Journal) -> Result<()> {
         if action.kind == "ensure_lines"
             && let Some(backup) = &action.backup
         {
-            let before = closeout::read_absolute(&closeout::safe_join(root, backup)?)?;
+            let before =
+                closeout::read_transaction_file(&closeout::safe_join(root, backup)?, "backup")?;
             if !bytes.starts_with(&before) {
                 return Err(error(
                     "conflict",
@@ -1066,6 +1094,7 @@ fn apply(root: &Path, parsed: &Opts) -> Result<(Json, Vec<String>)> {
         return Err(e);
     }
     let result = run_state::fingerprint(root)?;
+    crate::tx_fault::crash("before-finish".to_owned());
     journal.status = "complete".to_owned();
     journal.result = Some((result.source, result.head));
     save_journal(&path, &mut journal)?;
@@ -1104,6 +1133,7 @@ fn build_journal(
     )?;
     let mut actions = Vec::new();
     for action in &plan.create {
+        let existing = read_target(root, &action.path)?;
         let source = closeout::read_managed(root, &action.source, "create source")?;
         let staged_name = format!("create-{}.bin", actions.len());
         closeout::atomic_write_bytes(
@@ -1120,16 +1150,11 @@ fn build_journal(
             after: Some(action.sha256.clone()),
             backup: None,
             state: "pending".to_owned(),
-            created: false,
+            created: existing.is_none(),
         });
     }
     for action in &plan.ensure {
-        let target = managed_target(root, &action.path)?;
-        let existing = match fs::read(&target) {
-            Ok(bytes) => Some(bytes),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
-            Err(e) => return Err(closeout::io_error(&target, e)),
-        };
+        let existing = read_target(root, &action.path)?;
         let before = sha256(existing.as_deref().unwrap_or_default());
         let after_bytes = ensure_content(existing.as_deref().unwrap_or_default(), &action.lines);
         let after = sha256(&after_bytes);
@@ -1173,6 +1198,7 @@ fn build_journal(
     };
     let path = journal_target(root, &plan.run_id, &plan.plan_id)?;
     save_journal(&path, &mut journal)?;
+    crate::tx_fault::crash("after-journal".to_owned());
     Ok(journal)
 }
 
@@ -1211,54 +1237,148 @@ fn apply_actions(
             "applied" | "skipped" => continue,
             _ => {}
         }
+        let after = action.after.clone().unwrap_or_default();
+        let raw_target = closeout::safe_join(root, &action.path)?;
+        closeout::cleanup_publication_temp(&raw_target, &journal.plan_id, index, &after)?;
         let target = managed_target(root, &action.path)?;
         match action.kind.as_str() {
             "create" => {
-                let staged = run_dir
-                    .join("setup")
-                    .join(&journal.plan_id)
-                    .join("staged")
-                    .join(format!("create-{index}.bin"));
-                let bytes = closeout::read_absolute(&staged)?;
-                if target.exists() {
-                    let existing = fs::read(&target).map_err(|e| closeout::io_error(&target, e))?;
-                    if sha256(&existing) == action.after.clone().unwrap_or_default() {
-                        journal.actions[index].state = "skipped".to_owned();
-                        journal.actions[index].created = false;
-                        save_journal(journal_path_value, journal)?;
-                        continue;
+                let staged = closeout::read_transaction_file(
+                    &run_dir
+                        .join("setup")
+                        .join(&journal.plan_id)
+                        .join("staged")
+                        .join(format!("create-{index}.bin")),
+                    "staged copy",
+                )?;
+                let existing = read_target(root, &action.path)?;
+                match existing {
+                    Some(bytes) if sha256(&bytes) == after => {
+                        journal.actions[index].state = if action.created {
+                            "applied".to_owned()
+                        } else {
+                            "skipped".to_owned()
+                        };
                     }
-                    journal.status = "failed".to_owned();
-                    save_journal(journal_path_value, journal)?;
-                    return Err(error(
-                        "conflict",
-                        format!("Target changed before apply: {}", action.path),
-                    ));
+                    Some(_) => {
+                        journal.status = "failed".to_owned();
+                        save_journal(journal_path_value, journal)?;
+                        return Err(error(
+                            "conflict",
+                            format!("Target changed before apply: {}", action.path),
+                        ));
+                    }
+                    None => {
+                        crate::tx_fault::crash(format!("before-write-{index}"));
+                        create_parent(root, &action.path)?;
+                        closeout::publish_new(
+                            &target,
+                            &staged,
+                            0o644,
+                            &journal.plan_id,
+                            index,
+                            &after,
+                        )?;
+                        crate::tx_fault::crash(format!("after-write-{index}"));
+                        journal.actions[index].state = "applied".to_owned();
+                        journal.actions[index].created = true;
+                    }
                 }
-                create_parent(root, &action.path)?;
-                closeout::atomic_write_bytes(&target, &bytes, 0o644)?;
-                journal.actions[index].state = "applied".to_owned();
-                journal.actions[index].created = true;
             }
             "ensure_lines" => {
-                let existing = match fs::read(&target) {
-                    Ok(bytes) => bytes,
-                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => Vec::new(),
-                    Err(e) => return Err(closeout::io_error(&target, e)),
-                };
-                let content = ensure_content(&existing, &action.lines);
-                if content == existing {
-                    journal.actions[index].state = "skipped".to_owned();
-                    journal.actions[index].created = false;
-                    save_journal(journal_path_value, journal)?;
-                    continue;
+                let before = action.before.clone().unwrap_or_default();
+                let existing = read_target(root, &action.path)?;
+                if action.backup.is_none() {
+                    match existing {
+                        None => {
+                            let content = ensure_content(&[], &action.lines);
+                            crate::tx_fault::crash(format!("before-write-{index}"));
+                            create_parent(root, &action.path)?;
+                            closeout::publish_new(
+                                &target,
+                                &content,
+                                0o644,
+                                &journal.plan_id,
+                                index,
+                                &after,
+                            )?;
+                            crate::tx_fault::crash(format!("after-write-{index}"));
+                            journal.actions[index].state = "applied".to_owned();
+                            journal.actions[index].created = true;
+                        }
+                        Some(bytes) if sha256(&bytes) == after => {
+                            journal.actions[index].state = "applied".to_owned();
+                        }
+                        Some(_) => {
+                            journal.status = "failed".to_owned();
+                            save_journal(journal_path_value, journal)?;
+                            return Err(error(
+                                "conflict",
+                                format!("Target changed before apply: {}", action.path),
+                            ));
+                        }
+                    }
+                } else {
+                    match existing {
+                        Some(bytes) => {
+                            let hash = sha256(&bytes);
+                            if hash == before {
+                                let content = ensure_content(&bytes, &action.lines);
+                                if content == bytes {
+                                    journal.actions[index].state = "skipped".to_owned();
+                                    crate::tx_fault::crash(format!("before-state-{index}"));
+                                    save_journal(journal_path_value, journal)?;
+                                    crate::tx_fault::crash(format!("after-state-{index}"));
+                                    continue;
+                                }
+                                crate::tx_fault::crash(format!("before-write-{index}"));
+                                create_parent(root, &action.path)?;
+                                let current = read_target(root, &action.path)?;
+                                if current.as_deref().map(sha256) != Some(before.clone()) {
+                                    journal.status = "failed".to_owned();
+                                    save_journal(journal_path_value, journal)?;
+                                    return Err(error(
+                                        "conflict",
+                                        format!("Target changed before publish: {}", action.path),
+                                    ));
+                                }
+                                closeout::publish_replace(
+                                    &target,
+                                    &content,
+                                    target_mode(root, &action.path),
+                                    &journal.plan_id,
+                                    index,
+                                    &after,
+                                )?;
+                                crate::tx_fault::crash(format!("after-write-{index}"));
+                                journal.actions[index].state = "applied".to_owned();
+                            } else if hash == after {
+                                journal.actions[index].state = "applied".to_owned();
+                            } else {
+                                journal.status = "failed".to_owned();
+                                save_journal(journal_path_value, journal)?;
+                                return Err(error(
+                                    "conflict",
+                                    format!("Target changed before apply: {}", action.path),
+                                ));
+                            }
+                        }
+                        None => {
+                            journal.status = "failed".to_owned();
+                            save_journal(journal_path_value, journal)?;
+                            return Err(error(
+                                "conflict",
+                                format!("Recorded target is missing: {}", action.path),
+                            ));
+                        }
+                    }
                 }
-                closeout::atomic_write_bytes(&target, &content, 0o644)?;
-                journal.actions[index].state = "applied".to_owned();
             }
             _ => {}
         }
+        crate::tx_fault::crash(format!("before-state-{index}"));
         save_journal(journal_path_value, journal)?;
+        crate::tx_fault::crash(format!("after-state-{index}"));
     }
     for index in 0..journal.actions.len() {
         let path_value = journal.actions[index].path.clone();
@@ -1266,7 +1386,12 @@ fn apply_actions(
         let kind = journal.actions[index].kind.clone();
         let backup = journal.actions[index].backup.clone();
         let target = managed_target(root, &path_value)?;
-        let bytes = closeout::read_absolute(&target).unwrap_or_default();
+        let bytes = closeout::read_transaction_file(&target, "setup target").map_err(|_| {
+            error(
+                "conflict",
+                format!("Applied target is missing: {path_value}"),
+            )
+        })?;
         if expected.as_deref() != Some(sha256(&bytes).as_str()) {
             journal.status = "failed".to_owned();
             save_journal(journal_path_value, journal)?;
@@ -1278,7 +1403,8 @@ fn apply_actions(
         if kind == "ensure_lines"
             && let Some(backup) = backup
         {
-            let before = closeout::read_absolute(&closeout::safe_join(root, &backup)?)?;
+            let before =
+                closeout::read_transaction_file(&closeout::safe_join(root, &backup)?, "backup")?;
             if !bytes.starts_with(&before) {
                 journal.status = "failed".to_owned();
                 save_journal(journal_path_value, journal)?;
@@ -1290,6 +1416,28 @@ fn apply_actions(
         }
     }
     Ok(())
+}
+
+fn cleanup_action_temps(root: &Path, journal: &Journal) -> Result<()> {
+    for (index, action) in journal.actions.iter().enumerate() {
+        let target = closeout::safe_join(root, &action.path)?;
+        closeout::cleanup_publication_temp(
+            &target,
+            &journal.plan_id,
+            index,
+            &action.after.clone().unwrap_or_default(),
+        )?;
+    }
+    Ok(())
+}
+
+fn restore_setup_backup(root: &Path, action: &Action, target: &Path) -> Result<()> {
+    let backup = action
+        .backup
+        .as_ref()
+        .ok_or_else(|| error("invalid_content", "Missing rollback backup"))?;
+    let before = closeout::read_transaction_file(&closeout::safe_join(root, backup)?, "backup")?;
+    closeout::atomic_write_bytes(target, &before, target_mode(root, &action.path))
 }
 
 fn recover(root: &Path, parsed: &Opts) -> Result<(Json, Vec<String>)> {
@@ -1350,6 +1498,7 @@ fn recover(root: &Path, parsed: &Opts) -> Result<(Json, Vec<String>)> {
                 "Rolled-back transactions cannot complete",
             ));
         }
+        cleanup_action_temps(root, &journal)?;
         if let Err(e) = apply_actions(root, &run_dir, &path, &mut journal) {
             if journal.status != "complete" {
                 journal.status = "failed".to_owned();
@@ -1358,63 +1507,94 @@ fn recover(root: &Path, parsed: &Opts) -> Result<(Json, Vec<String>)> {
             return Err(e);
         }
         let result = run_state::fingerprint(root)?;
+        crate::tx_fault::crash("before-finish".to_owned());
         journal.status = "complete".to_owned();
         journal.result = Some((result.source, result.head));
         save_journal(&path, &mut journal)?;
     } else {
+        cleanup_action_temps(root, &journal)?;
         for index in (0..journal.actions.len()).rev() {
             let action = journal.actions[index].clone();
-            if action.state != "applied" {
-                continue;
-            }
             let target = managed_target(root, &action.path)?;
-            if action.kind == "create" {
-                if action.created {
-                    match fs::symlink_metadata(&target) {
-                        Ok(metadata) => {
-                            if metadata.file_type().is_symlink() || !metadata.is_file() {
-                                return Err(error(
-                                    "unsafe_path",
-                                    "Refusing unsafe rollback target",
-                                ));
+            let observed = read_target(root, &action.path)?;
+            match action.kind.as_str() {
+                "create" => {
+                    if action.state == "skipped" {
+                        // A pre-existing identical target is never removed.
+                    } else if action.state == "applied" {
+                        if !action.created {
+                            return Err(error(
+                                "conflict",
+                                format!("Applied skip cannot be rolled back: {}", action.path),
+                            ));
+                        }
+                        match observed.as_deref() {
+                            None => {}
+                            Some(bytes) if Some(sha256(bytes)) == action.after => {
+                                closeout::remove_file_durable(&target)?;
                             }
-                            let current = sha256(
-                                &fs::read(&target).map_err(|e| closeout::io_error(&target, e))?,
-                            );
-                            if action.after.as_deref() != Some(current.as_str()) {
+                            Some(_) => {
                                 return Err(error(
                                     "conflict",
                                     format!("Target changed since apply: {}", action.path),
                                 ));
                             }
-                            fs::remove_file(&target).map_err(|e| closeout::io_error(&target, e))?;
                         }
-                        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-                        Err(e) => return Err(closeout::io_error(&target, e)),
+                    } else if action.created {
+                        match observed.as_deref() {
+                            None => {}
+                            Some(bytes) if Some(sha256(bytes)) == action.after => {
+                                closeout::remove_file_durable(&target)?;
+                            }
+                            Some(_) => {
+                                return Err(error(
+                                    "conflict",
+                                    format!("Target changed since apply: {}", action.path),
+                                ));
+                            }
+                        }
                     }
                 }
-            } else {
-                let current = match fs::read(&target) {
-                    Ok(bytes) => sha256(&bytes),
-                    Err(_) => String::new(),
-                };
-                if action.after.as_deref() != Some(current.as_str()) {
-                    return Err(error(
-                        "conflict",
-                        format!("Target changed since apply: {}", action.path),
-                    ));
-                }
-                if action.created {
-                    let _ = fs::remove_file(&target);
-                } else if let Some(backup) = &action.backup {
-                    let backup_path = closeout::safe_join(root, backup)?;
-                    let bytes = closeout::read_absolute(&backup_path)?;
-                    closeout::atomic_write_bytes(&target, &bytes, 0o644)?;
+                _ => {
+                    if action.state == "skipped" {
+                        // A satisfied pre-existing file is never rewritten by rollback.
+                    } else {
+                        match observed.as_deref() {
+                            None => {
+                                if action.backup.is_some() {
+                                    restore_setup_backup(root, &action, &target)?;
+                                }
+                            }
+                            Some(bytes) if Some(sha256(bytes)) == action.before => {}
+                            Some(bytes) if Some(sha256(bytes)) == action.after => {
+                                if let Some(backup) = &action.backup {
+                                    let backup_path = closeout::safe_join(root, backup)?;
+                                    let before =
+                                        closeout::read_transaction_file(&backup_path, "backup")?;
+                                    closeout::atomic_write_bytes(
+                                        &target,
+                                        &before,
+                                        target_mode(root, &action.path),
+                                    )?;
+                                } else {
+                                    closeout::remove_file_durable(&target)?;
+                                }
+                            }
+                            Some(_) => {
+                                return Err(error(
+                                    "conflict",
+                                    format!("Target changed since apply: {}", action.path),
+                                ));
+                            }
+                        }
+                    }
                 }
             }
-            journal.actions[index].state = "pending".to_owned();
-            journal.actions[index].created = false;
+            if action.state != "skipped" {
+                journal.actions[index].state = "pending".to_owned();
+            }
             save_journal(&path, &mut journal)?;
+            crate::tx_fault::crash(format!("after-rollback-{index}"));
         }
         journal.status = "rolled_back".to_owned();
         journal.result = None;

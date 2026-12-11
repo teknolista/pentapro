@@ -1,0 +1,292 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-transaction-assurance",
+  "record_version": 17,
+  "objective": "Specify I12 transaction assurance across the closeout and setup journals, then implement only after an independent spec review passes.",
+  "contracts": [
+    "pentapro/changes/archive/2026-12-11_engine-transaction-assurance/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "6a16c77654a70544c9a9318fc8b380cae0db165e"
+  },
+  "orchestrator": "main-session",
+  "state": "ARCHIVE",
+  "snapshot": {
+    "fingerprint": "604162534a3da569e92f2ba37a0fe3dea6a9ee48598f739bc760eb5fd30f60d3",
+    "head": "6a16c77654a70544c9a9318fc8b380cae0db165e"
+  },
+  "gates": [
+    {
+      "id": "i12-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "7826e4d4df79fac5b1382cccceb9de84403cc46cacac8b96abd64659ead68a20",
+      "evidence": "docs/agents/runs/engine-transaction-assurance/spec-review-i12.md",
+      "reason": "i12-spec-04 PASS WITH NOTES on the contract at change 3df74ee8; later change-directory edits were status, evidence and wording clarifications only, re-checked in rounds 6 and 7."
+    },
+    {
+      "id": "i12-local-gates",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "7826e4d4df79fac5b1382cccceb9de84403cc46cacac8b96abd64659ead68a20",
+      "evidence": "docs/agents/runs/engine-transaction-assurance/implementation-evidence.md",
+      "reason": "Final source 7826e4d4: fmt, Linux clippy, Windows-target check/clippy, cargo test --locked (678 passed; unit 221, closeout 43, setup 41), strict parity and scripts/verify.sh (762 Markdown, 2523 links, 0 issues) all pass."
+    },
+    {
+      "id": "i12-verify",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "7826e4d4df79fac5b1382cccceb9de84403cc46cacac8b96abd64659ead68a20",
+      "evidence": "docs/agents/runs/engine-transaction-assurance/verify-i12-07.md",
+      "reason": "i12-verify-07 PASS WITH NON-BLOCKING on source 7826e4d4; three oracle strengthenings genuine; archive and baseline consistent; AC9 remains the declared CI deviation."
+    },
+    {
+      "id": "i12-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "7826e4d4df79fac5b1382cccceb9de84403cc46cacac8b96abd64659ead68a20",
+      "evidence": "docs/agents/runs/engine-transaction-assurance/review-i12-07.md",
+      "reason": "i12-review-07 PASS WITH NON-BLOCKING on source 7826e4d4; no test weakened; prose/record notes corrected; residual mode coverage accepted."
+    },
+    {
+      "id": "i12-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "604162534a3da569e92f2ba37a0fe3dea6a9ee48598f739bc760eb5fd30f60d3",
+      "evidence": "pentapro/changes/archive/2026-12-11_engine-transaction-assurance/change.md",
+      "reason": "2026-12-11 developer approval of the audited result authorizing consolidation, archival, one normal commit and push; the pending CI gate is an explicit declared deviation."
+    },
+    {
+      "id": "i12-ci",
+      "kind": "check",
+      "required": false,
+      "status": "unavailable",
+      "basis": "source",
+      "snapshot": null,
+      "evidence": null,
+      "reason": "Declared deviation at acceptance: CI requires the published revision, so it closes on the published commit; blocks only the portability claim."
+    },
+    {
+      "id": "i12-close",
+      "kind": "check",
+      "required": true,
+      "status": "pending",
+      "basis": "all",
+      "snapshot": null,
+      "evidence": null,
+      "reason": "Commit and normal push in progress; i12-ci closes on the published commit."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "i12-t1-contract",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/archive/2026-12-11_engine-transaction-assurance/change.md"
+    },
+    {
+      "id": "i12-t2-spec",
+      "owner": "factory-spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-transaction-assurance/spec-review-i12.md"
+    },
+    {
+      "id": "i12-t3-read-dur",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-transaction-assurance/implementation-evidence.md"
+    },
+    {
+      "id": "i12-t4-publish",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-transaction-assurance/implementation-evidence.md"
+    },
+    {
+      "id": "i12-t5-closeout",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-transaction-assurance/implementation-evidence.md"
+    },
+    {
+      "id": "i12-t6-setup",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-transaction-assurance/implementation-evidence.md"
+    },
+    {
+      "id": "i12-t7-fault",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-transaction-assurance/implementation-evidence.md"
+    },
+    {
+      "id": "i12-t8-tests",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-transaction-assurance/implementation-evidence.md"
+    },
+    {
+      "id": "i12-t9-gates",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-transaction-assurance/implementation-evidence.md"
+    },
+    {
+      "id": "i12-t10-review",
+      "owner": "factory-reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-transaction-assurance/review-i12-06.md"
+    },
+    {
+      "id": "i12-t11-close",
+      "owner": "factory-shipper",
+      "status": "running",
+      "evidence": "pentapro/changes/archive/2026-12-11_engine-transaction-assurance/change.md"
+    }
+  ],
+  "operations": [
+    {
+      "id": "op-archive",
+      "kind": "archive",
+      "authorization": "2026-12-11 developer acceptance",
+      "status": "confirmed",
+      "expected_revision": null,
+      "observation": "Moved to pentapro/changes/archive/2026-12-11_engine-transaction-assurance/; links validated by scripts/verify.sh (0 issues)."
+    },
+    {
+      "id": "op-commit",
+      "kind": "commit",
+      "authorization": "2026-12-11 developer acceptance (normal commit and push)",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "op-push",
+      "kind": "push",
+      "authorization": "2026-12-11 developer acceptance (normal push, no tag/release/deploy/merge)",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Ship the accepted archived change with one normal commit and push, then close i12-ci on the published commit and publish the receipt-only record commit.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "af17e34344c00c9cbd2ccad24c9cec24378a4fd98d6f4b99fdce0214fe4b6beb"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "af17e34344c00c9cbd2ccad24c9cec24378a4fd98d6f4b99fdce0214fe4b6beb"
+    },
+    {
+      "record_version": 3,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "649847a2020fe0c9606ba51cb1e6ce903726e54d421c0043e5d1102b616a2f69"
+    },
+    {
+      "record_version": 4,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "40be3ad728367609116f9486c70a4152af142083234add6345ae46c3d88cf692"
+    },
+    {
+      "record_version": 5,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "6657ac59b0c5495700d7243d143b59649dc098c65750c77e1876284188633fe7"
+    },
+    {
+      "record_version": 6,
+      "state": "PLAN",
+      "orchestrator": "main-session",
+      "snapshot": "fed886238cd56c4898a422869d54e7c363072f185f1b0650630928d0653681e7"
+    },
+    {
+      "record_version": 7,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "acefc7448ab1fa96ce21c71c8b3d94e38bfcc0423ac750ff899ca551bfd67c75"
+    },
+    {
+      "record_version": 8,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "0a9be6dd051d9dc965736f425b06ed67bcb3f1913798a3b8ff5cf865beb9f57a"
+    },
+    {
+      "record_version": 9,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "286b1a3d05840270a100b7a452d7668cc739db4a15758fd636897673ff7dab2c"
+    },
+    {
+      "record_version": 10,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "286b1a3d05840270a100b7a452d7668cc739db4a15758fd636897673ff7dab2c"
+    },
+    {
+      "record_version": 11,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "69fe6102c9f6e74f8cb734f8ab2fcac6fd93124d03fe7e8907e3afec2f796a57"
+    },
+    {
+      "record_version": 12,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "9dba375ae7d6d1567b5c2a4128dfd6d86727c31bc70460ba8e34d491a8d7cbb3"
+    },
+    {
+      "record_version": 13,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "ec84a4cb17f0a96b8e1255fcac6b42a4e23ce77960c6e30c8319758f6b07c2f9"
+    },
+    {
+      "record_version": 14,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "956c90df18e353849a98f827b0e852e50cbaf63aa9e911df42bdef6cc22c5874"
+    },
+    {
+      "record_version": 15,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "785a9301e89602d9c1da74c734d225f32a6261d1ceadd5f1b4490713614239c1"
+    },
+    {
+      "record_version": 16,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "1a9d45af44dbb590b7521b875b02c80ed38da005a98c21dffa7b5b4e8d0622e2"
+    },
+    {
+      "record_version": 17,
+      "state": "ARCHIVE",
+      "orchestrator": "main-session",
+      "snapshot": "604162534a3da569e92f2ba37a0fe3dea6a9ee48598f739bc760eb5fd30f60d3"
+    }
+  ]
+}

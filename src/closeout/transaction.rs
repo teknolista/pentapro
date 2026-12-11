@@ -5,8 +5,9 @@
 //! is retried, cleaned or repaired automatically.
 
 use super::{
-    Ctx, Result, create_dir_safe, expect_fields, io_error, is_hash, now, object, read_absolute,
-    read_managed, sha256, text_field, timestamp_field, validate_relative,
+    Ctx, Result, cleanup_publication_temp, create_dir_safe, expect_fields, io_error, is_hash, now,
+    object, publish_new, publish_replace, read_managed, read_transaction_file, remove_file_durable,
+    sha256, text_field, timestamp_field, validate_relative,
 };
 use crate::run_state::{self, error};
 use crate::strict_json::Value;
@@ -261,7 +262,7 @@ pub(crate) fn load(ctx: &Ctx, id: &str) -> Result<Journal> {
             format!("Transaction does not exist: {id}"),
         ));
     }
-    let bytes = read_absolute(&path)?;
+    let bytes = read_transaction_file(&path, "journal")?;
     let value = crate::strict_json::parse(&bytes).map_err(|e| error("invalid_content", e.0))?;
     let journal = parse_value(&value)?;
     if journal.id != id {
@@ -444,11 +445,32 @@ fn verify_precondition(ctx: &Ctx, file: &JournalFile) -> Result<()> {
     Ok(())
 }
 
+fn publication_index(file: &JournalFile) -> Result<usize> {
+    Path::new(&file.staged)
+        .file_stem()
+        .and_then(|stem| stem.to_str())
+        .and_then(|stem| stem.parse::<usize>().ok())
+        .ok_or_else(|| error("invalid_content", "Invalid staged index"))
+}
+
+fn ensure_target_parent(ctx: &Ctx, target: &str) -> Result<()> {
+    if let Some(parent) = Path::new(target).parent()
+        && let Some(parent) = parent.to_str()
+        && !parent.is_empty()
+    {
+        create_dir_safe(&ctx.root, parent)?;
+    }
+    Ok(())
+}
+
 fn apply_one(ctx: &Ctx, journal: &mut Journal, index: usize) -> Result<()> {
     let file = journal.files[index].clone();
     if file.applied {
         return Ok(());
     }
+    let publication = publication_index(&file)?;
+    let target = ctx.abs(&file.target)?;
+    cleanup_publication_temp(&target, &journal.id, publication, &file.after)?;
     verify_precondition(ctx, &file)?;
     let staged = read_managed(&ctx.run_dir, &file.staged, "staged copy")?;
     if sha256(&staged) != file.after {
@@ -457,9 +479,29 @@ fn apply_one(ctx: &Ctx, journal: &mut Journal, index: usize) -> Result<()> {
             format!("Staged copy changed: {}", file.staged),
         ));
     }
-    let target = ctx.abs(&file.target)?;
+    verify_precondition(ctx, &file)?;
+    ensure_target_parent(ctx, &file.target)?;
     let mode = target_mode(&ctx.root, &file.target);
-    super::atomic_write_bytes(&target, &staged, mode)?;
+    crate::tx_fault::crash(format!("before-publish-{publication}"));
+    match file.action.as_str() {
+        "add" | "move" => publish_new(
+            &target,
+            &staged,
+            mode,
+            &journal.id,
+            publication,
+            &file.after,
+        )?,
+        _ => publish_replace(
+            &target,
+            &staged,
+            mode,
+            &journal.id,
+            publication,
+            &file.after,
+        )?,
+    }
+    crate::tx_fault::crash(format!("after-publish-{publication}"));
     let actual = super::file_hash(&ctx.root, &file.target, "target")?;
     if actual != file.after {
         return Err(error(
@@ -469,7 +511,162 @@ fn apply_one(ctx: &Ctx, journal: &mut Journal, index: usize) -> Result<()> {
     }
     journal.files[index].applied = true;
     save(ctx, journal)?;
+    crate::tx_fault::crash(format!("after-applied-{publication}"));
     Ok(())
+}
+
+fn observed_hash(ctx: &Ctx, relative: &str) -> Result<Option<String>> {
+    let path = ctx.root.join(relative);
+    match fs::symlink_metadata(&path) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(io_error(&path, e)),
+        Ok(metadata) => {
+            if metadata.file_type().is_symlink() || !metadata.is_file() {
+                return Err(error(
+                    "unsafe_path",
+                    format!("Refusing non-regular target: {relative}"),
+                ));
+            }
+            Ok(Some(super::file_hash(&ctx.root, relative, "target")?))
+        }
+    }
+}
+
+pub(crate) fn cleanup_temps(ctx: &Ctx, journal: &Journal) -> Result<()> {
+    for file in &journal.files {
+        let publication = publication_index(file)?;
+        let target = ctx.abs(&file.target)?;
+        cleanup_publication_temp(&target, &journal.id, publication, &file.after)?;
+    }
+    Ok(())
+}
+
+pub(crate) fn reconcile(ctx: &Ctx, journal: &mut Journal) -> Result<()> {
+    let mut changed = false;
+    for index in 0..journal.files.len() {
+        let file = journal.files[index].clone();
+        let observed = observed_hash(ctx, &file.target)?;
+        if file.applied {
+            match observed.as_deref() {
+                Some(hash) if hash == file.after => {}
+                _ => {
+                    return Err(error(
+                        "baseline_changed",
+                        format!("Applied target changed: {}", file.target),
+                    ));
+                }
+            }
+            continue;
+        }
+        match observed {
+            None => match file.action.as_str() {
+                "add" => {}
+                "move" => {
+                    if file
+                        .source
+                        .as_ref()
+                        .is_some_and(|source| !ctx.root.join(source).exists())
+                    {
+                        return Err(error(
+                            "transaction_conflict",
+                            format!("Move target and source are both missing: {}", file.target),
+                        ));
+                    }
+                }
+                _ => {
+                    return Err(error(
+                        "transaction_conflict",
+                        format!("Recorded target is missing: {}", file.target),
+                    ));
+                }
+            },
+            Some(hash) if hash == file.after => {
+                journal.files[index].applied = true;
+                changed = true;
+            }
+            Some(hash) if Some(hash.as_str()) == file.before.as_deref() => {
+                match file.action.as_str() {
+                    "modify" | "update" => {}
+                    _ => {
+                        return Err(error(
+                            "baseline_changed",
+                            format!("Target already holds the pre-state: {}", file.target),
+                        ));
+                    }
+                }
+            }
+            Some(_) => {
+                return Err(error(
+                    "baseline_changed",
+                    format!("Target changed since planning: {}", file.target),
+                ));
+            }
+        }
+    }
+    if changed {
+        save(ctx, journal)?;
+    }
+    Ok(())
+}
+
+pub(crate) fn complete_moves(ctx: &Ctx, journal: &Journal) -> Result<()> {
+    for file in &journal.files {
+        if file.action != "move" {
+            continue;
+        }
+        let publication = publication_index(file)?;
+        let actual = super::file_hash(&ctx.root, &file.target, "target")?;
+        if actual != file.after {
+            return Err(error(
+                "baseline_changed",
+                format!("Move target changed: {}", file.target),
+            ));
+        }
+        let source = file
+            .source
+            .as_ref()
+            .ok_or_else(|| error("invalid_content", "Move without source"))?;
+        let source_path = ctx.root.join(source);
+        match fs::symlink_metadata(&source_path) {
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+            Err(e) => return Err(io_error(&source_path, e)),
+            Ok(metadata) => {
+                if metadata.file_type().is_symlink() || !metadata.is_file() {
+                    return Err(error(
+                        "unsafe_path",
+                        format!("Refusing non-regular move source: {source}"),
+                    ));
+                }
+                let current = super::file_hash(&ctx.root, source, "source")?;
+                if Some(current.as_str()) != file.before.as_deref() {
+                    return Err(error(
+                        "baseline_changed",
+                        format!("Source changed before removal: {source}"),
+                    ));
+                }
+                remove_file_durable(&source_path)?;
+                crate::tx_fault::crash(format!("after-source-remove-{publication}"));
+            }
+        }
+    }
+    Ok(())
+}
+
+fn remove_empty_dirs(path: &Path) {
+    if let Ok(entries) = fs::read_dir(path) {
+        for entry in entries.flatten() {
+            if entry.file_type().map(|kind| kind.is_dir()).unwrap_or(false) {
+                remove_empty_dirs(&entry.path());
+            }
+        }
+    }
+    let _ = fs::remove_dir(path);
+}
+
+pub(crate) fn cleanup_archive_dirs(ctx: &Ctx, journal: &Journal) {
+    if journal.kind == "archive" && super::is_identifier(&journal.change_id) {
+        remove_empty_dirs(&ctx.root.join("pentapro/changes").join(&journal.change_id));
+    }
 }
 
 pub(crate) fn begin(ctx: &Ctx, journal: &mut Journal) -> Result<()> {
@@ -504,6 +701,7 @@ pub(crate) fn mark_failed(ctx: &Ctx, journal: &mut Journal) {
 }
 
 pub(crate) fn finish(ctx: &Ctx, journal: &mut Journal) -> Result<()> {
+    crate::tx_fault::crash("before-finish".to_owned());
     let snapshot = ctx.snapshot()?;
     for file in &journal.files {
         let actual = super::file_hash(&ctx.root, &file.target, "target")?;
@@ -522,23 +720,19 @@ pub(crate) fn finish(ctx: &Ctx, journal: &mut Journal) -> Result<()> {
 fn remove_target(ctx: &Ctx, file: &JournalFile) -> Result<()> {
     let target = ctx.root.join(&file.target);
     match fs::symlink_metadata(&target) {
-        Ok(metadata) => {
-            if metadata.file_type().is_symlink() || !metadata.is_file() {
-                return Err(error("unsafe_path", "Refusing to remove unsafe target"));
-            }
-            let actual = sha256(&fs::read(&target).map_err(|e| io_error(&target, e))?);
-            if actual != file.after {
+        Ok(_) => {
+            let bytes = read_transaction_file(&target, "target")?;
+            if sha256(&bytes) != file.after {
                 return Err(error(
                     "transaction_conflict",
                     format!("Target changed before rollback: {}", file.target),
                 ));
             }
-            fs::remove_file(&target).map_err(|e| io_error(&target, e))?;
+            remove_file_durable(&target)
         }
-        Err(e) if e.kind() == io::ErrorKind::NotFound => {}
-        Err(e) => return Err(io_error(&target, e)),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(io_error(&target, e)),
     }
-    Ok(())
 }
 
 fn restore_backup(ctx: &Ctx, file: &JournalFile, destination: &str) -> Result<()> {
@@ -558,38 +752,89 @@ fn restore_backup(ctx: &Ctx, file: &JournalFile, destination: &str) -> Result<()
     super::atomic_write_bytes(&target, &bytes, mode)
 }
 
+fn source_state(ctx: &Ctx, source: &str) -> Result<Option<String>> {
+    let path = ctx.root.join(source);
+    match fs::symlink_metadata(&path) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(io_error(&path, e)),
+        Ok(metadata) => {
+            if metadata.file_type().is_symlink() || !metadata.is_file() {
+                return Err(error(
+                    "unsafe_path",
+                    format!("Refusing non-regular source: {source}"),
+                ));
+            }
+            Ok(Some(super::file_hash(&ctx.root, source, "source")?))
+        }
+    }
+}
+
 pub(crate) fn rollback(ctx: &Ctx, journal: &mut Journal) -> Result<()> {
     if journal.status == "rolled_back" {
         return Ok(());
     }
+    cleanup_temps(ctx, journal)?;
     for index in (0..journal.files.len()).rev() {
         let file = journal.files[index].clone();
+        let observed = observed_hash(ctx, &file.target)?;
         match file.action.as_str() {
-            "add" => {
-                if file.applied || ctx.root.join(&file.target).exists() {
-                    remove_target(ctx, &file)?;
+            "add" => match observed {
+                None => {}
+                Some(hash) if hash == file.after => remove_target(ctx, &file)?,
+                Some(_) => {
+                    return Err(error(
+                        "transaction_conflict",
+                        format!("Target changed before rollback: {}", file.target),
+                    ));
                 }
-            }
+            },
             "move" => {
-                if ctx.root.join(&file.target).exists() {
-                    remove_target(ctx, &file)?;
-                }
-                let source = file
+                let source_path = file
                     .source
                     .as_ref()
                     .ok_or_else(|| error("invalid_content", "Move without source"))?;
-                if file.applied || !ctx.root.join(source).exists() {
-                    restore_backup(ctx, &file, source)?;
+                let source = source_state(ctx, source_path)?;
+                if let Some(hash) = &source
+                    && Some(hash.as_str()) != file.before.as_deref()
+                {
+                    return Err(error(
+                        "transaction_conflict",
+                        format!("Source changed before rollback: {source_path}"),
+                    ));
+                }
+                match observed {
+                    None => {}
+                    Some(hash) if hash == file.after => remove_target(ctx, &file)?,
+                    Some(_) => {
+                        return Err(error(
+                            "transaction_conflict",
+                            format!("Target changed before rollback: {}", file.target),
+                        ));
+                    }
+                }
+                if source.is_none() {
+                    restore_backup(ctx, &file, source_path)?;
                 }
             }
-            _ => {
-                if file.applied || ctx.root.join(&file.target).exists() {
-                    restore_backup(ctx, &file, &file.target)?;
+            _ => match observed {
+                None => {
+                    if file.before.is_some() {
+                        restore_backup(ctx, &file, &file.target)?;
+                    }
                 }
-            }
+                Some(hash) if Some(hash.as_str()) == file.before.as_deref() => {}
+                Some(hash) if hash == file.after => restore_backup(ctx, &file, &file.target)?,
+                Some(_) => {
+                    return Err(error(
+                        "transaction_conflict",
+                        format!("Target changed before rollback: {}", file.target),
+                    ));
+                }
+            },
         }
         journal.files[index].applied = false;
         save(ctx, journal)?;
+        crate::tx_fault::crash(format!("after-rollback-{index}"));
     }
     journal.status = "rolled_back".to_owned();
     journal.result = None;
@@ -654,9 +899,7 @@ pub(crate) fn recover(ctx: &Ctx, id: &str, action: &str) -> Result<Value> {
     }
     if action == "rollback" {
         rollback(ctx, &mut journal)?;
-        if journal.kind == "archive" {
-            remove_empty_destination(ctx, &journal);
-        }
+        remove_empty_destination(ctx, &journal);
     } else {
         if journal.status == "complete" {
             return Ok(recovery_output(&journal));
@@ -667,16 +910,24 @@ pub(crate) fn recover(ctx: &Ctx, id: &str, action: &str) -> Result<Value> {
                 "Rolled-back transaction cannot be completed",
             ));
         }
-        begin(ctx, &mut journal)?;
-        if let Err(failure) = apply_remaining(ctx, &mut journal) {
+        let run = (|| {
+            cleanup_temps(ctx, &journal)?;
+            begin(ctx, &mut journal)?;
+            crate::tx_fault::crash("after-begin".to_owned());
+            reconcile(ctx, &mut journal)?;
+            for file in &journal.files {
+                ensure_target_parent(ctx, &file.target)?;
+            }
+            apply_remaining(ctx, &mut journal)?;
+            verify_target_links(ctx, &journal)?;
+            complete_moves(ctx, &journal)?;
+            cleanup_archive_dirs(ctx, &journal);
+            finish(ctx, &mut journal)
+        })();
+        if let Err(failure) = run {
             mark_failed(ctx, &mut journal);
             return Err(failure);
         }
-        if let Err(failure) = verify_target_links(ctx, &journal) {
-            mark_failed(ctx, &mut journal);
-            return Err(failure);
-        }
-        finish(ctx, &mut journal)?;
     }
     Ok(recovery_output(&journal))
 }

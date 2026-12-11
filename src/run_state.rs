@@ -812,7 +812,16 @@ pub(crate) fn atomic_write(target: &Path, record: &Value) -> Result<()> {
     fs::rename(&temporary, target).map_err(|e| {
         let _ = fs::remove_file(&temporary);
         io_error(target, e)
-    })
+    })?;
+    if let Err(e) = crate::platform::sync_dir(parent)
+        && !matches!(
+            e.kind(),
+            io::ErrorKind::InvalidInput | io::ErrorKind::Unsupported
+        )
+    {
+        return Err(io_error(parent, e));
+    }
+    Ok(())
 }
 
 fn initialize(
