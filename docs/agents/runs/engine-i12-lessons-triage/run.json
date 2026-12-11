@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-i12-lessons-triage",
-  "record_version": 3,
+  "record_version": 4,
   "objective": "Triage all 33 lessons for validity and implementability, implement the actionable preventions, record the matrix and publish.",
   "contracts": [
     "docs/agents/lessons-triage-2026-12-11.md"
@@ -12,10 +12,10 @@
     "base_commit": "6ac69f8db050bd90f25de8584b25d4f315cfe08f"
   },
   "orchestrator": "main-session",
-  "state": "RECORDS",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "12e2d41ac34f2a6a5a541f618464684a2e67a231fa3989420e6f80e211cd113d",
-    "head": "6ac69f8db050bd90f25de8584b25d4f315cfe08f"
+    "head": "216198e406ec85e6d8dce01a540f475cb0bd2b42"
   },
   "gates": [
     {
@@ -51,22 +51,22 @@
     {
       "id": "lt-ci",
       "kind": "check",
-      "required": false,
-      "status": "unavailable",
+      "required": true,
+      "status": "passed",
       "basis": "all",
-      "snapshot": null,
-      "evidence": null,
-      "reason": "CI requires the published revision; observed after the push."
+      "snapshot": "12e2d41ac34f2a6a5a541f618464684a2e67a231fa3989420e6f80e211cd113d",
+      "evidence": "docs/agents/runs/engine-i12-lessons-triage/ci-i12-lessons-triage.md",
+      "reason": "Runs 48872545120 (rust, macOS, Windows) and 48872544478 on 216198e passed; the collection job ran the 227-test suite including the new capture CLI and triage reconciliation controls."
     },
     {
       "id": "lt-close",
       "kind": "check",
       "required": true,
-      "status": "pending",
+      "status": "passed",
       "basis": "all",
-      "snapshot": null,
-      "evidence": null,
-      "reason": "Commit, push and CI observation in progress."
+      "snapshot": "12e2d41ac34f2a6a5a541f618464684a2e67a231fa3989420e6f80e211cd113d",
+      "evidence": "docs/agents/runs/engine-i12-lessons-triage/ci-i12-lessons-triage.md",
+      "reason": "Triage and preventions published in one normal commit at 216198e; CI green; no tag/release/deploy/merge."
     }
   ],
   "tasks": [
@@ -85,14 +85,14 @@
     {
       "id": "lt-t3-ship",
       "owner": "factory-shipper",
-      "status": "running",
+      "status": "done",
       "evidence": "docs/agents/runs/engine-i12-lessons-triage/run.json"
     },
     {
       "id": "lt-t4-close",
       "owner": "orchestrator",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i12-lessons-triage/ci-i12-lessons-triage.md"
     }
   ],
   "operations": [
@@ -100,21 +100,21 @@
       "id": "op-commit",
       "kind": "commit",
       "authorization": "2026-12-11 developer approval of the lessons triage",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "216198e406ec85e6d8dce01a540f475cb0bd2b42",
+      "observation": "Commit 216198e on main: 18 files, +383/-10; published by factory-shipper."
     },
     {
       "id": "op-push",
       "kind": "push",
       "authorization": "2026-12-11 developer approval (normal push only)",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "216198e406ec85e6d8dce01a540f475cb0bd2b42",
+      "observation": "git ls-remote origin refs/heads/main returned 216198e; no tag/release/deploy/merge."
     }
   ],
   "blockers": [],
-  "next_action": "Ship the lessons triage and implemented preventions with one normal commit and push, then record CI and close the run.",
+  "next_action": "None: the lessons triage is published at 216198e and CI-verified; LL-033 stays in test until a later increment confirms the checkpoint.",
   "history": [
     {
       "record_version": 1,
@@ -131,6 +131,12 @@
     {
       "record_version": 3,
       "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "12e2d41ac34f2a6a5a541f618464684a2e67a231fa3989420e6f80e211cd113d"
+    },
+    {
+      "record_version": 4,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "12e2d41ac34f2a6a5a541f618464684a2e67a231fa3989420e6f80e211cd113d"
     }
