@@ -20,7 +20,7 @@ source snapshot and never override those owners.
 
 ## Engine
 
-- [Engine roadmap](../pentapro/process/engine-roadmap.md) — the living increment sequence (I1–I11 and next work).
+- [Engine roadmap](../pentapro/process/engine-roadmap.md) — the living increment sequence (I1–I12).
 - [I1–I3 conformance audit](engine-conformance-i1-i3.md) — static file/status review, no re-executed builds.
 - [Initial Rust specification](pentapro-engine-especificacao-inicial-rust.md) — the original Engine proposal and scope.
 

@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-i12-docs-sync",
+  "record_version": 3,
+  "objective": "Synchronize collection documentation with the accepted I12 and add evaluation briefs; refresh the installed collection; publish with the factory shipper.",
+  "contracts": [
+    "pentapro/changes/archive/2026-12-11_engine-transaction-assurance/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "4625ebb8c120a93b8fc4069ec9bc73520fc2fbb5"
+  },
+  "orchestrator": "main-session",
+  "state": "RECORDS",
+  "snapshot": {
+    "fingerprint": "29eba49eb806cf9f99ff92d4b2961c3e75f07303c12e6da4175210331e732d32",
+    "head": "4625ebb8c120a93b8fc4069ec9bc73520fc2fbb5"
+  },
+  "gates": [
+    {
+      "id": "sync-checks",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "29eba49eb806cf9f99ff92d4b2961c3e75f07303c12e6da4175210331e732d32",
+      "evidence": "docs/agents/runs/engine-i12-docs-sync/evidence.md",
+      "reason": "fmt, Linux clippy, Windows-target check/clippy, cargo test --locked (678), strict parity, scripts/verify.sh (768 Markdown, 2528 links, 0 issues), plugin metadata and script inventory all pass."
+    },
+    {
+      "id": "sync-profiles",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "29eba49eb806cf9f99ff92d4b2961c3e75f07303c12e6da4175210331e732d32",
+      "evidence": "docs/agents/runs/engine-i12-docs-sync/evidence.md",
+      "reason": "check_agent_profiles reports current for 12/12 OpenCode and Antigravity profiles; installed .agents/skills and .agents/plugin equal the source tree."
+    },
+    {
+      "id": "sync-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "29eba49eb806cf9f99ff92d4b2961c3e75f07303c12e6da4175210331e732d32",
+      "evidence": "docs/agents/runs/engine-i12-docs-sync/evidence.md",
+      "reason": "2026-12-11 developer instruction approved the recommended corrections and the normal commit/push; no tag, release or deployment."
+    },
+    {
+      "id": "sync-ci",
+      "kind": "check",
+      "required": false,
+      "status": "unavailable",
+      "basis": "all",
+      "snapshot": null,
+      "evidence": null,
+      "reason": "CI requires the published revision; observation is recorded after the push and does not gate the documentation delivery."
+    },
+    {
+      "id": "sync-close",
+      "kind": "check",
+      "required": true,
+      "status": "pending",
+      "basis": "all",
+      "snapshot": null,
+      "evidence": null,
+      "reason": "Commit, push and CI observation in progress."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "sync-t1-sync",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i12-docs-sync/evidence.md"
+    },
+    {
+      "id": "sync-t2-verify",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i12-docs-sync/evidence.md"
+    },
+    {
+      "id": "sync-t3-ship",
+      "owner": "factory-shipper",
+      "status": "running",
+      "evidence": "docs/agents/runs/engine-i12-docs-sync/run.json"
+    },
+    {
+      "id": "sync-t4-close",
+      "owner": "orchestrator",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "operations": [
+    {
+      "id": "op-commit",
+      "kind": "commit",
+      "authorization": "2026-12-11 developer approval of the recommended corrections",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "op-push",
+      "kind": "push",
+      "authorization": "2026-12-11 developer approval (normal push only)",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Ship the synchronized documentation and refreshed collection with one normal commit and push, then record CI and close the run.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "604162534a3da569e92f2ba37a0fe3dea6a9ee48598f739bc760eb5fd30f60d3"
+    },
+    {
+      "record_version": 2,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "29eba49eb806cf9f99ff92d4b2961c3e75f07303c12e6da4175210331e732d32"
+    },
+    {
+      "record_version": 3,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "29eba49eb806cf9f99ff92d4b2961c3e75f07303c12e6da4175210331e732d32"
+    }
+  ]
+}

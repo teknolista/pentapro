@@ -12,10 +12,10 @@
 | I12-READ | Safety | Closeout and setup transaction reads open once, reject symlink/hard-link/FIFO and enforce the size bound | Passed locally (Unix) — symlink, hard-link, FIFO and sparse-size refusal units; the Windows reparse row stays platform-gated |
 | I12-DUR | Durability | Journal-before-effect and effect-before-claim ordering with parent-directory sync on Unix | Passed by source inspection — `sync_dir` ordering checklist in `implementation-evidence.md`; no power-loss experiment |
 | I12-REG | Regression | No CLI/schema/dependency/facade change; full suite and strict parity pass | Passed locally — fmt, Linux and Windows-target clippy, `cargo test --locked`, strict parity and `scripts/verify.sh` |
-| I12-ACCEPT | Acceptance | Explicit developer result approval covering consolidation, archive, commit and normal push | Passed — 2026-12-11, with the pending CI gate recorded as a declared deviation |
+| I12-ACCEPT | Acceptance | Explicit developer result approval covering consolidation, archive, commit and normal push | Passed — 2026-12-11; the CI gate was recorded as a declared deviation at acceptance and passed after publication |
 | I12-VERIFY | Acceptance | Independent verifier report on the implemented snapshot | Passed — `i12-verify-07` (PASS WITH NON-BLOCKING) on `source 7826e4d4`; report `verify-i12-07.md`; round 6 preceded it on `94c2b965` |
 | I12-REVIEW | Acceptance | Independent reviewer report on the implemented snapshot | Passed — `i12-review-07` (PASS WITH NON-BLOCKING) on `source 7826e4d4`; report `review-i12-07.md`; round 6 preceded it on `94c2b965` |
-| I12-CI | Portability | CI green on Linux, macOS and Windows; Windows-specific rows executed or explicitly unavailable | Declared deviation at acceptance — pending, because CI requires the published revision; tracked as `i12-ci` and closed on the published commit |
+| I12-CI | Portability | CI green on Linux, macOS and Windows; Windows-specific rows executed or explicitly unavailable | Passed — runs 48780891534 (rust, macOS, Windows) and 48780891443 on `e8babd2`; the final head `4625ebb` also passed. Unix-gated crash/read matrices remain Unix evidence |
 
 ## Test plan
 

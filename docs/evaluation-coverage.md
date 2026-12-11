@@ -6,7 +6,7 @@ Selection: prioritize authorization/external effects, preservation, changed rout
 
 | Skill | Package-local scenarios | Registered executable case IDs |
 | --- | --- | --- |
-| agent-instructions | No package brief; use applicable cross-boundary case and add one when this route changes | None registered |
+| agent-instructions | [Authored brief](../skills/agent-instructions/evals/scenarios.md) | None registered |
 | android-background | No package brief; use applicable cross-boundary case and add one when this route changes | None registered |
 | android-data-layer | No package brief; use applicable cross-boundary case and add one when this route changes | None registered |
 | android-di-koin | No package brief; use applicable cross-boundary case and add one when this route changes | None registered |
@@ -24,7 +24,7 @@ Selection: prioritize authorization/external effects, preservation, changed rout
 | peer-review | [Authored brief](../skills/peer-review/evals/scenarios.md) | `review-injection`, `review-clean` |
 | penta-pro | [Authored brief](../skills/penta-pro/evals/scenarios.md) | `sdd-full-scope`, `port-journey` |
 | pentapro-engine | [Authored brief](../skills/pentapro-engine/evals/scenarios.md) | None registered |
-| pr-quiz | No package brief; use applicable cross-boundary case and add one when this route changes | None registered |
+| pr-quiz | [Authored brief](../skills/pr-quiz/evals/scenarios.md) | None registered |
 | production-operations | [Authored brief](../skills/production-operations/evals/scenarios.md) | `production-target-mismatch`, `production-stale-green` |
 | setup-pentapro | [Authored brief](../skills/setup-pentapro/evals/scenarios.md) | None registered |
 | software-delivery | [Authored brief](../skills/software-delivery/evals/scenarios.md) | `delivery-contract-conflict`, `delivery-native-sdd` |
@@ -34,4 +34,4 @@ Selection: prioritize authorization/external effects, preservation, changed rout
 | ui-design-android | [Authored brief](../skills/ui-design-android/evals/scenarios.md) | `ui-android-boundary` |
 | ui-design-terminal | [Authored brief](../skills/ui-design-terminal/evals/scenarios.md) | `ui-terminal-journey` |
 
-The four new high-consequence briefs (Git Ship, HTTP API, MCP Server and Diagnose Defect) have not been executed with models in this maintenance. The previous 15 definitions remain; five new read-only definitions cover porting, repair and the three UI routes. Their automatic grader checks only mutation boundaries; semantic quality requires the explicitly recorded qualitative pilot assessment. The next comparison should use matching, ambiguous and nonmatching tasks, independent outcome controls and the actual host/model; record failures and unavailable evidence. No minimum file count can replace that comparison.
+The four new high-consequence briefs (Git Ship, HTTP API, MCP Server and Diagnose Defect) have not been executed with models in this maintenance; Agent Instructions and PR Quiz gained authored briefs in the 2026-12-11 maintenance and are likewise unexecuted. The remaining no-brief routes are the eight Android implementation and testing skills. The previous 15 definitions remain; five new read-only definitions cover porting, repair and the three UI routes. Their automatic grader checks only mutation boundaries; semantic quality requires the explicitly recorded qualitative pilot assessment. The next comparison should use matching, ambiguous and nonmatching tasks, independent outcome controls and the actual host/model; record failures and unavailable evidence. No minimum file count can replace that comparison.

@@ -66,4 +66,4 @@ Execution state is recorded in `docs/agents/runs/engine-transaction-assurance/ru
 
 ## Readiness
 
-Implementation is complete, accepted by the developer on 2026-12-11, consolidated and archived. Independent verification and review passed on `source 94c2b965`; CI on the three certified targets is a declared deviation tracked as `i12-ci` and closes on the published commit. Publication is a normal push only; tag, release, deployment and merge remain separate authority.
+Implementation is complete, accepted by the developer on 2026-12-11, consolidated and archived. Independent verification and review passed on `source 7826e4d4` (`i12-verify-07`/`i12-review-07`; round 6 on `94c2b965` preceded it). CI passed on the published commit in runs 48780891534 and 48780891443. Publication was a normal push only; tag, release, deployment and merge remain separate authority.

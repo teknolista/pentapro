@@ -1,6 +1,6 @@
 # I12 behavior/oracle matrix
 
-**Status: accepted, implemented, verified and reviewed (2026-12-11).** The spec is accepted (`i12-spec-04` PASS WITH NOTES); implementation, local gates and the crash matrices exist, and `i12-verify-06`/`i12-review-06` passed on `source 94c2b965`. A row is passed only when its command or test actually ran and its locator is recorded in the run evidence; CI is a declared deviation tracked as `i12-ci` and closes on the published commit.
+**Status: accepted, implemented, verified and reviewed (2026-12-11).** The spec is accepted (`i12-spec-04` PASS WITH NOTES); implementation, local gates and the crash matrices exist, and `i12-verify-07`/`i12-review-07` passed on `source 7826e4d4` (round 6 on `94c2b965` preceded it). A row is passed only when its command or test actually ran and its locator is recorded in the run evidence; CI passed on the published commit in runs 48780891534 and 48780891443.
 
 | ID | Requirement | Behavior / oracle | Source | Planned evidence | Owner |
 | --- | --- | --- | --- | --- | --- |
