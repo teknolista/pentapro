@@ -170,7 +170,7 @@ enabled = true
 
 The Codex catalog advertises a plugin; availability alone does not establish installation. Restart the app and install PentaPRO from the local Plugins Directory. The host uses its user cache and can save user-level enable choices; inspect those choices before claiming project-only activation. For installation wholly contained in the project, use the recommended skills CLI route. Codex loads project configuration only in trusted projects, subject to managed policy. Inspect availability with `codex plugin list --marketplace pentapro-project --available --json`. This establishes discovery, not agent/model execution. [Codex packaging](https://developers.openai.com/plugins/build/plugins) · [Copilot CLI reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference) · [OpenCode plugins](https://opencode.ai/docs/plugins/) · [Antigravity plugins](https://antigravity.google/docs/plugins)
 
-**Validation status (current):** the current bundle contains **27 skills** (see [Available skills](#available-skills)); **native host revalidation for the 27-skill inventory is pending**. Before claiming host readiness, use the [host readiness checklist](docs/host-readiness-checklist.md) and record evidence.
+**Validation status (current):** the current bundle contains **27 skills** (see [Available skills](#available-skills)). On 2026-12-11, GitHub Copilot CLI 1.0.124 listed all 27 project skills, and OpenCode 2.5.1 and Antigravity CLI 1.5.28 listed all six factory roles; Codex, Claude Code and Cursor were not installed for a native probe, so their 27-skill revalidation remains pending. Before claiming host readiness, use the [host readiness checklist](docs/host-readiness-checklist.md) and record evidence.
 
 **Historical snapshot (2026-11-21, 24-skill bundle):** exported Antigravity bundles passed native strict validation with 24 skills; Codex discovered the root marketplace and exported local bundle; Copilot CLI was unavailable in the maintenance environment; installed OpenCode 2.0.31 returned an empty plugin/skill registry even for a minimal control plugin. These are historical observations, not current 27-skill certification. Use the skills CLI fallback until your target client's plugin discovery is confirmed. Offline adapter/export tests do not certify all host versions. See [distribution design and checks](docs/plugin-distribution.md).
 
@@ -271,18 +271,18 @@ The Codex catalog advertises a plugin; availability alone does not establish ins
 | [Software Delivery](#software-delivery) | 2.1.1 | Coordinate dependent implementation tasks and verify their integrated result against the agreed change. |
 | [Software Factory](skills/software-factory/SKILL.md) | 1.4.0 | Coordinate an explicitly requested multi-agent run across specification, implementation, independent review, authorized delivery and retrospective. |
 | [Production Operations](#production-operations) | 1.0.2 | Plan and configure hosted backends, deploy verified artifacts, and operate or recover the service. |
-| [Technical Research](#technical-research) | 1.2.0 | Resolve technical uncertainty with traceable evidence. |
+| [Technical Research](#technical-research) | 1.2.1 | Resolve technical uncertainty with traceable evidence. |
 | [PentaPRO Engine](skills/pentapro-engine/SKILL.md) | 1.0.1 | Implement, test, measure and release the Engine Rust CLI with its parity, platform and evidence rules. |
 | [Git Ship](#git-ship) | 2.2.1 | Review, commit, publish or prepare the PR for the authorized Git snapshot. |
 | [Agent Instructions](#agent-instructions) | 1.2.2 | Maintain portable software-development agent guidance. |
 | [Android modules](skills/android-module-structure/SKILL.md) | 1.4.1 | Implement native Gradle/module configuration; specification belongs to PentaPRO. |
-| [Android data](skills/android-data-layer/SKILL.md) | 1.3.0 | Implement repositories, Ktor/OkHttp, Room, DataStore and sync. |
-| [Android errors](skills/android-error-handling/SKILL.md) | 1.2.5 | Implement typed domain/HTTP/storage error handling. |
-| [Android Koin](skills/android-di-koin/SKILL.md) | 1.2.5 | Implement dependency bindings and Android lifetimes. |
-| [Android background](skills/android-background/SKILL.md) | 1.2.4 | Implement durable WorkManager jobs and retries. |
-| [Android unit testing](skills/android-unit-testing/SKILL.md) | 1.2.5 | Author/run/debug isolated logic tests. |
-| [Android integration testing](skills/android-integration-testing/SKILL.md) | 1.3.0 | Author/run/debug non-UI integration tests. |
-| [Android UI testing](skills/android-ui-testing/SKILL.md) | 1.3.1 | Author/run/debug native device/emulator Compose tests. |
+| [Android data](skills/android-data-layer/SKILL.md) | 1.3.1 | Implement repositories, Ktor/OkHttp, Room, DataStore and sync. |
+| [Android errors](skills/android-error-handling/SKILL.md) | 1.2.6 | Implement typed domain/HTTP/storage error handling. |
+| [Android Koin](skills/android-di-koin/SKILL.md) | 1.2.6 | Implement dependency bindings and Android lifetimes. |
+| [Android background](skills/android-background/SKILL.md) | 1.2.5 | Implement durable WorkManager jobs and retries. |
+| [Android unit testing](skills/android-unit-testing/SKILL.md) | 1.2.6 | Author/run/debug isolated logic tests. |
+| [Android integration testing](skills/android-integration-testing/SKILL.md) | 1.3.1 | Author/run/debug non-UI integration tests. |
+| [Android UI testing](skills/android-ui-testing/SKILL.md) | 1.3.2 | Author/run/debug native device/emulator Compose tests. |
 | [PR Quiz](skills/pr-quiz/SKILL.md) | 2.0.1 | Explicitly requested PR decision-comprehension aid, separate from review approval. |
 
 The [routing and consolidation map](docs/SKILL-ROUTING.md) records the 14 Android/quiz source skills. The [closure review](docs/COLLECTION-REVIEW.md) maps all 54 entrypoints in the two requested upstream repositories. Four Android UI skills are internal UI Design Android procedures; Android security is a Cybersecurity reference. Those five overlapping names are deliberately not separate installable skills.

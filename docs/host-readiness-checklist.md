@@ -33,6 +33,18 @@ Use this checklist before claiming a host/project is ready for PentaPRO skills o
 - **OpenCode V2**: Historical 2026-11-21 snapshot (24-skill bundle) observed empty plugin/skill registry on 2.0.31; treat native discovery as unproven until revalidated on target version. Use skills CLI fallback. A 2026-12-10 project-local OpenCode session discovered all 27 skills from `.agents/skills` and the six factory roles from `.opencode/agents`; record the client version when revalidating a later host.
 - **Antigravity CLI**: Historical 2026-11-21 snapshot (24-skill bundle) passed strict validation; revalidate 27-skill export before claiming current pass.
 
+## Revalidation observations (2026-12-11)
+
+Project-local install: `.agents/skills` (27 skills), `.agents/agents` and `.opencode/agents` (six roles). Read-only discovery probes on this host:
+
+| Host / version | Probe | Observed |
+| --- | --- | --- |
+| GitHub Copilot CLI 1.0.124 | `copilot skill list` | 27/27 PentaPRO project skills listed |
+| OpenCode 2.5.1 | `opencode debug agents` | 6/6 factory roles (`factory-spec`, `-implementer`, `-verifier`, `-reviewer`, `-shipper`, `-retrospective`) |
+| Antigravity CLI 1.5.28 | `agy agent` | 6/6 factory roles from `.agents/agents` |
+
+Not probed on this host: Codex CLI, Claude Code and Cursor (not installed). These observations establish discovery of the current project install on the named versions; they do not establish model behavior, permissions or skill selection quality. Re-probe after a host or scope change.
+
 ## Evidence template
 
 ```text

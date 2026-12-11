@@ -6,6 +6,10 @@ The main session/orchestrator maintains this project record. Factory agents retu
 
 The Engine's read-only `pentapro lessons check` validates this record against the current lesson field schema. Entries written before that schema use older label sets and prose status values; the Engine reports them as legacy findings (for example missing applicability-limits fields and non-enum status text) and never rewrites them. The [entry format](#entry-format) below is authoritative for new entries: use every field and one status value (`proposed`, `in test`, `validated in context`, `superseded` or `discarded`). Treat findings reported on legacy entries as a known historical gap, not as permission to rewrite accepted history.
 
+## Legacy schema boundary and check policy (2026-12-11)
+
+Decision: `LL-001`–`LL-030` are frozen historical entries written before the current field schema. `LL-031` onward must use every current field and one status value. `pentapro lessons check` may report the pre-boundary entries as legacy findings; those findings are informational and are not a merge gate. The record is never rewritten to satisfy the checker, and a superseded lesson gets a new entry that names the superseded ID. New entries that produce findings inside the current schema do block adoption until corrected.
+
 ## LL-001 — Distinguish host sandbox failures from helper regressions
 
 - Date: 2026-11-21.

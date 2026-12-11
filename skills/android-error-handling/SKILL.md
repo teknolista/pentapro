@@ -3,7 +3,7 @@ name: android-error-handling
 description: Implement or debug typed results and expected domain, HTTP and storage error mapping in native Android Kotlin code. Use for concrete error-handling changes; use peer-review for read-only assessment and ui-design-android for user-facing error interaction design.
 license: MIT
 metadata:
-  version: "1.2.5"
+  version: "1.2.6"
 ---
 
 # Android Error Handling

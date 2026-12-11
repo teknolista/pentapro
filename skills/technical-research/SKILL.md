@@ -3,7 +3,7 @@ name: technical-research
 description: Resolve a software engineering question using primary sources, project evidence, or a bounded feasibility experiment. Use for library or platform investigations, architecture tradeoffs, and technical spikes. Product interviews and visual UI exploration have separate owners.
 license: MIT
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
 ---
 
 # Resolve a technical uncertainty

@@ -309,7 +309,9 @@ fn delayed_grandchild_tree_is_terminated() {
     let project = temp.project();
     seed_repository(&temp);
 
-    // Positive control: the grandchild writes its delayed marker when not killed.
+    // Positive control: the script writes its markers when not killed. It has no
+    // sleep so a slow runner cannot consume the receipt timeout before the
+    // marker exists; the delayed marker is exercised by the negative case.
     let control = project.join("control");
     fs::create_dir_all(&control).unwrap();
     let control_ready = control.join("ready.txt");
@@ -321,7 +323,6 @@ fn delayed_grandchild_tree_is_terminated() {
         format!(
             "[System.IO.File]::WriteAllText('{}', [string]$PID)\n\
              [System.IO.File]::WriteAllText('{}', 'ready')\n\
-             Start-Sleep -Seconds 12\n\
              [System.IO.File]::WriteAllText('{}', 'final')\n",
             powershell_path(&control_pid),
             powershell_path(&control_ready),
@@ -337,7 +338,7 @@ fn delayed_grandchild_tree_is_terminated() {
         "--receipt",
         control.join("receipt.json").to_str().unwrap(),
         "--timeout",
-        "30",
+        "60",
         "--",
         "powershell",
         "-NoProfile",

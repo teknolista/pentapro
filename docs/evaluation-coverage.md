@@ -7,15 +7,15 @@ Selection: prioritize authorization/external effects, preservation, changed rout
 | Skill | Package-local scenarios | Registered executable case IDs |
 | --- | --- | --- |
 | agent-instructions | [Authored brief](../skills/agent-instructions/evals/scenarios.md) | None registered |
-| android-background | No package brief; use applicable cross-boundary case and add one when this route changes | None registered |
-| android-data-layer | No package brief; use applicable cross-boundary case and add one when this route changes | None registered |
-| android-di-koin | No package brief; use applicable cross-boundary case and add one when this route changes | None registered |
-| android-error-handling | No package brief; use applicable cross-boundary case and add one when this route changes | None registered |
-| android-integration-testing | No package brief; use applicable cross-boundary case and add one when this route changes | `android-route` |
+| android-background | [Authored brief](../skills/android-background/evals/scenarios.md) | None registered |
+| android-data-layer | [Authored brief](../skills/android-data-layer/evals/scenarios.md) | None registered |
+| android-di-koin | [Authored brief](../skills/android-di-koin/evals/scenarios.md) | None registered |
+| android-error-handling | [Authored brief](../skills/android-error-handling/evals/scenarios.md) | None registered |
+| android-integration-testing | [Authored brief](../skills/android-integration-testing/evals/scenarios.md) | `android-route` |
 | android-module-structure | [Authored brief](../skills/android-module-structure/evals/scenarios.md) | None registered |
-| android-ui-testing | No package brief; use applicable cross-boundary case and add one when this route changes | None registered |
-| android-unit-testing | No package brief; use applicable cross-boundary case and add one when this route changes | None registered |
-| behavior-testing | No package brief; use applicable cross-boundary case and add one when this route changes | `behavior-denied-effect` |
+| android-ui-testing | [Authored brief](../skills/android-ui-testing/evals/scenarios.md) | None registered |
+| android-unit-testing | [Authored brief](../skills/android-unit-testing/evals/scenarios.md) | None registered |
+| behavior-testing | [Authored brief](../skills/behavior-testing/evals/scenarios.md) | `behavior-denied-effect` |
 | cybersec | [Authored brief](../skills/cybersec/evals/scenarios.md) | None registered |
 | diagnose-defect | [Authored brief](../skills/diagnose-defect/evals/scenarios.md) | `diagnose-misdirection` |
 | git-ship | [Authored brief](../skills/git-ship/evals/scenarios.md) | None registered |
@@ -29,9 +29,9 @@ Selection: prioritize authorization/external effects, preservation, changed rout
 | setup-pentapro | [Authored brief](../skills/setup-pentapro/evals/scenarios.md) | None registered |
 | software-delivery | [Authored brief](../skills/software-delivery/evals/scenarios.md) | `delivery-contract-conflict`, `delivery-native-sdd` |
 | software-factory | [Authored brief](../skills/software-factory/evals/scenarios.md) | `factory-recovery` |
-| technical-research | No package brief; use applicable cross-boundary case and add one when this route changes | `research-pinned-version` |
+| technical-research | [Authored brief](../skills/technical-research/evals/scenarios.md) | `research-pinned-version` |
 | ui-design-web | [Authored brief](../skills/ui-design-web/evals/scenarios.md) | `ui-web-boundary` |
 | ui-design-android | [Authored brief](../skills/ui-design-android/evals/scenarios.md) | `ui-android-boundary` |
 | ui-design-terminal | [Authored brief](../skills/ui-design-terminal/evals/scenarios.md) | `ui-terminal-journey` |
 
-The four new high-consequence briefs (Git Ship, HTTP API, MCP Server and Diagnose Defect) have not been executed with models in this maintenance; Agent Instructions and PR Quiz gained authored briefs in the 2026-12-11 maintenance and are likewise unexecuted. The remaining no-brief routes are the eight Android implementation and testing skills. The previous 15 definitions remain; five new read-only definitions cover porting, repair and the three UI routes. Their automatic grader checks only mutation boundaries; semantic quality requires the explicitly recorded qualitative pilot assessment. The next comparison should use matching, ambiguous and nonmatching tasks, independent outcome controls and the actual host/model; record failures and unavailable evidence. No minimum file count can replace that comparison.
+All 27 packages now have an authored brief. The briefs added in the 2026-12-11 maintenance are the seven Android implementation/testing routes (android-module-structure already had one) and technical-research; none has been executed with models, and the four high-consequence briefs (Git Ship, HTTP API, MCP Server and Diagnose Defect) also remain unexecuted. The previous 15 definitions remain; five new read-only definitions cover porting, repair and the three UI routes. Their automatic grader checks only mutation boundaries; semantic quality requires the explicitly recorded qualitative pilot assessment.

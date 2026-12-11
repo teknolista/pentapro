@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-i12-followups",
+  "record_version": 3,
+  "objective": "Close the I12 follow-ups: Android evaluation briefs, lesson-schema policy, host discovery evidence, and the flaky Windows journey timeout; refresh the installed collection and publish.",
+  "contracts": [
+    "pentapro/changes/archive/2026-12-11_engine-transaction-assurance/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "f6fbf8c7fb3acd27a48fc1d82c0b7ecc09df9732"
+  },
+  "orchestrator": "main-session",
+  "state": "RECORDS",
+  "snapshot": {
+    "fingerprint": "e29dabcd4c5aec08db4477539aacddb5f140c6769fbf8a2d536484b9ecb0da9f",
+    "head": "f6fbf8c7fb3acd27a48fc1d82c0b7ecc09df9732"
+  },
+  "gates": [
+    {
+      "id": "fp-checks",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "e29dabcd4c5aec08db4477539aacddb5f140c6769fbf8a2d536484b9ecb0da9f",
+      "evidence": "docs/agents/runs/engine-i12-followups/evidence.md",
+      "reason": "fmt, Linux and Windows-target clippy/check, cargo test --locked (678), strict parity, scripts/verify.sh (778 Markdown, 2537 links, 0 issues), plugin metadata, script inventory and profile checks pass."
+    },
+    {
+      "id": "fp-hosts",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "e29dabcd4c5aec08db4477539aacddb5f140c6769fbf8a2d536484b9ecb0da9f",
+      "evidence": "docs/agents/runs/engine-i12-followups/evidence.md",
+      "reason": "Read-only discovery: Copilot 1.0.124 listed 27/27 project skills; OpenCode 2.5.1 and Antigravity 1.5.28 listed 6/6 roles; installed .agents equals source and 12/12 profiles are current. All 27 packages now have an authored evaluation brief."
+    },
+    {
+      "id": "fp-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "e29dabcd4c5aec08db4477539aacddb5f140c6769fbf8a2d536484b9ecb0da9f",
+      "evidence": "docs/agents/runs/engine-i12-followups/evidence.md",
+      "reason": "2026-12-11 developer instruction approved the recommended follow-ups and the normal commit/push; no tag, release or deployment."
+    },
+    {
+      "id": "fp-ci",
+      "kind": "check",
+      "required": false,
+      "status": "unavailable",
+      "basis": "all",
+      "snapshot": null,
+      "evidence": null,
+      "reason": "CI requires the published revision; the Windows journey change is validated there and recorded after the push."
+    },
+    {
+      "id": "fp-close",
+      "kind": "check",
+      "required": true,
+      "status": "pending",
+      "basis": "all",
+      "snapshot": null,
+      "evidence": null,
+      "reason": "Commit, push and CI observation in progress."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "fp-t1-fixes",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i12-followups/evidence.md"
+    },
+    {
+      "id": "fp-t2-verify",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i12-followups/evidence.md"
+    },
+    {
+      "id": "fp-t3-ship",
+      "owner": "factory-shipper",
+      "status": "running",
+      "evidence": "docs/agents/runs/engine-i12-followups/run.json"
+    },
+    {
+      "id": "fp-t4-close",
+      "owner": "orchestrator",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "operations": [
+    {
+      "id": "op-commit",
+      "kind": "commit",
+      "authorization": "2026-12-11 developer approval of the follow-up corrections",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "op-push",
+      "kind": "push",
+      "authorization": "2026-12-11 developer approval (normal push only)",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Ship the follow-up corrections with one normal commit and push, then record CI and close the run.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "01f6723c2b24c4778f52200ae2137edaf888398843b8d31a3b2a3fe95a6bad25"
+    },
+    {
+      "record_version": 2,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "01f6723c2b24c4778f52200ae2137edaf888398843b8d31a3b2a3fe95a6bad25"
+    },
+    {
+      "record_version": 3,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "e29dabcd4c5aec08db4477539aacddb5f140c6769fbf8a2d536484b9ecb0da9f"
+    }
+  ]
+}
