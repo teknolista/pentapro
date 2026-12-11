@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-i12-docs-sync",
-  "record_version": 3,
+  "record_version": 4,
   "objective": "Synchronize collection documentation with the accepted I12 and add evaluation briefs; refresh the installed collection; publish with the factory shipper.",
   "contracts": [
     "pentapro/changes/archive/2026-12-11_engine-transaction-assurance/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "4625ebb8c120a93b8fc4069ec9bc73520fc2fbb5"
   },
   "orchestrator": "main-session",
-  "state": "RECORDS",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "29eba49eb806cf9f99ff92d4b2961c3e75f07303c12e6da4175210331e732d32",
-    "head": "4625ebb8c120a93b8fc4069ec9bc73520fc2fbb5"
+    "head": "48490be495d3f8e01350b58acc6955a4752603ff"
   },
   "gates": [
     {
@@ -51,22 +51,22 @@
     {
       "id": "sync-ci",
       "kind": "check",
-      "required": false,
-      "status": "unavailable",
+      "required": true,
+      "status": "passed",
       "basis": "all",
-      "snapshot": null,
-      "evidence": null,
-      "reason": "CI requires the published revision; observation is recorded after the push and does not gate the documentation delivery."
+      "snapshot": "29eba49eb806cf9f99ff92d4b2961c3e75f07303c12e6da4175210331e732d32",
+      "evidence": "docs/agents/runs/engine-i12-docs-sync/ci-i12-docs-sync.md",
+      "reason": "Runs 48835248975 (rust, macOS, Windows; Windows 339 tests) and 48835248916 on 48490be passed; the collection check reported 768 Markdown, 2528 links and 27 versions with 0 issues."
     },
     {
       "id": "sync-close",
       "kind": "check",
       "required": true,
-      "status": "pending",
+      "status": "passed",
       "basis": "all",
-      "snapshot": null,
-      "evidence": null,
-      "reason": "Commit, push and CI observation in progress."
+      "snapshot": "29eba49eb806cf9f99ff92d4b2961c3e75f07303c12e6da4175210331e732d32",
+      "evidence": "docs/agents/runs/engine-i12-docs-sync/ci-i12-docs-sync.md",
+      "reason": "Synchronized records and the refreshed collection published in one normal commit at 48490be; CI green; no tag/release/deploy/merge."
     }
   ],
   "tasks": [
@@ -85,14 +85,14 @@
     {
       "id": "sync-t3-ship",
       "owner": "factory-shipper",
-      "status": "running",
+      "status": "done",
       "evidence": "docs/agents/runs/engine-i12-docs-sync/run.json"
     },
     {
       "id": "sync-t4-close",
       "owner": "orchestrator",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i12-docs-sync/ci-i12-docs-sync.md"
     }
   ],
   "operations": [
@@ -100,21 +100,21 @@
       "id": "op-commit",
       "kind": "commit",
       "authorization": "2026-12-11 developer approval of the recommended corrections",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "48490be495d3f8e01350b58acc6955a4752603ff",
+      "observation": "Commit 48490be on main: 25 files, +279/-31; published by factory-shipper."
     },
     {
       "id": "op-push",
       "kind": "push",
       "authorization": "2026-12-11 developer approval (normal push only)",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "48490be495d3f8e01350b58acc6955a4752603ff",
+      "observation": "git ls-remote origin refs/heads/main returned 48490be; no tag/release/deploy/merge."
     }
   ],
   "blockers": [],
-  "next_action": "Ship the synchronized documentation and refreshed collection with one normal commit and push, then record CI and close the run.",
+  "next_action": "None for this synchronization: published at 48490be and CI-verified. Remaining collection follow-ups are the eight Android evaluation briefs and the legacy lessons-schema decision.",
   "history": [
     {
       "record_version": 1,
@@ -131,6 +131,12 @@
     {
       "record_version": 3,
       "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "29eba49eb806cf9f99ff92d4b2961c3e75f07303c12e6da4175210331e732d32"
+    },
+    {
+      "record_version": 4,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "29eba49eb806cf9f99ff92d4b2961c3e75f07303c12e6da4175210331e732d32"
     }
