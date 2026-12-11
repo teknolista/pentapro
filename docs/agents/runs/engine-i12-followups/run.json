@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-i12-followups",
-  "record_version": 3,
+  "record_version": 4,
   "objective": "Close the I12 follow-ups: Android evaluation briefs, lesson-schema policy, host discovery evidence, and the flaky Windows journey timeout; refresh the installed collection and publish.",
   "contracts": [
     "pentapro/changes/archive/2026-12-11_engine-transaction-assurance/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "f6fbf8c7fb3acd27a48fc1d82c0b7ecc09df9732"
   },
   "orchestrator": "main-session",
-  "state": "RECORDS",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "e29dabcd4c5aec08db4477539aacddb5f140c6769fbf8a2d536484b9ecb0da9f",
-    "head": "f6fbf8c7fb3acd27a48fc1d82c0b7ecc09df9732"
+    "head": "5b7343cf8a19acccd1bbbc2db5591427dc9130d1"
   },
   "gates": [
     {
@@ -51,22 +51,22 @@
     {
       "id": "fp-ci",
       "kind": "check",
-      "required": false,
-      "status": "unavailable",
+      "required": true,
+      "status": "passed",
       "basis": "all",
-      "snapshot": null,
-      "evidence": null,
-      "reason": "CI requires the published revision; the Windows journey change is validated there and recorded after the push."
+      "snapshot": "e29dabcd4c5aec08db4477539aacddb5f140c6769fbf8a2d536484b9ecb0da9f",
+      "evidence": "docs/agents/runs/engine-i12-followups/ci-i12-followups.md",
+      "reason": "Runs 48863107467 (rust, macOS, Windows; windows_journeys 3/3 including delayed_grandchild_tree_is_terminated) and 48863107547 on 5b7343c passed."
     },
     {
       "id": "fp-close",
       "kind": "check",
       "required": true,
-      "status": "pending",
+      "status": "passed",
       "basis": "all",
-      "snapshot": null,
-      "evidence": null,
-      "reason": "Commit, push and CI observation in progress."
+      "snapshot": "e29dabcd4c5aec08db4477539aacddb5f140c6769fbf8a2d536484b9ecb0da9f",
+      "evidence": "docs/agents/runs/engine-i12-followups/ci-i12-followups.md",
+      "reason": "Follow-ups published in one normal commit at 5b7343c; CI green; no tag/release/deploy/merge."
     }
   ],
   "tasks": [
@@ -85,14 +85,14 @@
     {
       "id": "fp-t3-ship",
       "owner": "factory-shipper",
-      "status": "running",
+      "status": "done",
       "evidence": "docs/agents/runs/engine-i12-followups/run.json"
     },
     {
       "id": "fp-t4-close",
       "owner": "orchestrator",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i12-followups/ci-i12-followups.md"
     }
   ],
   "operations": [
@@ -100,21 +100,21 @@
       "id": "op-commit",
       "kind": "commit",
       "authorization": "2026-12-11 developer approval of the follow-up corrections",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "5b7343cf8a19acccd1bbbc2db5591427dc9130d1",
+      "observation": "Commit 5b7343c on main: 28 files, +446/-34; published by factory-shipper."
     },
     {
       "id": "op-push",
       "kind": "push",
       "authorization": "2026-12-11 developer approval (normal push only)",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "5b7343cf8a19acccd1bbbc2db5591427dc9130d1",
+      "observation": "git ls-remote origin refs/heads/main returned 5b7343c; no tag/release/deploy/merge."
     }
   ],
   "blockers": [],
-  "next_action": "Ship the follow-up corrections with one normal commit and push, then record CI and close the run.",
+  "next_action": "None: the four I12 follow-ups are closed, published at 5b7343c and CI-verified. The new evaluation briefs remain authored scenarios until a model trial is separately run.",
   "history": [
     {
       "record_version": 1,
@@ -131,6 +131,12 @@
     {
       "record_version": 3,
       "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "e29dabcd4c5aec08db4477539aacddb5f140c6769fbf8a2d536484b9ecb0da9f"
+    },
+    {
+      "record_version": 4,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "e29dabcd4c5aec08db4477539aacddb5f140c6769fbf8a2d536484b9ecb0da9f"
     }
