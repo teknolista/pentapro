@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-transaction-assurance",
-  "record_version": 18,
+  "record_version": 19,
   "objective": "Specify I12 transaction assurance across the closeout and setup journals, then implement only after an independent spec review passes.",
   "contracts": [
     "pentapro/changes/archive/2026-12-11_engine-transaction-assurance/change.md"
@@ -15,7 +15,7 @@
   "state": "DONE",
   "snapshot": {
     "fingerprint": "604162534a3da569e92f2ba37a0fe3dea6a9ee48598f739bc760eb5fd30f60d3",
-    "head": "e8babd25785d71ed413263886c990d24c08266e6"
+    "head": "f82a3255f187c6ce2ddf748c8b64edccb98b7451"
   },
   "gates": [
     {
@@ -290,6 +290,12 @@
     },
     {
       "record_version": 18,
+      "state": "DONE",
+      "orchestrator": "main-session",
+      "snapshot": "604162534a3da569e92f2ba37a0fe3dea6a9ee48598f739bc760eb5fd30f60d3"
+    },
+    {
+      "record_version": 19,
       "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "604162534a3da569e92f2ba37a0fe3dea6a9ee48598f739bc760eb5fd30f60d3"
