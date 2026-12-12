@@ -16,7 +16,7 @@ The [documentation reconciliation](documentation-reconciliation.md) and [tooling
 
 ## Current report-driven maintenance
 
-The [harness-review-hardening change](../changes/archive/2026-12-02_harness-review-hardening/change.md) was accepted by the developer and archived on 2026-12-02. The [assessment](../../docs/harness-review-2026-11-23.md) records recommendation dispositions and executable coverage; completed earlier run fingerprints and evidence remain preserved.
+The [harness-review-hardening change](../changes/archive/2026-12-02_harness-review-hardening/change.md) was accepted by the developer and archived on 2026-12-02. The [assessment](../../docs/history/reviews/harness-review-2026-11-23.md) records recommendation dispositions and executable coverage; completed earlier run fingerprints and evidence remain preserved.
 
 ## Factory change closure — 2026-12-02
 

@@ -10,7 +10,7 @@ Maintenance run after the I12 increment closed. Scope: synchronize current-tense
 - `pentapro/proof/verification.md`: added the I11 and I12 verification sections, including the I12 source snapshot, CI runs and residual limits.
 - Archived I12 change: corrected the round/source citations to `7826e4d4`/round 7 and recorded the published CI runs; `I12-CI` is now passed instead of a pending deviation.
 - `skills/software-factory`: logical role IDs standardized with hyphens; the underscore host `name` form is documented as a mapping, not a second logical identity.
-- Evaluation: authored briefs for `agent-instructions` and `pr-quiz`; `docs/evaluation-coverage.md` updated. The eight Android implementation/testing routes remain documented no-brief gaps.
+- Evaluation: authored briefs for `agent-instructions` and `pr-quiz`; `docs/reference/evaluation-coverage.md` updated. The eight Android implementation/testing routes remain documented no-brief gaps.
 - Versions: `agent-instructions` 1.2.2, `pr-quiz` 2.0.1, plugin 3.6.3; generated plugin metadata synchronized.
 - Installed collection refreshed: `.agents/skills` and `.agents/plugin` copied from this source tree; the six role profiles remain current for OpenCode and Antigravity.
 

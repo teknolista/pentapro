@@ -172,7 +172,7 @@ Setup PentaPRO 2.1.0 / PentaPRO 4.0.1 / plugin bundle 2.1.0. These results descr
 
 - Eight Git-template helper tests and four prompt-rule tests passed with Python 3.12.6 and disposable Git repositories. Cases exercised creation, exact-line merging, effective ignore exceptions and LFS overrides, unchanged reruns, BOM/CRLF preservation, unsafe targets, failed replacement recovery, destination validation and standalone CLI use.
 - Twelve plugin packaging tests passed, including complete local exports and available native discovery checks. No plugin was published or installed by this maintenance change.
-- Plugin metadata check, 15 evaluation-case definitions and whitespace checks passed. Collection validation in the actual checkout reports one pre-existing out-of-collection link in the already staged `docs/pentapro-simulacao.md`; that unrelated file and index selection were preserved. An isolated copy excluding only that file passed with 254 Markdown files, 1050 local links/anchors, 24 version checks and zero issues.
+- Plugin metadata check, 15 evaluation-case definitions and whitespace checks passed. Collection validation in the actual checkout reports one pre-existing out-of-collection link in the already staged `docs/guides/pentapro-simulacao.md`; that unrelated file and index selection were preserved. An isolated copy excluding only that file passed with 254 Markdown files, 1050 local links/anchors, 24 version checks and zero issues.
 - The full-setup, ambiguous and non-matching cases above remain authored scenarios. No model trials or matched baseline comparison ran for that snapshot.
 
 ## Invocation-history controls

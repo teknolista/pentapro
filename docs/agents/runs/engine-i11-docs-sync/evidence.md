@@ -14,7 +14,7 @@ installed project collection.
 - `pentapro/process/index.md`: I1–I11 and an I11 closing sentence.
 - `skills/software-factory/references/run-records.md`: the Windows cleanup qualification now
   says the journey is executed in CI instead of "planned".
-- `docs/host-readiness-checklist.md`: dated OpenCode discovery observation.
+- `docs/reference/host-readiness-checklist.md`: dated OpenCode discovery observation.
 - `docs/agents/lessons-learned.md`: LL-028 moves to `validated in context`; LL-029 records
   that CI closed its open verification.
 - `docs/README.md`: new index for every guide, owner document, review and planning snapshot.

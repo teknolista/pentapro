@@ -137,7 +137,7 @@ The saved document is honest about being a "bounded feasibility experiment" and 
 ## Evidence inspected
 
 - `pentapro/changes/engine-stores-worksets/{change,product,project,production,proof,process}.md`, `oracle-matrix.md`, `yaml-evaluation.md`.
-- `pentapro/process/engine-roadmap.md`; `docs/engine-conformance-i1-i3.md`; accepted I1–I3 archive.
+- `pentapro/process/engine-roadmap.md`; `docs/history/audits/engine-conformance-i1-i3.md`; accepted I1–I3 archive.
 - `src/` and `test/` at the reviewed snapshot (not modified).
 - `/tmp/opencode/openspec-oracle` at `f1cd852f…`: `src/core/store/operations.ts` (especially `assertSafeToDeleteStoreRoot`/`removeStore`), `src/core/root-selection.ts`, `src/core/store/{foundation,registry,git}.ts`, `src/core/{global-config,project-config,worksets,openers,file-state,id}.ts`, `src/commands/{store,workset,workset-input,validate,show,list}.ts`, `src/cli/{index.ts,commands/store.ts,commands/workset.ts}`, `src/utils/interactive.ts`, and relevant tests.
 - `/tmp/opencode/yaml-eval` and `/tmp/opencode/yaml-js` retained evaluators; cached `saphyr-0.4.1` metadata.

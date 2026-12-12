@@ -7,6 +7,6 @@
 - Disposition: completed; execution/publication observations remain separate from this disposition.
 - Governing history: [native-sdd-process](../changes/archive/2026-11-22_native-sdd-process/change.md).
 - Record owner: host main-session orchestrator.
-- Evidence: [maintenance review](../../docs/native-sdd-review.md) and [run receipts](../../docs/agents/runs/native-sdd-process/run.json).
+- Evidence: [maintenance review](../../docs/history/reviews/native-sdd-review.md) and [run receipts](../../docs/agents/runs/native-sdd-process/run.json).
 
 The pre-existing leading w in the setup reference was unrelated and preserved. No user index selections or historical acceptance were rewritten. Any later change follows a new uniquely named active directory; archived identities are not silently reused.

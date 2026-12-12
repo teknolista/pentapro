@@ -1,0 +1,452 @@
+# PentaPRO — Plano Unificado de Desenvolvimento
+
+**Status:** proposta consolidada de trabalho; não é baseline aceita nem autorização de implementação, publicação, release ou adoção em consumidores.
+
+**Data:** 2026-12-12.
+
+**Baseline de referência:** `29af871895e36ebce7fbda40138c47fc0d2fc5b1` (`main`, PentaPRO Engine `1.0.0` candidato, coleção 3.6.6 com 27 skills).
+
+**Substitui** os 13 documentos de planejamento que estavam em `docs/` e foram consolidados aqui. O conteúdo original permanece acessível no histórico Git no commit de referência acima; este plano contém apenas o que ainda não foi entregue, mais o contexto necessário para decidir a ordem de implementação.
+
+### Fontes consolidadas (histórico Git)
+
+Os links abaixo apontam para o commit de referência, imediatamente antes da consolidação. Eles preservam a proveniência sem manter 13 documentos concorrentes em `docs/`.
+
+- [Documento 1 — proposta de evolução de agentes, skills e Engine](https://github.com/teknolista/pentapro/blob/29af871895e36ebce7fbda40138c47fc0d2fc5b1/docs/1-pentapro-evolution-proposal-2026-11-27_artigos-TabNews.md)
+- [Documento 2 — plano de melhoria seguinte](https://github.com/teknolista/pentapro/blob/29af871895e36ebce7fbda40138c47fc0d2fc5b1/docs/2-pentapro-next-improvement-plan-2026-11-27_video-Tiny-Software-Factory.md)
+- [Documento 3 — plano futuro e estudos F01–F15](https://github.com/teknolista/pentapro/blob/29af871895e36ebce7fbda40138c47fc0d2fc5b1/docs/3-pentapro-future-plan-2026-11-27_mudancas-muito-impactantes.md)
+- [Documento 4 — plano de pesquisa RP-01–RP-12](https://github.com/teknolista/pentapro/blob/29af871895e36ebce7fbda40138c47fc0d2fc5b1/docs/4-pentapro-research-improvement-plan-2026-11-28.md)
+- [Documento 5 — product discovery PD-01–PD-06](https://github.com/teknolista/pentapro/blob/29af871895e36ebce7fbda40138c47fc0d2fc5b1/docs/5-pentapro-product-discovery-improvement-plan_%28requisitos-de-software%29_2026-11-28.md)
+- [Documento 6 — governança GOV-01–GOV-08](https://github.com/teknolista/pentapro/blob/29af871895e36ebce7fbda40138c47fc0d2fc5b1/docs/6-pentapro-governance-improvement-proposals.md)
+- [Plano de melhoria de 25/11 — P01–P13](https://github.com/teknolista/pentapro/blob/29af871895e36ebce7fbda40138c47fc0d2fc5b1/docs/pentapro-improvement-plan-2026-11-25.md)
+- [Plano futuro anterior — F01–F12](https://github.com/teknolista/pentapro/blob/29af871895e36ebce7fbda40138c47fc0d2fc5b1/docs/pentapro-future-plan.md)
+- [Revisão da pasta externa software-factory](https://github.com/teknolista/pentapro/blob/29af871895e36ebce7fbda40138c47fc0d2fc5b1/docs/pentapro-future-plan_software-factory-review.md)
+- [Especificação inicial do Engine Rust](https://github.com/teknolista/pentapro/blob/29af871895e36ebce7fbda40138c47fc0d2fc5b1/docs/pentapro-engine-especificacao-inicial-rust.md)
+- [Plano de adoção Anthropic](https://github.com/teknolista/pentapro/blob/29af871895e36ebce7fbda40138c47fc0d2fc5b1/docs/ANTHROPIC-ADOPTION-PLAN.md)
+- [Adoção das lições do ChuteGo](https://github.com/teknolista/pentapro/blob/29af871895e36ebce7fbda40138c47fc0d2fc5b1/docs/chutego-lessons-adoption-2026-11-26.md)
+- [Retrospectiva do piloto da fábrica](https://github.com/teknolista/pentapro/blob/29af871895e36ebce7fbda40138c47fc0d2fc5b1/docs/retrospectiva-piloto-fabrica-2026-11-19.md)
+
+## 1. O que já foi entregue e foi excluído deste plano
+
+A seleção partiu do estado real do repositório, não do texto original dos planos. Foram considerados entregues, absorvidos ou superados:
+
+| Família | Evidência de entrega | Disposição |
+| --- | --- | --- |
+| Engine I1–I12 | Changes arquivadas em `pentapro/changes/archive/`, run records e roadmap vivo | Excluído; cobre a especificação inicial OS-*/PP-*/ENG-*/W* para OpenSpec 2.2.0 pinado, estado durável, eventos, receipts, TDD, host/setup/bundle/lessons/profile/metrics, paridade, cross-platform, release readiness e as transações I11/I12 |
+| P01–P13 (111 propostas do plano de 25/11) | `docs/history/reviews/factory-quality-maintenance.md`, disposição completa | Excluído como implementado/refinado ou controle existente; restam apenas lacunas de validação explicitadas neste plano |
+| PD-01–PD-06 (product discovery) | `skills/penta-pro` 4.1.2: contrato comportamental, readiness, autoridade, tabelas de comportamento, disputa por fontes e base de estimativa | Absorvido pelo owner atual; excluído |
+| TSF-03, TSF-04, TSF-08 | `software-factory` 1.4.1, `agent-instructions`, retrospectiva, role packets e supervisão por exceção | Implementado/coberto; excluído |
+| RP-06, RP-07 | `penta-pro`/`factory-spec` para revisão adversarial; `diagnose-defect` e `behavior-testing` para integridade diagnóstica | Coberto pelos owners atuais; excluído |
+| ChuteGo lesson adoption | registro histórico preservado no commit `29af871` e lições adotadas | Adotado; excluído |
+| Ações da retrospectiva do piloto | Setup, validação pós-archive, lições e guardas adotados | Adotado; excluído; o próximo experimento foi absorvido em PDP-12 |
+| Plano futuro antigo F01–F12 | Documento 3 de 27/11 o substitui com F13–F15 | Duplicado; excluído |
+| Backlogs A/K do documento 1 | Capacidade-primeiro, delegação proporcional, continuidade, refatoração preservadora e avaliação já estão em `software-factory`/`agent-instructions`; catálogo e sugestões remanescentes foram absorvidos em PDP-04/PDP-07 | Excluído como princípio; remanescente consolidado |
+| Backlog E e itens de governança já cobertos | E02/E04/E05/E06/E09/E10 e partes de GOV-01/02/07 estão no Engine, run records, validadores e CI | Excluído; lacunas remanescentes consolidadas nos itens abaixo |
+
+> Este plano não reabre changes arquivadas. Seu objetivo é orientar novas changes nativas, uma por incremento, com spec review, implementação, verificação, revisão independente, aceite explícito e fechamento.
+
+## 2. Critério de ordenação
+
+A ordem abaixo combina:
+
+1. **Risco de autoridade ou de release** antes de autonomia ampliada.
+2. **Fundações de evidência, prontidão e configuração** antes de mecanismos que dependem delas.
+3. **Ganho operacional demonstrável** antes de experimentos caros ou recorrentes.
+4. **Itens que preservam o contrato atual** antes dos que mudam a forma de executar a fábrica.
+5. **Dependência explícita**: nenhum item de autonomia recorrente, fila, budget ou evento deve começar antes das fundações correspondentes.
+
+Cada item é uma proposta. A prioridade indica a ordem sugerida de estudo e implementação, não uma autorização automática.
+
+## 3. Roadmap priorizado
+
+### Fase 0 — Fundações de release, governança e configuração
+
+#### PDP-01 — Release 1.0, distribuição verificável e expansão de plataformas
+
+**Origem:** especificação inicial do Engine (8.1, 8.2, 8.4 e 10.1), I10 (candidato 1.0), TSF-01 (paridade de interfaces), matriz de plataformas.
+
+**Objetivo:** transformar o candidato `1.0.0` em release autorizada e distribuível, com evidência verificável por alvo.
+
+**Escopo remanescente:**
+- autorização explícita de tag/release; o plano não a concede;
+- binários assinados ou com proveniência verificável, checksums, SBOM, licenças e notas de release por alvo;
+- instaladores ou canais para Cargo, Homebrew, Scoop, WinGet e gerenciadores Linux, sem exigir todos de uma vez;
+- política de suporte, depreciação, migração, reporte de vulnerabilidades e janela de compatibilidade;
+- expansão para Windows arm64, FreeBSD e Android/Termux somente após runners e testes nativos verificáveis;
+- documentação de instalação, upgrade, rollback e remoção, preservando dados e configurações locais.
+
+**Aceitação mínima:** release authority registrada; artefatos por alvo com hash e assinatura/proveniência; smoke de instalação/upgrade/rollback; matriz de compatibilidade publicada; nenhuma alegação de suporte além dos alvos executados.
+
+**Dependências:** PDP-18/PDP-19 para os limites de runtime e compatibilidade; autoridade separada para tag/release/deploy.
+
+#### PDP-02 — Governança contínua, prontidão e evidências
+
+**Origem:** GOV-01, GOV-02, GOV-07, F02, F05, RP-04, E03/E05, partes de TSF-05.
+
+**Objetivo:** tornar explícitas e consultáveis as condições objetivas de cada transição, a validade das evidências e a prontidão para um alvo específico, sem criar um segundo ledger.
+
+**Escopo remanescente:**
+- condições de entrada/saída por transição (exploração → especificação → implementação → verificação → aceitação → publicação → operação), com caminhos de reparo, pausa e retomada;
+- consulta de prontidão por change, incremento, snapshot ou artefato, distinguindo `PASS`, `FAIL`, `PENDING`, `UNKNOWN`, `STALE`, `NOT_APPLICABLE` e `BLOCKED`;
+- grafo consultável `requisito → cenário → critério → evidência → snapshot`, com detecção de links órfãos, evidência velha e claim sem prova;
+- distinção entre executado agora, herdado válido, apenas inspecionado, alegado e desconhecido;
+- distinção entre autorização concedida, capacidade de executar e evidência para avançar; autonomia não é consequência automática de teste verde (GOV-05);
+- recusa de promoção automática por arquivo existente, campo `PASS` ou matriz completa.
+
+**Aceitação mínima:** transição válida avança; transição sem precondição mostra bloqueador; evidência de snapshot antigo é rejeitada ou justificada; consulta é somente leitura e não publica; nenhuma evidência desconhecida vira sucesso.
+
+**Dependências:** PDP-04 para perfis/política; PDP-03 para integridade dos checks.
+
+#### PDP-03 — Integridade dos checks de aceitação e testes da governança
+
+**Origem:** F04, GOV-08, revisão da pasta externa 4.2, RP-07 (parte de test protection).
+
+**Objetivo:** impedir que a mudança enfraqueça o próprio juiz e provar que os controles de governança falham quando devem falhar.
+
+**Escopo remanescente:**
+- identificar, no início da change, os checks que julgam o resultado (testes de aceitação, CI, runner, lint/typecheck, scripts de verificação);
+- distinguir alteração legítima de teste, exigida pelo contrato, de remoção/skip/afrouxamento para obter verde;
+- verificar a versão fixada do harness quando viável, sem instalar hooks ou alterar permissões do host como efeito colateral;
+- cenários negativos: teste removido, assertiva enfraquecida, CI contornada, snapshot alterado, revisão independente ausente, publicação sem autoridade;
+- suíte de governança com controles positivos e negativos, incluindo prova de que a proteção detecta a regressão.
+
+**Aceitação mínima:** remoção não autorizada de check protegido bloqueia; alteração autorizada é revisada e aceita; o teste da proteção falha quando a proteção é removida; nenhuma alegação de segurança real baseada apenas em teste offline.
+
+**Dependências:** PDP-02.
+
+#### PDP-04 — Roteamento por risco, perfis de fábrica e configuração como código
+
+**Origem:** F03, TSF-02, TSF-11, GOV-04, GOV-06, revisão externa 4.4, E07/A08.
+
+**Objetivo:** tornar explícita, versionável e validável a configuração efetiva da fábrica e o roteamento proporcional ao risco, preservando as configurações nativas dos hosts.
+
+**Escopo remanescente:**
+- perfis declarativos pequenos (por exemplo `android`, `web`, `backend`, `cli`, `library`, `migration`), compostos a partir do catálogo de skills e dos perfis existentes;
+- matriz de risco/superfícies (UI, segurança, dados, API, infraestrutura, supply chain, operações destrutivas, pagamentos/autenticação) e lista “sempre humana”;
+- schema mínimo de configuração da fábrica, com versão, precedência, proveniência, valores desconhecidos e incompatibilidades;
+- `check`/`diff`/dry-run antes de aplicar; preservação de customizações e recusa de migração destrutiva;
+- catálogo estruturado de capacidades e sugestões contextuais, sem novo agente permanente nem catálogo canônico concorrente.
+
+**Aceitação mínima:** perfis diferentes produzem orientação relevante sem carregar todas as skills; caso híbrido preserva as especializações; perfil/config inválidos falham explicitamente; nenhum perfil reduz gate obrigatório ou altera modelo/effort implicitamente; projeto antigo continua funcionando.
+
+**Dependências:** PDP-02/PDP-03 para prontidão e integridade.
+
+#### PDP-05 — Readiness de repositório e profundidade de adoção
+
+**Origem:** F01, F02, revisão externa 4.1 e 4.10.
+
+**Objetivo:** evitar habilitar a fábrica em um repositório cujo ambiente ou baseline não é confiável e orientar a profundidade de adoção sem criar modos concorrentes.
+
+**Escopo remanescente:**
+- veredito `Ready`, `Blocked` ou `Ready with limitations` para Git, branch/base, worktree, toolchain, dependências, lint, typecheck, testes, build e, quando aplicável, aplicação/rota real;
+- registro de falhas herdadas, flakiness e limites, sem “consertar” o baseline enfraquecendo checks;
+- guia curto de profundidade: exploração, manutenção direta, SDD e fábrica completa, sem escada de maturidade que implique autonomia superior;
+- integração com `setup-pentapro`, `software-factory` e `penta-pro`, sem novo arquivo obrigatório para toda tarefa.
+
+**Aceitação mínima:** ambiente pronto avança; ambiente bloqueado impede apenas a atividade dependente; falha herdada é explicitamente escopada; mudança pequena não dispara fábrica completa; nenhuma prontidão é inferida de arquivo presente.
+
+**Dependências:** PDP-02.
+
+---
+
+### Fase 1 — Qualidade de engenharia, contexto e avaliação
+
+#### PDP-06 — Arquitetura executável e geração determinística
+
+**Origem:** RP-01, RP-08, F06, E10.
+
+**Objetivo:** tornar fronteiras arquiteturais selecionadas verificáveis e reduzir drift/transcrição em artefatos deriváveis, sem impor um estilo arquitetural universal.
+
+**Escopo remanescente:**
+- mapa de componentes no PROJECT existente: responsabilidade, paths, interfaces públicas, dependências permitidas/proibidas, testes e ADR;
+- fitness checks executáveis para as regras acordadas, com diagnóstico de localização e reparo;
+- geração determinística para material mecânico (schemas, clientes, manifests, fixtures), com `source_refs`, `generator_version`, digest, política de edição manual e comando de reprodução;
+- detecção de drift e preservação de customizações; falha de geração não é sucesso;
+- nenhuma regra vira gate obrigatório sem decisão do projeto.
+
+**Aceitação mínima:** dependência proibida é detectada; dependência permitida não gera falso positivo; regeneração idempotente; edição manual não desaparece sem diagnóstico; custo de manutenção justifica o controle.
+
+**Dependências:** nenhuma; pode começar em paralelo com PDP-02/PDP-03.
+
+#### PDP-07 — Contexto recuperável e resumos operacionais
+
+**Origem:** RP-02, TSF-05, TSF-07, F08.
+
+**Objetivo:** preservar a integridade do contexto após compactação e oferecer visões compactas de trabalho e decisões sem criar um segundo ledger.
+
+**Escopo remanescente:**
+- referências de evidência com `original_ref`, digest, snapshot, seleção, intervalos omitidos, cobertura, status de execução e redaction;
+- handoff com objetivo, contrato, decisões abertas, último efeito confirmado, falhas e próxima ação;
+- resumo de atividade e “Decision Inbox” derivados de `run.json`/`events.jsonl`, com identidade, deduplicação, estados pendente/resolvida/cancelada/obsoleta e links para a evidência original;
+- distinção entre fato, interpretação e recomendação; uso/tokens desconhecidos permanecem desconhecidos;
+- leitura somente, sem notificação automática, dashboard obrigatório ou duplicação de registros.
+
+**Aceitação mínima:** log longo com falha no meio é recuperável sem perder exit code; segredo sintético não vaza; evidência de snapshot antigo é rejeitada; resumo não altera a fonte; decisão de versão antiga não é aplicada cegamente.
+
+**Dependências:** PDP-02 para estados de evidência.
+
+#### PDP-08 — Confiabilidade de ativação de skills e cadeia de suprimentos do harness
+
+**Origem:** RP-03, RP-05, revisão externa 4.5.
+
+**Objetivo:** verificar se a skill certa chega ao agente no momento certo e tratar skills externas, hooks, MCP, plugins e scripts como parte da superfície de confiança da fábrica.
+
+**Escopo remanescente:**
+- matriz de ativação/aplicação por host e contexto: descoberta, carregamento observado, aplicação, resultado e controles negativos;
+- camadas `invariant`, `procedure`, `reference`, `deterministic_check` e `host_adapter`, com owner canônico e projeções;
+- modelo de ameaça para skill/instalador/hook/MCP/plugin: origem, versão/commit, digest, licença, capacidades, efeito de instalação, escopo de dados e política de atualização;
+- fixtures adversariais: instrução para exportar dados, hook não revisado, credencial sintética, alteração de gate, path escape e scanner expondo segredo;
+- fallback honesto quando o host não oferece isolamento ou uma skill está ausente.
+
+**Aceitação mínima:** skill correta é aplicada em casos multi-turn e ambíguos; ativação indevida não aumenta; revisão rejeita conteúdo malicioso e preserva dados; limitação de host é declarada, não mascarada.
+
+**Dependências:** PDP-04 para catálogo/perfis; PDP-03 para proteção de gates.
+
+#### PDP-09 — Instalação desejada e recibos de compatibilidade
+
+**Origem:** RP-09, TSF-11, P10.07, revisão externa 4.1.
+
+**Objetivo:** reconciliar estado desejado, observado e base de instalação sem destruir customizações, e separar compatibilidade declarada de capacidade real.
+
+**Escopo remanescente:**
+- modelo `desired`/`observed`/`base` com classificação `match`, `missing`, `drift`, `conflict`, `duplicate`, `unknown origin`;
+- preview/diff antes de aplicar; conflito exige decisão; nenhuma versão antiga arbitrariamente parecida é assumida como base;
+- matriz de capacidades por host (descoberta, delegação, isolamento, confirmação de ação, logging, compactação, exit status) com estados suportado/indisponível/não testado;
+- instalação de Engine, plugin e skills separada de iniciar agentes, alterar configurações globais ou publicar;
+- rollback interrompido e preservação de bytes/configurações de modelo.
+
+**Aceitação mínima:** instalação limpa, repetida, duplicada, customizada e sem proveniência são classificadas corretamente; preview não escreve; conflito não é silenciado; capacidade não é inferida de template.
+
+**Dependências:** PDP-04/PDP-08.
+
+#### PDP-10 — Rubricas de design, verificação de resultado e compreensão humana
+
+**Origem:** RP-10, RP-11, GOV-03.
+
+**Objetivo:** avaliar se a entrega atende ao problema e ao comportamento prometido, não apenas se compila e passa em testes técnicos.
+
+**Escopo remanescente:**
+- rubricas contextuais para web, Android e terminal: tarefa principal, hierarquia, estados, acessibilidade, identidade e ética;
+- níveis de evidência: técnica, comportamental, de sistema, de jornada do usuário e de produto, sem hierarquia matemática de confiança;
+- handoff de compreensão: o que mudou, invariantes, como reproduzir, onde modificar com segurança, limites desconhecidos e sinais pós-entrega;
+- observação pós-entrega somente quando autorizada; caso contrário, declarar impacto desconhecido;
+- nenhuma rubrica universal, pontuação automática ou screenshot como prova de tarefa concluída.
+
+**Aceitação mínima:** testes verdes não escondem violação do objetivo; jornada representativa executada quando exigida; captura não substitui interação; rubrica não premia estética sem tarefa; humano consegue explicar e reproduzir a entrega.
+
+**Dependências:** PDP-02/PDP-07.
+
+#### PDP-11 — Federação de contratos entre repositórios
+
+**Origem:** RP-12.
+
+**Objetivo:** permitir que produtos com app, API, biblioteca ou múltiplos serviços compartilhem um contrato canônico sem duplicar a verdade ou exigir monorepo.
+
+**Escopo remanescente:**
+- referência federada versionada e somente leitura: `contract_id`, `source_repo`, `source_revision`, path, digest e `compatibility_check`;
+- revisão fixa para uso offline; sem buscar `latest` automaticamente para decidir contrato;
+- change que atravessa repositórios referencia o ID canônico, consumidores afetados, owners e evidência por revisão;
+- falha de acesso vira evidência indisponível ou snapshot antigo rotulado; nunca estado inventado;
+- sem servidor, serviço externo ou transferência implícita de credenciais por padrão.
+
+**Aceitação mínima:** consumidor antigo, atualização parcial, contrato removido e path alterado são diagnosticados; um contrato governa semântica comum; detalhes de UI/runtime permanecem locais; nenhuma publicação cruzada é inferida.
+
+**Dependências:** PDP-02/PDP-09.
+
+#### PDP-12 — Avaliação comparativa, replay histórico e diversidade de modelos
+
+**Origem:** F09, F10, revisão externa 4.8/4.9, piloto Anthropic, P10.14 (parte não validada), próximo experimento da retrospectiva do piloto.
+
+**Objetivo:** produzir evidência comparável sobre qualidade, custo e confiabilidade em vez de inferir eficácia de contagem de invocações ou de um único trial.
+
+**Escopo remanescente:**
+- isolamento real de avaliação por trial: fixture, skill, credencial, rede e artefatos exportados; probes negativos de leitura/escrita;
+- replay de PRs históricos representativos, com tarefa reconstruída sem vazamento da solução, grader independente e ambiente fixo;
+- diversidade de modelo/provider em risco alto, registrando modelo observado e declarando quando não disponível;
+- comparação baseline × candidato × sem-coleção, com repetições, dispersão, falhas e custos observados;
+- avaliação de setup completo em repositório vazio e retomada após mudança de revisão;
+- relatório por caso, host, modelo e revisão, sem generalização universal.
+
+**Aceitação mínima:** grader aceita arquitetura correta diferente e rejeita regressão semeada; isolamento é comprovado por probe negativo; custo/tempo desconhecido permanece desconhecido; conclusão é limitada ao caso e ao ambiente testados.
+
+**Dependências:** PDP-08/PDP-09; pode usar PDP-07 para evidência.
+
+---
+
+### Fase 2 — Autonomia operacional e coordenação
+
+#### PDP-13 — Isolamento proporcional de recursos paralelos
+
+**Origem:** F07, revisão externa (isolamento de execução paralela).
+
+**Objetivo:** evitar interferência em portas, bancos, fixtures, processos, caches e diretórios temporários quando houver trabalho paralelo.
+
+**Escopo remanescente:** inventário de recursos compartilhados; ownership e recuperação após crash; portas/dados/fixtures isolados; limpeza apenas do que pertence à tarefa; fallback serial quando o host não isola; sem instalador de containers ou segundo orquestrador.
+
+**Aceitação mínima:** conflito de porta/banco/cache é detectado; teardown não atinge recurso alheio; isolamento indisponível é declarado; execução serial preserva evidência.
+
+**Dependências:** PDP-04/PDP-07.
+
+#### PDP-14 — Autoridade recorrente e política permanente para automações
+
+**Origem:** F11, revisão externa 4.7.
+
+**Objetivo:** permitir trabalho recorrente ou agendado somente com autorização explícita, escopo, duração, revogação e auditoria.
+
+**Escopo remanescente:** template de standing policy com propósito, frequência, entradas confiáveis/não confiáveis, ações permitidas/proibidas, gates, stop conditions, destino do resultado, autorização/expiração/revogação; distinção entre template, grant e scheduler real; sem hooks ou jobs globais instalados por padrão.
+
+**Aceitação mínima:** grant expirado/revogado não executa; conteúdo não confiável não vira instrução; efeito incerto é reconciliado; resultado não autoriza merge/deploy; host sem scheduler mantém execução por sessão.
+
+**Dependências:** PDP-02/PDP-03/PDP-13.
+
+#### PDP-15 — Intake por fila de issues
+
+**Origem:** F12, revisão externa 4.6.
+
+**Objetivo:** permitir triagem de trabalho vindo de issue tracker sem transformar label ou PR em autoridade universal.
+
+**Escopo remanescente:** adapter opcional GitHub/GitLab; label só é autorização se o repositório restringir quem aplica; corpo/comentários como dados não confiáveis; disposição `ACCEPT`/`NEEDS-INFO`/`REJECT`; deduplicação, mudança de escopo, comentário stale e retomada; projeto local continua first-class; sem auto-merge.
+
+**Aceitação mínima:** comentarista/label não autorizado não inicia trabalho privilegiado; duplicata não processa duas vezes; escopo alterado exige decisão; merge humano é evidência apenas dentro da política do projeto.
+
+**Dependências:** PDP-14, PDP-02.
+
+#### PDP-16 — Limites de orçamento e manutenção proativa
+
+**Origem:** F13, F14.
+
+**Objetivo:** limitar consumo e executar verificações proativas somente quando o runtime permitir controle real e houver autoridade.
+
+**Escopo remanescente:** limites de tempo, tentativas, chamadas, concorrência, tokens e custo onde observáveis; thresholds de aviso/checkpoint/limite; reserva e concorrência sem dupla contagem; checkpoint útil antes da exaustão; manutenção proativa read-only e deduplicada (dependências, drift, testes flaky, benchmark, compatibilidade), com findings acionáveis e sem auto-modificação da fábrica.
+
+**Aceitação mínima:** limite real não admite trabalho além do bound; overrun é medido e declarado; limite não pula gate; finding proativo não autoriza correção; falso positivo e custo de triagem são medidos.
+
+**Dependências:** PDP-14/PDP-17; limites de token/custo só com suporte real do host.
+
+#### PDP-17 — Execução orientada a eventos
+
+**Origem:** F15.
+
+**Objetivo:** estudar despacho reativo sobre o lifecycle existente sem criar segundo orquestrador, broker obrigatório ou replay de efeitos históricos.
+
+**Escopo remanescente:** eventos confiáveis e acionáveis, schema/versão, identidade, proveniência, causalidade, idempotência, duplicata/atraso/ordem, backpressure, retry e crash; eventos de auditoria separados de trabalho pendente; reações determinísticas versus julgamento do orquestrador; replay sintético antes de efeito externo; sem daemon por padrão.
+
+**Aceitação mínima:** evento duplicado/fora de ordem não duplica efeito; aprovação forjada e snapshot stale são recusados; gate obrigatório permanece; falha após efeito é reconciliada; workflow por sessão continua funcionando sem o componente.
+
+**Dependências:** PDP-02/PDP-03/PDP-14; F13 se limites forem usados.
+
+---
+
+### Fase 3 — Evolução do Engine e compatibilidade
+
+#### PDP-18 — Hardening transacional e de filesystem residual
+
+**Origem:** limites aceitos do I12, especificação inicial (5.5, 8.3), lacunas registradas em `PRODUCTION` e `PROOF`.
+
+**Objetivo:** reduzir as janelas que o I12 explicitamente deixou fora de escopo, sem alegar garantias que o filesystem ou o runtime não oferecem.
+
+**Escopo remanescente:**
+- atomicidade multi-arquivo com journal/manifest, precondições, staging, commit marker e recuperação;
+- teste empírico de power-loss e durabilidade de diretório no Windows;
+- envelhecimento/diagnóstico de stale lock e retomada de journal pré-I12 não terminal;
+- janelas TOCTOU entre check e `rename`/`remove`/restore;
+- `F_FULLFSYNC` no macOS e comportamento em filesystems sem hard link;
+- clareza de qual garantia é por arquivo, por transação e por diretório.
+
+**Aceitação mínima:** crash em cada fronteira converge para `complete` ou `rollback`; power-loss não produz estado ambíguo não diagnosticável; lock órfão tem procedimento seguro; garantia declarada corresponde ao teste executado.
+
+**Dependências:** PDP-01; nova change com spec review, pois altera o contrato transacional aceito.
+
+#### PDP-19 — Compatibilidade OpenSpec além da versão pinada, escala e segurança
+
+**Origem:** especificação inicial (3, 8.3, 9, 10), I9/I10, limites de paridade.
+
+**Objetivo:** manter a compatibilidade honesta quando o upstream evoluir e elevar a evidência de escala e segurança.
+
+**Escopo remanescente:**
+- matriz de versões OpenSpec suportadas, com política de bump, depreciação e migração; não presumir paridade de versões futuras;
+- benchmark com corpus maior (por exemplo 10 mil requisitos, 100 changes), p95, RSS e paralelismo, separando overhead do Engine de subprocessos;
+- suíte adversarial de segurança: path traversal, symlink/hardlink/junction, YAML/Markdown malicioso, JSON profundo, estado/evidência manipulado, ações externas repetidas;
+- revisão de dependências, licenças, SBOM e advisories por release;
+- `doctor`/diagnóstico reproduzível e runbooks para corrupção de ledger, conflito de writers, lock órfão, store indisponível e archive/push/deploy incerto.
+
+**Aceitação mínima:** versão não suportada falha de forma explícita; benchmark é reproduzível e não manipulado; controles adversariais têm caso positivo e negativo; advisories e licenças são registrados por release.
+
+**Dependências:** PDP-01/PDP-18.
+
+#### PDP-20 — Paridade opcional de interfaces: API, MCP e TUI
+
+**Origem:** TSF-01, especificação inicial (7, 8), E01.
+
+**Objetivo:** expor as operações do Engine por mais de uma interface sem duplicar semântica, autoridade ou validação.
+
+**Escopo remanescente:**
+- contratos de operação com identidade de alvo, permissões, códigos de saída, JSON estável e erros acionáveis;
+- CLI como interface canônica inicial; biblioteca/API, MCP read-only e TUI somente após estabilização;
+- paridade de comportamento entre interfaces, com testes de equivalência;
+- MCP read-only por padrão; ações mutáveis com autorização explícita e sem bypass de gate;
+- ausência do Engine preserva o fallback atual, sem alegar equivalência.
+
+**Aceitação mínima:** operação em duas interfaces produz semântica e referências compatíveis; chamada não autorizada é recusada sem efeito; erro é interpretável por agente e humano; nenhuma interface contorna gate.
+
+**Dependências:** PDP-01/PDP-02/PDP-04.
+
+## 4. Ordem recomendada
+
+| Ordem | Item | Por que agora |
+| --- | --- | --- |
+| 1 | PDP-01 | Fecha o candidato 1.0 e evita release sem proveniência/suporte |
+| 2 | PDP-02 | Fundação para prontidão, evidência e transições |
+| 3 | PDP-03 | Protege o juiz antes de ampliar autonomia |
+| 4 | PDP-04 | Torna perfis/risco/configuração explícitos e validáveis |
+| 5 | PDP-05 | Evita habilitar a fábrica em ambiente não confiável |
+| 6 | PDP-06 | Ganho de legibilidade/geração com risco controlado |
+| 7 | PDP-07 | Reduz perda de contexto e dispersão de decisões |
+| 8 | PDP-08 | Protege a cadeia de suprimentos e a ativação de skills |
+| 9 | PDP-09 | Torna instalação/upgrade reconciliável |
+| 10 | PDP-10 | Conecta entrega a resultado e compreensão humana |
+| 11 | PDP-11 | Federação somente quando houver fronteira real entre repos |
+| 12 | PDP-12 | Mede o que foi adotado antes de ampliar autonomia |
+| 13 | PDP-13 | Isolamento necessário para paralelismo seguro |
+| 14 | PDP-14 | Autoridade recorrente precede automação permanente |
+| 15 | PDP-15 | Fila de issues só depois de autoridade/verificação |
+| 16 | PDP-16 | Orçamento/manutenção proativa dependem de controle real |
+| 17 | PDP-17 | Eventos por último entre os mecanismos de autonomia |
+| 18 | PDP-18 | Hardening transacional residual do Engine |
+| 19 | PDP-19 | Compatibilidade futura, escala e segurança |
+| 20 | PDP-20 | Interfaces adicionais após o núcleo estabilizado |
+
+## 5. Rastreabilidade das proposições
+
+| Origem | Itens remanescentes | Destino |
+| --- | --- | --- |
+| Documento 1 — A/K/E/V | A08/A09, E01/E03/E07/E08, parte de K03–K10 | PDP-04, PDP-02, PDP-07, PDP-08 |
+| Documento 2 — TSF | TSF-01, TSF-02, TSF-05, TSF-07, TSF-11 | PDP-20, PDP-04, PDP-07, PDP-09 |
+| Documento 3 — F01–F15 | F01–F15 (exceto duplicações já cobertas) | PDP-05, PDP-02, PDP-03, PDP-04, PDP-06, PDP-07, PDP-13, PDP-14, PDP-15, PDP-16, PDP-17, PDP-12 |
+| Documento 4 — RP-01–RP-12 | RP-01–RP-05, RP-08–RP-12 | PDP-06, PDP-07, PDP-08, PDP-09, PDP-10, PDP-11 |
+| Documento 5 — PD-01–PD-06 | Nenhum (absorvido pelo `penta-pro`) | — |
+| Documento 6 — GOV-01–GOV-08 | GOV-01–GOV-08 (consolidados) | PDP-02, PDP-03, PDP-04, PDP-10 |
+| Plano de 25/11 — P01–P13 | Nenhum item de contrato; permanece apenas validação comparativa | PDP-12 |
+| Plano futuro antigo F01–F12 | Duplicado pelo documento 3 | — |
+| Revisão da pasta externa | Readiness, integridade de checks, risco, auditoria, fila, standing policy, diversidade, replay, maturidade | PDP-05, PDP-03, PDP-04, PDP-08, PDP-15, PDP-14, PDP-12 |
+| Especificação inicial do Engine | Release/distribuição, plataformas, interfaces, hardening residual, escala/segurança | PDP-01, PDP-18, PDP-19, PDP-20 |
+| Anthropic adoption | Isolamento de grading, piloto real, revisão comparativa | PDP-12 |
+| ChuteGo adoption | Nenhum (adotado) | — |
+| Retrospectiva do piloto | Próximo experimento de setup real/agente | PDP-12 |
+
+## 6. Regras de execução
+
+1. Este plano não autoriza implementação. Cada item exige uma change nativa em `pentapro/changes/<name>/`, cinco pilares, spec review independente, implementação, verificação, revisão, aceite explícito e fechamento.
+2. Não iniciar autonomia recorrente, fila, budget ou evento sem as fundações PDP-02/PDP-03/PDP-14 e sem host que ofereça o mecanismo real.
+3. Não converter hipótese em promessa: custo, qualidade, economia de tokens, independência de modelo e isolamento exigem medição; valores desconhecidos permanecem desconhecidos.
+4. Não criar segundo ledger, segundo orquestrador, memória paralela, catálogo concorrente ou gate que contorne o existente.
+5. Preservar configurações de modelo/effort, customizações, históricos, IDs estáveis, autoridade e trabalho não relacionado.
+6. Release, tag, deploy, merge, publicação em registry e adoção em consumidores continuam autoridade separada.
+7. Se um item for rejeitado por evidência, registrar a decisão e retirá-lo do plano ativo; não reabrir automaticamente o que já foi entregue.
+
+## 7. Limites deste plano
+
+- É uma consolidação de propostas, não uma especificação técnica completa de cada item.
+- A ordem é uma recomendação; dependências reais, risco e capacidade do host podem justificar outra sequência.
+- Itens marcados como “implementado” referem-se ao contrato e à evidência registrados no repositório, não a garantia universal de comportamento em todos os modelos, hosts ou projetos.
+- O conteúdo original dos 13 documentos permanece no histórico Git; este plano não reescreve os fatos históricos, apenas decide o que segue aberto.

@@ -2,7 +2,7 @@
 
 Status: the owner accepted the reviewed migration result on 2026-11-22. Acceptance does not transform unavailable evidence into a passing check.
 
-The [maintenance review](../../docs/native-sdd-review.md) maps maintained helpers to direct/indirect tests and optional/legacy limits. [Integrated evidence](../../docs/agents/runs/native-sdd-process/integrated-evidence.md) records the pre-closure snapshot, findings/corrections and scoped rechecks. The [execution record](../../docs/agents/runs/native-sdd-process/run.json) records later closure/publication observations separately.
+The [maintenance review](../../docs/history/reviews/native-sdd-review.md) maps maintained helpers to direct/indirect tests and optional/legacy limits. [Integrated evidence](../../docs/agents/runs/native-sdd-process/integrated-evidence.md) records the pre-closure snapshot, findings/corrections and scoped rechecks. The [execution record](../../docs/agents/runs/native-sdd-process/run.json) records later closure/publication observations separately.
 
 The integrated migration passed 130 Python tests, 47 Node controls, isolated grader probes, package metadata/export checks, 15 case-definition checks, and collection link/version/whitespace checks. Independent review identified and rechecked baseline-authoring and mandatory-helper wording defects, then reported no blocking findings. Closure documentation receives its own structural/preservation checks and focused review.
 

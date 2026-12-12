@@ -13,7 +13,7 @@ Read-only verification of the seven prior review reports followed by documentati
 3. **README range.** `README.md` named I9–I11 as current Engine evidence and omitted I12. Corrected to I9–I12 and cited the I12 CI runs.
 4. **I12 still described as pending CI.** `pentapro/process/index.md` and `pentapro/process/engine-roadmap.md` described `i12-ci` as closing in the future. Recorded the actual closure on `e8babd2` by runs 48780891534 and 48780891443.
 5. **Oracle-matrix rule lacked its exception.** `pentapro/changes/archive/README.md` said the matrix is required from I4 onward, but `2026-12-10_engine-release-readiness` has none. Documented that readiness/evidence-only changes record the reason in `proof.md`; I10 is the named exception and reconciliations preserve the original matrix.
-6. **Bundle history stopped at 3.6.2.** `docs/plugin-distribution.md` omitted the published 3.6.3, 3.6.5 and 3.6.6 changes and the skipped 3.6.4. Added the three entries and explained the gap. Also replaced the stale "27-skill native revalidation pending" table with the 2026-12-11 project-local discovery evidence and its route limits.
+6. **Bundle history stopped at 3.6.2.** `docs/reference/plugin-distribution.md` omitted the published 3.6.3, 3.6.5 and 3.6.6 changes and the skipped 3.6.4. Added the three entries and explained the gap. Also replaced the stale "27-skill native revalidation pending" table with the 2026-12-11 project-local discovery evidence and its route limits.
 7. **Lesson persistence.** Added `LL-035` (consolidate every accepted increment into all five pillars) and extended the triage scope note, because the drift had no automated guard.
 
 ## Checks executed

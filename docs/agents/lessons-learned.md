@@ -19,7 +19,7 @@ Decision: `LL-001`–`LL-030` are frozen historical entries written before the c
 - Date: 2026-11-21.
 - Source: main-session maintenance review; legacy logger CLI test execution.
 - Context: Linux host sandbox, Python 3.12.6 and Node 27 alpha; synthetic temporary files only.
-- Observation/evidence: Node `spawnSync` reported EPERM; three CLI tests failed while the same synthetic CLI launched by Python passed. A separately authorized retry outside that restriction passed all original 15 tests. See [maintenance evidence](../maintenance-review-2026-11-21.md).
+- Observation/evidence: Node `spawnSync` reported EPERM; three CLI tests failed while the same synthetic CLI launched by Python passed. A separately authorized retry outside that restriction passed all original 15 tests. See [maintenance evidence](../history/reviews/maintenance-review-2026-11-21.md).
 - Cause/confidence: confirmed environment restriction for that execution; not proof that every CLI error has this cause.
 - Correction/result: inspect subprocess error/status and repeat only within an authorized boundary. Preserve real failing assertions; a later attachment-redaction regression was independent and needed a code fix.
 - Prevention hypothesis: report process-launch errors separately from helper exits so environment restrictions are visible before modifying code.

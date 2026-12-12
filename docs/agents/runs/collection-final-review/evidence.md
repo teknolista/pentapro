@@ -9,7 +9,7 @@ Read-only audit of the delivered I12 increment, the follow-up maintenance, the c
 
 ## Findings and corrections
 
-1. **Unowned case undocumented.** `evals/cases.json` registers 20 cases; `docs/evaluation-coverage.md` mapped 19. `copy-near-miss` has `owner: null` and is a cross-boundary preservation control. Corrected with an explicit paragraph; the table stays per-skill.
+1. **Unowned case undocumented.** `evals/cases.json` registers 20 cases; `docs/reference/evaluation-coverage.md` mapped 19. `copy-near-miss` has `owner: null` and is a cross-boundary preservation control. Corrected with an explicit paragraph; the table stays per-skill.
 2. **Late lesson not persisted.** The coupled test-timing lesson from the Windows flake was left in the run return. Persisted as `LL-034` with the current schema, and the triage scope now says it covers the 33 entries present at review time.
 3. **Whitespace defect in the new lesson entry.** The first append left a blank line at EOF; `verify.sh` caught it and it was normalized. Final `git diff --check` is clean.
 

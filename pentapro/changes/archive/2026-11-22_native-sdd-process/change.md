@@ -14,7 +14,7 @@
 
 [PRODUCT](product.md) · [PROJECT](project.md) · [PRODUCTION](production.md) · [PROOF](proof.md) · [PROCESS](process.md).
 
-Working decision provenance: [transition contract](../../../../docs/native-sdd-contract.md). Execution checkpoint: [run record](../../../../docs/agents/runs/native-sdd-process/run.json). The change governs intended behavior; the run indexes execution, not a second contract.
+Working decision provenance: [transition contract](../../../../docs/history/migrations/native-sdd-contract.md). Execution checkpoint: [run record](../../../../docs/agents/runs/native-sdd-process/run.json). The change governs intended behavior; the run indexes execution, not a second contract.
 
 Historical next action at the archive checkpoint: verify closure records and publish the reviewed snapshot through factory_shipper under the received approval; record actual remote confirmation separately.
 

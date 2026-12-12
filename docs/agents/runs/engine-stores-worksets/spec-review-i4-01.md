@@ -247,7 +247,7 @@ These source claims were checked and found materially accurate:
 
 ## Evidence inspected
 
-- `AGENTS.md`; `pentapro/process/engine-roadmap.md`; `docs/engine-conformance-i1-i3.md`.
+- `AGENTS.md`; `pentapro/process/engine-roadmap.md`; `docs/history/audits/engine-conformance-i1-i3.md`.
 - `pentapro/changes/engine-stores-worksets/{change,product,project,production,proof,process}.md`, `oracle-matrix.md`.
 - `pentapro/changes/archive/2026-11-26_engine-foundation/product.md` (ENG-010), `archive/2026-12-02_openspec-validation/{product,proof,spec-review}.md`.
 - `src/` and `test/` at the reviewed snapshot (not modified).

@@ -56,8 +56,8 @@ A change [engine-transaction-assurance](../changes/archive/2026-12-11_engine-tra
 
 ## Conformidade e rastreabilidade
 
-- Ver [tabela de conformidade I1–I3](../../docs/engine-conformance-i1-i3.md) (distingue evidência registrada em archive/run de reexecução nesta revisão).
-- Ver [matriz de capacidades da fábrica por host/tooling](../../docs/factory-capability-matrix.md) e [checklist de prontidão por host](../../docs/host-readiness-checklist.md).
+- Ver [tabela de conformidade I1–I3](../../docs/history/audits/engine-conformance-i1-i3.md) (distingue evidência registrada em archive/run de reexecução nesta revisão).
+- Ver [matriz de capacidades da fábrica por host/tooling](../../docs/reference/factory-capability-matrix.md) e [checklist de prontidão por host](../../docs/reference/host-readiness-checklist.md).
 
 ## Política de versão do Engine
 

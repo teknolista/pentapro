@@ -5,7 +5,7 @@ INV-02/06: actual CLI smoke, missing/mismatched runs, malformed JSON/ordering, s
 INV-07: collection metadata/link/version/case checks, affected setup/template tests, package export checks and independently reviewed preservation behavior.
 INV-08: exact source commit/ref receipt before rollout; per-project before/after inventory, customized-file disposition, prompt-log and lessons preservation, Git-index invariance and idempotent rerun.
 
-Evidence pending execution. Run-level records: docs/agents/runs/factory-invocation-history/. No controlled model comparison, universal completeness or efficiency benefit is established by structural/helper checks. Existing staged docs/pentapro-simulacao.md has an unrelated broken external link; validate intended publication snapshot separately and preserve the staged file.
+Evidence pending execution. Run-level records: docs/agents/runs/factory-invocation-history/. No controlled model comparison, universal completeness or efficiency benefit is established by structural/helper checks. Existing staged docs/guides/pentapro-simulacao.md has an unrelated broken external link; validate intended publication snapshot separately and preserve the staged file.
 
 INV-09: authored standalone-role/no-owner/ordinary-skill controls plus helper checks for missing run, explicit lifecycle transitions, event retry vs invocation retry, and failed append preserving prior bytes. Model-level capture compliance remains unmeasured.
 

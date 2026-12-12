@@ -1,6 +1,6 @@
 # PROOF — planned and observed checks
 
-Result acceptance: explicit owner approval “sim, prossiga” on 2026-11-22. Current migration execution evidence belongs in [the maintenance review](../../../../docs/native-sdd-review.md) and [run record](../../../../docs/agents/runs/native-sdd-process/run.json); preserve tested snapshot identities there instead of duplicating full logs.
+Result acceptance: explicit owner approval “sim, prossiga” on 2026-11-22. Current migration execution evidence belongs in [the maintenance review](../../../../docs/history/reviews/native-sdd-review.md) and [run record](../../../../docs/agents/runs/native-sdd-process/run.json); preserve tested snapshot identities there instead of duplicating full logs.
 
 | Criteria | Check method | Current evidence state |
 | --- | --- | --- |

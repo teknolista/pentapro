@@ -183,7 +183,7 @@ Required change:
 ## Evidence inspected
 
 - `pentapro/changes/engine-stores-worksets/{change,product,project,production,proof,process}.md`, `oracle-matrix.md`.
-- `pentapro/process/engine-roadmap.md`; `docs/engine-conformance-i1-i3.md`; accepted I1–I3 archive.
+- `pentapro/process/engine-roadmap.md`; `docs/history/audits/engine-conformance-i1-i3.md`; accepted I1–I3 archive.
 - `src/` and `test/` at the reviewed snapshot (not modified).
 - `/tmp/opencode/openspec-oracle` at `f1cd852f…`: `src/core/{root-selection,planning-home,project-config,global-config,openspec-root,worksets,openers,file-state,id}.ts`; `src/core/store/{foundation,registry,operations,git,errors}.ts`; `src/commands/{store,workset,workset-input,validate,show,list}.ts`; `src/cli/{index.ts,commands/store.ts,commands/workset.ts}`; `test/commands/store.test.ts`; `package.json`.
 - `/tmp/opencode/yaml-eval` and `/tmp/opencode/yaml-js` (retained evaluation artifacts), and cached `saphyr-0.4.1` metadata.

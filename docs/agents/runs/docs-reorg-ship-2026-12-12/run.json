@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "run_id": "docs-reorg-ship-2026-12-12",
+  "record_version": 2,
+  "objective": "Publish the approved 2026-12-12 documentation reorganization, close the verification findings and refresh the installed PentaPRO collection.",
+  "contracts": [
+    "docs/pentapro-unified-development-plan.md",
+    "docs/README.md",
+    "docs/reviews.md",
+    "docs/agents/runs/README.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "29af871895e36ebce7fbda40138c47fc0d2fc5b1"
+  },
+  "orchestrator": "main-session",
+  "state": "SHIP",
+  "snapshot": {
+    "fingerprint": "219a7e8bcf0a301ce89380398781ec99cef2e25fb4ff01c32aa09f59882cfda9",
+    "head": "29af871895e36ebce7fbda40138c47fc0d2fc5b1"
+  },
+  "gates": [
+    {
+      "id": "drs-validation",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "219a7e8bcf0a301ce89380398781ec99cef2e25fb4ff01c32aa09f59882cfda9",
+      "evidence": "docs/agents/runs/docs-reorg-ship-2026-12-12/evidence.md",
+      "reason": "scripts/verify.sh exit 0; validate_collection.py reports 777 Markdown files, 2456 links/anchors, 27 version checks and 0 issues; git diff --check clean."
+    },
+    {
+      "id": "drs-findings",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "219a7e8bcf0a301ce89380398781ec99cef2e25fb4ff01c32aa09f59882cfda9",
+      "evidence": "docs/agents/runs/docs-reorg-ship-2026-12-12/evidence.md",
+      "reason": "Two editorial findings corrected: explicit source-note links and report-path policy; historical run input-path immutability documented."
+    },
+    {
+      "id": "drs-collection",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "219a7e8bcf0a301ce89380398781ec99cef2e25fb4ff01c32aa09f59882cfda9",
+      "evidence": "docs/agents/runs/docs-reorg-ship-2026-12-12/evidence.md",
+      "reason": "Installed collection refreshed from source: 27 skills, equal plugin files, 12/12 role profiles current and no differences outside caches."
+    },
+    {
+      "id": "drs-no-active-change",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidence": "docs/agents/runs/docs-reorg-ship-2026-12-12/evidence.md",
+      "reason": "pentapro/changes/ contains only archive/ with 21 complete five-pillar changes; no active Engine change remained to archive."
+    },
+    {
+      "id": "drs-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "219a7e8bcf0a301ce89380398781ec99cef2e25fb4ff01c32aa09f59882cfda9",
+      "evidence": "docs/agents/runs/docs-reorg-ship-2026-12-12/evidence.md",
+      "reason": "2026-12-12 developer instruction approved the delivered set, authorized correction of agreed findings, archiving of any remaining change, factory-shipper publication and installed-collection refresh."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "drs-t1-audit",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/docs-reorg-ship-2026-12-12/evidence.md"
+    },
+    {
+      "id": "drs-t2-fix",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/docs-reorg-ship-2026-12-12/evidence.md"
+    },
+    {
+      "id": "drs-t3-collection",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/docs-reorg-ship-2026-12-12/evidence.md"
+    },
+    {
+      "id": "drs-t4-ship",
+      "owner": "factory-shipper",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "drs-t5-close",
+      "owner": "orchestrator",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "operations": [
+    {
+      "id": "drs-op-commit",
+      "kind": "commit",
+      "authorization": "2026-12-12 developer instruction approving the set and requesting factory-shipper publication",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "drs-op-push",
+      "kind": "push",
+      "authorization": "2026-12-12 developer instruction (normal push on main; no merge/tag/release deploy)",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Dispatch factory-shipper for a normal review, commit and push on main.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "219a7e8bcf0a301ce89380398781ec99cef2e25fb4ff01c32aa09f59882cfda9"
+    },
+    {
+      "record_version": 2,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "219a7e8bcf0a301ce89380398781ec99cef2e25fb4ff01c32aa09f59882cfda9"
+    }
+  ]
+}
