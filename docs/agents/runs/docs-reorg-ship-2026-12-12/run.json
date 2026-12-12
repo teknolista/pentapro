@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "docs-reorg-ship-2026-12-12",
-  "record_version": 2,
+  "record_version": 3,
   "objective": "Publish the approved 2026-12-12 documentation reorganization, close the verification findings and refresh the installed PentaPRO collection.",
   "contracts": [
     "docs/pentapro-unified-development-plan.md",
@@ -15,10 +15,10 @@
     "base_commit": "29af871895e36ebce7fbda40138c47fc0d2fc5b1"
   },
   "orchestrator": "main-session",
-  "state": "SHIP",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "219a7e8bcf0a301ce89380398781ec99cef2e25fb4ff01c32aa09f59882cfda9",
-    "head": "29af871895e36ebce7fbda40138c47fc0d2fc5b1"
+    "head": "eaabb0ed432073bc4a3fa6a70ea78ddea96601b1"
   },
   "gates": [
     {
@@ -94,14 +94,14 @@
     {
       "id": "drs-t4-ship",
       "owner": "factory-shipper",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "docs/agents/runs/docs-reorg-ship-2026-12-12/run.json"
     },
     {
       "id": "drs-t5-close",
       "owner": "orchestrator",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "docs/agents/runs/docs-reorg-ship-2026-12-12/run.json"
     }
   ],
   "operations": [
@@ -109,21 +109,21 @@
       "id": "drs-op-commit",
       "kind": "commit",
       "authorization": "2026-12-12 developer instruction approving the set and requesting factory-shipper publication",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "eaabb0ed432073bc4a3fa6a70ea78ddea96601b1",
+      "observation": "Commit eaabb0ed432073bc4a3fa6a70ea78ddea96601b1 on main: docs: reorganize reference, guides and history; 99 intended paths, +1251/-5493; factory-shipper reviewed and pushed it."
     },
     {
       "id": "drs-op-push",
       "kind": "push",
       "authorization": "2026-12-12 developer instruction (normal push on main; no merge/tag/release deploy)",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "eaabb0ed432073bc4a3fa6a70ea78ddea96601b1",
+      "observation": "git ls-remote --heads origin refs/heads/main returned eaabb0ed432073bc4a3fa6a70ea78ddea96601b1; CI runs 48991029162 (collection) and 48991029160 (Rust engine) succeeded; no tag, release, deploy, merge or history rewrite."
     }
   ],
   "blockers": [],
-  "next_action": "Dispatch factory-shipper for a normal review, commit and push on main.",
+  "next_action": "None: primary delivery eaabb0ed432073bc4a3fa6a70ea78ddea96601b1 is published; publish the bounded receipt closeout, confirm its remote SHA and freeze these records.",
   "history": [
     {
       "record_version": 1,
@@ -134,6 +134,12 @@
     {
       "record_version": 2,
       "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "219a7e8bcf0a301ce89380398781ec99cef2e25fb4ff01c32aa09f59882cfda9"
+    },
+    {
+      "record_version": 3,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "219a7e8bcf0a301ce89380398781ec99cef2e25fb4ff01c32aa09f59882cfda9"
     }
