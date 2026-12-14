@@ -13,9 +13,10 @@
 | I13-PARITY | Parity | Base+overlay strict parity covers every I13 registry/matrix row; base stays 2.2.0 and overlay 2.3.0; acceptance merge produces a 2.3.0 base and a generated capability matrix | **Passed locally** — strict parity pre- and post-merge; capability matrix covers both families; post-merge `scripts/verify.sh` passed in a temporary copy |
 | I13-REG | Regression | Existing 2.2.0/legacy surfaces, stores/worksets, I12 transactions and safety refusals remain; version-pinned assertions updated by I13 | **Passed locally** — full test suite and `scripts/verify.sh`; no new crate/network/process surface |
 | I13-VERIFY | Acceptance | Independent verifier report on the implemented snapshot | **Round 17 final PASS WITH NOTES** — developer-authorized correction batch verified; only the exotic standalone-property spelling and regular-root test-breadth notes remain |
-| I13-REVIEW | Acceptance | Independent reviewer report on the implemented snapshot | **Round 3 FAIL on the same two limitation candidates**; prior B1–B4 closed; developer decision pending |
-| I13-ACCEPT | Acceptance | Explicit developer result approval; no consolidation/archive before it | **Passed** — developer message 2026-12-14; consolidation/archive/ship authorized |
-| I13-CI | Portability | Applicable CI on the certified targets; Windows-specific rows executed or explicitly unavailable | **Pending** — hosted runs triggered by `f30a4e5`; native Windows runtime unavailable |
+| I13-REVIEW | Acceptance | Independent reviewer report on the implemented snapshot | **Round 3 reported the two bounded notes; prior B1–B4 closed; developer accepted the bounded-stop result on 2026-12-14**. Both notes were then fixed in the post-acceptance reconciliation |
+| I13-ACCEPT | Acceptance | Explicit developer result approval; no consolidation/archive before it | **Passed** — developer message 2026-12-14; consolidation, archive, normal commit/push and reconciliation authorized |
+| I13-CI | Portability | Applicable CI on the certified targets; Windows-specific rows executed or explicitly unavailable | **Passed on primary delivery** — runs 49322402004 (Linux x86_64, macOS arm64, Windows Server 2022) and 49322402132 on `f30a4e5`; closeout `6cd1a60` passed collection and rust/windows, macOS not acquired due runner capacity; reconciliation CI is recorded in `engine-i13-reconciliation` |
+| I13-RECON | Maintenance | Post-acceptance baseline reconciliation, standalone-property duplicate fix, regular-root duplicate assertions and receipt-checked closeout | **Passed** — `docs/agents/runs/engine-i13-reconciliation/run.json`; code fix and new assertions in `test/i13.rs`; baseline pillars/README/skill updated |
 
 ## Test plan
 

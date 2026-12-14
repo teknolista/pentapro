@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-i13-reconciliation",
+  "record_version": 2,
+  "objective": "Reconcile the accepted I13 baseline and collection, close the two bounded-stop notes, refresh the installed collection and publish the reconciliation with factory-shipper.",
+  "contracts": [
+    "pentapro/changes/archive/2026-12-14_openspec-parity-refresh/change.md",
+    "pentapro/changes/archive/2026-12-14_openspec-parity-refresh/product.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "cfc9974f098fea50679f303d9bbd24e77ddc403a"
+  },
+  "orchestrator": "main-session",
+  "state": "RECORDS",
+  "snapshot": {
+    "fingerprint": "5174f28c592c8aaaa873795ab261ee2bd71440bdfb23e9c150d2029f24cbb43f",
+    "head": "cfc9974f098fea50679f303d9bbd24e77ddc403a"
+  },
+  "gates": [
+    {
+      "id": "recon-checks",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "5174f28c592c8aaaa873795ab261ee2bd71440bdfb23e9c150d2029f24cbb43f",
+      "evidence": "docs/agents/runs/engine-i13-reconciliation/evidence.md",
+      "reason": "fmt, Linux clippy, Windows-target clippy/check, cargo test --locked (698), strict parity (5/5), scripts/verify.sh (812 Markdown, 2527 links, 27 versions, 0 issues) and package_plugin.py --check pass; standalone-property duplicate fix and regular-root assertions added."
+    },
+    {
+      "id": "recon-profiles",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "5174f28c592c8aaaa873795ab261ee2bd71440bdfb23e9c150d2029f24cbb43f",
+      "evidence": "docs/agents/runs/engine-i13-reconciliation/evidence.md",
+      "reason": "check_agent_profiles reports current 12/12 for OpenCode and Antigravity; installed .agents/skills and .agents/plugin equal the source tree."
+    },
+    {
+      "id": "recon-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "5174f28c592c8aaaa873795ab261ee2bd71440bdfb23e9c150d2029f24cbb43f",
+      "evidence": "docs/agents/runs/engine-i13-reconciliation/evidence.md",
+      "reason": "2026-12-14 developer instruction approved resolving the pending I13 observations, closing the two bounded notes, archiving/reconciling the accepted change and publishing through factory-shipper (normal commit/push only; no tag/release/deploy/merge)."
+    },
+    {
+      "id": "recon-ci",
+      "kind": "check",
+      "required": false,
+      "status": "unavailable",
+      "basis": "all",
+      "snapshot": null,
+      "evidence": null,
+      "reason": "CI requires the published revision; observation is recorded after push and does not gate the reconciliation delivery."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "recon-t1-fix",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i13-reconciliation/evidence.md"
+    },
+    {
+      "id": "recon-t2-docs",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i13-reconciliation/evidence.md"
+    },
+    {
+      "id": "recon-t3-verify",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i13-reconciliation/evidence.md"
+    },
+    {
+      "id": "recon-t4-ship",
+      "owner": "factory-shipper",
+      "status": "running",
+      "evidence": null
+    },
+    {
+      "id": "recon-t5-close",
+      "owner": "orchestrator",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "operations": [
+    {
+      "id": "op-commit",
+      "kind": "commit",
+      "authorization": "2026-12-14 developer instruction: resolve pending I13 items, archive/confirm acceptance and publish through factory-shipper (normal commit/push only)",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "op-push",
+      "kind": "push",
+      "authorization": "2026-12-14 developer instruction: publish through factory-shipper (normal push only)",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Dispatch factory-shipper for the primary reconciliation commit and normal push, then record observed CI and close the run with a receipt-only closeout.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "d2dbc7522eff6ffd526790f75298a624cb5fb84f445181356c9d8bdeacd8dfe4"
+    },
+    {
+      "record_version": 2,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "5174f28c592c8aaaa873795ab261ee2bd71440bdfb23e9c150d2029f24cbb43f"
+    }
+  ]
+}

@@ -1,13 +1,13 @@
 # Parity ledger reference
 
-The consolidated ledger is `pentapro/proof/parity-ledger.json`. During an active change the same file lives at `pentapro/changes/<change>/parity-ledger.json`; both existing at once is a failure.
+The consolidated ledger is `pentapro/proof/parity-ledger.json` and is the one canonical ledger. The I9 base stays frozen while a change uses a change-scoped delta overlay (for I13, `pentapro/changes/<change>/parity-ledger-i13.json`); the parity test merges base+overlay, and acceptance merges the overlay rows into the base, updates `upstream`, retains the historical 2.2.0 registry snapshot (`pentapro/proof/parity-registry-2.2.0.json`) and removes the overlay. Never maintain a second full ledger.
 
 ## Schema
 
 ```json
 {
   "schema_version": 1,
-  "upstream": {"name": "openspec", "version": "2.2.0", "commit": "<sha>", "registry_sha256": "<sha256>"},
+  "upstream": {"name": "openspec", "version": "2.3.0", "commit": "<sha>", "registry_sha256": "<sha256>"},
   "rows": [{"id": "...", "surface_key": "...", "kind": "...", "matrix": "...", "disposition": "...", "requirement": "...", "source": "...", "evidence": "...", "probe": null, "human_review": {"reviewer": "...", "reason": "..."}, "owner": "...", "decision": null}]
 }
 ```
@@ -37,6 +37,7 @@ The consolidated ledger is `pentapro/proof/parity-ledger.json`. During an active
 cargo test --test parity                                   # structural
 PENTAPRO_PARITY_STRICT=1 cargo test --test parity          # G-PARITY
 python3 scripts/engine/capability_matrix.py --ledger pentapro/proof/parity-ledger.json \
+  --matrix pentapro/changes/archive/2026-12-10_engine-full-parity/oracle-matrix.md \
   --matrix pentapro/changes/archive/<change>/oracle-matrix.md \
   --output-dir docs/agents/runs/<run> --commit <sha> --check
 ```

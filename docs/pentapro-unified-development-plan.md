@@ -32,7 +32,7 @@ A seleção partiu do estado real do repositório, não do texto original dos pl
 
 | Família | Evidência de entrega | Disposição |
 | --- | --- | --- |
-| Engine I1–I12 | Changes arquivadas em `pentapro/changes/archive/`, run records e roadmap vivo | Excluído; cobre a especificação inicial OS-*/PP-*/ENG-*/W* para OpenSpec 2.2.0 pinado, estado durável, eventos, receipts, TDD, host/setup/bundle/lessons/profile/metrics, paridade, cross-platform, release readiness e as transações I11/I12 |
+| Engine I1–I13 | Changes arquivadas em `pentapro/changes/archive/`, run records e roadmap vivo | Excluído; cobre a especificação inicial OS-*/PP-*/ENG-*/W* para OpenSpec 2.3.0 pinado, estado durável, eventos, receipts, TDD, host/setup/bundle/lessons/profile/metrics, paridade, cross-platform, release readiness, as transações I11/I12 e o refresh de paridade I13 |
 | P01–P13 (111 propostas do plano de 25/11) | `docs/history/reviews/factory-quality-maintenance.md`, disposição completa | Excluído como implementado/refinado ou controle existente; restam apenas lacunas de validação explicitadas neste plano |
 | PD-01–PD-06 (product discovery) | `skills/penta-pro` 4.1.2: contrato comportamental, readiness, autoridade, tabelas de comportamento, disputa por fontes e base de estimativa | Absorvido pelo owner atual; excluído |
 | TSF-03, TSF-04, TSF-08 | `software-factory` 1.4.1, `agent-instructions`, retrospectiva, role packets e supervisão por exceção | Implementado/coberto; excluído |

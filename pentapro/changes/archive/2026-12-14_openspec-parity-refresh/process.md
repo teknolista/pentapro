@@ -2,7 +2,7 @@
 
 ## Authority
 
-The 2026-12-13 developer instruction authorized opening I13, authoring the five-pillar contract and behavior/oracle matrix, and running an independent spec review. It explicitly forbids implementation before `I13-SPEC` passes and requires explicit developer result acceptance. It does not authorize a commit, push, tag, release, deployment or merge, and no such operation is inferred from acceptance of this proposal.
+The 2026-12-13 developer instruction authorized opening I13, authoring the five-pillar contract and behavior/oracle matrix, and running an independent spec review. It forbade implementation before `I13-SPEC` passed and required explicit developer result acceptance. The developer accepted the result on 2026-12-14 and authorized normal consolidation, archive, commit and push; the later instruction authorized the post-acceptance reconciliation and publication through `factory-shipper`. No tag, release, deployment or merge is authorized.
 
 The accepted I9 `D-03`/`D-04`/`PAR-09` safety/ledger decisions and I12 transaction guarantees remain authoritative. I13→I14 sequencing and one-change-per-increment remain in force.
 
@@ -42,9 +42,9 @@ The accepted I9 `D-03`/`D-04`/`PAR-09` safety/ledger decisions and I12 transacti
 - [x] I13-T7 — update the capture script and regenerate 2.3.0 assets/registry/manifest/version constants; update `init`/`update` integration coverage. Owner: orchestrator. Evidence: `src/compat/integrations/assets/**`, `src/compat/completion/assets/**`, `registry-source.json`, `asset-source.json`, `test/integrations.rs`.
 - [x] I13-T8 — add config/working-set/lifecycle/create/assets/parity tests; generalize `test/parity.rs` without weakening I9; update version-pinned assertions. Owner: orchestrator. Evidence: `test/i13.rs`, `test/parity.rs`, `test/integrations.rs`, `test/version.rs`, `test/fixtures/**`, `scripts/tests/test_capability_matrix.py`.
 - [x] I13-T9 — run local and Windows-target gates; fix in-scope failures. Evidence: `docs/agents/runs/engine-i13-parity-refresh/implementation-evidence.md`.
-- [ ] I13-T10a — independent verification on the fixed snapshot. Owner: `factory-verifier`. Evidence: `verify-i13-*.md`.
-- [ ] I13-T10b — independent review on the fixed snapshot. Owner: `factory-reviewer`. Evidence: `review-i13-*.md`.
-- [ ] I13-T11 — present the result for explicit developer acceptance; no consolidation, archive or publication before that decision.
+- [x] I13-T10a — independent verification on the fixed snapshot. Owner: `factory-verifier`. Evidence: `docs/agents/runs/engine-i13-parity-refresh/verify-i13-r17.md` (PASS WITH NOTES).
+- [x] I13-T10b — independent review on the fixed snapshot. Owner: `factory-reviewer`. Evidence: `docs/agents/runs/engine-i13-parity-refresh/review-i13-r3.md` (round 3; two bounded-stop notes).
+- [x] I13-T11 — developer accepted the result on 2026-12-14; consolidation, archive, normal commit/push and post-acceptance reconciliation were authorized. Evidence: this archived change and `docs/agents/runs/engine-i13-reconciliation/run.json`.
 
 ## Spec-review history
 
@@ -89,7 +89,7 @@ The accepted I9 `D-03`/`D-04`/`PAR-09` safety/ledger decisions and I12 transacti
 
 `i13-spec-07` then returned **FAIL** with three residual blocking findings: the differential re-pin omitted the embedded fixture/fuzz/generator `source_sha` pins; the capability-matrix consumer could still pass with I9-only content; and three current instructions retained active-ledger wording. The contract now adds the fixture/fuzz/generator files to scope with a 2.3.0 regeneration plan, specifies a multi-matrix `capability_matrix.py` interface with reverse coverage/negative controls and the release-notes draft, and replaces the remaining active-ledger terms. The 14 non-blocking notes were applied.
 
-`I13-SPEC` remains failed until a focused round-8 re-review of the revised contract passes with no unresolved blocking finding.
+`I13-SPEC` remained failed until the focused round-8 re-review of the revised contract passed with no unresolved blocking finding (`i13-spec-08`, PASS WITH NOTES).
 
 ## Stop conditions
 
@@ -133,4 +133,8 @@ Execution state is recorded in `docs/agents/runs/engine-i13-parity-refresh/run.j
 
 ## Readiness
 
-Eight independent spec reviews have occurred (`i13-spec-01` FAIL, 12 blockers; `i13-spec-02` FAIL, 2 blockers + 23 notes; `i13-spec-03` FAIL, 3 blockers; `i13-spec-04` FAIL, 2 blockers + 11 notes; `i13-spec-05` FAIL, 3 blockers; `i13-spec-06` FAIL, 3 blockers + 14 notes; `i13-spec-07` FAIL, 3 blockers + 14 notes; `i13-spec-08` PASS WITH NOTES, no blockers). Implementation, asset regeneration, local parity gates and independent verification round 8 (PASS WITH NOTES, no blocking findings) are complete. Review round 1 found five blockers; their corrections were reverified and the lifecycle-disposition residual was closed with a negative control. Verifier round 15 (PASS WITH NOTES) closed the review-round-2 lifecycle-detection class. Reviewer round 3 and verifier round 16 isolated two bounded limitation candidates. The developer authorized one final correction batch; verifier round 17 then returned **PASS WITH NOTES**, no blocking functional/security defect. The remaining standalone-property spelling and regular-root test-breadth notes are recorded per the bounded-stop decision. The developer gave explicit acceptance on 2026-12-14. The change was consolidated, archived and shipped in `f30a4e5`; the two bounded-stop notes remain recorded. The change is **Accepted**.
+Eight independent spec reviews have occurred (`i13-spec-01` FAIL, 12 blockers; `i13-spec-02` FAIL, 2 blockers + 23 notes; `i13-spec-03` FAIL, 3 blockers; `i13-spec-04` FAIL, 2 blockers + 11 notes; `i13-spec-05` FAIL, 3 blockers; `i13-spec-06` FAIL, 3 blockers + 14 notes; `i13-spec-07` FAIL, 3 blockers + 14 notes; `i13-spec-08` PASS WITH NOTES, no blockers). Implementation, asset regeneration, local parity gates and independent verification round 8 (PASS WITH NOTES, no blocking findings) are complete. Review round 1 found five blockers; their corrections were reverified and the lifecycle-disposition residual was closed with a negative control. Verifier round 15 (PASS WITH NOTES) closed the review-round-2 lifecycle-detection class. Reviewer round 3 and verifier round 16 isolated two bounded limitation candidates. The developer authorized one final correction batch; verifier round 17 then returned **PASS WITH NOTES**, no blocking functional/security defect. The remaining standalone-property spelling and regular-root test-breadth notes were recorded per the bounded-stop decision and then closed in the post-acceptance reconciliation. The developer gave explicit acceptance on 2026-12-14. The change was consolidated, archived and shipped in `f30a4e5`; the reconciliation completed the baseline updates and the two corrections. The change is **Accepted**.
+
+## Post-acceptance reconciliation
+
+The [engine-i13-reconciliation](../../../../docs/agents/runs/engine-i13-reconciliation/run.json) run completed the maintenance that `production.md` requires after acceptance: it updated PRODUCT/PROJECT/PRODUCTION/PROOF/PROCESS, README/roadmap/skill and the installed collection to the 2.3.0 state; fixed `block_base_indent` so standalone node-property lines no longer hide duplicate `lifecycle:` entries; added committed regular-root marker-line, tagged/anchored-flow and standalone-property duplicate assertions; and published through the factory-shipper with a receipt-checked closeout. The original round-17 limitation evidence remains historical in `verify-i13-r17.md`.

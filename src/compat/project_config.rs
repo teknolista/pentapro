@@ -584,6 +584,11 @@ fn is_document_marker(trimmed: &str) -> bool {
         || trimmed.starts_with("... ")
 }
 
+fn is_standalone_property_line(trimmed: &str) -> bool {
+    let rest = strip_yaml_properties(trimmed).trim_start();
+    rest.is_empty() || rest.starts_with('#')
+}
+
 fn block_base_indent(lines: &[&str]) -> usize {
     lines
         .iter()
@@ -593,6 +598,7 @@ fn block_base_indent(lines: &[&str]) -> usize {
                 && !trimmed.starts_with('#')
                 && !trimmed.starts_with('%')
                 && !is_document_marker(trimmed)
+                && !is_standalone_property_line(trimmed)
         })
         .map(|line| indent_width(line))
         .min()

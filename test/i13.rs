@@ -658,6 +658,9 @@ fn i13_pointer_only_lifecycle_and_store_authority() {
         "--- &a\n{store: team, lifecycle: {actions: *missing}}\n",
         "--- !local\n  store: team\n  lifecycle: null\n  lifecycle: null\n",
         "--- &r\n  store: team\n  lifecycle: null\n  lifecycle: null\n",
+        "---\n!local\n  store: team\n  lifecycle: null\n  lifecycle: null\n",
+        "---\n&r\n  store: team\n  lifecycle: null\n  lifecycle: null\n",
+        "---\n!local &r\n  store: team\n  lifecycle: null\n  lifecycle: null\n",
         "--- !local\n  store: team\n  lifecycle:\n    actions:\n      a:\n        instructions: Do it.\n    triggers:\n      - on: change.apply.before\n        action: a\n        mode: auto\n",
     ] {
         fs::write(pointer.join("openspec/config.yaml"), config).unwrap();
@@ -928,6 +931,30 @@ fn i13_validate_config_only_and_scope_isolation() {
             .unwrap()
             .contains("Duplicate top-level 'lifecycle'")
     );
+
+    for config in [
+        "--- !local\n  schema: spec-driven\n  lifecycle: null\n  lifecycle: null\n",
+        "--- &r\n  schema: spec-driven\n  lifecycle: null\n  lifecycle: null\n",
+        "--- !local\n{schema: spec-driven, lifecycle: null, lifecycle: null}\n",
+        "--- &r\n{schema: spec-driven, lifecycle: null, lifecycle: null}\n",
+        "---\n!local\n  schema: spec-driven\n  lifecycle: null\n  lifecycle: null\n",
+        "---\n&r\n  schema: spec-driven\n  lifecycle: null\n  lifecycle: null\n",
+    ] {
+        t.config(config);
+        for scope in ["--changes", "--specs"] {
+            let out = t.run(&["compat", "openspec", "validate", scope, "--json"]);
+            assert!(out.status.success(), "{config} {scope}: {}", stderr(&out));
+        }
+        let out = t.run(&["compat", "openspec", "validate", "--all", "--json"]);
+        assert_eq!(out.status.code(), Some(1), "{config}");
+        assert!(
+            json(&out)["items"][0]["issues"][0]["message"]
+                .as_str()
+                .unwrap()
+                .contains("Duplicate top-level 'lifecycle'"),
+            "{config}"
+        );
+    }
 
     fs::create_dir_all(t.project().join("openspec/changes")).unwrap();
     t.config("schema: [\n");
@@ -1585,6 +1612,8 @@ fn i13_lifecycle_null_digit_alias_and_process_sentinel() {
         "schema: spec-driven\nlifecycle:\n  actions: !local\n    a:\n      instructions: Do it.\n  triggers: !local\n    - on: change.apply.before\n      action: a\n      mode: auto\n",
         "--- !local\n  schema: spec-driven\n  lifecycle:\n    actions:\n      a:\n        instructions: Do it.\n    triggers:\n      - on: change.apply.before\n        action: a\n        mode: auto\n",
         "--- &r\n  schema: spec-driven\n  lifecycle:\n    actions:\n      a:\n        instructions: Do it.\n    triggers:\n      - on: change.apply.before\n        action: a\n        mode: auto\n",
+        "---\n!local\n  schema: spec-driven\n  lifecycle:\n    actions:\n      a:\n        instructions: Do it.\n    triggers:\n      - on: change.apply.before\n        action: a\n        mode: auto\n",
+        "---\n&r\n  schema: spec-driven\n  lifecycle:\n    actions:\n      a:\n        instructions: Do it.\n    triggers:\n      - on: change.apply.before\n        action: a\n        mode: auto\n",
     ] {
         t.config(config);
         let out = t.run(&[
