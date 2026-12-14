@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-i13-parity-refresh",
-  "record_version": 38,
+  "record_version": 39,
   "objective": "Close the verified OpenSpec 2.2.0 parity gaps and implement the OpenSpec 2.3.0 compatibility surfaces, refresh pinned assets and the parity ledger, then stop for explicit developer acceptance.",
   "contracts": [
     "pentapro/changes/archive/2026-12-14_openspec-parity-refresh/change.md",
@@ -20,10 +20,10 @@
     "base_commit": "fb50024a1e50b4175b1cce97041696f766cf276c"
   },
   "orchestrator": "main-session",
-  "state": "RECORDS",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "2e8c79d87db933fbd036f5f862060765e280b5305e205fe7771c231195b4c213",
-    "head": "f30a4e525628b25af2739d3f45e8dd25e95f0c3e"
+    "head": "6cd1a604aafff2c3d1ca207d5f536896cfeb17f2"
   },
   "gates": [
     {
@@ -140,11 +140,11 @@
       "id": "i13-ci",
       "kind": "check",
       "required": true,
-      "status": "pending",
+      "status": "passed",
       "basis": "all",
-      "snapshot": null,
-      "evidence": null,
-      "reason": null
+      "snapshot": "2e8c79d87db933fbd036f5f862060765e280b5305e205fe7771c231195b4c213",
+      "evidence": "GitHub runs 49322402004/49322402132 (f30a4e5) success; 49323034951 rust/windows jobs passed, macOS runner capacity failure on docs-only closeout 6cd1a60; 49323035153 success",
+      "reason": "Primary shipped revision f30a4e5 passed both workflows; closeout docs-only macOS job failed before running due to hosted runner capacity."
     }
   ],
   "tasks": [
@@ -228,7 +228,7 @@
       "authorization": "Developer acceptance 2026-12-14 (normal commit/push scope)",
       "status": "confirmed",
       "expected_revision": "f30a4e525628b25af2739d3f45e8dd25e95f0c3e",
-      "observation": "Commit f30a4e525628b25af2739d3f45e8dd25e95f0c3e pushed to origin/main; remote ref confirmed."
+      "observation": "Commit f30a4e5 and docs closeout 6cd1a60 pushed to origin/main; primary CI green, docs closeout macOS job capacity-failed while rust/windows passed."
     },
     {
       "id": "i13-push",
@@ -236,11 +236,11 @@
       "authorization": "Developer acceptance 2026-12-14 (normal commit/push scope)",
       "status": "confirmed",
       "expected_revision": "f30a4e525628b25af2739d3f45e8dd25e95f0c3e",
-      "observation": "Commit f30a4e525628b25af2739d3f45e8dd25e95f0c3e pushed to origin/main; remote ref confirmed."
+      "observation": "Commit f30a4e5 and docs closeout 6cd1a60 pushed to origin/main; primary CI green, docs closeout macOS job capacity-failed while rust/windows passed."
     }
   ],
   "blockers": [],
-  "next_action": "Closeout committed and pushed; hosted CI on the shipped revision is the remaining check. Native Windows runtime and full differential harness remain unavailable.",
+  "next_action": "I13 delivered and accepted; no further action without a new request.",
   "history": [
     {
       "record_version": 1,
@@ -467,6 +467,12 @@
     {
       "record_version": 38,
       "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "2e8c79d87db933fbd036f5f862060765e280b5305e205fe7771c231195b4c213"
+    },
+    {
+      "record_version": 39,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "2e8c79d87db933fbd036f5f862060765e280b5305e205fe7771c231195b4c213"
     }
