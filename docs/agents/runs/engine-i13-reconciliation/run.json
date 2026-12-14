@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-i13-reconciliation",
-  "record_version": 2,
+  "record_version": 3,
   "objective": "Reconcile the accepted I13 baseline and collection, close the two bounded-stop notes, refresh the installed collection and publish the reconciliation with factory-shipper.",
   "contracts": [
     "pentapro/changes/archive/2026-12-14_openspec-parity-refresh/change.md",
@@ -13,10 +13,10 @@
     "base_commit": "cfc9974f098fea50679f303d9bbd24e77ddc403a"
   },
   "orchestrator": "main-session",
-  "state": "RECORDS",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "5174f28c592c8aaaa873795ab261ee2bd71440bdfb23e9c150d2029f24cbb43f",
-    "head": "cfc9974f098fea50679f303d9bbd24e77ddc403a"
+    "head": "99d50573c8a1009d24436e0e4b0f5f0d5bb69e71"
   },
   "gates": [
     {
@@ -82,14 +82,14 @@
     {
       "id": "recon-t4-ship",
       "owner": "factory-shipper",
-      "status": "running",
-      "evidence": null
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i13-reconciliation/evidence.md"
     },
     {
       "id": "recon-t5-close",
       "owner": "orchestrator",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i13-reconciliation/evidence.md"
     }
   ],
   "operations": [
@@ -97,21 +97,21 @@
       "id": "op-commit",
       "kind": "commit",
       "authorization": "2026-12-14 developer instruction: resolve pending I13 items, archive/confirm acceptance and publish through factory-shipper (normal commit/push only)",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "99d50573c8a1009d24436e0e4b0f5f0d5bb69e71",
+      "observation": "Commit 99d50573c8a1009d24436e0e4b0f5f0d5bb69e71 on main: 23 files, +266/-41; published by factory-shipper; unrelated untracked document preserved."
     },
     {
       "id": "op-push",
       "kind": "push",
       "authorization": "2026-12-14 developer instruction: publish through factory-shipper (normal push only)",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "99d50573c8a1009d24436e0e4b0f5f0d5bb69e71",
+      "observation": "git ls-remote origin refs/heads/main returned 99d50573c8a1009d24436e0e4b0f5f0d5bb69e71; CI run 49357169140 (skill collection) success; run 49357169153 rust and windows jobs success, macOS job not acquired due hosted runner capacity; no tag/release/deploy/merge."
     }
   ],
   "blockers": [],
-  "next_action": "Dispatch factory-shipper for the primary reconciliation commit and normal push, then record observed CI and close the run with a receipt-only closeout.",
+  "next_action": "None for this reconciliation: published at 99d50573c8a1009d24436e0e4b0f5f0d5bb69e71 with the receipt-only closeout recorded externally; I14 remains planned.",
   "history": [
     {
       "record_version": 1,
@@ -122,6 +122,12 @@
     {
       "record_version": 2,
       "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "5174f28c592c8aaaa873795ab261ee2bd71440bdfb23e9c150d2029f24cbb43f"
+    },
+    {
+      "record_version": 3,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "5174f28c592c8aaaa873795ab261ee2bd71440bdfb23e9c150d2029f24cbb43f"
     }
