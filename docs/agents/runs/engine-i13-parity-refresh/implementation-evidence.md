@@ -197,6 +197,11 @@ are recorded under the developer's bounded-stop decision. An unrelated
 untracked `docs/pentapro-software-factory-improvements.md` appeared during the
 final verification; it was preserved untouched and is not part of I13.
 
+The I13 result was accepted on 2026-12-14, consolidated, archived and shipped in
+`f30a4e525628b25af2739d3f45e8dd25e95f0c3e` (`origin/main`). Hosted CI is running
+on that revision; native Windows runtime and the full differential harness
+remain unavailable.
+
 Final local gate set: `cargo test --locked` (including 16 I13 tests and 5 parity
 tests), strict parity, the capability/merge/inventory tests, Linux and
 Windows-target clippy/check, and `scripts/verify.sh` all pass.

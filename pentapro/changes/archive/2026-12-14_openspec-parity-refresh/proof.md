@@ -14,8 +14,8 @@
 | I13-REG | Regression | Existing 2.2.0/legacy surfaces, stores/worksets, I12 transactions and safety refusals remain; version-pinned assertions updated by I13 | **Passed locally** — full test suite and `scripts/verify.sh`; no new crate/network/process surface |
 | I13-VERIFY | Acceptance | Independent verifier report on the implemented snapshot | **Round 17 final PASS WITH NOTES** — developer-authorized correction batch verified; only the exotic standalone-property spelling and regular-root test-breadth notes remain |
 | I13-REVIEW | Acceptance | Independent reviewer report on the implemented snapshot | **Round 3 FAIL on the same two limitation candidates**; prior B1–B4 closed; developer decision pending |
-| I13-ACCEPT | Acceptance | Explicit developer result approval; no consolidation/archive before it | Pending |
-| I13-CI | Portability | Applicable CI on the certified targets; Windows-specific rows executed or explicitly unavailable | Pending — requires the post-acceptance publication decision |
+| I13-ACCEPT | Acceptance | Explicit developer result approval; no consolidation/archive before it | **Passed** — developer message 2026-12-14; consolidation/archive/ship authorized |
+| I13-CI | Portability | Applicable CI on the certified targets; Windows-specific rows executed or explicitly unavailable | **Pending** — hosted runs triggered by `f30a4e5`; native Windows runtime unavailable |
 
 ## Test plan
 

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-i13-parity-refresh",
-  "record_version": 36,
+  "record_version": 38,
   "objective": "Close the verified OpenSpec 2.2.0 parity gaps and implement the OpenSpec 2.3.0 compatibility surfaces, refresh pinned assets and the parity ledger, then stop for explicit developer acceptance.",
   "contracts": [
     "pentapro/changes/archive/2026-12-14_openspec-parity-refresh/change.md",
@@ -22,8 +22,8 @@
   "orchestrator": "main-session",
   "state": "RECORDS",
   "snapshot": {
-    "fingerprint": "e3b92b84cccac96b2fd491048d4ccfa9136aec6cdaad84a7e3d2c71ad37c09ff",
-    "head": "fb50024a1e50b4175b1cce97041696f766cf276c"
+    "fingerprint": "2e8c79d87db933fbd036f5f862060765e280b5305e205fe7771c231195b4c213",
+    "head": "f30a4e525628b25af2739d3f45e8dd25e95f0c3e"
   },
   "gates": [
     {
@@ -42,7 +42,7 @@
       "required": true,
       "status": "passed",
       "basis": "source",
-      "snapshot": "5953d1ec33e2e4d78eca53d054d6d2fe6b402b52ed0e5ebb517d05b52f0622c1",
+      "snapshot": "283946f30c27211924a7561a775fc3b0d93d91b6393572fbd92a4d6facc1dcce",
       "evidence": "docs/agents/runs/engine-i13-parity-refresh/implementation-evidence.md",
       "reason": "Local tests, strict parity and verifier-round-1 corrections passed; independent round 2 pending. Archive/consolidation/bookkeeping only; verified code unchanged."
     },
@@ -52,7 +52,7 @@
       "required": true,
       "status": "passed",
       "basis": "source",
-      "snapshot": "5953d1ec33e2e4d78eca53d054d6d2fe6b402b52ed0e5ebb517d05b52f0622c1",
+      "snapshot": "283946f30c27211924a7561a775fc3b0d93d91b6393572fbd92a4d6facc1dcce",
       "evidence": "docs/agents/runs/engine-i13-parity-refresh/implementation-evidence.md",
       "reason": "Local tests, strict parity and verifier-round-1 corrections passed; independent round 2 pending. Archive/consolidation/bookkeeping only; verified code unchanged."
     },
@@ -62,7 +62,7 @@
       "required": true,
       "status": "passed",
       "basis": "source",
-      "snapshot": "5953d1ec33e2e4d78eca53d054d6d2fe6b402b52ed0e5ebb517d05b52f0622c1",
+      "snapshot": "283946f30c27211924a7561a775fc3b0d93d91b6393572fbd92a4d6facc1dcce",
       "evidence": "docs/agents/runs/engine-i13-parity-refresh/implementation-evidence.md",
       "reason": "Local tests, strict parity and verifier-round-1 corrections passed; independent round 2 pending. Archive/consolidation/bookkeeping only; verified code unchanged."
     },
@@ -72,7 +72,7 @@
       "required": true,
       "status": "passed",
       "basis": "source",
-      "snapshot": "5953d1ec33e2e4d78eca53d054d6d2fe6b402b52ed0e5ebb517d05b52f0622c1",
+      "snapshot": "283946f30c27211924a7561a775fc3b0d93d91b6393572fbd92a4d6facc1dcce",
       "evidence": "docs/agents/runs/engine-i13-parity-refresh/implementation-evidence.md",
       "reason": "Local tests, strict parity and verifier-round-1 corrections passed; independent round 2 pending. Archive/consolidation/bookkeeping only; verified code unchanged."
     },
@@ -82,7 +82,7 @@
       "required": true,
       "status": "passed",
       "basis": "all",
-      "snapshot": "e3b92b84cccac96b2fd491048d4ccfa9136aec6cdaad84a7e3d2c71ad37c09ff",
+      "snapshot": "2e8c79d87db933fbd036f5f862060765e280b5305e205fe7771c231195b4c213",
       "evidence": "docs/agents/runs/engine-i13-parity-refresh/implementation-evidence.md",
       "reason": "Deterministic 2.3.0 assets, manifest, completion registry and inventory scope verified. Archive/consolidation/bookkeeping only."
     },
@@ -92,7 +92,7 @@
       "required": true,
       "status": "passed",
       "basis": "source",
-      "snapshot": "5953d1ec33e2e4d78eca53d054d6d2fe6b402b52ed0e5ebb517d05b52f0622c1",
+      "snapshot": "283946f30c27211924a7561a775fc3b0d93d91b6393572fbd92a4d6facc1dcce",
       "evidence": "docs/agents/runs/engine-i13-parity-refresh/implementation-evidence.md",
       "reason": "Local tests, strict parity and verifier-round-1 corrections passed; independent round 2 pending. Archive/consolidation/bookkeeping only; verified code unchanged."
     },
@@ -102,7 +102,7 @@
       "required": true,
       "status": "passed",
       "basis": "source",
-      "snapshot": "5953d1ec33e2e4d78eca53d054d6d2fe6b402b52ed0e5ebb517d05b52f0622c1",
+      "snapshot": "283946f30c27211924a7561a775fc3b0d93d91b6393572fbd92a4d6facc1dcce",
       "evidence": "docs/agents/runs/engine-i13-parity-refresh/implementation-evidence.md",
       "reason": "Local tests, strict parity and verifier-round-1 corrections passed; independent round 2 pending. Archive/consolidation/bookkeeping only; verified code unchanged."
     },
@@ -112,7 +112,7 @@
       "required": true,
       "status": "passed",
       "basis": "source",
-      "snapshot": "5953d1ec33e2e4d78eca53d054d6d2fe6b402b52ed0e5ebb517d05b52f0622c1",
+      "snapshot": "283946f30c27211924a7561a775fc3b0d93d91b6393572fbd92a4d6facc1dcce",
       "evidence": "docs/agents/runs/engine-i13-parity-refresh/verify-i13-r17.md",
       "reason": "Round i13-verify-17 PASS WITH NOTES, no blocking functional/security defect. Current source differs from the verified code snapshot only by the unrelated untracked docs/pentapro-software-factory-improvements.md. Archive/consolidation/bookkeeping only; verified code unchanged."
     },
@@ -122,7 +122,7 @@
       "required": true,
       "status": "passed",
       "basis": "source",
-      "snapshot": "5953d1ec33e2e4d78eca53d054d6d2fe6b402b52ed0e5ebb517d05b52f0622c1",
+      "snapshot": "283946f30c27211924a7561a775fc3b0d93d91b6393572fbd92a4d6facc1dcce",
       "evidence": "docs/agents/runs/engine-i13-parity-refresh/review-i13-r3.md; verify-i13-r17.md",
       "reason": "Round-3 findings were corrected and the final verification passed; no further reviewer round per the developer bounded-stop decision. Two non-blocking notes remain for the acceptance decision. Archive/consolidation/bookkeeping only; verified code unchanged."
     },
@@ -132,7 +132,7 @@
       "required": true,
       "status": "passed",
       "basis": "all",
-      "snapshot": "e3b92b84cccac96b2fd491048d4ccfa9136aec6cdaad84a7e3d2c71ad37c09ff",
+      "snapshot": "2e8c79d87db933fbd036f5f862060765e280b5305e205fe7771c231195b4c213",
       "evidence": "Developer message 2026-12-14: \"ok, confirmo o aceite. Prossiga com o excelente trabalho.\"",
       "reason": "Explicit developer result acceptance; bounded-stop notes recorded in change/proof/process and run events."
     },
@@ -226,21 +226,21 @@
       "id": "i13-commit",
       "kind": "commit",
       "authorization": "Developer acceptance 2026-12-14 (normal commit/push scope)",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "f30a4e525628b25af2739d3f45e8dd25e95f0c3e",
+      "observation": "Commit f30a4e525628b25af2739d3f45e8dd25e95f0c3e pushed to origin/main; remote ref confirmed."
     },
     {
       "id": "i13-push",
       "kind": "push",
       "authorization": "Developer acceptance 2026-12-14 (normal commit/push scope)",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "f30a4e525628b25af2739d3f45e8dd25e95f0c3e",
+      "observation": "Commit f30a4e525628b25af2739d3f45e8dd25e95f0c3e pushed to origin/main; remote ref confirmed."
     }
   ],
   "blockers": [],
-  "next_action": "Delegate git-ship to commit and push the accepted, consolidated and archived I13 result; then update operations/run state.",
+  "next_action": "Closeout committed and pushed; hosted CI on the shipped revision is the remaining check. Native Windows runtime and full differential harness remain unavailable.",
   "history": [
     {
       "record_version": 1,
@@ -457,6 +457,18 @@
       "state": "RECORDS",
       "orchestrator": "main-session",
       "snapshot": "e3b92b84cccac96b2fd491048d4ccfa9136aec6cdaad84a7e3d2c71ad37c09ff"
+    },
+    {
+      "record_version": 37,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "e3b92b84cccac96b2fd491048d4ccfa9136aec6cdaad84a7e3d2c71ad37c09ff"
+    },
+    {
+      "record_version": 38,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "2e8c79d87db933fbd036f5f862060765e280b5305e205fe7771c231195b4c213"
     }
   ]
 }

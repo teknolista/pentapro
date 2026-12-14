@@ -1,6 +1,6 @@
 # Change: openspec-parity-refresh
 
-- Status: **Implemented — final verifier round 17 PASS WITH NOTES (no blocking functional/security defect); two exotic-YAML/test-breadth notes recorded per the developer bounded-stop decision; explicit developer acceptance pending. No consolidation, archive or publication is authorized.**
+- Status: **Accepted, consolidated and archived — developer acceptance 2026-12-14; final verifier round 17 PASS WITH NOTES; two exotic-YAML/test-breadth notes recorded; shipped in `f30a4e5`.**
 - Increment: I13 (sequential after accepted, archived and published I12; I14 is the declared successor for OpenSpec 2.4.x presets and dedicated store checkouts).
 - Type: **feature/behavior change** — corrects the existing OpenSpec 2.2.0 facade and adds the 2.3.0 lifecycle/create surfaces. It is not behavior-neutral.
 - Baseline: `main` revision `fb50024a1e50b4175b1cce97041696f766cf276c` observed on 2026-12-13. `src/` is unchanged since the I12 publication `e8babd2`; `test/windows_journeys.rs` received later timing changes (`ffc9285`, `5b7343c`). The I12 and earlier accepted contracts remain authoritative.
