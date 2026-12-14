@@ -1,7 +1,7 @@
 //! OpenSpec-compatible `validate` command (I9 S2).
 
 use crate::{
-    compat::{delta, root},
+    compat::{delta, project_config, root},
     spec_parser, validation_core,
 };
 use serde::Serialize;
@@ -49,6 +49,8 @@ struct ByType {
     change: Option<TypeTotals>,
     #[serde(skip_serializing_if = "Option::is_none")]
     spec: Option<TypeTotals>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    config: Option<TypeTotals>,
 }
 
 #[derive(Serialize)]
@@ -155,6 +157,21 @@ pub fn cli(args: &[String]) -> i32 {
         Ok(resolved) => resolved,
         Err(error) => return error_out(options.json, "validation_error", &error.message, None),
     };
+    if let Some(error) = root::read_config_parse_error(&resolved.path) {
+        let (code, message, fix) = match error {
+            root::ConfigParseError::Read { path, message } => (
+                "unreadable_config",
+                format!("Could not read {} ({message}).", path.display()),
+                format!("Make {} a readable file, or remove it.", path.display()),
+            ),
+            root::ConfigParseError::Parse { path, message } => (
+                "unparseable_config",
+                format!("Could not parse {} ({message}).", path.display()),
+                format!("Fix the YAML syntax in {}.", path.display()),
+            ),
+        };
+        return error_out(options.json, code, &message, Some(fix.as_str()));
+    }
     if !options.json
         && let Some(store_id) = &resolved.store_id
     {
@@ -540,6 +557,34 @@ fn validate_bulk(resolved: &root::ResolvedRoot, options: &Options) -> i32 {
             }
         }
     }
+    if options.scope == Scope::All {
+        let start = std::env::current_dir().unwrap_or_else(|_| project.to_path_buf());
+        match project_config::read_lifecycle_for_root(resolved, &start) {
+            project_config::LifecycleRead::Unconfigured => {}
+            project_config::LifecycleRead::Ok { .. } => results.push(ItemResult {
+                id: "lifecycle".to_owned(),
+                kind: "config".to_owned(),
+                valid: true,
+                issues: Vec::new(),
+                duration_ms: 0,
+            }),
+            project_config::LifecycleRead::Invalid { issues, .. } => results.push(ItemResult {
+                id: "lifecycle".to_owned(),
+                kind: "config".to_owned(),
+                valid: false,
+                issues: issues
+                    .into_iter()
+                    .map(|message| Issue {
+                        level: "ERROR".to_owned(),
+                        path: "lifecycle".to_owned(),
+                        message,
+                        line: None,
+                    })
+                    .collect(),
+                duration_ms: 0,
+            }),
+        }
+    }
     let summary = summarize(&results);
     let failed = summary.totals.failed;
     let findings = options.report.as_deref() == Some("findings");
@@ -691,16 +736,21 @@ fn summarize(results: &[ItemResult]) -> Summary {
         passed: 0,
         failed: 0,
     };
+    let mut config = TypeTotals {
+        items: 0,
+        passed: 0,
+        failed: 0,
+    };
     for result in results {
         if result.valid {
             totals.passed += 1;
         } else {
             totals.failed += 1;
         }
-        let bucket = if result.kind == "change" {
-            &mut change
-        } else {
-            &mut spec
+        let bucket = match result.kind.as_str() {
+            "change" => &mut change,
+            "config" => &mut config,
+            _ => &mut spec,
         };
         bucket.items += 1;
         if result.valid {
@@ -714,6 +764,7 @@ fn summarize(results: &[ItemResult]) -> Summary {
         by_type: ByType {
             change: (change.items > 0).then_some(change),
             spec: (spec.items > 0).then_some(spec),
+            config: (config.items > 0).then_some(config),
         },
     }
 }

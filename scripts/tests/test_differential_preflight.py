@@ -7,7 +7,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "test" / "differential.py"
-PINNED_SHA = "f1cd852f4edce22b8df9548a4df889172ca8ff25"
+PINNED_SHA = "1cd87c4e811dbfe6f3bd380fe111aafa2fee017e"
 
 
 class DifferentialPreflightTests(unittest.TestCase):

@@ -1,6 +1,6 @@
 //! The pinned 87-id supported-tools catalog (I5-TOOL-01/02).
 //!
-//! The data is captured from the pinned OpenSpec 2.2.0 checkout into
+//! The data is captured from the pinned OpenSpec 2.3.0 checkout into
 //! `assets/tool-catalog.json`; this module only exposes pure lookups.
 
 use serde::Deserialize;
@@ -144,7 +144,7 @@ mod tests {
     fn catalog_is_pinned_shape() {
         let catalog = catalog();
         assert_eq!(catalog.count, 87);
-        assert_eq!(catalog.commit, "f1cd852f4edce22b8df9548a4df889172ca8ff25");
+        assert_eq!(catalog.commit, "1cd87c4e811dbfe6f3bd380fe111aafa2fee017e");
         assert_eq!(catalog.tools.len(), 87);
         assert_eq!(resolve_alias("windsurf"), "devin");
         assert_eq!(resolve_alias("claude"), "claude");

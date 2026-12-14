@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture the pinned OpenSpec 2.2.0 integration assets.
+"""Capture the pinned OpenSpec 2.3.0 integration assets.
 
 Reads the pinned, built checkout (``--oracle``) and writes the deterministic
 asset tree used by the Rust integrations module, plus a SHA-256 manifest.
@@ -17,7 +17,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-PINNED_COMMIT = "f1cd852f4edce22b8df9548a4df889172ca8ff25"
+PINNED_COMMIT = "1cd87c4e811dbfe6f3bd380fe111aafa2fee017e"
 NODE_CAPTURE = r"""
 import os from 'node:os';
 import { AI_TOOLS, SKILL_LINKED_TOOL_IDS, installerAgent, OPENSPEC_SKILL_NAMES, RETIRED_TOOLS, TOOL_ID_ALIASES } from 'ORACLE/dist/core/config.js';
@@ -95,10 +95,31 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def tree_hash(root: Path) -> str:
+    """Measure every relative path and regular file; reject ambiguous links."""
+    digest = hashlib.sha256()
+    for path in sorted(root.rglob("*")):
+        if path.is_symlink():
+            raise SystemExit(f"symlink in oracle build: {path}")
+        if path.is_file():
+            digest.update(str(path.relative_to(root)).encode("utf-8"))
+            digest.update(b"\0")
+            digest.update(bytes.fromhex(sha256(path)))
+        elif not path.is_dir():
+            raise SystemExit(f"non-regular oracle build path: {path}")
+    return digest.hexdigest()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--oracle", type=Path, default=Path("/tmp/opencode/openspec-oracle"))
     parser.add_argument("--out", type=Path, default=Path("src/compat/integrations/assets"))
+    parser.add_argument(
+        "--record",
+        type=Path,
+        default=None,
+        help="write the recorded build identity (version, commit, dist tree hash)",
+    )
     args = parser.parse_args()
 
     oracle = args.oracle.resolve()
@@ -184,6 +205,32 @@ def main() -> int:
         if path.is_file():
             manifest[path.relative_to(out).as_posix()] = sha256(path)
     write_text("manifest.json", json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+
+    if args.record is not None:
+        commit = subprocess.run(
+            ["git", "-C", str(oracle), "rev-parse", "HEAD"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        if commit != PINNED_COMMIT:
+            print(f"oracle commit {commit} is not {PINNED_COMMIT}", file=sys.stderr)
+            return 2
+        package = json.loads((oracle / "package.json").read_text(encoding="utf-8"))
+        record = {
+            "schema_version": 1,
+            "package": package.get("name"),
+            "version": package.get("version"),
+            "commit": commit,
+            "dist_tree_sha256": tree_hash(oracle / "dist"),
+            "node_version": subprocess.run(
+                ["node", "--version"], check=True, capture_output=True, text=True
+            ).stdout.strip(),
+            "manifest_sha256": sha256(out / "manifest.json"),
+        }
+        args.record.parent.mkdir(parents=True, exist_ok=True)
+        args.record.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+        print(f"recorded build identity in {args.record}")
 
     print(f"captured {len(manifest)} assets from {oracle} into {out}")
     return 0

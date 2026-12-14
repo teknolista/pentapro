@@ -6,7 +6,8 @@ import subprocess
 import tempfile
 import unittest
 
-SCRIPT = pathlib.Path(__file__).resolve().parents[1] / "engine" / "capability_matrix.py"
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+SCRIPT = ROOT / "scripts" / "engine" / "capability_matrix.py"
 spec = importlib.util.spec_from_file_location("capability_matrix", SCRIPT)
 capability_matrix = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(capability_matrix)
@@ -15,7 +16,7 @@ LEDGER = {
     "schema_version": 1,
     "upstream": {
         "name": "openspec",
-        "version": "2.2.0",
+        "version": "2.3.0",
         "commit": "f" * 40,
         "registry_sha256": "0" * 64,
     },
@@ -26,48 +27,89 @@ LEDGER = {
             "disposition": "implemented-pass",
         },
         {
-            "matrix": "I9-A-02",
+            "matrix": "I13-A-01",
             "surface_key": "beta",
             "disposition": "approved-safety-divergence",
         },
     ],
 }
 
-MATRIX = """
+MATRIX_I9 = """
 | I9-A-01 | First criterion. | [product.md](product.md) | test |
 | I9-A-02 | Second criterion. | [product.md](product.md) | test |
 | I9-A-03 | Third criterion. | [product.md](product.md) | test |
 | I9-D-01 | A decision row. | [process.md](process.md) | test |
 """
 
+MATRIX_I13 = """
+| I13-A-01 | I13-R1 | First behavior criterion. | [product.md](product.md) | test | T |
+| I13-A-02 | I13-R2 | Second behavior criterion. | [product.md](product.md) | test | T |
+| I13-D-01 | — | A decision row. | [process.md](process.md) | test | T |
+"""
+
 
 class CapabilityMatrixTests(unittest.TestCase):
-    def test_matrix_rows_excludes_decisions(self):
-        rows = capability_matrix.matrix_rows(MATRIX)
-        self.assertEqual([row[0] for row in rows], ["I9-A-01", "I9-A-02", "I9-A-03"])
+    def test_matrix_rows_excludes_decisions_and_reads_per_family_columns(self):
+        i9 = capability_matrix.matrix_rows(MATRIX_I9)
+        self.assertEqual([row[0] for row in i9], ["I9-A-01", "I9-A-02", "I9-A-03"])
+        self.assertEqual(i9[0][1], "First criterion.")
+        i13 = capability_matrix.matrix_rows(MATRIX_I13)
+        self.assertEqual([row[0] for row in i13], ["I13-A-01", "I13-A-02"])
+        self.assertEqual(i13[0][1], "First behavior criterion.")
+        self.assertNotIn("I13-R1", i13[0][1])
 
-    def test_summarize_reports_open_rows(self):
-        summary = capability_matrix.summarize(
-            LEDGER, capability_matrix.matrix_rows(MATRIX)
+    def test_summarize_reports_open_rows_and_reverse_coverage(self):
+        matrix = capability_matrix.matrix_rows(MATRIX_I9) + capability_matrix.matrix_rows(
+            MATRIX_I13
         )
-        self.assertEqual(summary["rows"], 2)
-        self.assertEqual(summary["matrix_rows"], 3)
-        self.assertEqual(summary["open_ids"], ["I9-A-03"])
-        self.assertEqual(
-            summary["dispositions"],
-            {"approved-safety-divergence": 1, "implemented-pass": 1},
+        ledger = json.loads(json.dumps(LEDGER))
+        ledger["rows"].append(
+            {
+                "matrix": "I13-MISSING-99",
+                "surface_key": "gamma",
+                "disposition": "implemented-pass",
+            }
         )
+        summary = capability_matrix.summarize(ledger, matrix)
+        self.assertEqual(summary["rows"], 3)
+        self.assertEqual(summary["matrix_rows"], 5)
+        self.assertEqual(summary["open_ids"], ["I9-A-02", "I9-A-03", "I13-A-02"])
+        self.assertEqual(summary["missing_refs"], ["I13-MISSING-99"])
+
+    def test_merge_ledgers_uses_last_upstream_and_rejects_duplicate_keys(self):
+        base = json.loads(json.dumps(LEDGER))
+        base["rows"] = [base["rows"][0]]
+        overlay = json.loads(json.dumps(LEDGER))
+        overlay["rows"] = [overlay["rows"][1]]
+        with tempfile.TemporaryDirectory() as directory:
+            directory = pathlib.Path(directory)
+            (directory / "base.json").write_text(json.dumps(base))
+            (directory / "overlay.json").write_text(json.dumps(overlay))
+            merged = capability_matrix.merge_ledgers(
+                [directory / "base.json", directory / "overlay.json"]
+            )
+            self.assertEqual(merged["upstream"]["version"], "2.3.0")
+            self.assertEqual(len(merged["rows"]), 2)
+            (directory / "duplicate.json").write_text(json.dumps(base))
+            with self.assertRaises(SystemExit):
+                capability_matrix.merge_ledgers(
+                    [directory / "base.json", directory / "duplicate.json"]
+                )
 
     def test_render_is_deterministic_and_lists_open(self):
-        matrix = capability_matrix.matrix_rows(MATRIX)
+        matrix = capability_matrix.matrix_rows(MATRIX_I9) + capability_matrix.matrix_rows(
+            MATRIX_I13
+        )
         first = capability_matrix.render_matrix(LEDGER, matrix, "0.1.0", "abc")
         second = capability_matrix.render_matrix(LEDGER, matrix, "0.1.0", "abc")
         self.assertEqual(first, second)
         self.assertIn("I9-A-03", first)
-        self.assertIn("Open matrix rows: 1", first)
-        self.assertIn("not a release", capability_matrix.render_release_notes(
-            LEDGER, matrix, "0.1.0", "abc"
-        ))
+        self.assertIn("I13-A-02", first)
+        self.assertIn("Open matrix rows: 3", first)
+        self.assertIn(
+            "not a release",
+            capability_matrix.render_release_notes(LEDGER, matrix, "0.1.0", "abc"),
+        )
 
     def test_check_mode_detects_stale_artifact(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -78,12 +120,50 @@ class CapabilityMatrixTests(unittest.TestCase):
             )
             self.assertFalse(ok)
 
+    def current_contracts(self):
+        root = ROOT
+        active = root / "pentapro/changes/openspec-parity-refresh"
+        archive = root / "pentapro/changes/archive"
+        matches = []
+        if (active / "product.md").is_file() and (active / "oracle-matrix.md").is_file():
+            matches.append(active)
+        for entry in sorted(archive.glob("*_openspec-parity-refresh")):
+            if (entry / "product.md").is_file() and (entry / "oracle-matrix.md").is_file():
+                matches.append(entry)
+        self.assertEqual(len(matches), 1, f"expected one I13 contract, found {matches}")
+        return matches[0]
+
+    def test_negative_control_missing_i13_family_is_visible(self):
+        base = ROOT / "pentapro/proof/parity-ledger.json"
+        overlay = ROOT / "pentapro/changes/openspec-parity-refresh/parity-ledger-i13.json"
+        if not overlay.is_file():
+            self.skipTest("I13 overlay is already merged")
+        ledger = capability_matrix.merge_ledgers([base, overlay])
+        i9_matrix = capability_matrix.matrix_rows(
+            (ROOT / "pentapro/changes/archive/2026-12-10_engine-full-parity/oracle-matrix.md").read_text()
+        )
+        summary = capability_matrix.summarize(ledger, i9_matrix)
+        self.assertTrue(
+            any(identifier.startswith("I13-") for identifier in summary["missing_refs"]),
+            summary["missing_refs"],
+        )
+
     def test_repository_artifacts_are_current(self):
-        root = SCRIPT.parents[2]
-        ledger = root / "pentapro/proof/parity-ledger.json"
-        matrix = root / "pentapro/changes/archive/2026-12-10_engine-full-parity/oracle-matrix.md"
-        version = re.search(r'^version = "([^"]+)"', (root / "Cargo.toml").read_text(), re.M).group(1)
-        rows = len(json.loads(ledger.read_text())["rows"])
+        root = ROOT
+        base = root / "pentapro/proof/parity-ledger.json"
+        overlay = root / "pentapro/changes/openspec-parity-refresh/parity-ledger-i13.json"
+        i9_matrix = root / "pentapro/changes/archive/2026-12-10_engine-full-parity/oracle-matrix.md"
+        i13_dir = self.current_contracts()
+        i13_matrix = i13_dir / "oracle-matrix.md"
+        version = re.search(
+            r'^version = "([^"]+)"', (root / "Cargo.toml").read_text(), re.M
+        ).group(1)
+        base_rows = len(json.loads(base.read_text())["rows"])
+        overlay_exists = overlay.is_file()
+        overlay_rows = len(json.loads(overlay.read_text())["rows"]) if overlay_exists else 0
+        current_rows = base_rows + overlay_rows
+        ledgers = [str(base)] + ([str(overlay)] if overlay_exists else [])
+        matrices = [str(i9_matrix), str(i13_matrix)]
         checked = 0
         for generated_path in sorted((root / "docs/agents/runs").glob("*/capability-matrix.md")):
             generated = generated_path.read_text()
@@ -91,27 +171,45 @@ class CapabilityMatrixTests(unittest.TestCase):
             recorded_rows = re.search(r"Ledger rows: (\d+)", generated)
             if not recorded_version or not recorded_rows:
                 continue
-            if recorded_version.group(1) != version or int(recorded_rows.group(1)) != rows:
-                continue  # historical artifact from an earlier ledger or version
+            if recorded_version.group(1) != version:
+                continue
+            rows = int(recorded_rows.group(1))
+            if rows != current_rows:
+                # Historical artifacts were generated by an earlier renderer
+                # and ledger; they are not evidence for the current format.
+                continue
+            use_ledgers = ledgers
+            use_matrices = matrices
             commit = re.search(r"Source commit: `([0-9a-f]{40,64})`", generated).group(1)
-            # The recorded commit must be a real ancestor of HEAD, not a self-certified value.
             ancestry = subprocess.run(
                 ["git", "-C", str(root), "merge-base", "--is-ancestor", commit, "HEAD"],
                 capture_output=True,
             )
-            self.assertEqual(ancestry.returncode, 0, f"recorded commit is not an ancestor: {commit}")
+            self.assertEqual(
+                ancestry.returncode, 0, f"recorded commit is not an ancestor: {commit}"
+            )
+            args = []
+            for ledger in use_ledgers:
+                args += ["--ledger", ledger]
+            for matrix in use_matrices:
+                args += ["--matrix", matrix]
             result = capability_matrix.main(
                 [
-                    "--ledger", str(ledger),
-                    "--matrix", str(matrix),
-                    "--output-dir", str(generated_path.parent),
-                    "--commit", commit,
+                    *args,
+                    "--output-dir",
+                    str(generated_path.parent),
+                    "--commit",
+                    commit,
                     "--check",
                 ]
             )
             self.assertEqual(result, 0, generated_path)
             checked += 1
-        self.assertGreater(checked, 0, "no capability matrix matches the current version and ledger")
+        self.assertGreater(
+            checked,
+            0,
+            "no capability matrix matches the current version and ledger",
+        )
 
 
 if __name__ == "__main__":

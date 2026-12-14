@@ -1,0 +1,462 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-i13-parity-refresh",
+  "record_version": 36,
+  "objective": "Close the verified OpenSpec 2.2.0 parity gaps and implement the OpenSpec 2.3.0 compatibility surfaces, refresh pinned assets and the parity ledger, then stop for explicit developer acceptance.",
+  "contracts": [
+    "pentapro/changes/archive/2026-12-14_openspec-parity-refresh/change.md",
+    "pentapro/changes/archive/2026-12-14_openspec-parity-refresh/product.md",
+    "pentapro/changes/archive/2026-12-14_openspec-parity-refresh/project.md",
+    "pentapro/changes/archive/2026-12-14_openspec-parity-refresh/production.md",
+    "pentapro/changes/archive/2026-12-14_openspec-parity-refresh/proof.md",
+    "pentapro/changes/archive/2026-12-14_openspec-parity-refresh/process.md",
+    "pentapro/changes/archive/2026-12-14_openspec-parity-refresh/oracle-matrix.md",
+    "pentapro/changes/archive/2026-12-14_openspec-parity-refresh/nested-registry-baseline.json",
+    "pentapro/changes/archive/2026-12-14_openspec-parity-refresh/registry-coverage.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "fb50024a1e50b4175b1cce97041696f766cf276c"
+  },
+  "orchestrator": "main-session",
+  "state": "RECORDS",
+  "snapshot": {
+    "fingerprint": "e3b92b84cccac96b2fd491048d4ccfa9136aec6cdaad84a7e3d2c71ad37c09ff",
+    "head": "fb50024a1e50b4175b1cce97041696f766cf276c"
+  },
+  "gates": [
+    {
+      "id": "i13-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidence": "docs/agents/runs/engine-i13-parity-refresh/spec-review-i13.md",
+      "reason": "Contract reviewed and archived; active-change scope is now empty. Original reviewed snapshot recorded in history and spec-review-i13.md."
+    },
+    {
+      "id": "i13-config",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "5953d1ec33e2e4d78eca53d054d6d2fe6b402b52ed0e5ebb517d05b52f0622c1",
+      "evidence": "docs/agents/runs/engine-i13-parity-refresh/implementation-evidence.md",
+      "reason": "Local tests, strict parity and verifier-round-1 corrections passed; independent round 2 pending. Archive/consolidation/bookkeeping only; verified code unchanged."
+    },
+    {
+      "id": "i13-refs",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "5953d1ec33e2e4d78eca53d054d6d2fe6b402b52ed0e5ebb517d05b52f0622c1",
+      "evidence": "docs/agents/runs/engine-i13-parity-refresh/implementation-evidence.md",
+      "reason": "Local tests, strict parity and verifier-round-1 corrections passed; independent round 2 pending. Archive/consolidation/bookkeeping only; verified code unchanged."
+    },
+    {
+      "id": "i13-life",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "5953d1ec33e2e4d78eca53d054d6d2fe6b402b52ed0e5ebb517d05b52f0622c1",
+      "evidence": "docs/agents/runs/engine-i13-parity-refresh/implementation-evidence.md",
+      "reason": "Local tests, strict parity and verifier-round-1 corrections passed; independent round 2 pending. Archive/consolidation/bookkeeping only; verified code unchanged."
+    },
+    {
+      "id": "i13-create",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "5953d1ec33e2e4d78eca53d054d6d2fe6b402b52ed0e5ebb517d05b52f0622c1",
+      "evidence": "docs/agents/runs/engine-i13-parity-refresh/implementation-evidence.md",
+      "reason": "Local tests, strict parity and verifier-round-1 corrections passed; independent round 2 pending. Archive/consolidation/bookkeeping only; verified code unchanged."
+    },
+    {
+      "id": "i13-assets",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "e3b92b84cccac96b2fd491048d4ccfa9136aec6cdaad84a7e3d2c71ad37c09ff",
+      "evidence": "docs/agents/runs/engine-i13-parity-refresh/implementation-evidence.md",
+      "reason": "Deterministic 2.3.0 assets, manifest, completion registry and inventory scope verified. Archive/consolidation/bookkeeping only."
+    },
+    {
+      "id": "i13-parity",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "5953d1ec33e2e4d78eca53d054d6d2fe6b402b52ed0e5ebb517d05b52f0622c1",
+      "evidence": "docs/agents/runs/engine-i13-parity-refresh/implementation-evidence.md",
+      "reason": "Local tests, strict parity and verifier-round-1 corrections passed; independent round 2 pending. Archive/consolidation/bookkeeping only; verified code unchanged."
+    },
+    {
+      "id": "i13-reg",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "5953d1ec33e2e4d78eca53d054d6d2fe6b402b52ed0e5ebb517d05b52f0622c1",
+      "evidence": "docs/agents/runs/engine-i13-parity-refresh/implementation-evidence.md",
+      "reason": "Local tests, strict parity and verifier-round-1 corrections passed; independent round 2 pending. Archive/consolidation/bookkeeping only; verified code unchanged."
+    },
+    {
+      "id": "i13-verify",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "5953d1ec33e2e4d78eca53d054d6d2fe6b402b52ed0e5ebb517d05b52f0622c1",
+      "evidence": "docs/agents/runs/engine-i13-parity-refresh/verify-i13-r17.md",
+      "reason": "Round i13-verify-17 PASS WITH NOTES, no blocking functional/security defect. Current source differs from the verified code snapshot only by the unrelated untracked docs/pentapro-software-factory-improvements.md. Archive/consolidation/bookkeeping only; verified code unchanged."
+    },
+    {
+      "id": "i13-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "5953d1ec33e2e4d78eca53d054d6d2fe6b402b52ed0e5ebb517d05b52f0622c1",
+      "evidence": "docs/agents/runs/engine-i13-parity-refresh/review-i13-r3.md; verify-i13-r17.md",
+      "reason": "Round-3 findings were corrected and the final verification passed; no further reviewer round per the developer bounded-stop decision. Two non-blocking notes remain for the acceptance decision. Archive/consolidation/bookkeeping only; verified code unchanged."
+    },
+    {
+      "id": "i13-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "e3b92b84cccac96b2fd491048d4ccfa9136aec6cdaad84a7e3d2c71ad37c09ff",
+      "evidence": "Developer message 2026-12-14: \"ok, confirmo o aceite. Prossiga com o excelente trabalho.\"",
+      "reason": "Explicit developer result acceptance; bounded-stop notes recorded in change/proof/process and run events."
+    },
+    {
+      "id": "i13-ci",
+      "kind": "check",
+      "required": true,
+      "status": "pending",
+      "basis": "all",
+      "snapshot": null,
+      "evidence": null,
+      "reason": null
+    }
+  ],
+  "tasks": [
+    {
+      "id": "i13-t1-contract",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/openspec-parity-refresh/change.md"
+    },
+    {
+      "id": "i13-t2-spec",
+      "owner": "factory-spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i13-parity-refresh/spec-review-i13.md"
+    },
+    {
+      "id": "i13-t3-config",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i13-parity-refresh/implementation-evidence.md"
+    },
+    {
+      "id": "i13-t4-instructions",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "src/compat/instructions_cmd.rs; test/i13.rs"
+    },
+    {
+      "id": "i13-t5-lifecycle",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "src/compat/lifecycle_cmd.rs; test/i13.rs"
+    },
+    {
+      "id": "i13-t6-validate",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "src/compat/validate_cmd.rs; test/i13.rs"
+    },
+    {
+      "id": "i13-t7-assets",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "src/compat/integrations/assets/**; src/compat/completion/assets/**; registry-source.json; asset-source.json"
+    },
+    {
+      "id": "i13-t8-tests",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "test/i13.rs; test/parity.rs; scripts/tests/test_capability_matrix.py; scripts/tests/test_parity_merge.py"
+    },
+    {
+      "id": "i13-t9-gates",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i13-parity-refresh/implementation-evidence.md"
+    },
+    {
+      "id": "i13-t10-review",
+      "owner": "factory-reviewer",
+      "status": "done",
+      "evidence": "review-i13-r3.md; verify-i13-r17.md"
+    },
+    {
+      "id": "i13-t10-verify",
+      "owner": "factory-verifier",
+      "status": "done",
+      "evidence": "verify-i13-r17.md"
+    },
+    {
+      "id": "i13-t11-accept",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "Developer acceptance message 2026-12-14"
+    }
+  ],
+  "operations": [
+    {
+      "id": "i13-commit",
+      "kind": "commit",
+      "authorization": "Developer acceptance 2026-12-14 (normal commit/push scope)",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "i13-push",
+      "kind": "push",
+      "authorization": "Developer acceptance 2026-12-14 (normal commit/push scope)",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Delegate git-ship to commit and push the accepted, consolidated and archived I13 result; then update operations/run state.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "219a7e8bcf0a301ce89380398781ec99cef2e25fb4ff01c32aa09f59882cfda9"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "befd2407f0b6c63ef306e22946ea41a3d242e9aa1183fe9fd82b54edbcda6da7"
+    },
+    {
+      "record_version": 3,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "6fbcedb9b4c5499b78b8cb7edae744905cabc848215b97581000d298224585d7"
+    },
+    {
+      "record_version": 4,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "6fbcedb9b4c5499b78b8cb7edae744905cabc848215b97581000d298224585d7"
+    },
+    {
+      "record_version": 5,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "098411141bcdb824a8d856e2ab0639e574f6bbc2e856c6a4db26b2f3daf55350"
+    },
+    {
+      "record_version": 6,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "9c665baa7f002cfd8bc15a5f6e33542acafb3dbaf8861b4d2753384c641afb02"
+    },
+    {
+      "record_version": 7,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "ed1109d3156e429ff0baefd88de70811cab42c12c9432b563f28b28c673c96c2"
+    },
+    {
+      "record_version": 8,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "1df1ba56653d92c0de6f3dcf5ae77699251a041bca6a90261e82af4345a63f86"
+    },
+    {
+      "record_version": 9,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "305da584b0cd66e2c2d73480bebf95a23cd248125cc9bc6493ddf662d10c0a33"
+    },
+    {
+      "record_version": 10,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "e2c409c693aaa23685482280af819e3d0e5ea081265a06bf3ca3bdb1315c2f5b"
+    },
+    {
+      "record_version": 11,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "6abf94aef1f8675b28eb9d99ea4ddade143ea67036707d0249971b797659d666"
+    },
+    {
+      "record_version": 12,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "6abf94aef1f8675b28eb9d99ea4ddade143ea67036707d0249971b797659d666"
+    },
+    {
+      "record_version": 13,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "ea4b72ff45b328ace79c32dcd7218004771b906774fa507ab0fc9a31ab24499b"
+    },
+    {
+      "record_version": 14,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "502e03cfa8ce0ce64dc0df684bb28226f1499cf1a887c623213e4496553078fe"
+    },
+    {
+      "record_version": 15,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "6a952dc2b2f97a0df195150a9b35f93636c8f21f225399054b3e53221b5d0f1a"
+    },
+    {
+      "record_version": 16,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "00e5f6368655422f61af8a6d1c1c7399e263c831bc6c02fa892ed334c8c3b3a4"
+    },
+    {
+      "record_version": 17,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "b3122f45dc91ad2530457ddad806f391abf16190da2de611e5fe32e072b6d509"
+    },
+    {
+      "record_version": 18,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "1656cefacc372a4956af50fbe883db03f98579e0c67f4d8b2cbd5267eff7afc9"
+    },
+    {
+      "record_version": 19,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "29732f396bb38ea9c46ada4a440bed20a11e0d86a5fa4ef0549fcd7465f9bc38"
+    },
+    {
+      "record_version": 20,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "30816971863db771d4c55404d47401a89d640389847d567c0436b18715643e31"
+    },
+    {
+      "record_version": 21,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "008b6baac6e45653c465bdb2c0c57d2468449fadf4c68e6795bfdf1213f7e10f"
+    },
+    {
+      "record_version": 22,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "bab4d900530c653f57e72f88caaf2f0bb4aa1df8ee87a316e79161b87a2c9107"
+    },
+    {
+      "record_version": 23,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "37393bfb27ad70323f7571f32382a763a19f1e573ad48b729f42d6cd2c78f143"
+    },
+    {
+      "record_version": 24,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "260ba1af89c2eba89e6139dd7325a247868f3759dd6dd0a055ebe28db515bb32"
+    },
+    {
+      "record_version": 25,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "a4e0c39936abe3a8d8c3a5467d653ffe762e5d4c97b7382396342e78609740f6"
+    },
+    {
+      "record_version": 26,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "806525451641d92049da3c7276dcac2eb9cd82ba96267a54f2694f32e1a30fc9"
+    },
+    {
+      "record_version": 27,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "8bf9e7b699191c44d7a727f38d4a370aef9afaefdfb1a178a0de75b23b8ed4b5"
+    },
+    {
+      "record_version": 28,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "cd9e958e9400dfb440a49f025a5c5212d815e339eb192a02da10473645a2fd47"
+    },
+    {
+      "record_version": 29,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "d95d4f7b1c568cd81c832c7481b1558dd6453590d28f8bb7efed339b2b84bd53"
+    },
+    {
+      "record_version": 30,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "b7e5404544e1a4c6ec47fd5a11cf7a07517f5bdbfac3dd8aa7b1623606f7564b"
+    },
+    {
+      "record_version": 31,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "061b221870d928f5692fb1a1bb0579a3731691e2139ac57f74f821b01bb5fc98"
+    },
+    {
+      "record_version": 32,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "282c15a517954b24b2097258f7a63be2d9e9a2ec07dcedbeb305c24a8fb6cc80"
+    },
+    {
+      "record_version": 33,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "ca8c189a8075c97eda47f7d818b988da74bfc333dca56df954460a7ea86546e4"
+    },
+    {
+      "record_version": 34,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "d9203458d95dec36dcf2a639ba5665e8054613a426cb0974aeeaf3a77517a137"
+    },
+    {
+      "record_version": 35,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "d9203458d95dec36dcf2a639ba5665e8054613a426cb0974aeeaf3a77517a137"
+    },
+    {
+      "record_version": 36,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "e3b92b84cccac96b2fd491048d4ccfa9136aec6cdaad84a7e3d2c71ad37c09ff"
+    }
+  ]
+}

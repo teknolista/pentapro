@@ -55,7 +55,7 @@ fn compat_version_reports_target_and_standalone_mapping() {
     assert!(out.status.success());
     assert_eq!(
         String::from_utf8_lossy(&out.stdout),
-        "OpenSpec 2.2.0 (standalone)\n"
+        "OpenSpec 2.3.0 (standalone)\n"
     );
     assert!(out.stderr.is_empty());
 
@@ -63,7 +63,7 @@ fn compat_version_reports_target_and_standalone_mapping() {
     assert!(out.status.success());
     let value = json(&out);
     assert_eq!(value["schemaVersion"], 1);
-    assert_eq!(value["version"], "2.2.0");
+    assert_eq!(value["version"], "2.3.0");
     assert_eq!(value["install"]["scope"], "standalone");
     assert!(value["install"]["packageManager"].is_null());
     assert!(value["install"]["location"].is_string());
@@ -83,7 +83,7 @@ fn disabled_check_and_no_network_shape() {
     assert!(human.status.success());
     assert_eq!(
         String::from_utf8_lossy(&human.stdout),
-        "OpenSpec 2.2.0 (standalone)\nUpdate check disabled.\n"
+        "OpenSpec 2.3.0 (standalone)\nUpdate check disabled.\n"
     );
 
     let out = t.run(&["compat", "openspec", "version", "--json", "--check"]);
@@ -108,7 +108,7 @@ fn install_validates_then_refuses_without_side_effects() {
     let stderr = String::from_utf8_lossy(&invalid.stderr);
     assert!(stderr.contains("Not a release version: 2.2."), "{stderr}");
 
-    for version in ["latest", "2.2.0", "v2.2.0-beta.1"] {
+    for version in ["latest", "2.3.0", "v2.3.0-beta.1"] {
         let out = t.run(&["compat", "openspec", "install", version]);
         assert_eq!(out.status.code(), Some(1), "{version}");
         assert!(out.stdout.is_empty());
@@ -150,7 +150,7 @@ fn compat_version_alias_matches_command() {
     assert!(alias.status.success());
     assert_eq!(
         String::from_utf8_lossy(&alias.stdout),
-        "OpenSpec 2.2.0 (standalone)\n"
+        "OpenSpec 2.3.0 (standalone)\n"
     );
 }
 

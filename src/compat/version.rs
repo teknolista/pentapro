@@ -7,7 +7,7 @@
 use serde::Serialize;
 use std::{env, path::Path};
 
-pub const TARGET_VERSION: &str = "2.2.0";
+pub const TARGET_VERSION: &str = "2.3.0";
 
 #[derive(Debug, Serialize)]
 struct InstallInfo {
@@ -200,8 +200,8 @@ mod tests {
     fn release_shapes_match_the_pinned_contract() {
         for valid in [
             "latest",
-            "2.2.0",
-            "v2.2.0",
+            "2.3.0",
+            "v2.3.0",
             "v0.0.1",
             "1.15.0-beta.1",
             "v10.20.30-rc-1",
@@ -215,10 +215,10 @@ mod tests {
             "2.2.0.1",
             "2.2.0+build",
             "latest ",
-            "v2.2.0-",
-            "v2.2.0-beta+build",
-            "vv2.2.0",
-            "v2.2.0-beta_1",
+            "v2.3.0-",
+            "v2.3.0-beta+build",
+            "vv2.3.0",
+            "v2.3.0-beta_1",
         ] {
             assert!(!valid_release(invalid), "{invalid}");
         }
@@ -234,7 +234,7 @@ mod tests {
         assert!(schema < version && version < install && install < update);
         let value: serde_json::Value = serde_json::from_str(&text).unwrap();
         assert_eq!(value["schemaVersion"], 1);
-        assert_eq!(value["version"], "2.2.0");
+        assert_eq!(value["version"], "2.3.0");
         assert_eq!(value["install"]["scope"], "standalone");
         assert!(value["install"]["packageManager"].is_null());
         assert_eq!(value["update"]["status"], "disabled");
@@ -247,8 +247,8 @@ mod tests {
     fn human_check_line_matches() {
         assert_eq!(
             human_version(true),
-            "OpenSpec 2.2.0 (standalone)\nUpdate check disabled."
+            "OpenSpec 2.3.0 (standalone)\nUpdate check disabled."
         );
-        assert_eq!(human_version(false), "OpenSpec 2.2.0 (standalone)");
+        assert_eq!(human_version(false), "OpenSpec 2.3.0 (standalone)");
     }
 }

@@ -33,6 +33,10 @@ name = "parity"
 path = "test/parity.rs"
 
 [[test]]
+name = "i13"
+path = "test/i13.rs"
+
+[[test]]
 name = "store_setup"
 path = "test/store_setup.rs"
 

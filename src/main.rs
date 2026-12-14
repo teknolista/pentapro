@@ -255,7 +255,7 @@ fn validate_is_extended(args: &[String]) -> bool {
 fn compat_cli(args: &[String]) -> i32 {
     if args == ["compat", "--help"] || args == ["compat", "openspec", "--help"] {
         println!(
-            "Usage: pentapro compat openspec <list --specs|show ID --type spec|validate ID --type spec|view|init|update|store <command>|workset <command>|config <command>|completion <command>|version|install> [--json] [--strict] [--store <id>]"
+            "Usage: pentapro compat openspec <list --specs|show ID --type spec|validate ID --type spec|view|init|update|store <command>|workset <command>|config <command>|completion <command>|lifecycle actions|version|install> [--json] [--strict] [--store <id>]"
         );
         return 0;
     }
@@ -302,6 +302,21 @@ fn compat_cli(args: &[String]) -> i32 {
     }
     if cmd == "instructions" {
         return compat::instructions_cmd::cli(&args[3..]);
+    }
+    if cmd == "lifecycle" {
+        match args.get(3).map(String::as_str) {
+            Some("actions") => return compat::lifecycle_cmd::cli(&args[4..]),
+            Some("--help" | "-h") => {
+                println!(
+                    "Usage: pentapro compat openspec lifecycle actions [--at <hook>] [--json] [--store <id>]"
+                );
+                return 0;
+            }
+            _ => {
+                eprintln!("unsupported compatibility command or syntax");
+                return 2;
+            }
+        }
     }
     if cmd == "context" {
         return compat::context_cmd::cli_context(&args[3..]);

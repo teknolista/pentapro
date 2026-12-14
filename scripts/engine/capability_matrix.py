@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Generate the capability matrix and release-notes draft from the parity ledger.
 
-Stdlib only, no network. The ledger is the single surface inventory; this script
-only projects it into human-readable release evidence.
+Stdlib only, no network. The ledgers are the surface inventory; this script
+only projects them into human-readable release evidence. Multiple ledgers are
+merged (base + change overlay or a single merged ledger), and multiple matrix
+families (I9, I13) are read with their own column layout.
 """
 from __future__ import annotations
 
@@ -14,16 +16,33 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-MATRIX_LINE = re.compile(r"(?m)^\|\s*(I9-[A-Z]+-\d+)\s*\|\s*(.*?)\s*\|")
+MATRIX_ROW = re.compile(r"^\|\s*((?:I9|I13)-[A-Z]+-\d+)\s*\|")
 
 
-def matrix_rows(text: str) -> list[tuple[str, str]]:
+def matrix_rows(text: str, family: str | None = None) -> list[tuple[str, str]]:
+    """Read behavior rows from an oracle matrix.
+
+    I9's table puts the statement in the second cell; I13's puts the
+    requirement in the second cell and the behavior in the third. Decision
+    rows are not capabilities and are skipped.
+    """
     rows = []
-    for match in MATRIX_LINE.finditer(text):
-        identifier = match.group(1)
-        if identifier.startswith(("I9-D-", "I9-DEF-")):
+    for line in text.splitlines():
+        match = MATRIX_ROW.match(line)
+        if not match:
             continue
-        statement = match.group(2).replace("`", "").strip()
+        identifier = match.group(1)
+        if "-D-" in identifier or "-DEF-" in identifier:
+            continue
+        if family is not None and not identifier.startswith(f"{family}-"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) < 2:
+            continue
+        statement_cell = 2 if identifier.startswith("I13-") else 1
+        if statement_cell >= len(cells):
+            continue
+        statement = cells[statement_cell].replace("`", "").strip()
         rows.append((identifier, statement))
     return rows
 
@@ -32,10 +51,32 @@ def load_ledger(path: pathlib.Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def merge_ledgers(paths: list[pathlib.Path]) -> dict:
+    """Merge ledger rows; the last ledger's upstream is the current claim."""
+    ledgers = [load_ledger(path) for path in paths]
+    if not ledgers:
+        raise SystemExit("at least one --ledger is required")
+    merged = {
+        "schema_version": ledgers[-1].get("schema_version", 1),
+        "upstream": ledgers[-1]["upstream"],
+        "rows": [],
+    }
+    seen = set()
+    for ledger in ledgers:
+        for row in ledger["rows"]:
+            if row["surface_key"] in seen:
+                raise SystemExit(f"duplicate ledger surface_key: {row['surface_key']}")
+            seen.add(row["surface_key"])
+            merged["rows"].append(row)
+    return merged
+
+
 def summarize(ledger: dict, matrix: list[tuple[str, str]]) -> dict:
     referenced = {row["matrix"] for row in ledger["rows"]}
     matrix_ids = [identifier for identifier, _ in matrix]
+    matrix_set = set(matrix_ids)
     open_ids = [identifier for identifier in matrix_ids if identifier not in referenced]
+    missing_refs = sorted(referenced - matrix_set)
     dispositions: dict[str, int] = {}
     for row in ledger["rows"]:
         dispositions[row["disposition"]] = dispositions.get(row["disposition"], 0) + 1
@@ -43,6 +84,7 @@ def summarize(ledger: dict, matrix: list[tuple[str, str]]) -> dict:
         "rows": len(ledger["rows"]),
         "matrix_rows": len(matrix),
         "open_ids": open_ids,
+        "missing_refs": missing_refs,
         "dispositions": dict(sorted(dispositions.items())),
     }
 
@@ -70,6 +112,7 @@ def render_matrix(ledger: dict, matrix: list[tuple[str, str]], version: str, com
         f"- Ledger rows: {summary['rows']}",
         f"- Matrix rows: {summary['matrix_rows']}",
         f"- Open matrix rows: {len(summary['open_ids'])}",
+        f"- Unresolved ledger references: {len(summary['missing_refs'])}",
         "",
         "## Dispositions",
         "",
@@ -96,6 +139,12 @@ def render_matrix(ledger: dict, matrix: list[tuple[str, str]], version: str, com
         for identifier in summary["open_ids"]:
             statement = next(text for key, text in matrix if key == identifier)
             lines.append(f"- `{identifier}` — {short(statement)}")
+    else:
+        lines.append("None.")
+    lines += ["", "## Unresolved ledger references", ""]
+    if summary["missing_refs"]:
+        for identifier in summary["missing_refs"]:
+            lines.append(f"- `{identifier}` is referenced by the ledger but absent from the matrices.")
     else:
         lines.append("None.")
     lines.append("")
@@ -128,6 +177,12 @@ def render_release_notes(
     lines += ["", "## Known gaps", ""]
     if summary["open_ids"]:
         for identifier in summary["open_ids"]:
+            lines.append(f"- `{identifier}`")
+    else:
+        lines.append("None.")
+    lines += ["", "## Unresolved ledger references", ""]
+    if summary["missing_refs"]:
+        for identifier in summary["missing_refs"]:
             lines.append(f"- `{identifier}`")
     else:
         lines.append("None.")
@@ -169,8 +224,8 @@ def package_version() -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--ledger", type=pathlib.Path, required=True)
-    parser.add_argument("--matrix", type=pathlib.Path, required=True)
+    parser.add_argument("--ledger", type=pathlib.Path, action="append", required=True)
+    parser.add_argument("--matrix", type=pathlib.Path, action="append", required=True)
     parser.add_argument("--output-dir", type=pathlib.Path, required=True)
     parser.add_argument("--version", default=None)
     parser.add_argument("--commit", default=None)
@@ -183,8 +238,16 @@ def main(argv: list[str] | None = None) -> int:
         capture_output=True,
         text=True,
     ).stdout.strip()
-    ledger = load_ledger(args.ledger)
-    matrix = matrix_rows(args.matrix.read_text(encoding="utf-8"))
+    ledger = merge_ledgers(args.ledger)
+    matrix: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    for path in args.matrix:
+        for identifier, statement in matrix_rows(path.read_text(encoding="utf-8")):
+            if identifier in seen:
+                raise SystemExit(f"duplicate matrix row: {identifier}")
+            seen.add(identifier)
+            matrix.append((identifier, statement))
+    summary = summarize(ledger, matrix)
     ok = write_or_check(
         args.output_dir / "capability-matrix.md",
         render_matrix(ledger, matrix, version, commit),
@@ -198,6 +261,13 @@ def main(argv: list[str] | None = None) -> int:
         )
         and ok
     )
+    if summary["missing_refs"]:
+        print(
+            "ledger references matrices that were not supplied: "
+            + ", ".join(summary["missing_refs"]),
+            file=sys.stderr,
+        )
+        return 1
     return 0 if ok else 1
 
 

@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "package": "@fission-ai/openspec",
+  "version": "2.3.0",
+  "commit": "1cd87c4e811dbfe6f3bd380fe111aafa2fee017e",
+  "dist_tree_sha256": "2fd91988436f5db278dbb01ce264df3971de1b65c36a1b11971e225b0b99c890",
+  "node_version": "v26.15.0",
+  "registry_sha256": "ae3d32b8cb4b37ecd0f6e5fafcda7ca3b23f0649784a0594c1b7442836899ec2"
+}

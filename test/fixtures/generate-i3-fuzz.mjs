@@ -9,7 +9,7 @@ const [sourceArg, outputArg] = process.argv.slice(2);
 if (!sourceArg || !outputArg) throw new Error('expected upstream checkout and output path');
 const source = resolve(sourceArg);
 const sha = execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-if (sha !== 'f1cd852f4edce22b8df9548a4df889172ca8ff25') throw new Error('unexpected upstream revision');
+if (sha !== '1cd87c4e811dbfe6f3bd380fe111aafa2fee017e') throw new Error('unexpected upstream revision');
 if (execFileSync('git', ['-C', source, 'status', '--porcelain=v1', '--untracked-files=all'], {encoding:'utf8'}).trim()) throw new Error('dirty upstream checkout');
 const { Validator } = await import(pathToFileURL(resolve(source, 'dist/core/validation/validator.js')).href);
 const here = dirname(fileURLToPath(import.meta.url));

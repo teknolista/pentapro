@@ -58,8 +58,16 @@ mod tests {
     #[test]
     fn registry_has_the_pinned_top_level_commands() {
         let commands = commands();
-        assert_eq!(commands.len(), 24);
-        for name in ["init", "update", "version", "completion", "config", "show"] {
+        assert_eq!(commands.len(), 25);
+        for name in [
+            "init",
+            "update",
+            "version",
+            "completion",
+            "config",
+            "show",
+            "lifecycle",
+        ] {
             assert!(
                 commands.iter().any(|command| command.name == name),
                 "{name}"

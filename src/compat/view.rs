@@ -821,7 +821,7 @@ pub(crate) fn read_project_schema(project_root: &Path) -> Option<String> {
     };
     let bytes = read_regular(&path)?;
     let document = yaml::load_optional_document(&String::from_utf8_lossy(&bytes)).ok()??;
-    let mapping = document.root().as_mapping()?;
+    let mapping = yaml::mapping_node(document.root())?;
     let value = yaml::get(mapping, "schema")?.as_str()?;
     (!value.is_empty()).then(|| value.to_owned())
 }
@@ -842,7 +842,7 @@ fn read_change_metadata(
     let Some(document) = document else {
         return Err("Invalid metadata: expected an object with a schema".to_owned());
     };
-    let Some(mapping) = document.root().as_mapping() else {
+    let Some(mapping) = yaml::mapping_node(document.root()) else {
         return Err("Invalid metadata: expected an object with a schema".to_owned());
     };
     let schema = match yaml::get(mapping, "schema") {
@@ -1056,9 +1056,7 @@ fn not_found_schema(name: &str, project_root: &Path) -> String {
 fn parse_schema(source: &str) -> Result<Schema, String> {
     let document = yaml::load_single_document(source)
         .map_err(|error| format!("Failed to parse schema: {}", error.detail()))?;
-    let mapping = document
-        .root()
-        .as_mapping()
+    let mapping = yaml::mapping_node(document.root())
         .ok_or_else(|| "Invalid schema: schema must be a mapping".to_owned())?;
     yaml::get(mapping, "name")
         .and_then(|node| node.as_str())
@@ -1075,7 +1073,7 @@ fn parse_schema(source: &str) -> Result<Schema, String> {
         return Err("Invalid schema: version must be a positive integer".to_owned());
     }
     let nodes = yaml::get(mapping, "artifacts")
-        .and_then(|node| node.as_vec())
+        .and_then(|node| yaml::sequence_node(node))
         .ok_or_else(|| "Invalid schema: at least one artifact required".to_owned())?;
     if nodes.is_empty() {
         return Err("Invalid schema: at least one artifact required".to_owned());
@@ -1178,7 +1176,7 @@ fn parse_schema(source: &str) -> Result<Schema, String> {
             .as_mapping()
             .ok_or_else(|| "Invalid schema: apply must be a mapping".to_owned())?;
         let requires = yaml::get(apply, "requires")
-            .and_then(|node| node.as_vec())
+            .and_then(|node| yaml::sequence_node(node))
             .ok_or_else(|| {
                 "Invalid schema: apply.requires must declare at least one artifact".to_owned()
             })?;

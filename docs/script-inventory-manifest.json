@@ -51,6 +51,14 @@
     "classification": "helper",
     "test_status": "direct: scripts/tests/test_capability_matrix.py"
   },
+  "scripts/engine/generate_completion_registry.mjs": {
+    "classification": "helper",
+    "test_status": "build-time/manual replay against a recorded OpenSpec 2.3.0 dist; `test/parity.rs` checks the embedded registry surfaces"
+  },
+  "scripts/engine/merge_parity_overlay.py": {
+    "classification": "helper",
+    "test_status": "direct: scripts/tests/test_parity_merge.py"
+  },
   "scripts/engine/perf.py": {
     "classification": "helper",
     "test_status": "direct: scripts/tests/test_perf.py"
@@ -84,6 +92,10 @@
     "test_status": "see docs/reference/factory-script-inventory.md"
   },
   "scripts/tests/test_capability_matrix.py": {
+    "classification": "test",
+    "test_status": "see docs/reference/factory-script-inventory.md"
+  },
+  "scripts/tests/test_parity_merge.py": {
     "classification": "test",
     "test_status": "see docs/reference/factory-script-inventory.md"
   },

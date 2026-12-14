@@ -1,0 +1,406 @@
+{
+  "schema_version": 1,
+  "upstream": {
+    "name": "openspec",
+    "version": "2.2.0",
+    "commit": "f1cd852f4edce22b8df9548a4df889172ca8ff25"
+  },
+  "purpose": "Explicit pre-I13 nested-surface coverage baseline. The I13 parity test must fail on any missing nested surface not listed here; the five 2.3.0 lifecycle surfaces must be ledger-covered, not baseline-excluded.",
+  "surfaces": [
+    {
+      "surface_key": "new change --description",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "new change --goal",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "new change --schema",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "new change --json",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "new change --store",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "store setup --path",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "store setup --init-git",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "store setup --no-init-git",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "store setup --remote",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "store setup --json",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "store register --id",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "store register --yes",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "store register --json",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "store unregister --json",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "store remove --yes",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "store remove --json",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "store list --json",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "store ls",
+      "kind": "subcommand",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "store ls --json",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "store doctor --json",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "workset create --member",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "workset create --tool",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "workset create --json",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "workset list --json",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "workset ls",
+      "kind": "subcommand",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "workset ls --json",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "workset open --tool",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "workset remove --yes",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "workset remove --json",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "change show --json",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "change show --deltas-only",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "change show --requirements-only",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "change show --diff",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "change show --no-interactive",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "change list --json",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "change list --long",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "change validate --strict",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "change validate --json",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "change validate --no-interactive",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "spec show --json",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "spec show --requirements",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "spec show --no-scenarios",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "spec show --requirement",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "spec show --no-interactive",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "spec list --json",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "spec list --long",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "spec validate --strict",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "spec validate --json",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "spec validate --no-interactive",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "completion generate",
+      "kind": "subcommand",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "completion install",
+      "kind": "subcommand",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "completion install --verbose",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "completion uninstall",
+      "kind": "subcommand",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "completion uninstall --yes",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "config path",
+      "kind": "subcommand",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "config list",
+      "kind": "subcommand",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "config list --json",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "config get",
+      "kind": "subcommand",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "config set",
+      "kind": "subcommand",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "config set --string",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "config set --allow-unknown",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "config unset",
+      "kind": "subcommand",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "config reset",
+      "kind": "subcommand",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "config reset --all",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "config reset --yes",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "config edit",
+      "kind": "subcommand",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "config profile",
+      "kind": "subcommand",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "schema which --json",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "schema which --all",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "schema validate --json",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "schema validate --verbose",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "schema fork --json",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "schema fork --force",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "schema init --json",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "schema init --description",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "schema init --artifacts",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "schema init --default",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "schema init --no-default",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    },
+    {
+      "surface_key": "schema init --force",
+      "kind": "flag",
+      "reason": "Pre-I13 ledger modeled top-level commands/flags only; this nested surface has no ledger row or 2.3.0 claim. Remove from the baseline when a change adds its evidence."
+    }
+  ]
+}

@@ -128,9 +128,44 @@ pub fn integer(node: &YamlOwned, field: &str) -> Result<i64, SchemaError> {
         .ok_or_else(|| SchemaError::new(format!("'{field}' must be an integer")))
 }
 
+/// The scalar string of a node, unwrapping YAML tags. A tagged scalar such
+/// as `!<tag:yaml.org,2002:str> lifecycle` is still the key `lifecycle`.
+pub fn scalar_str(node: &YamlOwned) -> Option<&str> {
+    match node {
+        YamlOwned::Tagged(_, inner) => scalar_str(inner),
+        _ => node.as_str(),
+    }
+}
+
+/// A mapping node, unwrapping YAML tags. A tagged mapping root such as
+/// `--- !<tag:yaml.org,2002:map>` is still a mapping.
+pub fn mapping_node(node: &YamlOwned) -> Option<&MappingOwned> {
+    match node {
+        YamlOwned::Tagged(_, inner) => mapping_node(inner),
+        _ => node.as_mapping(),
+    }
+}
+
+/// Whether a node is null, unwrapping YAML tags.
+pub fn is_null_node(node: &YamlOwned) -> bool {
+    match node {
+        YamlOwned::Tagged(_, inner) => is_null_node(inner),
+        YamlOwned::Representation(text, _, _) => text == "null" || text == "~",
+        _ => node.is_null(),
+    }
+}
+
+/// A sequence node, unwrapping YAML tags.
+pub fn sequence_node(node: &YamlOwned) -> Option<&[YamlOwned]> {
+    match node {
+        YamlOwned::Tagged(_, inner) => sequence_node(inner),
+        _ => node.as_vec().map(Vec::as_slice),
+    }
+}
+
 pub fn get<'a>(map: &'a MappingOwned, key: &str) -> Option<&'a YamlOwned> {
     map.iter()
-        .find(|(node, _)| node.as_str() == Some(key))
+        .find(|(node, _)| scalar_str(node) == Some(key))
         .map(|(_, value)| value)
 }
 

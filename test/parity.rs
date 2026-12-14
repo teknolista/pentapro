@@ -1,10 +1,12 @@
-//! Parity ledger inventory and probe check (I9 S1).
+//! Parity ledger inventory and probe check.
 //!
-//! The default run validates the ledger, the pinned registry hash, the matrix
-//! and requirement cross-references, the probe manifest and every recorded
-//! probe. It also reports the registry surfaces that are not yet in the ledger.
-//! G-PARITY runs the same test with `PENTAPRO_PARITY_STRICT=1`, which turns any
-//! missing surface or unreferenced matrix row into a failure.
+//! Pre-acceptance the consolidated I9 base ledger (2.2.0) is combined with the
+//! I13 change-scoped overlay (2.3.0). After acceptance the merged base is
+//! 2.3.0 and the overlay is gone. The default run validates both snapshots,
+//! the matrix and requirement cross-references, the probe manifest and every
+//! recorded probe. It also reports registry surfaces not covered by the
+//! ledger. G-PARITY (`PENTAPRO_PARITY_STRICT=1`) requires the only uncovered
+//! registry surfaces to be the explicit 79-surface pre-I13 baseline.
 
 use regex::Regex;
 use serde::Deserialize;
@@ -18,11 +20,18 @@ use std::{
 };
 
 const REGISTRY_REL: &str = "src/compat/completion/assets/command-registry.json";
-const ACTIVE_LEDGER_REL: &str = "pentapro/changes/engine-full-parity/parity-ledger.json";
+const SNAPSHOT_REL: &str = "pentapro/proof/parity-registry-2.2.0.json";
 const CONSOLIDATED_LEDGER_REL: &str = "pentapro/proof/parity-ledger.json";
+const OVERLAY_LEDGER_REL: &str = "pentapro/changes/openspec-parity-refresh/parity-ledger-i13.json";
 const PROBES_REL: &str = "pentapro/proof/parity-probes.json";
-const MATRIX_REL: &str = "pentapro/changes/archive/2026-12-10_engine-full-parity/oracle-matrix.md";
-const PRODUCT_REL: &str = "pentapro/changes/archive/2026-12-10_engine-full-parity/product.md";
+const I9_DIR_REL: &str = "pentapro/changes/archive/2026-12-10_engine-full-parity";
+const I13_NAME: &str = "openspec-parity-refresh";
+
+const SNAPSHOT_SHA: &str = "c58d3c5e64085879cb62bee85f4338882fd90892a8c8e075f255cad5cc691810";
+const OLD_COMMIT: &str = "f1cd852f4edce22b8df9548a4df889172ca8ff25";
+const NEW_COMMIT: &str = "1cd87c4e811dbfe6f3bd380fe111aafa2fee017e";
+const BASELINE_COUNT: usize = 79;
+const BASELINE_SHA: &str = "4c5525acbcb39dd0f01e85368a34f81b9ceb35a26450e39a4bd2a66bde3803a4";
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -32,7 +41,7 @@ struct Ledger {
     rows: Vec<Row>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 struct Upstream {
     name: String,
@@ -56,6 +65,8 @@ struct Row {
     human_review: Option<HumanReview>,
     owner: String,
     decision: Option<String>,
+    #[serde(default)]
+    supersedes: Option<String>,
 }
 
 #[derive(Debug, Deserialize, PartialEq, Eq, Clone)]
@@ -97,6 +108,20 @@ struct ManifestProbe {
     expect: Expect,
 }
 
+#[derive(Debug, Deserialize)]
+struct Baseline {
+    schema_version: u32,
+    surfaces: Vec<BaselineSurface>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct BaselineSurface {
+    surface_key: String,
+    kind: String,
+    reason: String,
+}
+
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
@@ -111,16 +136,19 @@ fn strict() -> bool {
     std::env::var("PENTAPRO_PARITY_STRICT").is_ok_and(|value| value == "1")
 }
 
-fn matrix_ids(text: &str) -> BTreeSet<String> {
-    let pattern = Regex::new(r"(?m)^\|\s*(I9-[A-Z]+-\d+)\s*\|").unwrap();
+fn matrix_ids(text: &str, family: &str) -> BTreeSet<String> {
+    let pattern = Regex::new(r"(?m)^\|\s*((?:I9|I13)-[A-Z]+-\d+)\s*\|").unwrap();
     pattern
         .captures_iter(text)
         .map(|capture| capture[1].to_owned())
-        .filter(|id| !id.starts_with("I9-D-") && !id.starts_with("I9-DEF-"))
+        .filter(|id| id.starts_with(&format!("{family}-")))
+        .filter(|id| {
+            !id.starts_with(&format!("{family}-D-")) && !id.starts_with(&format!("{family}-DEF-"))
+        })
         .collect()
 }
 
-fn requirement_ids(text: &str) -> BTreeSet<String> {
+fn i9_requirement_ids(text: &str) -> BTreeSet<String> {
     let pattern = Regex::new(r"(?m)^###\s+(I9-R\d+)\b").unwrap();
     pattern
         .captures_iter(text)
@@ -128,21 +156,91 @@ fn requirement_ids(text: &str) -> BTreeSet<String> {
         .collect()
 }
 
-fn registry_keys(text: &str) -> BTreeMap<String, &'static str> {
+fn i13_requirement_ids(text: &str) -> BTreeSet<String> {
+    let pattern = Regex::new(r"(?m)^\|\s*(I13-R\d+)\s*\|").unwrap();
+    pattern
+        .captures_iter(text)
+        .map(|capture| capture[1].to_owned())
+        .collect()
+}
+
+fn registry_keys(text: &str) -> BTreeMap<String, String> {
     let value: serde_json::Value = serde_json::from_str(text).expect("registry is valid JSON");
-    let commands = value.as_array().expect("registry is an array");
     let mut keys = BTreeMap::new();
-    for command in commands {
-        let name = command["name"].as_str().expect("command name");
-        keys.insert(name.to_owned(), "command");
-        if let Some(flags) = command["flags"].as_array() {
-            for flag in flags {
-                let flag = flag["name"].as_str().expect("flag name");
-                keys.insert(format!("{name} --{flag}"), "flag");
-            }
-        }
+    for command in value.as_array().expect("registry is an array") {
+        walk_registry(command, "", &mut keys);
     }
     keys
+}
+
+fn walk_registry(command: &serde_json::Value, prefix: &str, keys: &mut BTreeMap<String, String>) {
+    let name = command["name"].as_str().expect("command name");
+    let full = if prefix.is_empty() {
+        name.to_owned()
+    } else {
+        format!("{prefix} {name}")
+    };
+    keys.insert(
+        full.clone(),
+        if prefix.is_empty() {
+            "command".to_owned()
+        } else {
+            "subcommand".to_owned()
+        },
+    );
+    if let Some(flags) = command["flags"].as_array() {
+        for flag in flags {
+            let flag = flag["name"].as_str().expect("flag name");
+            keys.insert(format!("{full} --{flag}"), "flag".to_owned());
+        }
+    }
+    if let Some(subcommands) = command["subcommands"].as_array() {
+        for subcommand in subcommands {
+            walk_registry(subcommand, &full, keys);
+        }
+    }
+}
+
+fn family_prefix(value: &str) -> Option<&'static str> {
+    if value.starts_with("I9-") {
+        Some("I9")
+    } else if value.starts_with("I13-") {
+        Some("I13")
+    } else {
+        None
+    }
+}
+
+fn row_family(row: &Row) -> Result<&'static str, String> {
+    let matrix = family_prefix(&row.matrix)
+        .ok_or_else(|| format!("row {} has a non-family matrix {}", row.id, row.matrix))?;
+    let requirement = family_prefix(&row.requirement).ok_or_else(|| {
+        format!(
+            "row {} has a non-family requirement {}",
+            row.id, row.requirement
+        )
+    })?;
+    if matrix != requirement {
+        return Err(format!(
+            "row {} mixes matrix family {matrix} with requirement family {requirement}",
+            row.id
+        ));
+    }
+    if row.owner != matrix {
+        return Err(format!(
+            "row {} owner {} disagrees with matrix/requirement family {matrix}",
+            row.id, row.owner
+        ));
+    }
+    if let Some(id_family) = family_prefix(&row.id)
+        && id_family != matrix
+    {
+        return Err(format!(
+            "row {} id family {id_family} disagrees with matrix/requirement family {matrix}",
+            row.id
+        ));
+    }
+    Ok(matrix)
 }
 
 fn validate_surface_key(key: &str, kind: &str) {
@@ -162,6 +260,64 @@ fn validate_surface_key(key: &str, kind: &str) {
         Regex::new(&pattern).unwrap().is_match(key),
         "surface_key {key:?} does not match the canonical {kind} grammar"
     );
+}
+
+fn contract_dir(root: &Path, name: &str) -> PathBuf {
+    let active = root.join("pentapro/changes").join(name);
+    let mut matches = Vec::new();
+    if active.join("product.md").is_file() && active.join("oracle-matrix.md").is_file() {
+        matches.push(active);
+    }
+    let archive = root.join("pentapro/changes/archive");
+    if let Ok(reader) = fs::read_dir(&archive) {
+        for entry in reader.flatten() {
+            if !entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+                continue;
+            }
+            let path = entry.path();
+            let name_matches = entry
+                .file_name()
+                .to_string_lossy()
+                .ends_with(&format!("_{name}"));
+            if name_matches
+                && path.join("product.md").is_file()
+                && path.join("oracle-matrix.md").is_file()
+            {
+                matches.push(path);
+            }
+        }
+    }
+    assert_eq!(
+        matches.len(),
+        1,
+        "expected exactly one active or archived contract for {name}, found {matches:?}"
+    );
+    matches.remove(0)
+}
+
+fn validate_review_locator(root: &Path, row: &Row, review: &HumanReview) {
+    assert!(
+        !review.reviewer.trim().is_empty(),
+        "row {} reviewer",
+        row.id
+    );
+    assert!(!review.reason.trim().is_empty(), "row {} reason", row.id);
+    if row.owner == "I13" {
+        let located = review.reason.split_whitespace().any(|token| {
+            let token = token.trim_matches(|ch: char| {
+                matches!(ch, '`' | '"' | '\'' | '(' | ')' | ',' | ';' | '.' | ':')
+            });
+            !token.contains("://")
+                && token.contains('/')
+                && !token.starts_with('/')
+                && root.join(token).exists()
+        });
+        assert!(
+            located,
+            "row {} human_review reason must name an existing repository-relative path: {:?}",
+            row.id, review.reason
+        );
+    }
 }
 
 struct Temp {
@@ -190,7 +346,7 @@ impl Drop for Temp {
 fn run_probe(id: &str, probe: &Probe) {
     assert_eq!(
         probe.fixture, "empty",
-        "probe {id}: only the empty fixture is defined in S1"
+        "probe {id}: only the empty fixture is defined"
     );
     let temp = Temp::new();
     let output = Command::new(env!("CARGO_BIN_EXE_pentapro"))
@@ -224,47 +380,114 @@ fn run_probe(id: &str, probe: &Probe) {
     }
 }
 
+fn baseline_hash(baseline: &Baseline) -> String {
+    let mut lines: Vec<String> = baseline
+        .surfaces
+        .iter()
+        .map(|surface| format!("{}\t{}\n", surface.surface_key, surface.kind))
+        .collect();
+    lines.sort();
+    format!("{:x}", Sha256::digest(lines.join("").as_bytes()))
+}
+
+const LIFECYCLE_SURFACES: [&str; 5] = [
+    "lifecycle",
+    "lifecycle actions",
+    "lifecycle actions --at",
+    "lifecycle actions --json",
+    "lifecycle actions --store",
+];
+
+fn lifecycle_disposition_problem(rows: &[Row]) -> Result<(), String> {
+    for key in LIFECYCLE_SURFACES {
+        let row = rows
+            .iter()
+            .find(|row| row.surface_key == key)
+            .ok_or_else(|| format!("lifecycle surface {key} is not ledger-covered"))?;
+        if row.disposition != "implemented-pass" {
+            return Err(format!(
+                "lifecycle surface {key} has disposition {} (must be implemented-pass)",
+                row.disposition
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn missing_surfaces(
+    covered: &BTreeSet<String>,
+    registry: &BTreeMap<String, String>,
+) -> BTreeSet<String> {
+    registry
+        .keys()
+        .filter(|key| !covered.contains(*key))
+        .cloned()
+        .collect()
+}
+
 #[test]
 fn parity_ledger_matches_the_pinned_inventory() {
     let root = root();
-    let active = root.join(ACTIVE_LEDGER_REL);
-    let consolidated = root.join(CONSOLIDATED_LEDGER_REL);
-    assert!(
-        !(active.exists() && consolidated.exists()),
-        "parity ledger exists in both the active-change and consolidated paths"
-    );
-    let ledger_path = if consolidated.exists() {
-        consolidated
+    let base_path = root.join(CONSOLIDATED_LEDGER_REL);
+    let overlay_path = root.join(OVERLAY_LEDGER_REL);
+    let base: Ledger =
+        serde_json::from_str(&read(&base_path)).expect("base parity ledger has the strict schema");
+    assert_eq!(base.schema_version, 1, "base ledger schema_version");
+    assert_eq!(base.upstream.name, "openspec", "upstream name");
+
+    let overlay: Option<Ledger> = if overlay_path.exists() {
+        Some(serde_json::from_str(&read(&overlay_path)).expect("I13 overlay has the strict schema"))
     } else {
-        assert!(
-            active.exists(),
-            "parity ledger is missing from both canonical paths"
-        );
-        active
+        None
     };
 
-    let ledger: Ledger =
-        serde_json::from_str(&read(&ledger_path)).expect("parity ledger has the strict schema");
-    assert_eq!(ledger.schema_version, 1, "ledger schema_version");
-    assert_eq!(ledger.upstream.name, "openspec", "upstream name");
-    assert_eq!(ledger.upstream.version, "2.2.0", "upstream version");
-    assert_eq!(
-        ledger.upstream.commit, "f1cd852f4edce22b8df9548a4df889172ca8ff25",
-        "upstream commit"
-    );
-
     let registry_text = read(&root.join(REGISTRY_REL));
-    let digest = format!("{:x}", Sha256::digest(registry_text.as_bytes()));
-    assert_eq!(
-        digest, ledger.upstream.registry_sha256,
-        "registry SHA-256 differs from the pinned ledger upstream hash"
-    );
-
-    let matrix = read(&root.join(MATRIX_REL));
-    let products = read(&root.join(PRODUCT_REL));
-    let matrix = matrix_ids(&matrix);
-    let requirements = requirement_ids(&products);
     let registry = registry_keys(&registry_text);
+    let digest = format!("{:x}", Sha256::digest(registry_text.as_bytes()));
+    let snapshot_text = read(&root.join(SNAPSHOT_REL));
+    let snapshot = registry_keys(&snapshot_text);
+    let snapshot_digest = format!("{:x}", Sha256::digest(snapshot_text.as_bytes()));
+    assert_eq!(
+        snapshot_digest, SNAPSHOT_SHA,
+        "2.2.0 registry snapshot hash changed"
+    );
+    assert_eq!(snapshot.len(), 192, "2.2.0 snapshot surface count");
+
+    let i9_dir = root.join(I9_DIR_REL);
+    let i13_dir = contract_dir(&root, I13_NAME);
+    let i9_matrix = matrix_ids(&read(&i9_dir.join("oracle-matrix.md")), "I9");
+    let i9_requirements = i9_requirement_ids(&read(&i9_dir.join("product.md")));
+    let i13_matrix = matrix_ids(&read(&i13_dir.join("oracle-matrix.md")), "I13");
+    let i13_requirements = i13_requirement_ids(&read(&i13_dir.join("product.md")));
+
+    let mut rows: Vec<Row> = base.rows;
+    match (base.upstream.version.as_str(), overlay) {
+        ("2.2.0", Some(overlay)) => {
+            assert_eq!(base.upstream.commit, OLD_COMMIT, "base commit");
+            assert_eq!(
+                base.upstream.registry_sha256, SNAPSHOT_SHA,
+                "base identity must equal the preserved 2.2.0 snapshot"
+            );
+            assert_eq!(overlay.schema_version, 1, "overlay schema_version");
+            assert_eq!(overlay.upstream.version, "2.3.0", "overlay version");
+            assert_eq!(overlay.upstream.commit, NEW_COMMIT, "overlay commit");
+            assert_eq!(
+                overlay.upstream.registry_sha256, digest,
+                "overlay registry hash must equal the current 2.3.0 registry"
+            );
+            rows.extend(overlay.rows);
+        }
+        ("2.3.0", None) => {
+            assert_eq!(base.upstream.commit, NEW_COMMIT, "merged base commit");
+            assert_eq!(
+                base.upstream.registry_sha256, digest,
+                "merged base registry hash must equal the current 2.3.0 registry"
+            );
+        }
+        ("2.2.0", None) => panic!("2.2.0 base requires the I13 overlay"),
+        ("2.3.0", Some(_)) => panic!("merged 2.3.0 base must not keep the I13 overlay"),
+        (version, _) => panic!("unexpected ledger upstream version {version}"),
+    }
 
     let dispositions = [
         "implemented-pass",
@@ -272,13 +495,46 @@ fn parity_ledger_matches_the_pinned_inventory() {
         "approved-safety-divergence",
         "not-required-1.0",
     ];
+    let baseline: Baseline = serde_json::from_str(&read(
+        &contract_dir(&root, I13_NAME).join("nested-registry-baseline.json"),
+    ))
+    .expect("baseline schema");
+    assert_eq!(baseline.schema_version, 1, "baseline schema_version");
+    assert_eq!(
+        baseline.surfaces.len(),
+        BASELINE_COUNT,
+        "pre-I13 baseline surface count changed"
+    );
+    assert_eq!(
+        baseline_hash(&baseline),
+        BASELINE_SHA,
+        "pre-I13 baseline surface hash changed"
+    );
+    let baseline_keys: BTreeSet<String> = baseline
+        .surfaces
+        .iter()
+        .map(|surface| surface.surface_key.clone())
+        .collect();
+    assert_eq!(
+        baseline_keys.len(),
+        baseline.surfaces.len(),
+        "duplicate baseline surface"
+    );
+
     let mut ids = BTreeSet::new();
     let mut keys = BTreeSet::new();
-    let mut covered_matrix = BTreeSet::new();
     let mut covered_registry = BTreeSet::new();
+    let mut covered_matrix = BTreeMap::new();
+    let mut covered_requirements = BTreeMap::new();
     let mut row_probes: BTreeMap<String, Probe> = BTreeMap::new();
+    let base_ids: BTreeSet<String> = rows
+        .iter()
+        .filter(|row| row.owner == "I9")
+        .map(|row| row.id.clone())
+        .collect();
+    let mut superseded: BTreeMap<String, String> = BTreeMap::new();
 
-    for row in &ledger.rows {
+    for row in &rows {
         assert!(!row.id.is_empty(), "row id must not be empty");
         assert!(ids.insert(row.id.clone()), "duplicate row id {}", row.id);
         assert!(
@@ -302,19 +558,47 @@ fn parity_ledger_matches_the_pinned_inventory() {
                 row.id
             );
         }
+        let family = row_family(row).unwrap_or_else(|error| panic!("{error}"));
+        let matrix = if family == "I9" {
+            &i9_matrix
+        } else {
+            &i13_matrix
+        };
+        let requirements = if family == "I9" {
+            &i9_requirements
+        } else {
+            &i13_requirements
+        };
         assert!(
             matrix.contains(&row.matrix),
-            "row {} references unknown matrix row {}",
+            "row {} references unknown {family} matrix row {}",
             row.id,
             row.matrix
         );
-        covered_matrix.insert(row.matrix.clone());
+        assert!(
+            row.matrix.starts_with(&format!("{family}-")),
+            "row {} mixes matrix families",
+            row.id
+        );
+        covered_matrix
+            .entry(family.to_owned())
+            .or_insert_with(BTreeSet::new)
+            .insert(row.matrix.clone());
         assert!(
             requirements.contains(&row.requirement),
-            "row {} references unknown requirement {}",
+            "row {} references unknown {family} requirement {}",
             row.id,
             row.requirement
         );
+        assert!(
+            row.requirement.starts_with(&format!("{family}-")),
+            "row {} mixes requirement families",
+            row.id
+        );
+        covered_requirements
+            .entry(family.to_owned())
+            .or_insert_with(BTreeSet::new)
+            .insert(row.requirement.clone());
         assert!(
             !row.source.trim().is_empty(),
             "row {} has an empty source",
@@ -325,7 +609,6 @@ fn parity_ledger_matches_the_pinned_inventory() {
             "row {} has an empty evidence locator",
             row.id
         );
-        assert_eq!(row.owner, "I9", "row {} owner", row.id);
 
         let requires_probe = matches!(
             row.kind.as_str(),
@@ -339,12 +622,7 @@ fn parity_ledger_matches_the_pinned_inventory() {
             );
         }
         if let Some(review) = &row.human_review {
-            assert!(
-                !review.reviewer.trim().is_empty(),
-                "row {} reviewer",
-                row.id
-            );
-            assert!(!review.reason.trim().is_empty(), "row {} reason", row.id);
+            validate_review_locator(&root, row, review);
         }
         if let Some(probe) = &row.probe {
             let probe_id = row
@@ -359,10 +637,10 @@ fn parity_ledger_matches_the_pinned_inventory() {
             );
         }
 
-        if matches!(row.kind.as_str(), "command" | "flag") {
+        if matches!(row.kind.as_str(), "command" | "flag" | "subcommand") {
             if let Some(expected_kind) = registry.get(&row.surface_key) {
                 assert_eq!(
-                    *expected_kind, row.kind,
+                    expected_kind, &row.kind,
                     "row {} kind disagrees with the registry",
                     row.id
                 );
@@ -374,24 +652,80 @@ fn parity_ledger_matches_the_pinned_inventory() {
                     row.surface_key
                 );
             }
-        } else if row.kind == "subcommand" {
-            let parent = row.surface_key.split_whitespace().next().unwrap_or("");
-            assert!(
-                registry.contains_key(parent),
-                "subcommand row {} has unknown parent {parent}",
-                row.id
-            );
         }
     }
 
-    let missing_registry: Vec<&String> = registry
-        .keys()
-        .filter(|key| !covered_registry.contains(*key))
-        .collect();
-    let missing_matrix: Vec<&String> = matrix
+    for row in &rows {
+        let Some(target) = &row.supersedes else {
+            continue;
+        };
+        assert_eq!(row.owner, "I13", "only I13 overlay rows may supersede");
+        assert!(
+            base_ids.contains(target),
+            "row {} supersedes unknown I9 row {target}",
+            row.id
+        );
+        let target_row = rows
+            .iter()
+            .find(|candidate| &candidate.id == target)
+            .expect("superseded row");
+        assert!(
+            target_row.probe.is_some(),
+            "row {} supersedes a row without a recorded probe",
+            row.id
+        );
+        superseded.insert(target.clone(), row.id.clone());
+    }
+    let superseded_probe_ids: BTreeSet<String> = rows
         .iter()
-        .filter(|id| !covered_matrix.contains(*id))
+        .filter(|row| superseded.contains_key(&row.id))
+        .filter_map(|row| row.evidence.strip_prefix("probe:").map(str::to_owned))
         .collect();
+    assert_eq!(
+        superseded_probe_ids.len(),
+        superseded.len(),
+        "every superseded row must carry a probe locator"
+    );
+
+    let missing_registry = missing_surfaces(&covered_registry, &registry);
+    for family in ["I9", "I13"] {
+        let matrix = if family == "I9" {
+            &i9_matrix
+        } else {
+            &i13_matrix
+        };
+        let covered = covered_matrix.get(family).cloned().unwrap_or_default();
+        let missing: Vec<&String> = matrix.iter().filter(|id| !covered.contains(*id)).collect();
+        assert!(
+            missing.is_empty(),
+            "G-PARITY: {} {family} matrix rows are unreferenced: {missing:?}",
+            missing.len()
+        );
+    }
+    let covered_i13 = covered_requirements.get("I13").cloned().unwrap_or_default();
+    let missing_i13: Vec<&String> = i13_requirements
+        .iter()
+        .filter(|id| !covered_i13.contains(*id))
+        .collect();
+    assert!(
+        missing_i13.is_empty(),
+        "I13 requirements without a ledger row: {missing_i13:?}"
+    );
+    for key in LIFECYCLE_SURFACES {
+        assert!(
+            covered_registry.contains(key),
+            "lifecycle surface {key} must be ledger-covered"
+        );
+    }
+    lifecycle_disposition_problem(&rows).unwrap_or_else(|error| panic!("{error}"));
+    assert_eq!(i13_matrix.len(), 43, "I13 matrix row count changed");
+    assert_eq!(i13_requirements.len(), 15, "I13 requirement count changed");
+    for key in &baseline_keys {
+        assert!(
+            registry.contains_key(key),
+            "baseline surface {key} is absent from the current registry"
+        );
+    }
 
     let manifest: Manifest =
         serde_json::from_str(&read(&root.join(PROBES_REL))).expect("probe manifest schema");
@@ -424,35 +758,166 @@ fn parity_ledger_matches_the_pinned_inventory() {
         );
     }
     for (probe_id, probe) in &row_probes {
+        if superseded_probe_ids.contains(probe_id) {
+            continue;
+        }
         run_probe(probe_id, probe);
     }
 
-    let strict_mode = strict();
-    if strict_mode {
-        assert!(
-            missing_registry.is_empty(),
-            "G-PARITY: {} registry surfaces are missing from the ledger: {:?}",
-            missing_registry.len(),
-            missing_registry
-        );
-        assert!(
-            missing_matrix.is_empty(),
-            "G-PARITY: {} matrix rows are not referenced by the ledger: {:?}",
-            missing_matrix.len(),
-            missing_matrix
+    if strict() {
+        assert_eq!(
+            missing_registry, baseline_keys,
+            "G-PARITY: uncovered registry surfaces must equal the explicit pre-I13 baseline"
         );
     } else {
         eprintln!(
-            "parity coverage: {} ledger rows, {} registry surfaces, {} missing; {} matrix rows, {} unreferenced (strict: PENTAPRO_PARITY_STRICT=1)",
-            ledger.rows.len(),
+            "parity coverage: {} ledger rows, {} registry surfaces, {} missing ({} baseline); I13 matrix {} rows",
+            rows.len(),
             registry.len(),
             missing_registry.len(),
-            matrix.len(),
-            missing_matrix.len()
+            baseline_keys.len(),
+            i13_matrix.len()
         );
         if !missing_registry.is_empty() {
-            let preview: Vec<&&String> = missing_registry.iter().take(12).collect();
-            eprintln!("missing registry surfaces (first 12): {preview:?}");
+            let extra: Vec<&String> = missing_registry
+                .difference(&baseline_keys)
+                .take(12)
+                .collect();
+            if !extra.is_empty() {
+                eprintln!("missing registry surfaces outside the baseline (first 12): {extra:?}");
+            }
         }
     }
+}
+
+#[test]
+fn registry_flattening_includes_nested_lifecycle_flags() {
+    let registry = registry_keys(&read(&root().join(REGISTRY_REL)));
+    assert_eq!(
+        registry.get("lifecycle").map(String::as_str),
+        Some("command")
+    );
+    assert_eq!(
+        registry.get("lifecycle actions").map(String::as_str),
+        Some("subcommand")
+    );
+    for flag in ["--at", "--json", "--store"] {
+        assert_eq!(
+            registry
+                .get(&format!("lifecycle actions {flag}"))
+                .map(String::as_str),
+            Some("flag")
+        );
+    }
+}
+
+#[test]
+fn baseline_excludes_lifecycle_and_any_new_missing_surface_is_visible() {
+    let root = root();
+    let baseline: Baseline = serde_json::from_str(&read(
+        &contract_dir(&root, I13_NAME).join("nested-registry-baseline.json"),
+    ))
+    .expect("baseline schema");
+    let baseline_keys: BTreeSet<String> = baseline
+        .surfaces
+        .iter()
+        .map(|surface| surface.surface_key.clone())
+        .collect();
+    for surface in &baseline.surfaces {
+        assert!(
+            !surface.reason.trim().is_empty(),
+            "baseline surface {} needs a reason",
+            surface.surface_key
+        );
+    }
+    for key in [
+        "lifecycle",
+        "lifecycle actions",
+        "lifecycle actions --at",
+        "lifecycle actions --json",
+        "lifecycle actions --store",
+    ] {
+        assert!(
+            !baseline_keys.contains(key),
+            "baseline must not excuse {key}"
+        );
+    }
+    let registry = registry_keys(&read(&root.join(REGISTRY_REL)));
+    for surface in &baseline.surfaces {
+        assert_eq!(
+            registry.get(&surface.surface_key).map(String::as_str),
+            Some(surface.kind.as_str()),
+            "baseline kind mismatch for {}",
+            surface.surface_key
+        );
+    }
+    let mut covered: BTreeSet<String> = registry.keys().cloned().collect();
+    covered.remove("lifecycle actions --json");
+    let missing = missing_surfaces(&covered, &registry);
+    assert_eq!(
+        missing,
+        BTreeSet::from(["lifecycle actions --json".to_owned()]),
+        "a missing lifecycle surface must surface as uncovered, not be hidden by the baseline"
+    );
+}
+
+#[test]
+fn wrong_family_row_is_rejected() {
+    let row = Row {
+        id: "I13-FAKE".to_owned(),
+        surface_key: "fake".to_owned(),
+        kind: "effect".to_owned(),
+        matrix: "I9-A-01".to_owned(),
+        disposition: "implemented-pass".to_owned(),
+        requirement: "I9-R1".to_owned(),
+        source: "test".to_owned(),
+        evidence: "test".to_owned(),
+        probe: None,
+        human_review: None,
+        owner: "I9".to_owned(),
+        decision: None,
+        supersedes: None,
+    };
+    assert!(row_family(&row).is_err(), "I13 id with I9 family must fail");
+    let mut mixed = row;
+    mixed.id = "MX-1".to_owned();
+    mixed.matrix = "I13-A-01".to_owned();
+    mixed.requirement = "I9-R1".to_owned();
+    mixed.owner = "I13".to_owned();
+    assert!(
+        row_family(&mixed).is_err(),
+        "mixed matrix/requirement must fail"
+    );
+}
+
+#[test]
+fn lifecycle_surfaces_must_be_implemented_pass() {
+    let mut rows = Vec::new();
+    for key in LIFECYCLE_SURFACES {
+        rows.push(Row {
+            id: format!("ROW-{key}"),
+            surface_key: key.to_owned(),
+            kind: if key.contains(" --") {
+                "flag".to_owned()
+            } else if key == "lifecycle actions" {
+                "subcommand".to_owned()
+            } else {
+                "command".to_owned()
+            },
+            matrix: "I13-LIFE-06".to_owned(),
+            disposition: "implemented-pass".to_owned(),
+            requirement: "I13-R7".to_owned(),
+            source: "test".to_owned(),
+            evidence: "test".to_owned(),
+            probe: None,
+            human_review: None,
+            owner: "I13".to_owned(),
+            decision: None,
+            supersedes: None,
+        });
+    }
+    assert!(lifecycle_disposition_problem(&rows).is_ok());
+    rows[2].disposition = "implemented-divergence".to_owned();
+    rows[2].decision = Some("I13-D-TEST".to_owned());
+    assert!(lifecycle_disposition_problem(&rows).is_err());
 }

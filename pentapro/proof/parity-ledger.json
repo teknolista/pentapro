@@ -2,9 +2,9 @@
   "schema_version": 1,
   "upstream": {
     "name": "openspec",
-    "version": "2.2.0",
-    "commit": "f1cd852f4edce22b8df9548a4df889172ca8ff25",
-    "registry_sha256": "c58d3c5e64085879cb62bee85f4338882fd90892a8c8e075f255cad5cc691810"
+    "version": "2.3.0",
+    "commit": "1cd87c4e811dbfe6f3bd380fe111aafa2fee017e",
+    "registry_sha256": "ae3d32b8cb4b37ecd0f6e5fafcda7ca3b23f0649784a0594c1b7442836899ec2"
   },
   "rows": [
     {
@@ -4622,6 +4622,1087 @@
       },
       "owner": "I9",
       "decision": "I9-D-15"
+    },
+    {
+      "id": "I13-MX-CFG-01",
+      "surface_key": "matrix#effect:i13-cfg-01",
+      "kind": "effect",
+      "matrix": "I13-CFG-01",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R1",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-CFG-02",
+      "surface_key": "matrix#effect:i13-cfg-02",
+      "kind": "effect",
+      "matrix": "I13-CFG-02",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R1",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-CFG-03",
+      "surface_key": "matrix#effect:i13-cfg-03",
+      "kind": "effect",
+      "matrix": "I13-CFG-03",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R1",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-CTX-01",
+      "surface_key": "matrix#effect:i13-ctx-01",
+      "kind": "effect",
+      "matrix": "I13-CTX-01",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R2",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-CTX-02",
+      "surface_key": "matrix#effect:i13-ctx-02",
+      "kind": "effect",
+      "matrix": "I13-CTX-02",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R2",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-CTX-03",
+      "surface_key": "matrix#effect:i13-ctx-03",
+      "kind": "effect",
+      "matrix": "I13-CTX-03",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R2",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-RULE-01",
+      "surface_key": "matrix#effect:i13-rule-01",
+      "kind": "effect",
+      "matrix": "I13-RULE-01",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R3",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-RULE-02",
+      "surface_key": "matrix#effect:i13-rule-02",
+      "kind": "effect",
+      "matrix": "I13-RULE-02",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R3",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-RULE-03",
+      "surface_key": "matrix#effect:i13-rule-03",
+      "kind": "effect",
+      "matrix": "I13-RULE-03",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R3",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-OPS-01",
+      "surface_key": "matrix#effect:i13-ops-01",
+      "kind": "effect",
+      "matrix": "I13-OPS-01",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R4",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-OPS-02",
+      "surface_key": "matrix#effect:i13-ops-02",
+      "kind": "effect",
+      "matrix": "I13-OPS-02",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R4",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-REF-01",
+      "surface_key": "matrix#effect:i13-ref-01",
+      "kind": "effect",
+      "matrix": "I13-REF-01",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R5",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-REF-02",
+      "surface_key": "matrix#effect:i13-ref-02",
+      "kind": "effect",
+      "matrix": "I13-REF-02",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R5",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-REF-03",
+      "surface_key": "matrix#effect:i13-ref-03",
+      "kind": "effect",
+      "matrix": "I13-REF-03",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R5",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-REF-04",
+      "surface_key": "matrix#effect:i13-ref-04",
+      "kind": "effect",
+      "matrix": "I13-REF-04",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R5",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-REF-05",
+      "surface_key": "matrix#effect:i13-ref-05",
+      "kind": "effect",
+      "matrix": "I13-REF-05",
+      "disposition": "approved-safety-divergence",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:docs/agents/runs/engine-i13-parity-refresh/reference-safety.md",
+      "owner": "I13",
+      "decision": "I13-D-17",
+      "requirement": "I13-R5",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: docs/agents/runs/engine-i13-parity-refresh/reference-safety.md"
+      }
+    },
+    {
+      "id": "I13-MX-LIFE-01",
+      "surface_key": "matrix#effect:i13-life-01",
+      "kind": "effect",
+      "matrix": "I13-LIFE-01",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R6",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-LIFE-02",
+      "surface_key": "matrix#effect:i13-life-02",
+      "kind": "effect",
+      "matrix": "I13-LIFE-02",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R6",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-LIFE-03",
+      "surface_key": "matrix#effect:i13-life-03",
+      "kind": "effect",
+      "matrix": "I13-LIFE-03",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R6",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-LIFE-04",
+      "surface_key": "matrix#effect:i13-life-04",
+      "kind": "effect",
+      "matrix": "I13-LIFE-04",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R6",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-LIFE-05",
+      "surface_key": "matrix#effect:i13-life-05",
+      "kind": "effect",
+      "matrix": "I13-LIFE-05",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R6",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-LIFE-06",
+      "surface_key": "matrix#effect:i13-life-06",
+      "kind": "effect",
+      "matrix": "I13-LIFE-06",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R7",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-LIFE-07",
+      "surface_key": "matrix#effect:i13-life-07",
+      "kind": "effect",
+      "matrix": "I13-LIFE-07",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R7",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-CREATE-01",
+      "surface_key": "matrix#effect:i13-create-01",
+      "kind": "effect",
+      "matrix": "I13-CREATE-01",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R8",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-CREATE-02",
+      "surface_key": "matrix#effect:i13-create-02",
+      "kind": "effect",
+      "matrix": "I13-CREATE-02",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R8",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-CREATE-03",
+      "surface_key": "matrix#effect:i13-create-03",
+      "kind": "effect",
+      "matrix": "I13-CREATE-03",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R8",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-INS-01",
+      "surface_key": "matrix#effect:i13-ins-01",
+      "kind": "effect",
+      "matrix": "I13-INS-01",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R9",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-INS-02",
+      "surface_key": "matrix#effect:i13-ins-02",
+      "kind": "effect",
+      "matrix": "I13-INS-02",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R9",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-INS-03",
+      "surface_key": "matrix#effect:i13-ins-03",
+      "kind": "effect",
+      "matrix": "I13-INS-03",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R15",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-VAL-01",
+      "surface_key": "matrix#effect:i13-val-01",
+      "kind": "effect",
+      "matrix": "I13-VAL-01",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R10",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-VAL-02",
+      "surface_key": "matrix#effect:i13-val-02",
+      "kind": "effect",
+      "matrix": "I13-VAL-02",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R10",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-ASSET-01",
+      "surface_key": "matrix#effect:i13-asset-01",
+      "kind": "effect",
+      "matrix": "I13-ASSET-01",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/integrations.rs",
+      "owner": "I13",
+      "requirement": "I13-R11",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/integrations.rs"
+      }
+    },
+    {
+      "id": "I13-MX-ASSET-02",
+      "surface_key": "matrix#effect:i13-asset-02",
+      "kind": "effect",
+      "matrix": "I13-ASSET-02",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/integrations.rs",
+      "owner": "I13",
+      "requirement": "I13-R11",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/integrations.rs"
+      }
+    },
+    {
+      "id": "I13-MX-ASSET-03",
+      "surface_key": "matrix#effect:i13-asset-03",
+      "kind": "effect",
+      "matrix": "I13-ASSET-03",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/integrations.rs",
+      "owner": "I13",
+      "requirement": "I13-R11",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/integrations.rs"
+      }
+    },
+    {
+      "id": "I13-MX-PARITY-01",
+      "surface_key": "matrix#effect:i13-parity-01",
+      "kind": "effect",
+      "matrix": "I13-PARITY-01",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/parity.rs",
+      "owner": "I13",
+      "requirement": "I13-R12",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/parity.rs"
+      }
+    },
+    {
+      "id": "I13-MX-PARITY-02",
+      "surface_key": "matrix#effect:i13-parity-02",
+      "kind": "effect",
+      "matrix": "I13-PARITY-02",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/parity.rs",
+      "owner": "I13",
+      "requirement": "I13-R12",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/parity.rs"
+      }
+    },
+    {
+      "id": "I13-MX-PARITY-03",
+      "surface_key": "matrix#effect:i13-parity-03",
+      "kind": "effect",
+      "matrix": "I13-PARITY-03",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/parity.rs",
+      "owner": "I13",
+      "requirement": "I13-R12",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/parity.rs"
+      }
+    },
+    {
+      "id": "I13-MX-PARITY-04",
+      "surface_key": "matrix#effect:i13-parity-04",
+      "kind": "effect",
+      "matrix": "I13-PARITY-04",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/parity.rs",
+      "owner": "I13",
+      "requirement": "I13-R12",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/parity.rs"
+      }
+    },
+    {
+      "id": "I13-MX-PARITY-05",
+      "surface_key": "matrix#effect:i13-parity-05",
+      "kind": "effect",
+      "matrix": "I13-PARITY-05",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/parity.rs",
+      "owner": "I13",
+      "requirement": "I13-R12",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/parity.rs"
+      }
+    },
+    {
+      "id": "I13-MX-REG-01",
+      "surface_key": "matrix#effect:i13-reg-01",
+      "kind": "effect",
+      "matrix": "I13-REG-01",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-REG-02",
+      "surface_key": "matrix#effect:i13-reg-02",
+      "kind": "effect",
+      "matrix": "I13-REG-02",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R14",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-REG-03",
+      "surface_key": "matrix#effect:i13-reg-03",
+      "kind": "effect",
+      "matrix": "I13-REG-03",
+      "disposition": "implemented-pass",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "requirement": "I13-R14",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-MX-REG-04",
+      "surface_key": "matrix#effect:i13-reg-04",
+      "kind": "effect",
+      "matrix": "I13-REG-04",
+      "disposition": "implemented-divergence",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "decision": "I13-D-13",
+      "requirement": "I13-R14",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-LIFE-CMD",
+      "surface_key": "lifecycle",
+      "kind": "command",
+      "matrix": "I13-LIFE-06",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R7",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13"
+    },
+    {
+      "id": "I13-LIFE-SUB",
+      "surface_key": "lifecycle actions",
+      "kind": "subcommand",
+      "matrix": "I13-LIFE-06",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R7",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13"
+    },
+    {
+      "id": "I13-LIFE-AT",
+      "surface_key": "lifecycle actions --at",
+      "kind": "flag",
+      "matrix": "I13-LIFE-07",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R7",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13"
+    },
+    {
+      "id": "I13-LIFE-JSON",
+      "surface_key": "lifecycle actions --json",
+      "kind": "flag",
+      "matrix": "I13-LIFE-07",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R7",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13"
+    },
+    {
+      "id": "I13-LIFE-STORE",
+      "surface_key": "lifecycle actions --store",
+      "kind": "flag",
+      "matrix": "I13-LIFE-06",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R7",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13"
+    },
+    {
+      "id": "I13-LIFE-JSONOUT",
+      "surface_key": "lifecycle actions#json",
+      "kind": "json",
+      "matrix": "I13-LIFE-07",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R7",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-LIFE-EXIT",
+      "surface_key": "lifecycle actions#exit",
+      "kind": "exit",
+      "matrix": "I13-LIFE-02",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R6",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-LIFE-NOPROC",
+      "surface_key": "lifecycle#effect:no-process",
+      "kind": "effect",
+      "matrix": "I13-LIFE-07",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R7",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-LIFE-ORDER",
+      "surface_key": "lifecycle actions#effect:trigger-order",
+      "kind": "effect",
+      "matrix": "I13-LIFE-01",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R6",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-CTX-JSON",
+      "surface_key": "context#json",
+      "kind": "json",
+      "matrix": "I13-REF-02",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R5",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-CTX-WORKING",
+      "surface_key": "context#effect:working-set",
+      "kind": "effect",
+      "matrix": "I13-REF-02",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R5",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-CTX-MISSING",
+      "surface_key": "context#effect:missing-root",
+      "kind": "effect",
+      "matrix": "I13-REG-02",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R14",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-CTX-ESCAPE",
+      "surface_key": "context#effect:references-escaping",
+      "kind": "effect",
+      "matrix": "I13-REF-05",
+      "disposition": "approved-safety-divergence",
+      "requirement": "I13-R5",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:docs/agents/runs/engine-i13-parity-refresh/reference-safety.md",
+      "owner": "I13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: docs/agents/runs/engine-i13-parity-refresh/reference-safety.md"
+      },
+      "decision": "I13-D-17"
+    },
+    {
+      "id": "I13-INS-JSON",
+      "surface_key": "instructions#json",
+      "kind": "json",
+      "matrix": "I13-INS-01",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R9",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-INS-CONTEXT",
+      "surface_key": "instructions#effect:context-sections",
+      "kind": "effect",
+      "matrix": "I13-CTX-02",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R2",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-INS-RULES",
+      "surface_key": "instructions#effect:rules-union",
+      "kind": "effect",
+      "matrix": "I13-RULE-02",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R3",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-INS-GUIDANCE",
+      "surface_key": "instructions#effect:operation-guidance",
+      "kind": "effect",
+      "matrix": "I13-OPS-01",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R4",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-INS-CREATE",
+      "surface_key": "instructions#effect:create-inputs",
+      "kind": "effect",
+      "matrix": "I13-CREATE-01",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R8",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-INS-ARCHIVE",
+      "surface_key": "instructions#effect:archive-isolation",
+      "kind": "effect",
+      "matrix": "I13-INS-02",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R9",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-INS-ESCAPE",
+      "surface_key": "instructions#effect:references-escaping",
+      "kind": "effect",
+      "matrix": "I13-REF-05",
+      "disposition": "approved-safety-divergence",
+      "requirement": "I13-R5",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:docs/agents/runs/engine-i13-parity-refresh/reference-safety.md",
+      "owner": "I13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: docs/agents/runs/engine-i13-parity-refresh/reference-safety.md"
+      },
+      "decision": "I13-D-17"
+    },
+    {
+      "id": "I13-VAL-JSON",
+      "surface_key": "validate#json",
+      "kind": "json",
+      "matrix": "I13-VAL-01",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R10",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-VAL-EXIT",
+      "surface_key": "validate#exit",
+      "kind": "exit",
+      "matrix": "I13-VAL-02",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R10",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-VAL-ISOLATION",
+      "surface_key": "validate#effect:config-isolation",
+      "kind": "effect",
+      "matrix": "I13-VAL-02",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R10",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-DOCTOR",
+      "surface_key": "doctor#effect:reference-health",
+      "kind": "effect",
+      "matrix": "I13-REG-04",
+      "disposition": "implemented-divergence",
+      "requirement": "I13-R14",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      },
+      "decision": "I13-D-13"
+    },
+    {
+      "id": "I13-VERSION",
+      "surface_key": "version#effect:openspec-target",
+      "kind": "effect",
+      "matrix": "I13-PARITY-03",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R12",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/parity.rs",
+      "owner": "I13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/parity.rs"
+      },
+      "supersedes": "PAR-META-02"
+    },
+    {
+      "id": "I13-COMPLETION",
+      "surface_key": "completion#effect:registry-230",
+      "kind": "effect",
+      "matrix": "I13-ASSET-03",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R11",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/integrations.rs",
+      "owner": "I13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/integrations.rs"
+      }
+    },
+    {
+      "id": "I13-INIT",
+      "surface_key": "init#effect:assets-230",
+      "kind": "effect",
+      "matrix": "I13-ASSET-02",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R11",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/integrations.rs",
+      "owner": "I13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/integrations.rs"
+      }
+    },
+    {
+      "id": "I13-UPDATE",
+      "surface_key": "update#effect:assets-230",
+      "kind": "effect",
+      "matrix": "I13-ASSET-02",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R11",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/integrations.rs",
+      "owner": "I13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/integrations.rs"
+      }
+    },
+    {
+      "id": "I13-CREATE-PRESET",
+      "surface_key": "instructions#effect:no-preset",
+      "kind": "effect",
+      "matrix": "I13-CREATE-03",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R8",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/i13.rs",
+      "owner": "I13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/i13.rs"
+      }
+    },
+    {
+      "id": "I13-PARITY-SNAPSHOT",
+      "surface_key": "matrix#effect:parity-220-snapshot",
+      "kind": "effect",
+      "matrix": "I13-PARITY-01",
+      "disposition": "implemented-pass",
+      "requirement": "I13-R12",
+      "source": "upstream OpenSpec 2.3.0 lifecycle/context/instructions/validate sources",
+      "evidence": "test:test/parity.rs",
+      "owner": "I13",
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Implementation evidence: test/parity.rs"
+      }
     }
   ]
 }

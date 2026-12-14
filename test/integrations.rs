@@ -381,7 +381,7 @@ fn update_noop_reports_up_to_date() {
         outcome
             .lines
             .iter()
-            .any(|line| line.contains("2 tool(s) up to date (v2.2.0)"))
+            .any(|line| line.contains("2 tool(s) up to date (v2.3.0)"))
     );
     assert!(
         outcome
@@ -1157,7 +1157,7 @@ fn update_noop_human_output_matches_the_pinned_shape() {
         .iter()
         .map(|line| format!("{line}\n"))
         .collect();
-    let expected = "✓ All 2 tool(s) up to date (v2.2.0)\n  Tools: bob, claude\n\nUse --force to refresh files anyway.\nNote: 6 more workflows are available (new, continue, ff, bulk-archive, verify, onboard).\nAdd them with `openspec config profile`.\n";
+    let expected = "✓ All 2 tool(s) up to date (v2.3.0)\n  Tools: bob, claude\n\nUse --force to refresh files anyway.\nNote: 6 more workflows are available (new, continue, ff, bulk-archive, verify, onboard).\nAdd them with `openspec config profile`.\n";
     assert_eq!(rendered, expected);
 }
 

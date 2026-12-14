@@ -273,11 +273,22 @@ fn read_store_pointer(project_root: &Path) -> StorePointer {
     let document = match yaml::load_optional_document(&source) {
         Ok(document) => document,
         Err(_) => {
-            return StorePointer {
-                value: None,
-                malformed: Some(PointerMalformed::Unparseable),
-                file_path: Some(config_path),
-            };
+            // Lifecycle has its own strict reader. Re-parse without that block
+            // so a duplicate/broken lifecycle entry does not become a broken
+            // store pointer; a malformed document outside lifecycle still does
+            // (I13-R1/I13-R6).
+            let forgiving = crate::compat::project_config::forgiving_config_text(&source);
+            match yaml::load_optional_document(&forgiving) {
+                Ok(Some(document)) => Some(document),
+                Ok(None) => None,
+                Err(_) => {
+                    return StorePointer {
+                        value: None,
+                        malformed: Some(PointerMalformed::Unparseable),
+                        file_path: Some(config_path),
+                    };
+                }
+            }
         }
     };
     let Some(document) = document else {
@@ -287,7 +298,7 @@ fn read_store_pointer(project_root: &Path) -> StorePointer {
             file_path: Some(config_path),
         };
     };
-    let Some(mapping) = document.root().as_mapping() else {
+    let Some(mapping) = yaml::mapping_node(document.root()) else {
         return StorePointer {
             value: None,
             malformed: None,
@@ -653,7 +664,12 @@ pub fn read_config_parse_error(project_root: &Path) -> Option<ConfigParseError> 
             });
         }
     };
-    match yaml::check_parseable(&String::from_utf8_lossy(&bytes)) {
+    let source = String::from_utf8_lossy(&bytes);
+    if yaml::check_parseable(&source).is_ok() {
+        return None;
+    }
+    let forgiving = crate::compat::project_config::forgiving_config_text(&source);
+    match yaml::check_parseable(&forgiving) {
         Ok(()) => None,
         Err(error) => Some(ConfigParseError::Parse {
             path,

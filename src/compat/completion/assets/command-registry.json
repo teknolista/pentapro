@@ -364,7 +364,7 @@
   },
   {
     "name": "instructions",
-    "description": "Output enriched instructions for artifacts, apply, or archive",
+    "description": "Output enriched instructions for artifacts, create, apply, or archive",
     "acceptsPositional": true,
     "positionals": [
       {
@@ -391,6 +391,33 @@
         "name": "store",
         "description": "Store id to use as the OpenSpec root (a store is a standalone OpenSpec repo you've registered)",
         "takesValue": true
+      }
+    ]
+  },
+  {
+    "name": "lifecycle",
+    "description": "Inspect lifecycle actions configured for workflow hooks",
+    "flags": [],
+    "subcommands": [
+      {
+        "name": "actions",
+        "description": "List lifecycle actions by hook (read-only; runs nothing)",
+        "flags": [
+          {
+            "name": "at",
+            "description": "Show the actions for one hook, in trigger order",
+            "takesValue": true
+          },
+          {
+            "name": "json",
+            "description": "Output as JSON"
+          },
+          {
+            "name": "store",
+            "description": "Store id to use as the OpenSpec root (a store is a standalone OpenSpec repo you've registered)",
+            "takesValue": true
+          }
+        ]
       }
     ]
   },

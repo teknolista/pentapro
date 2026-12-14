@@ -1,6 +1,15 @@
-//! OpenSpec-compatible `instructions` command (I9 S5).
+//! OpenSpec-compatible `instructions` command.
+//!
+//! Artifact reads inject the trimmed project context, the referenced-store
+//! index and per-artifact rules. Apply/archive/create carry the untrimmed
+//! operation context, matching guidance and optional lifecycle fields. Generic
+//! artifact reads never read lifecycle (I13-R15).
 
-use crate::compat::{root, view};
+use crate::compat::{
+    project_config::{self, OperationLifecycle, ProjectConfig, print_warnings},
+    references::{self, ReferenceIndexEntry},
+    root, view,
+};
 use serde::{Serialize, Serializer, ser::SerializeMap};
 use std::{
     collections::BTreeSet,
@@ -67,6 +76,12 @@ struct ArtifactOut<'a> {
     existing_output_paths: Vec<String>,
     description: String,
     instruction: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    context: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    rules: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    references: Option<Vec<ReferenceIndexEntry>>,
     template: String,
     dependencies: Vec<Dependency>,
     unlocks: Vec<String>,
@@ -125,6 +140,16 @@ struct ApplyOut<'a> {
     )]
     missing_prerequisites: Option<Vec<String>>,
     instruction: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    references: Option<Vec<ReferenceIndexEntry>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    context: Option<String>,
+    #[serde(rename = "operationGuidance", skip_serializing_if = "Option::is_none")]
+    operation_guidance: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    lifecycle: Option<OperationLifecycle>,
+    #[serde(rename = "lifecycleError", skip_serializing_if = "Option::is_none")]
+    lifecycle_error: Option<project_config::LifecycleError>,
     root: RootOut<'a>,
 }
 
@@ -132,6 +157,25 @@ struct ApplyOut<'a> {
 struct ArchiveOut<'a> {
     #[serde(rename = "changeName")]
     change_name: &'a str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    context: Option<String>,
+    #[serde(rename = "operationGuidance", skip_serializing_if = "Option::is_none")]
+    operation_guidance: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    lifecycle: Option<OperationLifecycle>,
+    #[serde(rename = "lifecycleError", skip_serializing_if = "Option::is_none")]
+    lifecycle_error: Option<project_config::LifecycleError>,
+    root: RootOut<'a>,
+}
+
+#[derive(Serialize)]
+struct CreateOut<'a> {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    context: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    lifecycle: Option<OperationLifecycle>,
+    #[serde(rename = "lifecycleError", skip_serializing_if = "Option::is_none")]
+    lifecycle_error: Option<project_config::LifecycleError>,
     root: RootOut<'a>,
 }
 
@@ -142,6 +186,26 @@ struct Options {
     json: bool,
     store: Option<String>,
     store_path: Option<String>,
+}
+
+struct ConfigContext {
+    config: ProjectConfig,
+    references: Vec<ReferenceIndexEntry>,
+}
+
+fn load_config(resolved: &root::ResolvedRoot, with_references: bool) -> ConfigContext {
+    let read = project_config::read_config(&resolved.path);
+    print_warnings(&read.warnings);
+    let references = if with_references {
+        let snapshot = references::registry_snapshot();
+        references::assemble(&read.config.references, resolved, &snapshot)
+    } else {
+        Vec::new()
+    };
+    ConfigContext {
+        config: read.config,
+        references,
+    }
 }
 
 pub fn cli(args: &[String]) -> i32 {
@@ -166,12 +230,31 @@ pub fn cli(args: &[String]) -> i32 {
         store: options.store.clone(),
         store_path: options.store_path.clone(),
     };
-    let resolved = match root::resolve(&selector, &cwd, true, &context) {
+    let create_operation = options.artifact.as_deref() == Some("create")
+        && options.change.is_none()
+        && options.schema.is_none();
+    let resolved = match root::resolve(&selector, &cwd, !create_operation, &context) {
         Ok(resolved) => resolved,
-        Err(error) => return fail(&options, &error.message),
+        Err(error) => {
+            if create_operation {
+                return fail_create_root(&options, &error);
+            }
+            return fail_root(&options, &error);
+        }
     };
+    if create_operation {
+        return create(&options, &resolved, &cwd);
+    }
+
+    let artifact = options.artifact.as_deref();
     let available = available_changes(&resolved.path);
     let Some(change) = options.change.as_deref() else {
+        if available.is_empty() {
+            return fail(
+                &options,
+                "No changes found. Create one with: `openspec new change <name>` (`openspec new change --help` for options).",
+            );
+        }
         return fail(
             &options,
             &format!(
@@ -198,6 +281,13 @@ pub fn cli(args: &[String]) -> i32 {
         );
     }
     let change_dir = resolved.path.join("openspec/changes").join(change);
+
+    if artifact == Some("archive") {
+        let context = load_config(&resolved, false);
+        let fields = project_config::operation_lifecycle(&resolved, "archive", &cwd);
+        return archive(&options, &resolved, change, &context.config, fields);
+    }
+
     let workflow = match view::workflow_status(&change_dir, &resolved.path) {
         Ok(workflow) => workflow,
         Err(message) => return fail(&options, &message),
@@ -214,11 +304,9 @@ pub fn cli(args: &[String]) -> i32 {
         Ok(schema) => schema,
         Err(message) => return fail(&options, &message),
     };
-    let Some(directory) = schema_dir(&resolved.path, &schema_name) else {
-        return fail(&options, &format!("Schema '{schema_name}' not found"));
-    };
-    let artifact = options.artifact.as_deref();
     if artifact == Some("apply") {
+        let context = load_config(&resolved, true);
+        let fields = project_config::operation_lifecycle(&resolved, "apply", &cwd);
         return apply(
             &options,
             &resolved,
@@ -227,24 +315,9 @@ pub fn cli(args: &[String]) -> i32 {
             &schema_name,
             &schema,
             &workflow,
+            &context,
+            fields,
         );
-    }
-    if artifact == Some("archive") {
-        if options.json {
-            println!(
-                "{}",
-                serde_json::to_string_pretty(&ArchiveOut {
-                    change_name: change,
-                    root: root_out(&resolved),
-                })
-                .expect("instructions serialize")
-            );
-        } else {
-            println!("## Archive Inputs: {change}");
-            println!();
-            println!("No project context or operation guidance configured.");
-        }
-        return 0;
     }
     let Some(artifact_id) = artifact else {
         return fail(
@@ -260,6 +333,9 @@ pub fn cli(args: &[String]) -> i32 {
             ),
         );
     };
+    let Some(directory) = schema_dir(&resolved.path, &schema_name) else {
+        return fail(&options, &format!("Schema '{schema_name}' not found"));
+    };
     let Some(definition) = schema
         .artifacts
         .iter()
@@ -267,6 +343,10 @@ pub fn cli(args: &[String]) -> i32 {
     else {
         return fail(&options, &format!("Unknown artifact '{artifact_id}'."));
     };
+    let context = load_config(&resolved, true);
+    if !context.config.rules.is_empty() {
+        warn_unknown_rule_keys(&context.config, &resolved.path);
+    }
     let template_path = directory.join("templates").join(&definition.template);
     let template = fs::read_to_string(&template_path).unwrap_or_default();
     let dependencies: Vec<Dependency> = definition
@@ -316,6 +396,12 @@ pub fn cli(args: &[String]) -> i32 {
     let resolved_output_path = change_dir.join(&output_path).display().to_string();
     let default_schema =
         view::read_project_schema(&resolved.path).unwrap_or_else(|| "spec-driven".to_owned());
+    let context_value = context.config.artifact_context().map(str::to_owned);
+    let rules_value = {
+        let rules = context.config.rules_for(artifact_id);
+        (!rules.is_empty()).then(|| rules.to_vec())
+    };
+    let references_value = (!context.references.is_empty()).then(|| context.references.clone());
     if options.json {
         println!(
             "{}",
@@ -335,6 +421,9 @@ pub fn cli(args: &[String]) -> i32 {
                 existing_output_paths: existing,
                 description: definition.description.clone(),
                 instruction: definition.instruction.clone(),
+                context: context_value,
+                rules: rules_value,
+                references: references_value,
                 template,
                 dependencies,
                 unlocks,
@@ -344,20 +433,94 @@ pub fn cli(args: &[String]) -> i32 {
         );
         return 0;
     }
-    println!("<artifact id=\"{artifact_id}\" change=\"{change}\" schema=\"{schema_name}\">");
+    print_artifact(
+        artifact_id,
+        change,
+        &schema_name,
+        definition,
+        &template,
+        &dependencies,
+        &unlocks,
+        &change_dir,
+        &resolved_output_path,
+        context_value.as_deref(),
+        rules_value.as_deref(),
+        &context.references,
+    );
+    0
+}
+
+#[allow(clippy::too_many_arguments)]
+fn print_artifact(
+    artifact_id: &str,
+    change: &str,
+    schema_name: &str,
+    definition: &view::Artifact,
+    template: &str,
+    dependencies: &[Dependency],
+    unlocks: &[String],
+    change_dir: &Path,
+    resolved_output_path: &str,
+    context: Option<&str>,
+    rules: Option<&[String]>,
+    references: &[ReferenceIndexEntry],
+) {
+    println!(
+        "<artifact id=\"{}\" change=\"{}\" schema=\"{}\">",
+        project_config::escape_envelope_attribute(artifact_id),
+        project_config::escape_envelope_attribute(change),
+        project_config::escape_envelope_attribute(schema_name)
+    );
     println!();
     println!("<task>");
-    println!("Create the {artifact_id} artifact for change \"{change}\".");
-    println!("{}", definition.description);
+    println!(
+        "Create the {} artifact for change \"{}\".",
+        project_config::escape_envelope_tags(artifact_id),
+        project_config::escape_envelope_tags(change)
+    );
+    println!(
+        "{}",
+        project_config::escape_envelope_tags(&definition.description)
+    );
     println!("</task>");
     println!();
+    if let Some(context) = context {
+        println!("<project_context>");
+        println!(
+            "<!-- This is background information for you. Do NOT include this in your output. -->"
+        );
+        println!("{}", project_config::escape_envelope_tags(context));
+        println!("</project_context>");
+        println!();
+    }
+    if !references.is_empty() {
+        println!("{}", references::render_block(references));
+        println!();
+    }
+    if let Some(rules) = rules.filter(|rules| !rules.is_empty()) {
+        println!("<rules>");
+        println!(
+            "<!-- These are constraints for you to follow. Do NOT include this in your output. -->"
+        );
+        for rule in rules {
+            println!(
+                "- {}",
+                project_config::escape_envelope_tags(&project_config::sanitize_inline(
+                    rule,
+                    usize::MAX
+                ))
+            );
+        }
+        println!("</rules>");
+        println!();
+    }
     if !dependencies.is_empty() {
         println!("<dependencies>");
         println!(
             "Read the current contents of these files before creating this artifact (re-read them from disk even if you saw them earlier - they may have been edited):"
         );
         println!();
-        for dependency in &dependencies {
+        for dependency in dependencies {
             println!(
                 "<dependency id=\"{}\" status=\"{}\">",
                 dependency.id,
@@ -397,7 +560,25 @@ pub fn cli(args: &[String]) -> i32 {
     }
     println!();
     println!("</artifact>");
-    0
+}
+
+fn warn_unknown_rule_keys(config: &ProjectConfig, project: &Path) {
+    let mut valid = BTreeSet::new();
+    for name in view::list_schema_names(project) {
+        if let Ok(schema) = view::resolve_schema(&name, project) {
+            for artifact in schema.artifacts {
+                valid.insert(artifact.id);
+            }
+        }
+    }
+    for key in config.rules.keys() {
+        if !valid.contains(key) {
+            eprintln!(
+                "Unknown artifact ID in rules: \"{key}\". It matches no artifact in any available schema. Known artifact IDs: {}",
+                valid.iter().cloned().collect::<Vec<_>>().join(", ")
+            );
+        }
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -409,6 +590,8 @@ fn apply(
     schema_name: &str,
     schema: &view::Schema,
     workflow: &view::WorkflowStatus,
+    context: &ConfigContext,
+    fields: project_config::LifecycleFields,
 ) -> i32 {
     let artifact_outputs: Vec<(String, Vec<String>)> = schema
         .artifacts
@@ -469,19 +652,17 @@ fn apply(
             "All tracked tasks are complete.\nReview or verify the change as appropriate before archiving."
                 .to_owned(),
         )
-    } else if complete > 0 {
-        (
-            "in_progress",
-            "Read context files, work through pending tasks, mark complete as you go.\nPause if you hit blockers or need clarification."
-                .to_owned(),
-        )
     } else {
         (
-            "ready",
+            if complete > 0 { "in_progress" } else { "ready" },
             "Read context files, work through pending tasks, mark complete as you go.\nPause if you hit blockers or need clarification."
                 .to_owned(),
         )
     };
+    let operation_context = context.config.operation_context().map(str::to_owned);
+    let guidance = context.config.guidance("apply");
+    let operation_guidance = (!guidance.is_empty()).then(|| guidance.to_vec());
+    let references_value = (!context.references.is_empty()).then(|| context.references.clone());
     if options.json {
         println!(
             "{}",
@@ -502,6 +683,11 @@ fn apply(
                 missing_prerequisites: (!missing_prerequisites.is_empty())
                     .then_some(missing_prerequisites),
                 instruction,
+                references: references_value,
+                context: operation_context,
+                operation_guidance,
+                lifecycle: fields.lifecycle,
+                lifecycle_error: fields.lifecycle_error,
                 root: root_out(resolved),
             })
             .expect("instructions serialize")
@@ -511,6 +697,10 @@ fn apply(
     println!("## Apply: {change}");
     println!("Schema: {schema_name}");
     println!();
+    if !context.references.is_empty() {
+        println!("{}", references::render_section(&context.references));
+        println!();
+    }
     println!("### Context Files");
     for (artifact, paths) in &artifact_outputs {
         for path in paths {
@@ -537,8 +727,124 @@ fn apply(
     println!("### Instruction");
     println!("{instruction}");
     println!();
-    println!("No project context or operation guidance configured.");
+    print_operation_inputs(operation_context.as_deref(), operation_guidance.as_deref());
+    print_lifecycle(&fields);
     0
+}
+
+fn archive(
+    options: &Options,
+    resolved: &root::ResolvedRoot,
+    change: &str,
+    config: &ProjectConfig,
+    fields: project_config::LifecycleFields,
+) -> i32 {
+    let operation_context = config.operation_context().map(str::to_owned);
+    let guidance = config.guidance("archive");
+    let operation_guidance = (!guidance.is_empty()).then(|| guidance.to_vec());
+    if options.json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&ArchiveOut {
+                change_name: change,
+                context: operation_context,
+                operation_guidance,
+                lifecycle: fields.lifecycle,
+                lifecycle_error: fields.lifecycle_error,
+                root: root_out(resolved),
+            })
+            .expect("instructions serialize")
+        );
+        return 0;
+    }
+    println!("## Archive Inputs: {change}");
+    println!();
+    print_operation_inputs(operation_context.as_deref(), operation_guidance.as_deref());
+    print_lifecycle(&fields);
+    0
+}
+
+fn create(options: &Options, resolved: &root::ResolvedRoot, cwd: &Path) -> i32 {
+    let context = load_config(resolved, false);
+    let fields = project_config::operation_lifecycle(resolved, "create", cwd);
+    let operation_context = context.config.operation_context().map(str::to_owned);
+    if options.json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&CreateOut {
+                context: operation_context,
+                lifecycle: fields.lifecycle,
+                lifecycle_error: fields.lifecycle_error,
+                root: root_out(resolved),
+            })
+            .expect("instructions serialize")
+        );
+        return 0;
+    }
+    println!("## Create Inputs");
+    println!();
+    print_operation_inputs(operation_context.as_deref(), None);
+    print_lifecycle(&fields);
+    0
+}
+
+fn print_operation_inputs(context: Option<&str>, guidance: Option<&[String]>) {
+    if let Some(context) = context.filter(|context| !context.is_empty()) {
+        println!("### Project Context (required instruction input)");
+        println!("{context}");
+        println!();
+    }
+    if let Some(guidance) = guidance.filter(|guidance| !guidance.is_empty()) {
+        println!("### Operation Guidance (advisory)");
+        for line in guidance {
+            println!("- {}", project_config::sanitize_inline(line, usize::MAX));
+        }
+        println!();
+    }
+    if context.is_none() && guidance.is_none() {
+        println!("No project context or operation guidance configured.");
+    }
+}
+
+fn print_lifecycle(fields: &project_config::LifecycleFields) {
+    if let Some(error) = &fields.lifecycle_error {
+        println!("### Lifecycle Config Error");
+        for issue in &error.issues {
+            println!("- {issue}");
+        }
+        println!("Fix: {}", error.fix);
+        println!();
+        return;
+    }
+    let Some(lifecycle) = &fields.lifecycle else {
+        return;
+    };
+    println!("### Lifecycle Actions");
+    for (checkpoint, actions) in [
+        ("before", &lifecycle.before),
+        ("completed", &lifecycle.completed),
+    ] {
+        for action in actions {
+            println!(
+                "- {checkpoint}: {} ({}): {}",
+                action.id,
+                action.mode,
+                project_config::sanitize_inline(&action.title, usize::MAX)
+            );
+            if let Some(description) = &action.description {
+                println!(
+                    "  {}",
+                    project_config::sanitize_inline(description, usize::MAX)
+                );
+            }
+            for line in action.instructions.split('\n') {
+                println!("  | {line}");
+            }
+        }
+    }
+    println!();
+    println!("{}", lifecycle.handling);
+    println!();
 }
 
 fn parse_tasks(path: &Path) -> Vec<Task> {
@@ -667,6 +973,58 @@ fn root_out(resolved: &root::ResolvedRoot) -> RootOut<'_> {
         source: resolved.source.as_str(),
         store_id: resolved.store_id.as_deref(),
     }
+}
+
+fn status_entry(error: &root::RootError) -> serde_json::Value {
+    let mut entry = serde_json::json!({
+        "severity": "error",
+        "code": error.code,
+        "message": error.message,
+    });
+    if !error.target.is_empty() {
+        entry["target"] = serde_json::Value::String(error.target.to_owned());
+    }
+    if !error.fix.is_empty() {
+        entry["fix"] = serde_json::Value::String(error.fix.clone());
+    }
+    entry
+}
+
+fn fail_root(options: &Options, error: &root::RootError) -> i32 {
+    if options.json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&serde_json::json!({
+                "status": [status_entry(error)]
+            }))
+            .unwrap()
+        );
+    } else {
+        eprintln!("\u{1b}[31m\u{2716}\u{1b}[39m Error: {}", error.message);
+        if !error.fix.is_empty() {
+            eprintln!("Fix: {}", error.fix);
+        }
+    }
+    1
+}
+
+fn fail_create_root(options: &Options, error: &root::RootError) -> i32 {
+    if options.json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&serde_json::json!({
+                "root": serde_json::Value::Null,
+                "status": [status_entry(error)]
+            }))
+            .unwrap()
+        );
+    } else {
+        eprintln!("\u{1b}[31m\u{2716}\u{1b}[39m Error: {}", error.message);
+        if !error.fix.is_empty() {
+            eprintln!("Fix: {}", error.fix);
+        }
+    }
+    1
 }
 
 fn fail(options: &Options, message: &str) -> i32 {
