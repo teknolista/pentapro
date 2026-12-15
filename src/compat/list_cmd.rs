@@ -6,7 +6,7 @@
 //! archived group then the active group in JSON, and `--sort` accepts
 //! `recent` (default) or `name`. Unknown sort values fall back to `recent`.
 
-use crate::compat::root;
+use crate::compat::{diagnostic::StatusEntry, presets, root, view};
 use serde::Serialize;
 use std::{
     fs, io,
@@ -47,12 +47,28 @@ struct Root<'a> {
     source: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
     store_id: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    binding: Option<&'a Path>,
 }
 
 #[derive(Serialize)]
 struct Listing<'a> {
     changes: Vec<ChangeItem>,
     root: Root<'a>,
+}
+
+#[derive(Serialize)]
+struct PresetFailure<'a> {
+    changes: Vec<serde_json::Value>,
+    root: root::RootJson<'a>,
+    status: Vec<StatusEntry>,
+}
+
+#[derive(Serialize)]
+struct RootFailure {
+    changes: Vec<serde_json::Value>,
+    root: Option<()>,
+    status: Vec<StatusEntry>,
 }
 
 struct Entry {
@@ -163,18 +179,47 @@ pub fn cli_list(args: &[String]) -> i32 {
     let resolved = match root::resolve(&selector, &cwd, true, &context) {
         Ok(resolved) => resolved,
         Err(error) => {
-            eprintln!("{}", error.message);
+            if json {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&RootFailure {
+                        changes: Vec::new(),
+                        root: None,
+                        status: vec![root::root_error_entry(&error)],
+                    })
+                    .unwrap()
+                );
+            } else {
+                eprintln!("{}", error.message);
+                if !error.fix.is_empty() {
+                    eprintln!("Fix: {}", error.fix);
+                }
+            }
             return 1;
         }
     };
-    if !json && let Some(store_id) = &resolved.store_id {
-        eprintln!(
-            "Using OpenSpec root: {store_id} ({})",
-            resolved.path.display()
-        );
+    root::emit_banner(&resolved, json);
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+        if json {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&PresetFailure {
+                    changes: Vec::new(),
+                    root: root::RootJson::of(&resolved),
+                    status: vec![error.diagnostic()],
+                })
+                .unwrap()
+            );
+        } else {
+            eprintln!("Error: {}", error.message);
+            if let Some(fix) = &error.fix {
+                eprintln!("Fix: {fix}");
+            }
+        }
+        return 1;
     }
     let changes_dir = resolved.path.join("openspec/changes");
-    let (archived, active) = match discover(&changes_dir, group) {
+    let (archived, active) = match discover(&changes_dir, &resolved.path, group) {
         Ok(value) => value,
         Err(message) => {
             eprintln!("{message}");
@@ -195,6 +240,7 @@ pub fn cli_list(args: &[String]) -> i32 {
         path: &resolved.path,
         source: resolved.source.as_str(),
         store_id: resolved.store_id.as_deref(),
+        binding: resolved.binding.as_deref(),
     };
     if json {
         let changes: Vec<ChangeItem> = match group {
@@ -280,19 +326,23 @@ fn print_help() {
     println!("  -h, --help      display help for command");
 }
 
-fn discover(changes_dir: &Path, group: Group) -> Result<(Vec<Entry>, Vec<Entry>), String> {
+fn discover(
+    changes_dir: &Path,
+    project_root: &Path,
+    group: Group,
+) -> Result<(Vec<Entry>, Vec<Entry>), String> {
     let mut archived = Vec::new();
     let mut active = Vec::new();
     if group != Group::Archived {
-        active = read_group(changes_dir, false)?;
+        active = read_group(changes_dir, project_root, false)?;
     }
     if group != Group::Active {
-        archived = read_group(&changes_dir.join("archive"), true)?;
+        archived = read_group(&changes_dir.join("archive"), project_root, true)?;
     }
     Ok((archived, active))
 }
 
-fn read_group(dir: &Path, archived: bool) -> Result<Vec<Entry>, String> {
+fn read_group(dir: &Path, project_root: &Path, archived: bool) -> Result<Vec<Entry>, String> {
     let mut entries = Vec::new();
     let reader = match fs::read_dir(dir) {
         Ok(reader) => reader,
@@ -322,7 +372,7 @@ fn read_group(dir: &Path, archived: bool) -> Result<Vec<Entry>, String> {
             continue;
         }
         let path = entry.path();
-        let (completed, total) = task_counts(&path);
+        let (completed, total) = view::task_progress_counts(&path, project_root);
         let status = if total == 0 {
             "no-tasks"
         } else if completed >= total {
@@ -368,28 +418,6 @@ fn change_modified(dir: &Path) -> SystemTime {
             .unwrap_or(UNIX_EPOCH);
     }
     newest
-}
-
-fn task_counts(dir: &Path) -> (usize, usize) {
-    let text = match fs::read_to_string(dir.join("tasks.md")) {
-        Ok(text) => text,
-        Err(_) => return (0, 0),
-    };
-    let mut completed = 0;
-    let mut total = 0;
-    for line in text.lines() {
-        let trimmed = line.trim_start();
-        for marker in ["- [ ]", "- [x]", "- [X]"] {
-            if trimmed.starts_with(marker) {
-                total += 1;
-                if marker != "- [ ]" {
-                    completed += 1;
-                }
-                break;
-            }
-        }
-    }
-    (completed, total)
 }
 
 fn sort_entries(entries: &mut [Entry], sort: Sort) {

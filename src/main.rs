@@ -351,6 +351,9 @@ fn compat_cli(args: &[String]) -> i32 {
     if cmd == "__complete" {
         return compat::completion::cli_complete(&args[3..]);
     }
+    if cmd == "preset" {
+        return compat::preset_cmd::cli(&args[3..]);
+    }
     if cmd == "store" {
         return compat::store_cli(&args[3..]);
     }

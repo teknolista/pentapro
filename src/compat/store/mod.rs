@@ -18,6 +18,8 @@ use std::{
     path::{Path, PathBuf},
 };
 
+pub mod bind;
+pub mod binding;
 pub mod cli;
 pub mod inspect;
 pub mod operations;
@@ -182,17 +184,13 @@ pub fn config_only_pointer_error(store_root: &Path) -> Option<ModelError> {
     }
     let file = facts.pointer.file_path.as_ref()?;
     if let Some(problem) = facts.pointer.malformed {
-        let description = match problem {
-            root::PointerMalformed::Unparseable => "the config file could not be read as YAML",
-            root::PointerMalformed::NonString => "the store key must be a single store id string",
-        };
         return Some(ModelError::new(
             "invalid_store_pointer",
             "store.pointer",
             format!(
                 "The store declaration in {} is invalid ({}).",
                 file.display(),
-                description
+                root::store_pointer_problem(problem)
             ),
             format!(
                 "Fix or remove the store: line in {} before registering this path as a store.",

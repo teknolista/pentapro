@@ -1,7 +1,11 @@
 //! OpenSpec-compatible `validate` command (I9 S2).
 
 use crate::{
-    compat::{delta, project_config, root},
+    compat::{
+        delta,
+        presets::{self, PresetError},
+        root, view,
+    },
     spec_parser, validation_core,
 };
 use serde::Serialize;
@@ -66,6 +70,8 @@ struct RootOut<'a> {
     source: &'a str,
     #[serde(skip_serializing_if = "Option::is_none")]
     store_id: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    binding: Option<&'a Path>,
 }
 
 #[derive(Serialize)]
@@ -102,7 +108,11 @@ struct Status<'a> {
     code: &'a str,
     message: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    fix: Option<&'a str>,
+    target: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    fix: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    recovery: Option<&'static str>,
 }
 
 #[derive(Serialize)]
@@ -155,8 +165,21 @@ pub fn cli(args: &[String]) -> i32 {
     };
     let resolved = match root::resolve(&selector, &cwd, true, &context) {
         Ok(resolved) => resolved,
-        Err(error) => return error_out(options.json, "validation_error", &error.message, None),
+        Err(error) => {
+            return error_out_diagnostic(
+                options.json,
+                error.code,
+                &error.message,
+                (!error.target.is_empty()).then(|| error.target.to_owned()),
+                (!error.fix.is_empty()).then(|| error.fix.clone()),
+                root::recovery_for_code(error.code),
+            );
+        }
     };
+    root::emit_banner(&resolved, options.json);
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+        return error_out_preset(options.json, &error);
+    }
     if let Some(error) = root::read_config_parse_error(&resolved.path) {
         let (code, message, fix) = match error {
             root::ConfigParseError::Read { path, message } => (
@@ -171,14 +194,6 @@ pub fn cli(args: &[String]) -> i32 {
             ),
         };
         return error_out(options.json, code, &message, Some(fix.as_str()));
-    }
-    if !options.json
-        && let Some(store_id) = &resolved.store_id
-    {
-        eprintln!(
-            "Using OpenSpec root: {store_id} ({})",
-            resolved.path.display()
-        );
     }
     if options.scope == Scope::Item {
         let Some(item) = options.item.as_deref() else {
@@ -380,9 +395,11 @@ fn validate_item(
         .join("openspec/specs")
         .join(item)
         .join("spec.md");
-    let is_change = change_dir.join("proposal.md").is_file()
-        || change_dir.join("specs").is_dir()
-        || change_dir.join("tasks.md").is_file();
+    let is_change = item != "archive"
+        && !item.starts_with('.')
+        && fs::symlink_metadata(&change_dir)
+            .map(|metadata| metadata.file_type().is_dir())
+            .unwrap_or(false);
     let is_spec = spec_path.is_file();
     let kind = match kind {
         Some("change") => "change",
@@ -418,6 +435,11 @@ fn validate_item(
             }
         },
     };
+    if kind == "change"
+        && let Err(error) = presets::load_change_preset(&change_dir, &resolved.path)
+    {
+        return error_out_preset(options.json, &error);
+    }
     let result = if kind == "change" {
         validate_change(&resolved.path, item)
     } else {
@@ -445,6 +467,20 @@ fn validate_item(
 pub(crate) fn validate_change(project: &Path, id: &str) -> ItemResult {
     let start = Instant::now();
     let change_dir = project.join("openspec/changes").join(id);
+    if let Err(error) = presets::load_change_preset(&change_dir, project) {
+        return ItemResult {
+            id: id.to_owned(),
+            kind: "change".to_owned(),
+            valid: false,
+            issues: vec![Issue {
+                level: "ERROR".to_owned(),
+                path: "preset".to_owned(),
+                message: error.message.clone(),
+                line: None,
+            }],
+            duration_ms: start.elapsed().as_millis(),
+        };
+    }
     let change = delta::load(&change_dir).unwrap_or(delta::Change { deltas: vec![] });
     let mut issues = Vec::new();
     if change.deltas.is_empty() && !skip_specs(&change_dir) {
@@ -559,19 +595,11 @@ fn validate_bulk(resolved: &root::ResolvedRoot, options: &Options) -> i32 {
     }
     if options.scope == Scope::All {
         let start = std::env::current_dir().unwrap_or_else(|_| project.to_path_buf());
-        match project_config::read_lifecycle_for_root(resolved, &start) {
-            project_config::LifecycleRead::Unconfigured => {}
-            project_config::LifecycleRead::Ok { .. } => results.push(ItemResult {
+        if let Some(issues) = presets::check_lifecycle_configs(resolved, &start) {
+            results.push(ItemResult {
                 id: "lifecycle".to_owned(),
                 kind: "config".to_owned(),
-                valid: true,
-                issues: Vec::new(),
-                duration_ms: 0,
-            }),
-            project_config::LifecycleRead::Invalid { issues, .. } => results.push(ItemResult {
-                id: "lifecycle".to_owned(),
-                kind: "config".to_owned(),
-                valid: false,
+                valid: issues.is_empty(),
                 issues: issues
                     .into_iter()
                     .map(|message| Issue {
@@ -582,7 +610,7 @@ fn validate_bulk(resolved: &root::ResolvedRoot, options: &Options) -> i32 {
                     })
                     .collect(),
                 duration_ms: 0,
-            }),
+            });
         }
     }
     let summary = summarize(&results);
@@ -650,7 +678,7 @@ fn change_results(project: &Path, archived: bool) -> Vec<ItemResult> {
             continue;
         }
         results.push(if archived {
-            validate_archived_change(&entry.path(), &id)
+            validate_archived_change(project, &entry.path(), &id)
         } else {
             validate_change(project, &id)
         });
@@ -681,23 +709,9 @@ fn spec_results(project: &Path) -> Vec<ItemResult> {
     results
 }
 
-fn validate_archived_change(dir: &Path, id: &str) -> ItemResult {
+fn validate_archived_change(project: &Path, dir: &Path, id: &str) -> ItemResult {
     let start = Instant::now();
-    let text = fs::read_to_string(dir.join("tasks.md")).unwrap_or_default();
-    let mut completed = 0usize;
-    let mut total = 0usize;
-    for line in text.lines() {
-        let trimmed = line.trim_start();
-        for marker in ["- [ ]", "- [x]", "- [X]"] {
-            if trimmed.starts_with(marker) {
-                total += 1;
-                if marker != "- [ ]" {
-                    completed += 1;
-                }
-                break;
-            }
-        }
-    }
+    let (completed, total) = view::task_progress_counts(dir, project);
     let mut issues = Vec::new();
     if total > completed {
         let missing = total - completed;
@@ -871,10 +885,22 @@ fn root_out(resolved: &root::ResolvedRoot) -> RootOut<'_> {
         path: &resolved.path,
         source: resolved.source.as_str(),
         store_id: resolved.store_id.as_deref(),
+        binding: resolved.binding.as_deref(),
     }
 }
 
 fn error_out(json: bool, code: &str, message: &str, fix: Option<&str>) -> i32 {
+    error_out_diagnostic(json, code, message, None, fix.map(str::to_owned), None)
+}
+
+fn error_out_diagnostic(
+    json: bool,
+    code: &str,
+    message: &str,
+    target: Option<String>,
+    fix: Option<String>,
+    recovery: Option<&'static str>,
+) -> i32 {
     if json {
         println!(
             "{}",
@@ -883,7 +909,9 @@ fn error_out(json: bool, code: &str, message: &str, fix: Option<&str>) -> i32 {
                     severity: "error",
                     code,
                     message: message.to_owned(),
-                    fix,
+                    target,
+                    fix: fix.clone(),
+                    recovery,
                 }],
             })
             .expect("error serializes")
@@ -895,4 +923,15 @@ fn error_out(json: bool, code: &str, message: &str, fix: Option<&str>) -> i32 {
         }
     }
     1
+}
+
+fn error_out_preset(json: bool, error: &PresetError) -> i32 {
+    error_out_diagnostic(
+        json,
+        error.code,
+        &error.message,
+        error.target.clone(),
+        error.fix.clone(),
+        None,
+    )
 }

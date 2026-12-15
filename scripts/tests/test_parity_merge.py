@@ -17,7 +17,7 @@ def ledger(version, rows):
         "upstream": {
             "name": "openspec",
             "version": version,
-            "commit": "a" if version == "2.2.0" else "b",
+            "commit": {"2.2.0": "a", "2.3.0": "b", "2.4.1": "c"}[version],
             "registry_sha256": "0" * 64,
         },
         "rows": rows,
@@ -26,27 +26,27 @@ def ledger(version, rows):
 
 class ParityMergeTests(unittest.TestCase):
     def test_merge_appends_overlay_and_uses_new_upstream(self):
-        base = ledger("2.2.0", [{"id": "I9-1", "surface_key": "alpha"}])
-        overlay = ledger("2.3.0", [{"id": "I13-1", "surface_key": "beta"}])
+        base = ledger("2.3.0", [{"id": "I9-1", "surface_key": "alpha"}])
+        overlay = ledger("2.4.1", [{"id": "I14-1", "surface_key": "beta"}])
         merged = merge_parity_overlay.merge(base, overlay)
-        self.assertEqual(merged["upstream"]["version"], "2.3.0")
-        self.assertEqual([row["id"] for row in merged["rows"]], ["I9-1", "I13-1"])
+        self.assertEqual(merged["upstream"]["version"], "2.4.1")
+        self.assertEqual([row["id"] for row in merged["rows"]], ["I9-1", "I14-1"])
 
     def test_duplicate_surface_key_is_rejected(self):
-        base = ledger("2.2.0", [{"id": "I9-1", "surface_key": "alpha"}])
-        overlay = ledger("2.3.0", [{"id": "I13-1", "surface_key": "alpha"}])
+        base = ledger("2.3.0", [{"id": "I9-1", "surface_key": "alpha"}])
+        overlay = ledger("2.4.1", [{"id": "I14-1", "surface_key": "alpha"}])
         with self.assertRaises(SystemExit):
             merge_parity_overlay.merge(base, overlay)
 
     def test_wrong_versions_are_rejected(self):
-        base = ledger("2.3.0", [])
-        overlay = ledger("2.2.0", [])
+        base = ledger("2.2.0", [])
+        overlay = ledger("2.3.0", [])
         with self.assertRaises(SystemExit):
             merge_parity_overlay.merge(base, overlay)
 
     def test_check_mode_detects_a_stale_output(self):
-        base = ledger("2.2.0", [{"id": "I9-1", "surface_key": "alpha"}])
-        overlay = ledger("2.3.0", [{"id": "I13-1", "surface_key": "beta"}])
+        base = ledger("2.3.0", [{"id": "I9-1", "surface_key": "alpha"}])
+        overlay = ledger("2.4.1", [{"id": "I14-1", "surface_key": "beta"}])
         with tempfile.TemporaryDirectory() as directory:
             directory = pathlib.Path(directory)
             (directory / "base.json").write_text(json.dumps(base))

@@ -92,6 +92,7 @@ pub enum LifecycleRead {
     Invalid {
         issues: Vec<String>,
         file_path: PathBuf,
+        fix: Option<String>,
     },
 }
 
@@ -259,13 +260,12 @@ fn parse_config(document: &YamlDocument, path: &Path, warnings: &mut Vec<String>
         parse_references(value, &mut config, warnings);
     }
     if let Some(value) = yaml::get(mapping, "store") {
-        if let Some(value) = value.as_str() {
-            config.store = Some(value.to_owned());
-        } else {
-            warnings.push(format!(
-                "Warning: ignoring invalid store: field in {} (must be a single store id string).",
+        match crate::compat::root::parse_store_declaration(value) {
+            Ok((id, _checkout)) => config.store = Some(id),
+            Err(_) => warnings.push(format!(
+                "Warning: ignoring invalid store: field in {} (must be a store id, or a map with id and checkout).",
                 path.display()
-            ));
+            )),
         }
     }
     if let Some(value) = yaml::get(mapping, "skillsScope") {
@@ -843,12 +843,18 @@ pub fn read_lifecycle(root: &Path) -> LifecycleRead {
     let Some(path) = config_path(root) else {
         return LifecycleRead::Unconfigured;
     };
+    read_lifecycle_file(&path)
+}
+
+pub fn read_lifecycle_file(path: &Path) -> LifecycleRead {
+    let path = path.to_path_buf();
     let text = match fs::read_to_string(&path) {
         Ok(text) => text,
         Err(error) => {
             return LifecycleRead::Invalid {
                 issues: vec![format!("Could not read {} ({error}).", path.display())],
                 file_path: path,
+                fix: None,
             };
         }
     };
@@ -860,6 +866,7 @@ pub fn read_lifecycle(root: &Path) -> LifecycleRead {
                 path.display()
             )],
             file_path: path,
+            fix: None,
         };
     }
     let document = match yaml::load_optional_document(&text) {
@@ -873,6 +880,7 @@ pub fn read_lifecycle(root: &Path) -> LifecycleRead {
                     error.detail().split('\n').next().unwrap_or(error.detail())
                 )],
                 file_path: path,
+                fix: None,
             };
         }
     };
@@ -890,6 +898,7 @@ pub fn read_lifecycle(root: &Path) -> LifecycleRead {
         Err(issues) => LifecycleRead::Invalid {
             issues,
             file_path: path,
+            fix: None,
         },
     }
 }
@@ -1214,9 +1223,13 @@ pub fn with_store_flag(root: &ResolvedRoot, command: &str) -> String {
     }
 }
 
-fn to_lifecycle_error(read: &LifecycleRead, root: &ResolvedRoot) -> LifecycleError {
-    let (issues, file_path) = match read {
-        LifecycleRead::Invalid { issues, file_path } => (issues.clone(), file_path),
+pub(crate) fn to_lifecycle_error(read: &LifecycleRead, root: &ResolvedRoot) -> LifecycleError {
+    let (issues, file_path, explicit_fix) = match read {
+        LifecycleRead::Invalid {
+            issues,
+            file_path,
+            fix,
+        } => (issues.clone(), file_path, fix.clone()),
         _ => unreachable!("only invalid reads become errors"),
     };
     let count = issues.len();
@@ -1227,11 +1240,13 @@ fn to_lifecycle_error(read: &LifecycleRead, root: &ResolvedRoot) -> LifecycleErr
             if count == 1 { "problem" } else { "problems" }
         ),
         issues,
-        fix: format!(
-            "Fix lifecycle: in {}, then check it with {}.",
-            file_path.display(),
-            with_store_flag(root, "openspec lifecycle actions")
-        ),
+        fix: explicit_fix.unwrap_or_else(|| {
+            format!(
+                "Fix lifecycle: in {}, then check it with {}.",
+                file_path.display(),
+                with_store_flag(root, "openspec lifecycle actions")
+            )
+        }),
     }
 }
 
@@ -1271,6 +1286,7 @@ pub fn read_lifecycle_for_root(root: &ResolvedRoot, start: &Path) -> LifecycleRe
         Some((issue, file_path)) => LifecycleRead::Invalid {
             issues: vec![issue],
             file_path,
+            fix: None,
         },
         None => read_lifecycle(&root.path),
     }
@@ -1284,39 +1300,14 @@ fn pointer_repo_lifecycle_issue(root: &ResolvedRoot, start: &Path) -> Option<(St
         if openspec.is_dir() {
             let has_planning = openspec.join("specs").is_dir() || openspec.join("changes").is_dir();
             if !has_planning {
+                let facts = crate::compat::root::pointer_root_facts(&current);
+                if facts.pointer.value.as_deref() != Some(store_id) {
+                    return None;
+                }
                 let config = config_path(&current)?;
                 let text = fs::read_to_string(&config).ok()?;
-                let (pointer, has_lifecycle) = match yaml::load_optional_document(&text) {
-                    Ok(Some(document)) => {
-                        let mapping = yaml::mapping_node(document.root());
-                        (
-                            mapping
-                                .and_then(|mapping| yaml::get(mapping, "store"))
-                                .and_then(YamlOwned::as_str)
-                                .map(str::to_owned),
-                            mapping.is_some_and(|mapping| {
-                                mapping
-                                    .iter()
-                                    .any(|(key, _)| yaml::scalar_str(key) == Some("lifecycle"))
-                            }),
-                        )
-                    }
-                    Ok(None) => (None, false),
-                    Err(_) => {
-                        let forgiving = forgiving_config_text(&text);
-                        let pointer = yaml::load_optional_document(&forgiving)
-                            .ok()
-                            .flatten()
-                            .and_then(|document| {
-                                yaml::mapping_node(document.root())
-                                    .and_then(|mapping| yaml::get(mapping, "store"))
-                                    .and_then(YamlOwned::as_str)
-                                    .map(str::to_owned)
-                            });
-                        (pointer, top_level_lifecycle_count(&text) > 0)
-                    }
-                };
-                if pointer.as_deref() == Some(store_id) && has_lifecycle {
+                let has_lifecycle = top_level_lifecycle_count(&text) > 0;
+                if has_lifecycle {
                     return Some((
                         format!(
                             "{} only points at store '{store_id}', so its lifecycle: block would be ignored. Move lifecycle: into the store's openspec/config.yaml ({}).",
@@ -1338,8 +1329,19 @@ fn pointer_repo_lifecycle_issue(root: &ResolvedRoot, start: &Path) -> Option<(St
     }
 }
 
-pub fn operation_lifecycle(root: &ResolvedRoot, operation: &str, start: &Path) -> LifecycleFields {
-    let read = read_lifecycle_for_root(root, start);
+pub fn operation_lifecycle_with_preset(
+    root: &ResolvedRoot,
+    operation: &str,
+    start: &Path,
+    preset: Option<&crate::compat::presets::Preset>,
+) -> LifecycleFields {
+    let read = if let Some(preset) = preset {
+        let project = read_lifecycle_for_root(root, start);
+        let preset_read = crate::compat::presets::read_preset_lifecycle(preset);
+        crate::compat::presets::combine_lifecycle_configs(preset, &preset_read, &project)
+    } else {
+        read_lifecycle_for_root(root, start)
+    };
     if matches!(read, LifecycleRead::Invalid { .. }) {
         return LifecycleFields {
             lifecycle: None,
@@ -1371,7 +1373,7 @@ pub fn operation_lifecycle(root: &ResolvedRoot, operation: &str, start: &Path) -
     }
 }
 
-fn describe_handling(
+pub(crate) fn describe_handling(
     operation: &str,
     before: &[LifecycleActionItem],
     completed: &[LifecycleActionItem],

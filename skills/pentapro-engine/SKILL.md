@@ -3,7 +3,7 @@ name: pentapro-engine
 description: Implement, test, verify, measure or release the PentaPRO Engine Rust CLI. Use for changes in src/, test/, scripts/engine/, the parity ledger, the OpenSpec compatibility facade, platform portability or the engine CI and release tooling; use software-factory for the change lifecycle, peer-review for independent assessment and cybersec for security audits.
 license: MIT
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Develop the PentaPRO Engine
@@ -15,17 +15,17 @@ Work on the Rust CLI that implements native PentaPRO records and the pinned Open
 Read the repository `AGENTS.md`, the active change under `pentapro/changes/`, the consolidated parity ledger at `pentapro/proof/parity-ledger.json` and the relevant run record under `docs/agents/runs/`. Then read the modules you will touch and their callers:
 
 - `src/main.rs` routes families before the clap parser: `compat`, `audit`, `archive recover`, `change|closeout|delivery`, `host`, `setup`, `bundle`, `lessons`, `profile`, `metrics`.
-- `src/compat/` owns the OpenSpec facade: `list_cmd`, `show_cmd`, `validate_cmd`, `delta`, `archive_cmd`, `txn`, `status_cmd`, `instructions_cmd`, `lifecycle_cmd`, `project_config`, `references`, `schema_cmd`, `context_cmd`, `feedback_cmd`, `global_config`, `root`, `env`, `legacy_cmd`.
+- `src/compat/` owns the OpenSpec facade: `list_cmd`, `show_cmd`, `validate_cmd`, `delta`, `archive_cmd`, `txn`, `status_cmd`, `instructions_cmd`, `lifecycle_cmd`, `project_config`, `presets`, `preset_cmd`, `preset_edit`, `references`, `schema_cmd`, `context_cmd`, `feedback_cmd`, `global_config`, `root`, `store`, `env`, `legacy_cmd`.
 - `src/platform.rs` owns every platform difference; do not add unconditional Unix imports elsewhere.
 - `src/factory.rs` owns the shared native envelope; `src/host.rs`, `setup.rs`, `bundle.rs`, `lessons.rs`, `profile.rs`, `metrics.rs`, `plan.rs`, `events.rs`, `receipts.rs`, `tdd.rs`, `closeout/` implement the factory families.
 - `scripts/engine/` owns release, capability and performance tooling.
 
 ## 2. Keep parity mechanically honest
 
-- The compatibility target is OpenSpec **2.3.0** at commit `1cd87c4e811dbfe6f3bd380fe111aafa2fee017e` since I13; 2.4.x presets/dedicated checkout belong to I14 and must not be advertised. `src/compat/project_config.rs` owns resolved-root config parsing, strict lifecycle validation/duplicate detection and envelope escaping; `references.rs` builds the read-only indexed working set; `lifecycle_cmd.rs` is read-only. Accepted divergences remain `doctor` reference health (I13-D-13), sanitized/escaped reference text (I13-D-17) and excluded `skip_specs` rendering (I13-D-19). No config daemon/cache, network, clone or process spawn is added.
+- The compatibility target is OpenSpec **2.4.1** at commit `288182470c89874d098609396b98ce129ff4d4ab` since I14; 2.5.x/2.6.x remains out of scope and must not be advertised. `presets.rs` owns strict local/repo link parsing, collection/schema containment and preset settings/lifecycle merge; `preset_cmd.rs`/`preset_edit.rs` own local-only `preset add|update|extract` with byte-preserving edits and extract rollback (no `--json`); `store/binding.rs`/`store/bind.rs` own dedicated checkout binding; `root.rs` resolves bindings without registered fallback; `project_config.rs`/`references.rs`/`lifecycle_cmd.rs` keep the I13 config/lifecycle surface. Accepted divergences remain repository-backed preset downloads refused offline (I14-D-02), partial `update --asks` (I14-D-11), managed-path symlink hardening (I14-D-09), unchanged init scope/global prompts (I14-D-14), plus `doctor` reference health (I13-D-13), sanitized/escaped reference text (I13-D-17) and excluded `skip_specs` rendering (I13-D-19). No daemon/cache, network, clone or new process spawn is added; do not introduce repository preset downloads or 2.5.x surfaces without separately authorized scope.
 - Every pinned surface has exactly one ledger row. Never add a row to satisfy a gate and never mark `implemented-pass` without a real evidence locator.
 - The registry hash in `src/compat/completion/assets/command-registry.json` is pinned in the ledger; changing the registry changes the baseline.
-- `cargo test --test parity` is the structural gate; `PENTAPRO_PARITY_STRICT=1 cargo test --test parity` fails on any unreferenced matrix row. The parity test checks the frozen 2.2.0 base plus a change-scoped I13 overlay before acceptance and the merged 2.3.0 base after acceptance, retaining the historical 2.2.0 registry snapshot.
+- `cargo test --test parity` is the structural gate; `PENTAPRO_PARITY_STRICT=1 cargo test --test parity` fails on any unreferenced matrix row. Pre-acceptance the test merges a change-scoped delta overlay into the frozen base; post-acceptance it requires the consolidated 2.4.1 base and rejects a remaining overlay, retaining the historical 2.2.0 and 2.3.0 registry snapshots under `pentapro/proof/`.
 - Adding a CLI flag, environment variable or output field that the pinned surface does not have is a compatibility divergence. Measure or extend through observation first (see the archive-planning method), not by adding a dry-run.
 
 ## 3. Test on the platform that can see the code
@@ -44,7 +44,7 @@ Read the repository `AGENTS.md`, the active change under `pentapro/changes/`, th
 
 ## 5. Respect the release gate
 
-`Cargo.toml`, `Cargo.lock` and `pentapro --version` report a candidate `1.0.0` only after parity, cross-platform, distribution, licence, performance, verification and review gates pass. A candidate is not a release: tag, release, deployment and registry publication stay separately authorized. The facade keeps reporting the pinned OpenSpec target (2.3.0 since I13).
+`Cargo.toml`, `Cargo.lock` and `pentapro --version` report a candidate `1.0.0` only after parity, cross-platform, distribution, licence, performance, verification and review gates pass. A candidate is not a release: tag, release, deployment and registry publication stay separately authorized. The facade keeps reporting the pinned OpenSpec target (2.4.1 since I14).
 
 ## 6. Definition of done
 

@@ -1,0 +1,318 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-i14-presets-store",
+  "record_version": 24,
+  "objective": "Author and independently review the I14 OpenSpec 2.4.1 preset, dedicated store checkout and update-asks contract before any implementation.",
+  "contracts": [
+    "pentapro/changes/archive/2026-12-15_openspec-presets-store/change.md",
+    "pentapro/changes/archive/2026-12-15_openspec-presets-store/product.md",
+    "pentapro/changes/archive/2026-12-15_openspec-presets-store/project.md",
+    "pentapro/changes/archive/2026-12-15_openspec-presets-store/production.md",
+    "pentapro/changes/archive/2026-12-15_openspec-presets-store/proof.md",
+    "pentapro/changes/archive/2026-12-15_openspec-presets-store/process.md",
+    "pentapro/changes/archive/2026-12-15_openspec-presets-store/oracle-matrix.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "192305cf8ba49d03ff0a56b5af5536f8c368273e"
+  },
+  "orchestrator": "main-session",
+  "state": "RECORDS",
+  "snapshot": {
+    "fingerprint": "cfb37ac5e346f6d3cd08cbc14a7ff6a0a48ba72d55b898690d6acf251151cf5d",
+    "head": "192305cf8ba49d03ff0a56b5af5536f8c368273e"
+  },
+  "gates": [
+    {
+      "id": "i14-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidence": "docs/agents/runs/engine-i14-presets-store/spec-review-i14.md",
+      "reason": "Contract reviewed and archived; active-change scope is now empty. Original reviewed change snapshot is recorded in history and spec-review-i14.md; non-normative status/evidence updates after gate passes were reconciled."
+    },
+    {
+      "id": "i14-implementation",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "653e4c52f5f231468becdc2de6dd03cd896581ddf21be5e58f585c4f93bd3d72",
+      "evidence": "docs/agents/runs/engine-i14-presets-store/implementation-evidence.md",
+      "reason": "Implemented source code is unchanged from the reviewed code snapshot 96b053d0…; the source-basis hash was refreshed for accepted consolidation of baseline documentation, collection metadata, archived contract and merged 2.4.1 ledger only."
+    },
+    {
+      "id": "i14-verify",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "653e4c52f5f231468becdc2de6dd03cd896581ddf21be5e58f585c4f93bd3d72",
+      "evidence": "docs/agents/runs/engine-i14-presets-store/verify-i14-13.md",
+      "reason": "PASS WITH NOTES (i14-verify-13; no blocking findings; 774 tests/72 I14 and all named gates/probes passed on code snapshot 96b053d0…). Source-basis hash refreshed after accepted consolidation docs/metadata/archive/merged-ledger updates; verified code unchanged."
+    },
+    {
+      "id": "i14-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "653e4c52f5f231468becdc2de6dd03cd896581ddf21be5e58f585c4f93bd3d72",
+      "evidence": "docs/agents/runs/engine-i14-presets-store/review-i14-13.md",
+      "reason": "PASS WITH NOTES (i14-review-13; no blocking findings; all named gates/probes passed on code snapshot 96b053d0…). Source-basis hash refreshed after accepted consolidation docs/metadata/archive/merged-ledger updates; verified code unchanged."
+    },
+    {
+      "id": "i14-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "cfb37ac5e346f6d3cd08cbc14a7ff6a0a48ba72d55b898690d6acf251151cf5d",
+      "evidence": "Developer message 2026-12-15: \"ok, resultado aceito. Autorizo a consolidação e demais passos para finalizarmos a I14.\"",
+      "reason": "Explicit developer result acceptance after consolidated correction batch and round-13 PASS WITH NOTES gates; default scope authorized consolidation, archive, commit and normal push for I14. No tag, release, deployment or merge authorized."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "i14-t1-contract",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/archive/2026-12-15_openspec-presets-store/change.md"
+    },
+    {
+      "id": "i14-t2-spec",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i14-presets-store/spec-review-i14.md"
+    },
+    {
+      "id": "i14-t3-preset-core",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "src/compat/presets.rs, test/i14.rs"
+    },
+    {
+      "id": "i14-t4-preset-cmds",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "src/compat/preset_cmd.rs, src/compat/preset_edit.rs, test/i14.rs"
+    },
+    {
+      "id": "i14-t5-preset-wiring",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "src/compat/new_cmd.rs, src/compat/instructions_cmd.rs, src/compat/status_cmd.rs, src/compat/validate_cmd.rs, src/compat/show_cmd.rs, src/compat/archive_cmd.rs, src/compat/list_cmd.rs, src/compat/view.rs, src/compat/lifecycle_cmd.rs, src/compat/legacy_cmd.rs, test/i14.rs"
+    },
+    {
+      "id": "i14-t6-store-binding",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "src/compat/root.rs, src/compat/store/binding.rs, src/compat/store/bind.rs, src/compat/context_cmd.rs, src/compat/diagnostic.rs, src/compat/integrations/pointer.rs, test/i14.rs"
+    },
+    {
+      "id": "i14-t7-update-asks",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "src/compat/integrations/plan.rs, src/compat/integrations/update.rs, test/integrations.rs, test/i14.rs"
+    },
+    {
+      "id": "i14-t8-assets",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "pentapro/changes/archive/2026-12-15_openspec-presets-store/asset-source.json, pentapro/changes/archive/2026-12-15_openspec-presets-store/registry-source.json, src/compat/integrations/assets/, src/compat/completion/assets/, test/version.rs, test/i14.rs"
+    },
+    {
+      "id": "i14-t9-parity",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "pentapro/proof/parity-ledger.json, pentapro/proof/parity-registry-2.3.0.json, pentapro/proof/parity-probes.json, pentapro/changes/archive/2026-12-15_openspec-presets-store/registry-source.json, test/parity.rs, scripts/engine/merge_parity_overlay.py, scripts/engine/capability_matrix.py, scripts/tests/test_parity_merge.py, scripts/tests/test_capability_matrix.py, docs/agents/runs/engine-i14-presets-store/capability-matrix.md"
+    },
+    {
+      "id": "i14-t10-gates",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i14-presets-store/implementation-evidence.md"
+    },
+    {
+      "id": "i14-t11-verify-review",
+      "owner": "factory-verifier/factory-reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i14-presets-store/verify-i14-13.md, review-i14-13.md (rounds 1-13 reports); implementation-evidence.md"
+    },
+    {
+      "id": "i14-t12-accept",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i14-presets-store/run.json (i14-accept); pentapro/changes/archive/2026-12-15_openspec-presets-store/change.md; pentapro/changes/archive/2026-12-15_openspec-presets-store/proof.md"
+    }
+  ],
+  "operations": [
+    {
+      "id": "i14-commit",
+      "kind": "commit",
+      "authorization": "Developer acceptance 2026-12-15 (\"ok, resultado aceito. Autorizo a consolidação e demais passos para finalizarmos a I14.\"): consolidation, archive, commit and normal push; no tag/release/deploy/merge.",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "i14-push",
+      "kind": "push",
+      "authorization": "Developer acceptance 2026-12-15 (\"ok, resultado aceito. Autorizo a consolidação e demais passos para finalizarmos a I14.\"): consolidation, archive, commit and normal push; no tag/release/deploy/merge.",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Delegate factory-shipper for the accepted, consolidated and archived I14 primary commit and normal push, then record the confirmed primary receipt and close the run with the receipt-only administrative commit.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "59482cacd2f358b68bb1320d3830bf2b10363e41cb63870b497606450691a341"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "59482cacd2f358b68bb1320d3830bf2b10363e41cb63870b497606450691a341"
+    },
+    {
+      "record_version": 3,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "057fc8a6dbe2863a274ca2f97746cba8c269fcc2b78d4de6cd12186f4d93d0a5"
+    },
+    {
+      "record_version": 4,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "3430168c2110539ca2a5210744d27160fff9b2a3f4f0379935466b36e48ddf85"
+    },
+    {
+      "record_version": 5,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "098c0d646a492ae9057f1af557cd1c7e4dbcbbc766d6fea4e376b8bf72bd9d23"
+    },
+    {
+      "record_version": 6,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "7b6a4280f908a5ad636e1aee85c951ec191a57c9335360c3d89ddc427f29a540"
+    },
+    {
+      "record_version": 7,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "d93a449bae6564eae0101a36511e47e319726453e6053269bc5e3219b0e14f5e"
+    },
+    {
+      "record_version": 8,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "c060711042b62c7f152f08ec4245a487fb1313fa9bcfb8dfa917454ff8b0ebeb"
+    },
+    {
+      "record_version": 9,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "1863098dcc8946dac8cafe510d1bd99e4e66c0e77c98f2eee8a672b534de15e3"
+    },
+    {
+      "record_version": 10,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "8dfcfa90c72b60104d769a5f0bb22875293d41b6dcc12b49692823376562a348"
+    },
+    {
+      "record_version": 11,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "3d13624a622c6e2b6639a1ebb47da4e99037c2c6ac222afbb778b315b7f0e4b8"
+    },
+    {
+      "record_version": 12,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "776830407ad3089f9d65b39161778a1a2fa1480f54afb173dc2fb229a09a0cd6"
+    },
+    {
+      "record_version": 13,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "776830407ad3089f9d65b39161778a1a2fa1480f54afb173dc2fb229a09a0cd6"
+    },
+    {
+      "record_version": 14,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "293b8f87f67d5bc9f0d8b0ffa4a3b24d6fef3fe6610bccd41c8877a1adcb61a5"
+    },
+    {
+      "record_version": 15,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "958179b1883268445cda4a7ccd692f12db8bdd20a0e71a2addb1c2f5ee23b1e8"
+    },
+    {
+      "record_version": 16,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "478d60f18b20583498fc9df8e857c2612f692e5cead9a4c6f085d015d5573877"
+    },
+    {
+      "record_version": 17,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "e92c768ba8abdf964ed272bd93caccc3daaff8a9b8c089eeefe4f3950c1f9a59"
+    },
+    {
+      "record_version": 18,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "8a431912e3d84242ada0a8ca2028b6c5969c2c25f4af0d283a2a26c055f81dbe"
+    },
+    {
+      "record_version": 19,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "527fba7870ff40147c846202239b7fbb26988d3dc65fdf82cdf26336e22194c1"
+    },
+    {
+      "record_version": 20,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "328f96c8d9531465d13f450fccc6be268d9d4eec9856d4fcecb53c163be0369d"
+    },
+    {
+      "record_version": 21,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "945ac00735db453fdf5ef3b7a138ec1e60a0d369efb00ade72e5c44c3bece5e1"
+    },
+    {
+      "record_version": 22,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "3fb61161429633d6bb7b62db8391be839babd077bf4b7d55f2a3737e6c64d072"
+    },
+    {
+      "record_version": 23,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "21f03b482540edc9d68c4a7042c192c144ae6a461b6eaaf1b9a943c5aa1ecfce"
+    },
+    {
+      "record_version": 24,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "cfb37ac5e346f6d3cd08cbc14a7ff6a0a48ba72d55b898690d6acf251151cf5d"
+    }
+  ]
+}

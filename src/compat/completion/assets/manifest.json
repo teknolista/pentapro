@@ -1,13 +1,13 @@
 {
   "generated_from": {
     "package": "@fission-ai/openspec",
-    "version": "2.3.0",
-    "commit": "1cd87c4e811dbfe6f3bd380fe111aafa2fee017e"
+    "version": "2.4.1",
+    "commit": "288182470c89874d098609396b98ce129ff4d4ab"
   },
   "files": [
     {
       "path": "command-registry.json",
-      "sha256": "ae3d32b8cb4b37ecd0f6e5fafcda7ca3b23f0649784a0594c1b7442836899ec2"
+      "sha256": "17eabe3393c3ab533ac7557a85638e14d71328c0c493d5f90f4921724def9912"
     }
   ]
 }

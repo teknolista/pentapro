@@ -1,6 +1,6 @@
 //! Embedded I5 completion assets and their SHA-256 manifest.
 //!
-//! `command-registry.json` is generated from the pinned OpenSpec 2.3.0 build;
+//! `command-registry.json` is generated from the pinned OpenSpec 2.4.1 build;
 //! a test refuses a hand-edited asset. No runtime download is performed.
 
 #[cfg(test)]

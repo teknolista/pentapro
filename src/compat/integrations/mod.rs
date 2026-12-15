@@ -1,4 +1,4 @@
-//! Skills-only `init`/`update` integrations (OpenSpec 2.3.0 parity).
+//! Skills-only `init`/`update` integrations (OpenSpec 2.4.1 parity).
 //!
 //! The module owns the 87-tool catalog, the pinned asset bundle, project-local
 //! detection, the shared skill/links/target install, the dry-run plan recorder,
@@ -53,7 +53,7 @@ pub const TARGET_FILE_NAME: &str = ".openspec-target";
 pub const GLOBAL_DIR_NAME: &str = "openspec";
 pub const GLOBAL_CONFIG_FILE_NAME: &str = "config.json";
 pub const KNOWN_PROJECTS_FILE_NAME: &str = "projects.json";
-pub const OPENSPEC_TARGET_VERSION: &str = "2.3.0";
+pub const OPENSPEC_TARGET_VERSION: &str = "2.4.1";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Platform {

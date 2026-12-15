@@ -1,8 +1,8 @@
 //! Parity ledger inventory and probe check.
 //!
-//! Pre-acceptance the consolidated I9 base ledger (2.2.0) is combined with the
-//! I13 change-scoped overlay (2.3.0). After acceptance the merged base is
-//! 2.3.0 and the overlay is gone. The default run validates both snapshots,
+//! Pre-acceptance the consolidated 2.3.0 base ledger is combined with the
+//! I14 change-scoped overlay (2.4.1). After acceptance the merged base is
+//! 2.4.1 and the overlay is gone. The default run validates both snapshots,
 //! the matrix and requirement cross-references, the probe manifest and every
 //! recorded probe. It also reports registry surfaces not covered by the
 //! ledger. G-PARITY (`PENTAPRO_PARITY_STRICT=1`) requires the only uncovered
@@ -21,15 +21,20 @@ use std::{
 
 const REGISTRY_REL: &str = "src/compat/completion/assets/command-registry.json";
 const SNAPSHOT_REL: &str = "pentapro/proof/parity-registry-2.2.0.json";
+const SNAPSHOT_230_REL: &str = "pentapro/proof/parity-registry-2.3.0.json";
 const CONSOLIDATED_LEDGER_REL: &str = "pentapro/proof/parity-ledger.json";
-const OVERLAY_LEDGER_REL: &str = "pentapro/changes/openspec-parity-refresh/parity-ledger-i13.json";
+const OVERLAY_LEDGER_REL: &str = "pentapro/changes/openspec-presets-store/parity-ledger-i14.json";
 const PROBES_REL: &str = "pentapro/proof/parity-probes.json";
 const I9_DIR_REL: &str = "pentapro/changes/archive/2026-12-10_engine-full-parity";
 const I13_NAME: &str = "openspec-parity-refresh";
+const I14_NAME: &str = "openspec-presets-store";
 
 const SNAPSHOT_SHA: &str = "c58d3c5e64085879cb62bee85f4338882fd90892a8c8e075f255cad5cc691810";
+const SNAPSHOT_230_SHA: &str = "ae3d32b8cb4b37ecd0f6e5fafcda7ca3b23f0649784a0594c1b7442836899ec2";
+#[allow(dead_code)]
 const OLD_COMMIT: &str = "f1cd852f4edce22b8df9548a4df889172ca8ff25";
-const NEW_COMMIT: &str = "1cd87c4e811dbfe6f3bd380fe111aafa2fee017e";
+const BASE_230_COMMIT: &str = "1cd87c4e811dbfe6f3bd380fe111aafa2fee017e";
+const NEW_COMMIT: &str = "288182470c89874d098609396b98ce129ff4d4ab";
 const BASELINE_COUNT: usize = 79;
 const BASELINE_SHA: &str = "4c5525acbcb39dd0f01e85368a34f81b9ceb35a26450e39a4bd2a66bde3803a4";
 
@@ -137,7 +142,7 @@ fn strict() -> bool {
 }
 
 fn matrix_ids(text: &str, family: &str) -> BTreeSet<String> {
-    let pattern = Regex::new(r"(?m)^\|\s*((?:I9|I13)-[A-Z]+-\d+)\s*\|").unwrap();
+    let pattern = Regex::new(r"(?m)^\|\s*((?:I9|I13|I14)-[A-Z]+-\d+)\s*\|").unwrap();
     pattern
         .captures_iter(text)
         .map(|capture| capture[1].to_owned())
@@ -158,6 +163,14 @@ fn i9_requirement_ids(text: &str) -> BTreeSet<String> {
 
 fn i13_requirement_ids(text: &str) -> BTreeSet<String> {
     let pattern = Regex::new(r"(?m)^\|\s*(I13-R\d+)\s*\|").unwrap();
+    pattern
+        .captures_iter(text)
+        .map(|capture| capture[1].to_owned())
+        .collect()
+}
+
+fn i14_requirement_ids(text: &str) -> BTreeSet<String> {
+    let pattern = Regex::new(r"(?m)^\|\s*(I14-R\d+)\s*\|").unwrap();
     pattern
         .captures_iter(text)
         .map(|capture| capture[1].to_owned())
@@ -206,8 +219,19 @@ fn family_prefix(value: &str) -> Option<&'static str> {
         Some("I9")
     } else if value.starts_with("I13-") {
         Some("I13")
+    } else if value.starts_with("I14-") {
+        Some("I14")
     } else {
         None
+    }
+}
+
+fn family_rank(family: &str) -> u8 {
+    match family {
+        "I9" => 0,
+        "I13" => 1,
+        "I14" => 2,
+        other => panic!("unknown family {other}"),
     }
 }
 
@@ -253,7 +277,7 @@ fn validate_surface_key(key: &str, kind: &str) {
         "env" => format!("^{command}#env:[A-Z][A-Z0-9_]*$"),
         "json" => format!("^{command}#json$"),
         "exit" => format!("^{command}#exit$"),
-        "effect" => format!("^{command}#effect:[a-z0-9-]+$"),
+        "effect" => format!("^{command}#effect:[a-z0-9.-]+$"),
         other => panic!("unknown row kind {other:?} for {key}"),
     };
     assert!(
@@ -302,7 +326,7 @@ fn validate_review_locator(root: &Path, row: &Row, review: &HumanReview) {
         row.id
     );
     assert!(!review.reason.trim().is_empty(), "row {} reason", row.id);
-    if row.owner == "I13" {
+    if row.owner != "I9" {
         let located = review.reason.split_whitespace().any(|token| {
             let token = token.trim_matches(|ch: char| {
                 matches!(ch, '`' | '"' | '\'' | '(' | ')' | ',' | ';' | '.' | ':')
@@ -436,7 +460,7 @@ fn parity_ledger_matches_the_pinned_inventory() {
     assert_eq!(base.upstream.name, "openspec", "upstream name");
 
     let overlay: Option<Ledger> = if overlay_path.exists() {
-        Some(serde_json::from_str(&read(&overlay_path)).expect("I13 overlay has the strict schema"))
+        Some(serde_json::from_str(&read(&overlay_path)).expect("I14 overlay has the strict schema"))
     } else {
         None
     };
@@ -452,40 +476,67 @@ fn parity_ledger_matches_the_pinned_inventory() {
         "2.2.0 registry snapshot hash changed"
     );
     assert_eq!(snapshot.len(), 192, "2.2.0 snapshot surface count");
+    let snapshot_230_text = read(&root.join(SNAPSHOT_230_REL));
+    let snapshot_230 = registry_keys(&snapshot_230_text);
+    let snapshot_230_digest = format!("{:x}", Sha256::digest(snapshot_230_text.as_bytes()));
+    assert_eq!(
+        snapshot_230_digest, SNAPSHOT_230_SHA,
+        "2.3.0 registry snapshot hash changed"
+    );
+    assert_eq!(snapshot_230.len(), 197, "2.3.0 snapshot surface count");
+    assert_eq!(registry.len(), 207, "2.4.1 registry surface count");
 
     let i9_dir = root.join(I9_DIR_REL);
     let i13_dir = contract_dir(&root, I13_NAME);
+    let i14_dir = contract_dir(&root, I14_NAME);
     let i9_matrix = matrix_ids(&read(&i9_dir.join("oracle-matrix.md")), "I9");
     let i9_requirements = i9_requirement_ids(&read(&i9_dir.join("product.md")));
     let i13_matrix = matrix_ids(&read(&i13_dir.join("oracle-matrix.md")), "I13");
     let i13_requirements = i13_requirement_ids(&read(&i13_dir.join("product.md")));
+    let i14_matrix = matrix_ids(&read(&i14_dir.join("oracle-matrix.md")), "I14");
+    let i14_requirements = i14_requirement_ids(&read(&i14_dir.join("product.md")));
 
+    let base_row_count = base.rows.len();
     let mut rows: Vec<Row> = base.rows;
     match (base.upstream.version.as_str(), overlay) {
-        ("2.2.0", Some(overlay)) => {
-            assert_eq!(base.upstream.commit, OLD_COMMIT, "base commit");
+        ("2.3.0", Some(overlay)) => {
+            assert_eq!(base.upstream.commit, BASE_230_COMMIT, "base commit");
             assert_eq!(
-                base.upstream.registry_sha256, SNAPSHOT_SHA,
-                "base identity must equal the preserved 2.2.0 snapshot"
+                base.upstream.registry_sha256, SNAPSHOT_230_SHA,
+                "base identity must equal the preserved 2.3.0 snapshot"
             );
+            assert_eq!(base_row_count, 363, "2.3.0 base row count changed");
             assert_eq!(overlay.schema_version, 1, "overlay schema_version");
-            assert_eq!(overlay.upstream.version, "2.3.0", "overlay version");
+            assert_eq!(overlay.upstream.version, "2.4.1", "overlay version");
             assert_eq!(overlay.upstream.commit, NEW_COMMIT, "overlay commit");
             assert_eq!(
                 overlay.upstream.registry_sha256, digest,
-                "overlay registry hash must equal the current 2.3.0 registry"
+                "overlay registry hash must equal the current 2.4.1 registry"
+            );
+            assert!(
+                overlay.rows.iter().all(|row| row.owner == "I14"),
+                "overlay may contain only I14 rows"
+            );
+            let overlay_ids: BTreeSet<&str> =
+                overlay.rows.iter().map(|row| row.id.as_str()).collect();
+            assert_eq!(
+                overlay_ids.len(),
+                overlay.rows.len(),
+                "duplicate overlay row id"
             );
             rows.extend(overlay.rows);
         }
-        ("2.3.0", None) => {
+        ("2.4.1", None) => {
             assert_eq!(base.upstream.commit, NEW_COMMIT, "merged base commit");
             assert_eq!(
                 base.upstream.registry_sha256, digest,
-                "merged base registry hash must equal the current 2.3.0 registry"
+                "merged base registry hash must equal the current 2.4.1 registry"
             );
         }
-        ("2.2.0", None) => panic!("2.2.0 base requires the I13 overlay"),
-        ("2.3.0", Some(_)) => panic!("merged 2.3.0 base must not keep the I13 overlay"),
+        ("2.3.0", None) => {
+            panic!("2.4.1 base requires the merged I14 rows; I14 overlay is missing")
+        }
+        ("2.4.1", Some(_)) => panic!("merged 2.4.1 base must not keep the I14 overlay"),
         (version, _) => panic!("unexpected ledger upstream version {version}"),
     }
 
@@ -533,6 +584,7 @@ fn parity_ledger_matches_the_pinned_inventory() {
         .map(|row| row.id.clone())
         .collect();
     let mut superseded: BTreeMap<String, String> = BTreeMap::new();
+    let mut superseded_probe_ids: BTreeSet<String> = BTreeSet::new();
 
     for row in &rows {
         assert!(!row.id.is_empty(), "row id must not be empty");
@@ -559,15 +611,17 @@ fn parity_ledger_matches_the_pinned_inventory() {
             );
         }
         let family = row_family(row).unwrap_or_else(|error| panic!("{error}"));
-        let matrix = if family == "I9" {
-            &i9_matrix
-        } else {
-            &i13_matrix
+        let matrix = match family {
+            "I9" => &i9_matrix,
+            "I13" => &i13_matrix,
+            "I14" => &i14_matrix,
+            other => panic!("unknown family {other}"),
         };
-        let requirements = if family == "I9" {
-            &i9_requirements
-        } else {
-            &i13_requirements
+        let requirements = match family {
+            "I9" => &i9_requirements,
+            "I13" => &i13_requirements,
+            "I14" => &i14_requirements,
+            other => panic!("unknown family {other}"),
         };
         assert!(
             matrix.contains(&row.matrix),
@@ -655,44 +709,55 @@ fn parity_ledger_matches_the_pinned_inventory() {
         }
     }
 
+    let _ = &base_ids;
     for row in &rows {
         let Some(target) = &row.supersedes else {
             continue;
         };
-        assert_eq!(row.owner, "I13", "only I13 overlay rows may supersede");
         assert!(
-            base_ids.contains(target),
-            "row {} supersedes unknown I9 row {target}",
-            row.id
+            matches!(row.owner.as_str(), "I13" | "I14"),
+            "only I13/I14 rows may supersede"
         );
         let target_row = rows
             .iter()
             .find(|candidate| &candidate.id == target)
-            .expect("superseded row");
+            .unwrap_or_else(|| panic!("row {} supersedes unknown row {target}", row.id));
         assert!(
-            target_row.probe.is_some(),
-            "row {} supersedes a row without a recorded probe",
+            target_row.probe.is_some() ^ target_row.human_review.is_some(),
+            "row {} supersedes a row without exactly one probe or human_review",
             row.id
         );
-        superseded.insert(target.clone(), row.id.clone());
+        assert!(
+            family_rank(row_family(target_row).unwrap()) < family_rank(row_family(row).unwrap()),
+            "row {} supersedes a row in the same or later family (self/forward/cycle): {}",
+            row.id,
+            target
+        );
+        assert!(
+            superseded.insert(target.clone(), row.id.clone()).is_none(),
+            "row {target} is superseded more than once"
+        );
+        if target_row.probe.is_some() {
+            let probe_id = target_row
+                .evidence
+                .strip_prefix("probe:")
+                .unwrap_or_else(|| {
+                    panic!(
+                        "superseded probe row {} evidence must be probe:<id>",
+                        target_row.id
+                    )
+                });
+            superseded_probe_ids.insert(probe_id.to_owned());
+        }
     }
-    let superseded_probe_ids: BTreeSet<String> = rows
-        .iter()
-        .filter(|row| superseded.contains_key(&row.id))
-        .filter_map(|row| row.evidence.strip_prefix("probe:").map(str::to_owned))
-        .collect();
-    assert_eq!(
-        superseded_probe_ids.len(),
-        superseded.len(),
-        "every superseded row must carry a probe locator"
-    );
 
     let missing_registry = missing_surfaces(&covered_registry, &registry);
-    for family in ["I9", "I13"] {
-        let matrix = if family == "I9" {
-            &i9_matrix
-        } else {
-            &i13_matrix
+    for family in ["I9", "I13", "I14"] {
+        let matrix = match family {
+            "I9" => &i9_matrix,
+            "I13" => &i13_matrix,
+            "I14" => &i14_matrix,
+            _ => unreachable!(),
         };
         let covered = covered_matrix.get(family).cloned().unwrap_or_default();
         let missing: Vec<&String> = matrix.iter().filter(|id| !covered.contains(*id)).collect();
@@ -702,15 +767,20 @@ fn parity_ledger_matches_the_pinned_inventory() {
             missing.len()
         );
     }
-    let covered_i13 = covered_requirements.get("I13").cloned().unwrap_or_default();
-    let missing_i13: Vec<&String> = i13_requirements
-        .iter()
-        .filter(|id| !covered_i13.contains(*id))
-        .collect();
-    assert!(
-        missing_i13.is_empty(),
-        "I13 requirements without a ledger row: {missing_i13:?}"
-    );
+    for (family, requirements) in [("I13", &i13_requirements), ("I14", &i14_requirements)] {
+        let covered = covered_requirements
+            .get(family)
+            .cloned()
+            .unwrap_or_default();
+        let missing: Vec<&String> = requirements
+            .iter()
+            .filter(|id| !covered.contains(*id))
+            .collect();
+        assert!(
+            missing.is_empty(),
+            "{family} requirements without a ledger row: {missing:?}"
+        );
+    }
     for key in LIFECYCLE_SURFACES {
         assert!(
             covered_registry.contains(key),
@@ -720,6 +790,8 @@ fn parity_ledger_matches_the_pinned_inventory() {
     lifecycle_disposition_problem(&rows).unwrap_or_else(|error| panic!("{error}"));
     assert_eq!(i13_matrix.len(), 43, "I13 matrix row count changed");
     assert_eq!(i13_requirements.len(), 15, "I13 requirement count changed");
+    assert_eq!(i14_matrix.len(), 60, "I14 matrix row count changed");
+    assert_eq!(i14_requirements.len(), 15, "I14 requirement count changed");
     for key in &baseline_keys {
         assert!(
             registry.contains_key(key),
@@ -771,12 +843,13 @@ fn parity_ledger_matches_the_pinned_inventory() {
         );
     } else {
         eprintln!(
-            "parity coverage: {} ledger rows, {} registry surfaces, {} missing ({} baseline); I13 matrix {} rows",
+            "parity coverage: {} ledger rows, {} registry surfaces, {} missing ({} baseline); I13 matrix {} rows; I14 matrix {} rows",
             rows.len(),
             registry.len(),
             missing_registry.len(),
             baseline_keys.len(),
-            i13_matrix.len()
+            i13_matrix.len(),
+            i14_matrix.len()
         );
         if !missing_registry.is_empty() {
             let extra: Vec<&String> = missing_registry

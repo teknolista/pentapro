@@ -760,8 +760,8 @@ fn i13_create_and_validate_shapes() {
         "spec-driven",
         "--json",
     ]);
-    assert_eq!(out.status.code(), Some(1));
-    assert!(text(&out).contains("Missing required option --change"));
+    assert!(out.status.success(), "{}", stderr(&out));
+    assert_eq!(json(&out)["context"], "create context");
 
     let out = t.run(&[
         "compat",
@@ -772,7 +772,7 @@ fn i13_create_and_validate_shapes() {
         "x",
     ]);
     assert_eq!(out.status.code(), Some(1));
-    assert!(stderr(&out).contains("unknown option '--preset'"));
+    assert!(stderr(&out).contains("There's no linked preset named 'x'."));
 
     // A custom schema may define an artifact named create; with --change it is
     // the artifact path, not the create operation.
@@ -1887,7 +1887,7 @@ fn i13_version_reports_the_static_target() {
     let t = Temp::new();
     let out = t.run(&["compat", "openspec", "version"]);
     assert!(out.status.success());
-    assert_eq!(text(&out), "OpenSpec 2.3.0 (standalone)\n");
+    assert_eq!(text(&out), "OpenSpec 2.4.1 (standalone)\n");
     let out = t.run(&["--version"]);
     assert!(out.status.success());
     assert_eq!(text(&out), "pentapro 1.0.0\n");

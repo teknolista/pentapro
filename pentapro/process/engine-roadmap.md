@@ -17,7 +17,7 @@ Status: **ativo**. Este documento é o índice vivo do programa PentaPRO Engine.
 | I2 | Compat OpenSpec read-only `list --specs` e `show ID --type spec` | [`2026-11-27_openspec-reading`](../changes/archive/2026-11-27_openspec-reading/change.md) | Aceito/arquivado |
 | I3 | Compat OpenSpec `validate ID --type spec [--json] [--strict]` | [`2026-12-02_openspec-validation`](../changes/archive/2026-12-02_openspec-validation/change.md) | Aceito/arquivado |
 
-Referência de base: OpenSpec 2.3.0, commit `1cd87c4e811dbfe6f3bd380fe111aafa2fee017e`, MIT (conforme notices do repositório).
+Referência de base: OpenSpec 2.4.1, commit `288182470c89874d098609396b98ce129ff4d4ab`, MIT (conforme notices do repositório).
 
 ## Incrementos (concluídos recentes e planejados)
 
@@ -33,7 +33,7 @@ Referência de base: OpenSpec 2.3.0, commit `1cd87c4e811dbfe6f3bd380fe111aafa2fe
 | I11 | Runtime hardening | Hard links/process tree Windows, strict_json depth, exit class, receipt temp/`--repo`; sem nova superfície | ENG-025/026 | Hardening | I10 | [2026-12-10_engine-runtime-hardening](../changes/archive/2026-12-10_engine-runtime-hardening/change.md) | Aceito/arquivado (2026-12-10); desvio de aceite fechado pela run 48630821476 — journeys Windows 3/3, Linux x86_64 e macOS arm64 verdes |
 | I12 | Transaction assurance | Recuperação em cada fronteira do journal, publicação sem clobber, leitura no-follow, durabilidade de diretório; sem nova superfície | ENG-017/018/019 | Hardening | I11 | [engine-transaction-assurance](../changes/archive/2026-12-11_engine-transaction-assurance/change.md) | Aceito e arquivado (2026-12-11); verificação/revisão independentes PASS; gates locais verdes; `i12-ci` fechado pelas runs 48780891534/48780891443 em `e8babd2` |
 | I13 | OpenSpec parity refresh | Corrigir lacunas reais do 2.2.0 (`context`/`rules`/`operationGuidance`/`references`) e implementar as superfícies 2.3.0 (`lifecycle`, `instructions create`), atualizando assets e ledger; 2.4.x fica para I14 | ENG-025/026 | OpenSpec parity | I12 | [openspec-parity-refresh](../changes/archive/2026-12-14_openspec-parity-refresh/change.md) | **Aceita, arquivada e publicada em `f30a4e5` (2026-12-14)** — `i13-spec-08` PASS WITH NOTES; verifier final rodada 17 PASS WITH NOTES; reconciliação pós-aceite concluiu a baseline e fechou as notas de YAML exótico/amplitude de teste |
-| I14 | OpenSpec 2.4.x presets/store | Presets (`--preset`, add/update/extract), checkout dedicado (`store bind/unbind`, `checkout: dedicated`), `update --dry-run --json.asks` e revisão 2.4.1; `init --scope` permanece a divergência de segurança I9-D-04 e não é reaberto pela I14 | ENG-025/026 | OpenSpec parity | I13 aceito/arquivado | — | Planejado; não iniciar antes do fechamento da I13 |
+| I14 | OpenSpec 2.4.1 presets/store | Presets locais (`--preset`, add/update/extract), checkout dedicado (`store bind/unbind`, `checkout: dedicated`), `update --dry-run --json.asks` parcial; `init --scope` permanece a divergência de segurança I9-D-04 e não é reaberto pela I14 | ENG-025/026 | OpenSpec parity | I13 aceito/arquivado | [`2026-12-15_openspec-presets-store`](../changes/archive/2026-12-15_openspec-presets-store/change.md) | **Aceita, consolidada e arquivada em 2026-12-15** — `i14-spec-03` PASS WITH NOTES; verificação/revisão finais rodada 13 PASS WITH NOTES; ledger 2.4.1 com 434 linhas; publicação e CI registrados no run record |
 
 ## I9 concluído — paridade, cross-platform e prontidão 1.0 (2026-12-10)
 
@@ -51,6 +51,10 @@ A change [engine-transaction-assurance](../changes/archive/2026-12-11_engine-tra
 
 A change [openspec-parity-refresh](../changes/archive/2026-12-14_openspec-parity-refresh/change.md) corrigiu as lacunas verificadas contra o OpenSpec 2.2.0 (`context`, `rules`, `operationGuidance`, `references`) e implementou as superfícies do 2.3.0 (`lifecycle actions`, `instructions create`, validação de lifecycle e assets/ledger 2.3.0). O alvo de compatibilidade é **OpenSpec 2.3.0** (`1cd87c4…`); presets, checkout dedicado e comportamentos 2.4.x permanecem na I14 e não são reivindicados. O contrato de cinco pilares e a matriz de comportamento/oracle passaram oito rodadas de spec review independente (sete FAIL e a rodada 8 PASS WITH NOTES, sem bloqueantes). A implementação, os assets 2.3.0, o ledger consolidado (363 linhas) e os testes de paridade foram concluídos; a verificação final independente (rodada 17) retornou PASS WITH NOTES, sem defeito funcional/segurança bloqueante. O desenvolvedor deu aceite explícito em 2026-12-14 e autorizou a publicação normal; a change foi consolidada, arquivada e publicada em `f30a4e5`. A reconciliação pós-aceite [engine-i13-reconciliation](../../docs/agents/runs/engine-i13-reconciliation/run.json) completou a atualização dos pilares/README/skill, corrigiu a detecção de duplicata na grafia YAML de propriedade isolada e adicionou as asserções de duplicatas em root regular. Tag, release, deployment e merge permanecem autoridade separada.
 
+## I14 aceita, consolidada e arquivada — OpenSpec 2.4.1 presets/store (2026-12-15)
+
+A change [openspec-presets-store](../changes/archive/2026-12-15_openspec-presets-store/change.md) entregou as superfícies offline e project-scoped do OpenSpec 2.4.1 (`28818247…`): presets locais (`preset add|update|extract`, `--preset`, resolução/merge e consumidores), checkout dedicado (`store: {id, checkout}`, `store bind|unbind`, binding e resolução de root/doctor) e `update --dry-run --json.asks` parcial. O contrato passou três rodadas de spec review (`i14-spec-03` PASS WITH NOTES mais confirmação do contrato reconciliado) antes da implementação; a verificação e a revisão independentes passaram com notas na rodada 13 (`i14-verify-13`, `i14-review-13`), sem bloqueantes, após um lote consolidado de correções autorizado pelo desenvolvedor. O desenvolvedor aceitou o resultado em 2026-12-15 e autorizou consolidação, arquivamento, commit normal e push normal; o ledger consolidado ficou em 2.4.1 com 434 linhas (290 I9 + 73 I13 + 71 I14) e 344 linhas de matriz, sem linhas abertas ou referências não resolvidas, preservando os snapshots 2.2.0 e 2.3.0. Limites e divergências registrados: presets de repositório recusados offline (`I14-D-02`), `asks` parcial (`I14-D-11`), hardening de symlink em caminhos gerenciados (`I14-D-09`), `init --scope`/prompts globais inalterados (`I14-D-14`) e as divergências herdadas I13-D-13/D-17/D-19; 2.5.x/2.6.x não é reivindicado. O harness diferencial completo não terminou (timeout), e runtime nativo Windows/macOS, CI e trials de host/modelo permanecem observações separadas. Tag, release, deployment e merge continuam autoridade separada.
+
 ## Regras de governança
 
 - **Não desarquivar** changes concluídas; abrir nova change por incremento.
@@ -67,7 +71,7 @@ A change [openspec-parity-refresh](../changes/archive/2026-12-14_openspec-parity
 
 ## Política de versão do Engine
 
-- `Cargo.toml` declara `pentapro-engine` **1.0.0** como candidato (I10); a publicação de 1.0 depende do aceite e da autoridade de release. A fachada de compatibilidade reporta o OpenSpec fixado `2.3.0` desde a I13.
+- `Cargo.toml` declara `pentapro-engine` **1.0.0** como candidato (I10); a publicação de 1.0 depende do aceite e da autoridade de release. A fachada de compatibilidade reporta o OpenSpec fixado `2.4.1` desde a I14.
 - Bumps de versão devem ser deliberados, alinhados a marcos aceitos/fechados e documentados em roadmap/change/release notes. A versão candidata `1.0.0` só se torna release com aceite explícito e autoridade separada.
 
 ## Reconciliação pós-I10 (2026-12-10)

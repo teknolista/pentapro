@@ -4,7 +4,12 @@
     {
       "id": "version-json",
       "fixture": "empty",
-      "argv": ["compat", "openspec", "version", "--json"],
+      "argv": [
+        "compat",
+        "openspec",
+        "version",
+        "--json"
+      ],
       "expect": {
         "exit": 0,
         "stdout_contains": "\"schemaVersion\": 1",
@@ -14,7 +19,11 @@
     {
       "id": "version-exit",
       "fixture": "empty",
-      "argv": ["compat", "openspec", "version"],
+      "argv": [
+        "compat",
+        "openspec",
+        "version"
+      ],
       "expect": {
         "exit": 0,
         "stdout_contains": "OpenSpec 2.2.0",
@@ -24,11 +33,76 @@
     {
       "id": "install-refusal",
       "fixture": "empty",
-      "argv": ["compat", "openspec", "install"],
+      "argv": [
+        "compat",
+        "openspec",
+        "install"
+      ],
       "expect": {
         "exit": 1,
         "stdout_contains": null,
         "stderr_contains": "requires a network download"
+      }
+    },
+    {
+      "id": "i14-version-exit",
+      "fixture": "empty",
+      "argv": [
+        "compat",
+        "openspec",
+        "version"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout_contains": "OpenSpec 2.4.1",
+        "stderr_contains": null
+      }
+    },
+    {
+      "id": "i14-preset-missing-args",
+      "fixture": "empty",
+      "argv": [
+        "compat",
+        "openspec",
+        "preset",
+        "add"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout_contains": null,
+        "stderr_contains": "Give at least one preset"
+      }
+    },
+    {
+      "id": "i14-store-bind-no-project",
+      "fixture": "empty",
+      "argv": [
+        "compat",
+        "openspec",
+        "store",
+        "bind",
+        "x"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout_contains": null,
+        "stderr_contains": "No project that declares a store was found"
+      }
+    },
+    {
+      "id": "i14-update-json-error",
+      "fixture": "empty",
+      "argv": [
+        "compat",
+        "openspec",
+        "update",
+        "--dry-run",
+        "--json"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout_contains": "\"asks\": false",
+        "stderr_contains": null
       }
     }
   ]

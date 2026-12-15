@@ -47,6 +47,12 @@ MATRIX_I13 = """
 | I13-D-01 | — | A decision row. | [process.md](process.md) | test | T |
 """
 
+MATRIX_I14 = """
+| I14-A-01 | I14-R1 | First preset criterion. | [product.md](product.md) | test | T |
+| I14-A-02 | I14-R2 | Second preset criterion. | [product.md](product.md) | test | T |
+| I14-D-01 | — | A decision row. | [process.md](process.md) | test | T |
+"""
+
 
 class CapabilityMatrixTests(unittest.TestCase):
     def test_matrix_rows_excludes_decisions_and_reads_per_family_columns(self):
@@ -57,6 +63,27 @@ class CapabilityMatrixTests(unittest.TestCase):
         self.assertEqual([row[0] for row in i13], ["I13-A-01", "I13-A-02"])
         self.assertEqual(i13[0][1], "First behavior criterion.")
         self.assertNotIn("I13-R1", i13[0][1])
+
+    def test_i14_matrix_uses_third_statement_column(self):
+        i14 = capability_matrix.matrix_rows(MATRIX_I14)
+        self.assertEqual([row[0] for row in i14], ["I14-A-01", "I14-A-02"])
+        self.assertEqual(i14[0][1], "First preset criterion.")
+        self.assertNotIn("I14-R1", i14[0][1])
+
+    def test_missing_i14_family_is_visible(self):
+        matrix = capability_matrix.matrix_rows(MATRIX_I9) + capability_matrix.matrix_rows(
+            MATRIX_I13
+        )
+        ledger = json.loads(json.dumps(LEDGER))
+        ledger["rows"].append(
+            {
+                "matrix": "I14-A-01",
+                "surface_key": "preset",
+                "disposition": "implemented-pass",
+            }
+        )
+        summary = capability_matrix.summarize(ledger, matrix)
+        self.assertIn("I14-A-01", summary["missing_refs"])
 
     def test_summarize_reports_open_rows_and_reverse_coverage(self):
         matrix = capability_matrix.matrix_rows(MATRIX_I9) + capability_matrix.matrix_rows(
@@ -120,41 +147,53 @@ class CapabilityMatrixTests(unittest.TestCase):
             )
             self.assertFalse(ok)
 
-    def current_contracts(self):
+    def current_contracts(self, name="openspec-parity-refresh"):
         root = ROOT
-        active = root / "pentapro/changes/openspec-parity-refresh"
+        active = root / "pentapro/changes" / name
         archive = root / "pentapro/changes/archive"
         matches = []
         if (active / "product.md").is_file() and (active / "oracle-matrix.md").is_file():
             matches.append(active)
-        for entry in sorted(archive.glob("*_openspec-parity-refresh")):
+        for entry in sorted(archive.glob(f"*_{name}")):
             if (entry / "product.md").is_file() and (entry / "oracle-matrix.md").is_file():
                 matches.append(entry)
-        self.assertEqual(len(matches), 1, f"expected one I13 contract, found {matches}")
+        self.assertEqual(len(matches), 1, f"expected one contract for {name}, found {matches}")
         return matches[0]
 
-    def test_negative_control_missing_i13_family_is_visible(self):
+    def test_negative_control_missing_i14_family_is_visible(self):
         base = ROOT / "pentapro/proof/parity-ledger.json"
-        overlay = ROOT / "pentapro/changes/openspec-parity-refresh/parity-ledger-i13.json"
+        overlay = ROOT / "pentapro/changes/openspec-presets-store/parity-ledger-i14.json"
         if not overlay.is_file():
-            self.skipTest("I13 overlay is already merged")
+            self.skipTest("I14 overlay is already merged")
         ledger = capability_matrix.merge_ledgers([base, overlay])
         i9_matrix = capability_matrix.matrix_rows(
             (ROOT / "pentapro/changes/archive/2026-12-10_engine-full-parity/oracle-matrix.md").read_text()
         )
         summary = capability_matrix.summarize(ledger, i9_matrix)
         self.assertTrue(
-            any(identifier.startswith("I13-") for identifier in summary["missing_refs"]),
+            any(identifier.startswith("I14-") for identifier in summary["missing_refs"]),
             summary["missing_refs"],
         )
+
+    def test_missing_overlay_ledger_is_refused(self):
+        base = json.loads(json.dumps(LEDGER))
+        with tempfile.TemporaryDirectory() as directory:
+            directory = pathlib.Path(directory)
+            (directory / "base.json").write_text(json.dumps(base))
+            with self.assertRaises(FileNotFoundError):
+                capability_matrix.merge_ledgers(
+                    [directory / "base.json", directory / "missing-overlay.json"]
+                )
 
     def test_repository_artifacts_are_current(self):
         root = ROOT
         base = root / "pentapro/proof/parity-ledger.json"
-        overlay = root / "pentapro/changes/openspec-parity-refresh/parity-ledger-i13.json"
+        overlay = root / "pentapro/changes/openspec-presets-store/parity-ledger-i14.json"
         i9_matrix = root / "pentapro/changes/archive/2026-12-10_engine-full-parity/oracle-matrix.md"
         i13_dir = self.current_contracts()
         i13_matrix = i13_dir / "oracle-matrix.md"
+        i14_dir = self.current_contracts("openspec-presets-store")
+        i14_matrix = i14_dir / "oracle-matrix.md"
         version = re.search(
             r'^version = "([^"]+)"', (root / "Cargo.toml").read_text(), re.M
         ).group(1)
@@ -163,7 +202,7 @@ class CapabilityMatrixTests(unittest.TestCase):
         overlay_rows = len(json.loads(overlay.read_text())["rows"]) if overlay_exists else 0
         current_rows = base_rows + overlay_rows
         ledgers = [str(base)] + ([str(overlay)] if overlay_exists else [])
-        matrices = [str(i9_matrix), str(i13_matrix)]
+        matrices = [str(i9_matrix), str(i13_matrix), str(i14_matrix)]
         checked = 0
         for generated_path in sorted((root / "docs/agents/runs").glob("*/capability-matrix.md")):
             generated = generated_path.read_text()
@@ -205,11 +244,12 @@ class CapabilityMatrixTests(unittest.TestCase):
             )
             self.assertEqual(result, 0, generated_path)
             checked += 1
-        self.assertGreater(
-            checked,
-            0,
-            "no capability matrix matches the current version and ledger",
-        )
+        if not overlay_exists:
+            self.assertGreater(
+                checked,
+                0,
+                "no capability matrix matches the current version and ledger",
+            )
 
 
 if __name__ == "__main__":

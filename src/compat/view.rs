@@ -6,13 +6,17 @@
 //! `task-progress` and `artifact-graph` sources. Filesystem and terminal access
 //! stay at this edge; the formatting helpers are pure.
 
-use super::{env, root, yaml};
+use super::{
+    env,
+    presets::{self, Preset, PresetError},
+    root, yaml,
+};
 use crate::spec_parser;
 use std::{
     collections::BTreeSet,
     fs,
     io::{self, IsTerminal, Write},
-    path::{Component, Path, PathBuf},
+    path::{Path, PathBuf},
 };
 
 const RULE: &str = "════════════════════════════════════════════════════════════";
@@ -102,9 +106,64 @@ pub(crate) struct Schema {
 }
 
 #[derive(Debug, Clone)]
-struct ChangeMetadata {
-    schema: String,
-    skip_specs: bool,
+pub(crate) struct ChangeMetadata {
+    pub(crate) schema: Option<String>,
+    pub(crate) skip_specs: bool,
+}
+
+#[derive(Debug, Clone)]
+pub(crate) struct ChangeLoadError {
+    pub(crate) code: String,
+    pub(crate) target: Option<String>,
+    pub(crate) message: String,
+    pub(crate) fix: Option<String>,
+}
+
+impl ChangeLoadError {
+    pub(crate) fn new(code: &str, message: impl Into<String>) -> Self {
+        Self {
+            code: code.to_owned(),
+            target: None,
+            message: message.into(),
+            fix: None,
+        }
+    }
+
+    pub(crate) fn status_value(&self) -> crate::compat::diagnostic::StatusEntry {
+        crate::compat::diagnostic::StatusEntry::error(
+            self.code.clone(),
+            self.message.clone(),
+            self.target.clone(),
+            self.fix.clone(),
+            None,
+        )
+    }
+}
+
+impl From<String> for ChangeLoadError {
+    fn from(message: String) -> Self {
+        Self::new("change_error", message)
+    }
+}
+
+impl From<PresetError> for ChangeLoadError {
+    fn from(error: PresetError) -> Self {
+        Self {
+            code: error.code.to_owned(),
+            target: error.target,
+            message: error.message,
+            fix: error.fix,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub(crate) struct ResolvedChange {
+    pub(crate) schema_name: String,
+    pub(crate) schema: Schema,
+    pub(crate) schema_dir: PathBuf,
+    pub(crate) preset: Option<Preset>,
+    pub(crate) metadata: Option<ChangeMetadata>,
 }
 
 /// `compat openspec view [--store <id>] [--store-path <path>] [--no-color]`.
@@ -206,11 +265,13 @@ fn run(options: ViewOptions) -> i32 {
             return 1;
         }
     };
-    if let Some(store_id) = &resolved.store_id {
-        eprintln!(
-            "Using OpenSpec root: {store_id} ({})",
-            resolved.path.display()
-        );
+    root::emit_banner(&resolved, false);
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+        eprintln!("✖ Error: {}", error.message);
+        if let Some(fix) = &error.fix {
+            eprintln!("Fix: {fix}");
+        }
+        return 1;
     }
 
     let color = !options.no_color && io::stdout().is_terminal();
@@ -526,9 +587,10 @@ fn collect_dashboard(project_root: &Path, color: bool) -> Result<Dashboard, Stri
         } else {
             let workflow = match workflow_status(&change_dir, project_root) {
                 Ok(workflow) => Some(workflow),
-                Err(message) => {
+                Err(error) => {
                     let warning = sanitize_workflow_text(&format!(
-                        "Could not load workflow status for \"{name}\": {message}"
+                        "Could not load workflow status for \"{name}\": {}",
+                        error.message
                     ));
                     eprintln!("{}", paint(YELLOW, &warning, color));
                     None
@@ -659,11 +721,17 @@ fn requirement_count(path: &Path) -> usize {
         .unwrap_or(0)
 }
 
+pub(crate) fn task_progress_counts(change_dir: &Path, project_root: &Path) -> (usize, usize) {
+    let progress = task_progress(change_dir, project_root);
+    (progress.completed, progress.total)
+}
+
 fn task_progress(change_dir: &Path, project_root: &Path) -> TaskProgress {
-    let generates = resolve_schema_name_for_change(change_dir, project_root)
+    let generates = load_change_context(change_dir, project_root, None)
         .ok()
-        .and_then(|name| resolve_schema(&name, project_root).ok())
-        .and_then(|schema| tracked_tasks_glob(&schema).map(|generates| generates.to_owned()));
+        .and_then(|resolved| {
+            tracked_tasks_glob(&resolved.schema).map(|generates| generates.to_owned())
+        });
     let mut files = generates
         .as_deref()
         .map(|generates| resolve_artifact_outputs(change_dir, generates))
@@ -735,18 +803,40 @@ fn task_line_done(line: &str) -> Option<bool> {
     Some(marker.is_some_and(|marker| marker.eq_ignore_ascii_case(&'x')))
 }
 
-pub(crate) fn workflow_status(
+pub(crate) fn load_change_context(
     change_dir: &Path,
     project_root: &Path,
-) -> Result<WorkflowStatus, String> {
-    let available = list_schema_names(project_root);
-    let metadata = read_change_metadata(change_dir, &available)?;
-    let schema_name = match &metadata {
-        Some(metadata) => metadata.schema.clone(),
-        None => read_project_schema(project_root).unwrap_or_else(|| "spec-driven".to_owned()),
+    explicit_schema: Option<&str>,
+) -> Result<ResolvedChange, ChangeLoadError> {
+    let preset = presets::load_change_preset(change_dir, project_root)?;
+    let metadata = read_change_metadata(change_dir, project_root)?;
+    let explicit = explicit_schema.filter(|value| !value.is_empty());
+    let (schema_name, schema_dir) = if let Some(name) = explicit {
+        let (dir, _) = resolve_schema_dir(name, project_root).map_err(ChangeLoadError::from)?;
+        (name.to_owned(), dir)
+    } else if let Some(preset) = &preset {
+        (preset.schema.name.clone(), preset.schema.dir.clone())
+    } else if let Some(schema) = metadata.as_ref().and_then(|meta| meta.schema.clone()) {
+        let (dir, _) = resolve_schema_dir(&schema, project_root).map_err(ChangeLoadError::from)?;
+        (schema, dir)
+    } else {
+        let schema = read_project_schema(project_root).unwrap_or_else(|| "spec-driven".to_owned());
+        let (dir, _) = resolve_schema_dir(&schema, project_root).map_err(ChangeLoadError::from)?;
+        (schema, dir)
     };
-    let schema = resolve_schema(&schema_name, project_root)?;
+    let schema = load_schema_from_dir(&schema_dir)
+        .map_err(|error| ChangeLoadError::new("change_error", error))?;
+    Ok(ResolvedChange {
+        schema_name,
+        schema,
+        schema_dir,
+        preset,
+        metadata,
+    })
+}
 
+pub(crate) fn workflow_status_for(change_dir: &Path, resolved: &ResolvedChange) -> WorkflowStatus {
+    let schema = &resolved.schema;
     let mut completed = BTreeSet::new();
     for artifact in &schema.artifacts {
         if !resolve_artifact_outputs(change_dir, &artifact.generates).is_empty() {
@@ -754,7 +844,8 @@ pub(crate) fn workflow_status(
         }
     }
     let mut skipped = BTreeSet::new();
-    if metadata
+    if resolved
+        .metadata
         .as_ref()
         .is_some_and(|metadata| metadata.skip_specs)
     {
@@ -765,7 +856,6 @@ pub(crate) fn workflow_status(
             }
         }
     }
-
     let artifacts = schema
         .artifacts
         .iter()
@@ -786,24 +876,18 @@ pub(crate) fn workflow_status(
             (artifact.id.clone(), state)
         })
         .collect();
-    Ok(WorkflowStatus {
-        schema: schema_name,
+    WorkflowStatus {
+        schema: resolved.schema_name.clone(),
         artifacts,
-    })
+    }
 }
 
-pub(crate) fn resolve_schema_name_for_change(
+pub(crate) fn workflow_status(
     change_dir: &Path,
     project_root: &Path,
-) -> Result<String, String> {
-    let available = list_schema_names(project_root);
-    if let Some(metadata) = read_change_metadata(change_dir, &available)? {
-        return Ok(metadata.schema);
-    }
-    if let Some(schema) = read_project_schema(project_root) {
-        return Ok(schema);
-    }
-    Ok("spec-driven".to_owned())
+) -> Result<WorkflowStatus, ChangeLoadError> {
+    let resolved = load_change_context(change_dir, project_root, None)?;
+    Ok(workflow_status_for(change_dir, &resolved))
 }
 
 pub(crate) fn read_project_schema(project_root: &Path) -> Option<String> {
@@ -828,100 +912,140 @@ pub(crate) fn read_project_schema(project_root: &Path) -> Option<String> {
 
 fn read_change_metadata(
     change_dir: &Path,
-    available: &[String],
-) -> Result<Option<ChangeMetadata>, String> {
+    project_root: &Path,
+) -> Result<Option<ChangeMetadata>, ChangeLoadError> {
     let path = change_dir.join(".openspec.yaml");
     if !path.exists() {
         return Ok(None);
     }
+    let error = |message: String| ChangeLoadError::new("change_error", message);
     let bytes = read_regular(&path)
-        .ok_or_else(|| "Failed to read metadata: not a regular file".to_owned())?;
+        .ok_or_else(|| error("Failed to read metadata: not a regular file".to_owned()))?;
     let source = String::from_utf8_lossy(&bytes);
     let document = yaml::load_optional_document(&source)
-        .map_err(|error| format!("Invalid YAML in metadata file: {}", error.detail()))?;
+        .map_err(|parse| error(format!("Invalid YAML in metadata file: {}", parse.detail())))?;
     let Some(document) = document else {
-        return Err("Invalid metadata: expected an object with a schema".to_owned());
+        return Err(error(
+            "Invalid metadata: expected an object with a schema or preset".to_owned(),
+        ));
     };
     let Some(mapping) = yaml::mapping_node(document.root()) else {
-        return Err("Invalid metadata: expected an object with a schema".to_owned());
+        return Err(error(
+            "Invalid metadata: expected an object with a schema or preset".to_owned(),
+        ));
     };
     let schema = match yaml::get(mapping, "schema") {
-        Some(value) => value
-            .as_str()
-            .filter(|value| !value.is_empty())
-            .ok_or_else(|| "Invalid metadata: schema is required".to_owned())?
-            .to_owned(),
-        None => return Err("Invalid metadata: schema is required".to_owned()),
+        Some(value) => Some(
+            value
+                .as_str()
+                .filter(|value| !value.is_empty())
+                .ok_or_else(|| {
+                    error("Invalid metadata: schema must be a non-empty string".to_owned())
+                })?
+                .to_owned(),
+        ),
+        None => None,
     };
+    let preset = match yaml::get(mapping, "preset") {
+        Some(value) => Some(
+            value
+                .as_str()
+                .filter(|value| !value.is_empty())
+                .ok_or_else(|| {
+                    error("Invalid metadata: preset must be a non-empty string".to_owned())
+                })?
+                .to_owned(),
+        ),
+        None => None,
+    };
+    if schema.is_none() && preset.is_none() {
+        return Err(error("Invalid metadata: schema is required".to_owned()));
+    }
     if let Some(value) = yaml::get(mapping, "skip_specs")
         && value.as_bool().is_none()
     {
-        return Err("Invalid metadata: skip_specs must be a boolean".to_owned());
+        return Err(error(
+            "Invalid metadata: skip_specs must be a boolean".to_owned(),
+        ));
     }
     if let Some(value) = yaml::get(mapping, "retire_capabilities")
         && value.as_bool().is_none()
     {
-        return Err("Invalid metadata: retire_capabilities must be a boolean".to_owned());
+        return Err(error(
+            "Invalid metadata: retire_capabilities must be a boolean".to_owned(),
+        ));
     }
     if let Some(value) = yaml::get(mapping, "created") {
         let text = value
             .as_str()
-            .ok_or_else(|| "Invalid metadata: created must be a string".to_owned())?;
+            .ok_or_else(|| error("Invalid metadata: created must be a string".to_owned()))?;
         if !is_date(text) {
-            return Err("Invalid metadata: created must be YYYY-MM-DD format".to_owned());
+            return Err(error(
+                "Invalid metadata: created must be YYYY-MM-DD format".to_owned(),
+            ));
         }
     }
     if let Some(value) = yaml::get(mapping, "goal")
         && value.as_str().is_none_or(str::is_empty)
     {
-        return Err("Invalid metadata: goal must be a non-empty string".to_owned());
+        return Err(error(
+            "Invalid metadata: goal must be a non-empty string".to_owned(),
+        ));
     }
     if let Some(value) = yaml::get(mapping, "affected_areas") {
         let areas = value
             .as_vec()
-            .ok_or_else(|| "Invalid metadata: affected_areas must be an array".to_owned())?;
+            .ok_or_else(|| error("Invalid metadata: affected_areas must be an array".to_owned()))?;
         if areas
             .iter()
             .any(|area| area.as_str().is_none_or(str::is_empty))
         {
-            return Err(
+            return Err(error(
                 "Invalid metadata: affected_areas must contain non-empty strings".to_owned(),
-            );
+            ));
         }
     }
     if let Some(value) = yaml::get(mapping, "initiative") {
         let initiative = value
             .as_mapping()
-            .ok_or_else(|| "Invalid metadata: initiative must be a mapping".to_owned())?;
+            .ok_or_else(|| error("Invalid metadata: initiative must be a mapping".to_owned()))?;
         for key in initiative.keys() {
             let Some(name) = key.as_str() else {
-                return Err("Invalid metadata: initiative has a non-string key".to_owned());
+                return Err(error(
+                    "Invalid metadata: initiative has a non-string key".to_owned(),
+                ));
             };
             if !matches!(name, "store" | "id") {
-                return Err(format!(
+                return Err(error(format!(
                     "Invalid metadata: initiative has an unrecognized key '{name}'"
-                ));
+                )));
             }
         }
         for key in ["store", "id"] {
             let value = yaml::get(initiative, key)
-                .ok_or_else(|| format!("Invalid metadata: initiative is missing '{key}'"))?;
-            let text = value
-                .as_str()
-                .ok_or_else(|| format!("Invalid metadata: initiative '{key}' must be a string"))?;
+                .ok_or_else(|| error(format!("Invalid metadata: initiative is missing '{key}'")))?;
+            let text = value.as_str().ok_or_else(|| {
+                error(format!(
+                    "Invalid metadata: initiative '{key}' must be a string"
+                ))
+            })?;
             if !is_kebab_id(text) {
-                return Err(format!(
+                return Err(error(format!(
                     "Invalid metadata: initiative '{key}' must be kebab-case"
-                ));
+                )));
             }
         }
     }
-
-    if !available.contains(&schema) {
-        return Err(format!(
-            "Unknown schema '{schema}'. Available: {}",
-            available.join(", ")
-        ));
+    if preset.is_none()
+        && let Some(schema_name) = &schema
+    {
+        let available = list_schema_names(project_root);
+        if !available.contains(schema_name) {
+            return Err(error(format!(
+                "Unknown schema '{schema_name}'. Available: {}",
+                available.join(", ")
+            )));
+        }
     }
     let skip_specs = yaml::get(mapping, "skip_specs")
         .and_then(|value| value.as_bool())
@@ -996,6 +1120,15 @@ fn is_owned_transient_schema_dir(name: &str) -> bool {
 }
 
 pub(crate) fn resolve_schema(name: &str, project_root: &Path) -> Result<Schema, String> {
+    let (dir, _) = resolve_schema_dir(name, project_root)?;
+    load_schema_from_dir(&dir)
+}
+
+/// Resolves a schema's directory and origin (`project`, `user`, `built-in`).
+pub(crate) fn resolve_schema_dir(
+    name: &str,
+    project_root: &Path,
+) -> Result<(PathBuf, &'static str), String> {
     let normalized = name
         .strip_suffix(".yaml")
         .or_else(|| name.strip_suffix(".yml"))
@@ -1003,18 +1136,24 @@ pub(crate) fn resolve_schema(name: &str, project_root: &Path) -> Result<Schema, 
     if !is_schema_name(normalized) {
         return Err(not_found_schema(normalized, project_root));
     }
-    if let Some(path) = schema_candidate(&project_root.join("openspec").join("schemas"), normalized)
-    {
-        return load_schema_file(&path);
+    let project_dir = project_root
+        .join("openspec")
+        .join("schemas")
+        .join(normalized);
+    if schema_candidate(&project_root.join("openspec").join("schemas"), normalized).is_some() {
+        return Ok((project_dir, "project"));
     }
-    if let Some(data_dir) = env::global_data_dir(&env::Env::capture(), env::Platform::host())
-        && let Some(path) = schema_candidate(&data_dir.join("schemas"), normalized)
-    {
-        return load_schema_file(&path);
+    if let Some(data_dir) = env::global_data_dir(&env::Env::capture(), env::Platform::host()) {
+        let user_dir = data_dir.join("schemas").join(normalized);
+        if schema_candidate(&data_dir.join("schemas"), normalized).is_some() {
+            return Ok((user_dir, "user"));
+        }
     }
     if normalized == "spec-driven" {
-        return parse_schema(include_str!("schema/assets/spec-driven/schema.yaml"))
-            .map_err(|error| format!("Invalid schema at 'spec-driven': {error}"));
+        return Ok((
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("src/compat/schema/assets/spec-driven"),
+            "built-in",
+        ));
     }
     Err(not_found_schema(normalized, project_root))
 }
@@ -1033,6 +1172,10 @@ fn schema_candidate(base: &Path, name: &str) -> Option<PathBuf> {
     fs::metadata(&path)
         .is_ok_and(|metadata| metadata.is_file())
         .then_some(path)
+}
+
+pub(crate) fn load_schema_from_dir(directory: &Path) -> Result<Schema, String> {
+    load_schema_file(&directory.join("schema.yaml"))
 }
 
 fn load_schema_file(path: &Path) -> Result<Schema, String> {
@@ -1279,15 +1422,32 @@ fn tracked_tasks_glob(schema: &Schema) -> Option<&str> {
     }
 }
 
-fn is_specs_artifact_path(generates: &str) -> bool {
+pub(crate) fn is_specs_artifact_path(generates: &str) -> bool {
     let normalized = generates.replace('\\', "/");
-    let mut segments = Vec::new();
-    for component in Path::new(&normalized).components() {
-        if let Component::Normal(segment) = component {
-            segments.push(segment.to_string_lossy());
+    if normalized.starts_with('/') {
+        return false;
+    }
+    let trailing_slash = normalized.ends_with('/');
+    let mut parts: Vec<&str> = Vec::new();
+    for segment in normalized.split('/') {
+        match segment {
+            "" | "." => {}
+            ".." => {
+                if parts.last().is_some_and(|part| *part != "..") {
+                    parts.pop();
+                } else {
+                    parts.push("..");
+                }
+            }
+            other => parts.push(other),
         }
     }
-    segments.len() > 1 && segments.first().is_some_and(|segment| segment == "specs")
+    let joined = parts.join("/");
+    if joined == "specs" && trailing_slash {
+        true
+    } else {
+        joined.starts_with("specs/")
+    }
 }
 
 pub(crate) fn resolve_artifact_outputs(change_dir: &Path, generates: &str) -> Vec<PathBuf> {
@@ -1637,5 +1797,17 @@ mod tests {
             )
             .is_err()
         );
+    }
+    #[test]
+    fn specs_path_normalization_matches_posix() {
+        assert!(is_specs_artifact_path("specs/**/*.md"));
+        assert!(is_specs_artifact_path("./specs/spec.md"));
+        assert!(is_specs_artifact_path("specs/"));
+        assert!(is_specs_artifact_path("foo/../specs/a.md"));
+        assert!(!is_specs_artifact_path("specs/.."));
+        assert!(!is_specs_artifact_path("specs/../other.md"));
+        assert!(!is_specs_artifact_path("/specs/a.md"));
+        assert!(!is_specs_artifact_path("../specs/a.md"));
+        assert!(!is_specs_artifact_path("specs/."));
     }
 }

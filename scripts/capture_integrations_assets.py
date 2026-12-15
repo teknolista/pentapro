@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture the pinned OpenSpec 2.3.0 integration assets.
+"""Capture the pinned OpenSpec 2.4.1 integration assets.
 
 Reads the pinned, built checkout (``--oracle``) and writes the deterministic
 asset tree used by the Rust integrations module, plus a SHA-256 manifest.
@@ -17,7 +17,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-PINNED_COMMIT = "1cd87c4e811dbfe6f3bd380fe111aafa2fee017e"
+PINNED_COMMIT = "288182470c89874d098609396b98ce129ff4d4ab"
 NODE_CAPTURE = r"""
 import os from 'node:os';
 import { AI_TOOLS, SKILL_LINKED_TOOL_IDS, installerAgent, OPENSPEC_SKILL_NAMES, RETIRED_TOOLS, TOOL_ID_ALIASES } from 'ORACLE/dist/core/config.js';

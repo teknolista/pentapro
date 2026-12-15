@@ -12,7 +12,7 @@ import subprocess
 import sys
 import tempfile
 
-PINNED_SHA = "1cd87c4e811dbfe6f3bd380fe111aafa2fee017e"
+PINNED_SHA = "288182470c89874d098609396b98ce129ff4d4ab"
 
 
 def file_hash(path):

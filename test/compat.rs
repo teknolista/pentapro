@@ -1131,7 +1131,7 @@ fn store_group_surface_and_unsupported_mutations() {
     );
     assert!(
         stderr.contains(
-            "Store subcommands manage store registration: setup, register, unregister, remove, list (ls), doctor."
+            "Store subcommands manage store registration: setup, register, unregister, bind, unbind, remove, list (ls), doctor."
         ),
         "{stderr}"
     );
@@ -1155,7 +1155,7 @@ fn store_group_surface_and_unsupported_mutations() {
     assert_eq!(out.status.code(), Some(1));
     assert_eq!(
         v(&out)["status"][0]["message"],
-        "Unknown command 'frobnicate' for 'openspec store'. Store subcommands: setup, register, unregister, remove, list (ls), doctor."
+        "Unknown command 'frobnicate' for 'openspec store'. Store subcommands: setup, register, unregister, bind, unbind, remove, list (ls), doctor."
     );
 
     let out = t.run(&["compat", "openspec", "store", "context-store"]);
@@ -1964,6 +1964,11 @@ fn context_and_doctor_match_the_oracle_and_contain_workspace_writes() {
     assert_eq!(json["root"]["role"], "openspec_root");
     assert_eq!(json["members"].as_array().unwrap().len(), 0);
 
+    fs::write(
+        t.project().join("openspec/config.yaml"),
+        "schema: spec-driven\n",
+    )
+    .unwrap();
     let out = t.run(&["compat", "openspec", "doctor", "--json"]);
     assert!(out.status.success());
     let json = v(&out);

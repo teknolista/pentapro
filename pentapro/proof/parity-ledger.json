@@ -2,9 +2,9 @@
   "schema_version": 1,
   "upstream": {
     "name": "openspec",
-    "version": "2.3.0",
-    "commit": "1cd87c4e811dbfe6f3bd380fe111aafa2fee017e",
-    "registry_sha256": "ae3d32b8cb4b37ecd0f6e5fafcda7ca3b23f0649784a0594c1b7442836899ec2"
+    "version": "2.4.1",
+    "commit": "288182470c89874d098609396b98ce129ff4d4ab",
+    "registry_sha256": "17eabe3393c3ab533ac7557a85638e14d71328c0c493d5f90f4921724def9912"
   },
   "rows": [
     {
@@ -5703,6 +5703,1295 @@
         "reviewer": "factory-implementer",
         "reason": "Implementation evidence: test/parity.rs"
       }
+    },
+    {
+      "id": "I14-PAR-PRESET-01",
+      "surface_key": "preset#effect:preset-01",
+      "kind": "effect",
+      "matrix": "I14-PRESET-01",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R1",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-01)",
+      "evidence": "probe:i14-version-exit",
+      "probe": {
+        "fixture": "empty",
+        "argv": [
+          "compat",
+          "openspec",
+          "version"
+        ],
+        "expect": {
+          "exit": 0,
+          "stdout_contains": "OpenSpec 2.4.1",
+          "stderr_contains": null
+        }
+      },
+      "human_review": null,
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-02",
+      "surface_key": "presets#effect:repo-download-offline",
+      "kind": "effect",
+      "matrix": "I14-PRESET-02",
+      "disposition": "approved-safety-divergence",
+      "requirement": "I14-R1",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-02)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": "I14-D-02",
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-03",
+      "surface_key": "preset#effect:preset-03",
+      "kind": "effect",
+      "matrix": "I14-PRESET-03",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R1",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-03)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-04",
+      "surface_key": "preset#effect:preset-04",
+      "kind": "effect",
+      "matrix": "I14-PRESET-04",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R2",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-04)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-05",
+      "surface_key": "preset#effect:preset-05",
+      "kind": "effect",
+      "matrix": "I14-PRESET-05",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R2",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-05)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-06",
+      "surface_key": "preset#effect:preset-06",
+      "kind": "effect",
+      "matrix": "I14-PRESET-06",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R2",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-06)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-07",
+      "surface_key": "preset#effect:preset-07",
+      "kind": "effect",
+      "matrix": "I14-PRESET-07",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R3",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-07)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-08",
+      "surface_key": "preset#effect:preset-08",
+      "kind": "effect",
+      "matrix": "I14-PRESET-08",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R3",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-08)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-09",
+      "surface_key": "preset#effect:preset-09",
+      "kind": "effect",
+      "matrix": "I14-PRESET-09",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R3",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-09)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-10",
+      "surface_key": "preset#effect:preset-10",
+      "kind": "effect",
+      "matrix": "I14-PRESET-10",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R4",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-10)",
+      "evidence": "probe:i14-preset-missing-args",
+      "probe": {
+        "fixture": "empty",
+        "argv": [
+          "compat",
+          "openspec",
+          "preset",
+          "add"
+        ],
+        "expect": {
+          "exit": 1,
+          "stdout_contains": null,
+          "stderr_contains": "Give at least one preset"
+        }
+      },
+      "human_review": null,
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-11",
+      "surface_key": "preset#effect:preset-11",
+      "kind": "effect",
+      "matrix": "I14-PRESET-11",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R4",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-11)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-12",
+      "surface_key": "preset#effect:preset-12",
+      "kind": "effect",
+      "matrix": "I14-PRESET-12",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R4",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-12)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-13",
+      "surface_key": "preset#effect:preset-13",
+      "kind": "effect",
+      "matrix": "I14-PRESET-13",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R5",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-13)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-14",
+      "surface_key": "preset#effect:preset-14",
+      "kind": "effect",
+      "matrix": "I14-PRESET-14",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R6",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-14)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-15",
+      "surface_key": "preset#effect:preset-15",
+      "kind": "effect",
+      "matrix": "I14-PRESET-15",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R6",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-15)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-16",
+      "surface_key": "preset#effect:preset-16",
+      "kind": "effect",
+      "matrix": "I14-PRESET-16",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R6",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-16)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-17",
+      "surface_key": "preset#effect:preset-17",
+      "kind": "effect",
+      "matrix": "I14-PRESET-17",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R6",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-17)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-18",
+      "surface_key": "instructions#effect:preset-selection",
+      "kind": "effect",
+      "matrix": "I14-PRESET-18",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R7",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-18)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": "I13-CREATE-PRESET"
+    },
+    {
+      "id": "I14-PAR-PRESET-19",
+      "surface_key": "preset#effect:preset-19",
+      "kind": "effect",
+      "matrix": "I14-PRESET-19",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R7",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-19)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-20",
+      "surface_key": "preset#effect:preset-20",
+      "kind": "effect",
+      "matrix": "I14-PRESET-20",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R7",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-20)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-21",
+      "surface_key": "preset#effect:preset-21",
+      "kind": "effect",
+      "matrix": "I14-PRESET-21",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R7",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-21)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-22",
+      "surface_key": "preset#effect:preset-22",
+      "kind": "effect",
+      "matrix": "I14-PRESET-22",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R7",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-22)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-23",
+      "surface_key": "preset#effect:preset-23",
+      "kind": "effect",
+      "matrix": "I14-PRESET-23",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R7",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-23)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-24",
+      "surface_key": "preset#effect:preset-24",
+      "kind": "effect",
+      "matrix": "I14-PRESET-24",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R7",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-24)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-25",
+      "surface_key": "preset#effect:preset-25",
+      "kind": "effect",
+      "matrix": "I14-PRESET-25",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R7",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-25)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-26",
+      "surface_key": "preset#effect:preset-26",
+      "kind": "effect",
+      "matrix": "I14-PRESET-26",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R8",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-26)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-27",
+      "surface_key": "preset#effect:preset-27",
+      "kind": "effect",
+      "matrix": "I14-PRESET-27",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R8",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-27)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-28",
+      "surface_key": "preset#effect:preset-28",
+      "kind": "effect",
+      "matrix": "I14-PRESET-28",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R9",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-28)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-29",
+      "surface_key": "preset#effect:preset-29",
+      "kind": "effect",
+      "matrix": "I14-PRESET-29",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R9",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-29)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PRESET-30",
+      "surface_key": "preset#effect:preset-30",
+      "kind": "effect",
+      "matrix": "I14-PRESET-30",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R9",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PRESET-30)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-STORE-01",
+      "surface_key": "store#effect:store-01",
+      "kind": "effect",
+      "matrix": "I14-STORE-01",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R10",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-STORE-01)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-STORE-02",
+      "surface_key": "store#effect:store-02",
+      "kind": "effect",
+      "matrix": "I14-STORE-02",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R10",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-STORE-02)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-STORE-03",
+      "surface_key": "store#effect:store-03",
+      "kind": "effect",
+      "matrix": "I14-STORE-03",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R10",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-STORE-03)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-STORE-04",
+      "surface_key": "store#effect:store-04",
+      "kind": "effect",
+      "matrix": "I14-STORE-04",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R10",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-STORE-04)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-STORE-05",
+      "surface_key": "store#effect:store-05",
+      "kind": "effect",
+      "matrix": "I14-STORE-05",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R11",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-STORE-05)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-STORE-06",
+      "surface_key": "store#effect:store-06",
+      "kind": "effect",
+      "matrix": "I14-STORE-06",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R11",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-STORE-06)",
+      "evidence": "probe:i14-store-bind-no-project",
+      "probe": {
+        "fixture": "empty",
+        "argv": [
+          "compat",
+          "openspec",
+          "store",
+          "bind",
+          "x"
+        ],
+        "expect": {
+          "exit": 1,
+          "stdout_contains": null,
+          "stderr_contains": "No project that declares a store was found"
+        }
+      },
+      "human_review": null,
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-STORE-07",
+      "surface_key": "store#effect:store-07",
+      "kind": "effect",
+      "matrix": "I14-STORE-07",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R11",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-STORE-07)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-STORE-08",
+      "surface_key": "store#effect:symlink-hardening",
+      "kind": "effect",
+      "matrix": "I14-STORE-08",
+      "disposition": "implemented-divergence",
+      "requirement": "I14-R11",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-STORE-08)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": "I14-D-09",
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-STORE-09",
+      "surface_key": "store#effect:store-09",
+      "kind": "effect",
+      "matrix": "I14-STORE-09",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R11",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-STORE-09)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-STORE-10",
+      "surface_key": "store#effect:store-10",
+      "kind": "effect",
+      "matrix": "I14-STORE-10",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R12",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-STORE-10)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-STORE-11",
+      "surface_key": "store#effect:store-11",
+      "kind": "effect",
+      "matrix": "I14-STORE-11",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R12",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-STORE-11)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-STORE-12",
+      "surface_key": "store#effect:store-12",
+      "kind": "effect",
+      "matrix": "I14-STORE-12",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R12",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-STORE-12)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-STORE-13",
+      "surface_key": "store#effect:store-13",
+      "kind": "effect",
+      "matrix": "I14-STORE-13",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R12",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-STORE-13)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-STORE-14",
+      "surface_key": "store#effect:store-14",
+      "kind": "effect",
+      "matrix": "I14-STORE-14",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R12",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-STORE-14)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-STORE-15",
+      "surface_key": "store#effect:store-15",
+      "kind": "effect",
+      "matrix": "I14-STORE-15",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R12",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-STORE-15)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-UPD-01",
+      "surface_key": "update#effect:upd-01",
+      "kind": "effect",
+      "matrix": "I14-UPD-01",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R13",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-UPD-01)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-UPD-02",
+      "surface_key": "update#effect:upd-02",
+      "kind": "effect",
+      "matrix": "I14-UPD-02",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R13",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-UPD-02)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-UPD-03",
+      "surface_key": "update#effect:asks-global-prompts",
+      "kind": "effect",
+      "matrix": "I14-UPD-03",
+      "disposition": "implemented-divergence",
+      "requirement": "I14-R13",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-UPD-03)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": "I14-D-11",
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-UPD-04",
+      "surface_key": "update#effect:upd-04",
+      "kind": "effect",
+      "matrix": "I14-UPD-04",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R13",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-UPD-04)",
+      "evidence": "probe:i14-update-json-error",
+      "probe": {
+        "fixture": "empty",
+        "argv": [
+          "compat",
+          "openspec",
+          "update",
+          "--dry-run",
+          "--json"
+        ],
+        "expect": {
+          "exit": 1,
+          "stdout_contains": "\"asks\": false",
+          "stderr_contains": null
+        }
+      },
+      "human_review": null,
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-ASSET-01",
+      "surface_key": "version#effect:asset-01",
+      "kind": "effect",
+      "matrix": "I14-ASSET-01",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R14",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-ASSET-01)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-ASSET-02",
+      "surface_key": "version#effect:asset-02",
+      "kind": "effect",
+      "matrix": "I14-ASSET-02",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R14",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-ASSET-02)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-ASSET-03",
+      "surface_key": "version#effect:openspec-2.4.1",
+      "kind": "effect",
+      "matrix": "I14-ASSET-03",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R14",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-ASSET-03)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": "I13-VERSION"
+    },
+    {
+      "id": "I14-PAR-PARITY-01",
+      "surface_key": "preset#effect:parity-01",
+      "kind": "effect",
+      "matrix": "I14-PARITY-01",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R14",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PARITY-01)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PARITY-02",
+      "surface_key": "preset#effect:parity-02",
+      "kind": "effect",
+      "matrix": "I14-PARITY-02",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R14",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PARITY-02)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PARITY-03",
+      "surface_key": "preset#effect:parity-03",
+      "kind": "effect",
+      "matrix": "I14-PARITY-03",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R14",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PARITY-03)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-PARITY-04",
+      "surface_key": "preset#effect:parity-04",
+      "kind": "effect",
+      "matrix": "I14-PARITY-04",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R14",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-PARITY-04)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-REG-01",
+      "surface_key": "init#effect:reg-01",
+      "kind": "effect",
+      "matrix": "I14-REG-01",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R15",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-REG-01)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-REG-02",
+      "surface_key": "init#effect:scope-persistence",
+      "kind": "effect",
+      "matrix": "I14-REG-02",
+      "disposition": "implemented-divergence",
+      "requirement": "I14-R15",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-REG-02)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": "I14-D-14",
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-REG-03",
+      "surface_key": "init#effect:reg-03",
+      "kind": "effect",
+      "matrix": "I14-REG-03",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R15",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-REG-03)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-REG-04",
+      "surface_key": "init#effect:reg-04",
+      "kind": "effect",
+      "matrix": "I14-REG-04",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R15",
+      "source": "OpenSpec 2.4.1 oracle behavior (I14-REG-04)",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-DIV-LEGACY",
+      "surface_key": "update#effect:legacy-command-moves",
+      "kind": "effect",
+      "matrix": "I14-UPD-03",
+      "disposition": "implemented-divergence",
+      "requirement": "I14-R13",
+      "source": "OpenSpec 2.4.1 divergence record",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-verifier",
+        "reason": "Evidence: pentapro/changes/openspec-presets-store/proof.md and test/i14.rs."
+      },
+      "owner": "I14",
+      "decision": "I14-D-11",
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-REG-PRESET",
+      "surface_key": "preset",
+      "kind": "command",
+      "matrix": "I14-PRESET-10",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R4",
+      "source": "pinned command registry: preset",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-REG-PRESET-ADD",
+      "surface_key": "preset add",
+      "kind": "subcommand",
+      "matrix": "I14-PRESET-10",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R4",
+      "source": "pinned command registry: preset add",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-REG-PRESET-UPDATE",
+      "surface_key": "preset update",
+      "kind": "subcommand",
+      "matrix": "I14-PRESET-13",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R5",
+      "source": "pinned command registry: preset update",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-REG-PRESET-EXTRACT",
+      "surface_key": "preset extract",
+      "kind": "subcommand",
+      "matrix": "I14-PRESET-14",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R6",
+      "source": "pinned command registry: preset extract",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-REG-STORE-BIND",
+      "surface_key": "store bind",
+      "kind": "subcommand",
+      "matrix": "I14-STORE-06",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R11",
+      "source": "pinned command registry: store bind",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-REG-STORE-BIND-JSON",
+      "surface_key": "store bind --json",
+      "kind": "flag",
+      "matrix": "I14-STORE-06",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R11",
+      "source": "pinned command registry: store bind --json",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-REG-STORE-UNBIND",
+      "surface_key": "store unbind",
+      "kind": "subcommand",
+      "matrix": "I14-STORE-09",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R11",
+      "source": "pinned command registry: store unbind",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-REG-STORE-UNBIND-JSON",
+      "surface_key": "store unbind --json",
+      "kind": "flag",
+      "matrix": "I14-STORE-09",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R11",
+      "source": "pinned command registry: store unbind --json",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-REG-INSTRUCTIONS-PRESET",
+      "surface_key": "instructions --preset",
+      "kind": "flag",
+      "matrix": "I14-PRESET-18",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R7",
+      "source": "pinned command registry: instructions --preset",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I14-PAR-REG-NEW-CHANGE-PRESET",
+      "surface_key": "new change --preset",
+      "kind": "flag",
+      "matrix": "I14-PRESET-18",
+      "disposition": "implemented-pass",
+      "requirement": "I14-R7",
+      "source": "pinned command registry: new change --preset",
+      "evidence": "test/i14.rs",
+      "probe": null,
+      "human_review": null,
+      "owner": "I14",
+      "decision": null,
+      "supersedes": null
     }
   ]
 }

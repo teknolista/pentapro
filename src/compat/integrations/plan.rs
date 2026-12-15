@@ -56,6 +56,7 @@ pub struct Plan {
     pub changes: Vec<PlanChange>,
     pub notes: Vec<PlanNote>,
     pub failures: Vec<PlanFailure>,
+    pub asks: bool,
 }
 
 impl Plan {
@@ -63,12 +64,13 @@ impl Plan {
         self.changes.is_empty()
     }
 
-    /// The pinned JSON document, with key order `changes`, `notes`, `failures`.
+    /// The pinned JSON document, with key order `changes`, `notes`, `failures`, `asks`.
     pub fn document(&self) -> PlanDocument<'_> {
         PlanDocument {
             changes: &self.changes,
             notes: &self.notes,
             failures: &self.failures,
+            asks: self.asks,
         }
     }
 }
@@ -78,6 +80,7 @@ pub struct PlanDocument<'a> {
     pub changes: &'a [PlanChange],
     pub notes: &'a [PlanNote],
     pub failures: &'a [PlanFailure],
+    pub asks: bool,
 }
 
 /// The write seam every integration mutation goes through.
@@ -531,6 +534,7 @@ impl Recorder {
                 failures.sort_by(|left, right| compare_strings(&left.tool, &right.tool));
                 failures
             },
+            asks: false,
         }
     }
 }
@@ -852,6 +856,7 @@ mod tests {
                 message: "note".to_owned(),
             }],
             failures: vec![],
+            asks: false,
         };
         let text = format_human(&plan);
         assert!(text.starts_with("2 file(s) would change:\n"));

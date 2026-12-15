@@ -11,7 +11,7 @@ use crate::compat::{
 use serde::Serialize;
 use std::path::PathBuf;
 
-const SUBCOMMANDS: &str = "setup, register, unregister, remove, list (ls), doctor";
+const SUBCOMMANDS: &str = "setup, register, unregister, bind, unbind, remove, list (ls), doctor";
 const LIFECYCLE_COMMANDS: [&str; 8] = [
     "list",
     "view",
@@ -237,6 +237,8 @@ fn print_usage() {
     println!("  setup [id]          Create and register a local store");
     println!("  register [path]     Register an existing local store");
     println!("  unregister <id>     Forget a registration without deleting files");
+    println!("  bind <path>         Bind a dedicated store checkout to this project");
+    println!("  unbind              Remove this project's store checkout binding");
     println!("  remove <id>         Forget a registration and delete the folder");
     println!("  list, ls            List locally registered stores");
     println!("  doctor [id]         Check local store registration and metadata");
@@ -348,6 +350,142 @@ fn group_failure(args: &[String]) -> i32 {
     1
 }
 
+fn parse_bind(args: &[String]) -> Option<(String, bool)> {
+    let mut json = false;
+    let mut target: Option<String> = None;
+    for argument in args {
+        match argument.as_str() {
+            "--json" if !json => json = true,
+            value if value.starts_with('-') => return None,
+            value => {
+                if target.is_some() {
+                    return None;
+                }
+                target = Some(value.to_owned());
+            }
+        }
+    }
+    Some((target?, json))
+}
+
+fn run_bind(target: &str, json: bool) -> i32 {
+    let cwd = match std::env::current_dir() {
+        Ok(cwd) => cwd,
+        Err(_) => return 2,
+    };
+    let context = crate::compat::root::Context::host();
+    match super::bind::bind_store_checkout(&cwd, target, &context) {
+        Ok(result) => {
+            let payload = super::bind::BindSuccess {
+                store: &result.store,
+                project: &result.project,
+                path: &result.path,
+                binding: &result.binding,
+                changed: result.changed,
+                status: Vec::new(),
+            };
+            if json {
+                print_json(&payload);
+            } else {
+                if result.changed {
+                    println!(
+                        "Bound store '{}' for {} to {}",
+                        result.store, result.project, result.path
+                    );
+                } else {
+                    println!(
+                        "Store '{}' is already bound to {}",
+                        result.store, result.path
+                    );
+                }
+                println!("Binding file: {}", result.binding);
+            }
+            0
+        }
+        Err(error) => {
+            if json {
+                #[derive(Serialize)]
+                struct Failure {
+                    store: Option<&'static str>,
+                    project: Option<&'static str>,
+                    path: Option<&'static str>,
+                    binding: Option<&'static str>,
+                    status: Vec<crate::compat::diagnostic::StatusEntry>,
+                }
+                print_json(&Failure {
+                    store: None,
+                    project: None,
+                    path: None,
+                    binding: None,
+                    status: vec![error.diagnostic()],
+                });
+            } else {
+                eprintln!("Error: {}", error.message);
+                if let Some(fix) = &error.fix {
+                    eprintln!("Fix: {fix}");
+                }
+            }
+            1
+        }
+    }
+}
+
+fn run_unbind(json: bool) -> i32 {
+    let cwd = match std::env::current_dir() {
+        Ok(cwd) => cwd,
+        Err(_) => return 2,
+    };
+    match super::bind::unbind_store_checkout(&cwd) {
+        Ok(result) => {
+            let payload = super::bind::UnbindSuccess {
+                project: &result.project,
+                path: result.path.as_deref(),
+                removed: result.removed,
+                status: Vec::new(),
+            };
+            if json {
+                print_json(&payload);
+            } else if result.removed {
+                let at = result
+                    .path
+                    .as_deref()
+                    .map(|path| format!(" at {path}"))
+                    .unwrap_or_default();
+                println!(
+                    "Removed the store checkout binding for {}. The checkout{at} was not deleted.",
+                    result.project
+                );
+            } else {
+                println!("No store checkout binding for {}.", result.project);
+            }
+            0
+        }
+        Err(error) => {
+            if json {
+                #[derive(Serialize)]
+                struct Failure {
+                    project: Option<&'static str>,
+                    path: Option<&'static str>,
+                    removed: bool,
+                    status: Vec<crate::compat::diagnostic::StatusEntry>,
+                }
+                print_json(&Failure {
+                    project: None,
+                    path: None,
+                    removed: false,
+                    status: vec![error.diagnostic()],
+                });
+            } else {
+                eprintln!("Error: {}", error.message);
+                if let Some(fix) = &error.fix {
+                    eprintln!("Fix: {fix}");
+                }
+            }
+            1
+        }
+    }
+}
+
 pub fn run(args: &[String]) -> i32 {
     let Some(subcommand) = args.first().map(String::as_str) else {
         return group_failure(args);
@@ -374,6 +512,14 @@ pub fn run(args: &[String]) -> i32 {
         },
         "doctor" => match parse_doctor(&args[1..]) {
             Some((id, json)) => run_doctor(id.as_deref(), json),
+            None => unsupported(),
+        },
+        "bind" => match parse_bind(&args[1..]) {
+            Some((target, json)) => run_bind(&target, json),
+            None => unsupported(),
+        },
+        "unbind" => match json_only(&args[1..]) {
+            Some(json) => run_unbind(json),
             None => unsupported(),
         },
         "setup" => super::setup::run(&args[1..]),

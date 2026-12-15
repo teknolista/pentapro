@@ -26,6 +26,9 @@ pub mod r#match;
 pub mod new_cmd;
 pub mod openers;
 pub mod ordered_json;
+pub mod preset_cmd;
+pub mod preset_edit;
+pub mod presets;
 pub mod project_config;
 pub mod references;
 pub mod root;
@@ -47,6 +50,8 @@ struct Root<'a> {
     source: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
     store_id: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    binding: Option<&'a Path>,
 }
 
 impl<'a> Root<'a> {
@@ -55,6 +60,7 @@ impl<'a> Root<'a> {
             path: &root.path,
             source: root.source.as_str(),
             store_id: root.store_id.as_deref(),
+            binding: root.binding.as_deref(),
         }
     }
 }
@@ -91,9 +97,11 @@ struct Status<'a> {
     code: &'a str,
     message: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    target: Option<&'a str>,
+    target: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     fix: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    recovery: Option<&'static str>,
 }
 #[derive(Serialize)]
 struct ErrorOut<'a> {
@@ -122,6 +130,7 @@ fn err(cmd: &str, json: bool, msg: String, fix: Option<&'static str>) -> i32 {
         message: msg.clone(),
         target: None,
         fix: fix.map(str::to_owned),
+        recovery: None,
     };
     if json {
         if cmd == "list" {
@@ -221,8 +230,9 @@ fn root_status(error: &root::RootError) -> Status<'_> {
         severity: "error",
         code: error.code,
         message: error.message.clone(),
-        target: Some(error.target),
-        fix: Some(error.fix.clone()),
+        target: (!error.target.is_empty()).then(|| error.target.to_owned()),
+        fix: (!error.fix.is_empty()).then(|| error.fix.clone()),
+        recovery: root::recovery_for_code(error.code),
     }
 }
 
@@ -275,6 +285,7 @@ fn config_failure(json: bool, error: root::ConfigParseError) -> i32 {
             message,
             target: None,
             fix: Some(fix),
+            recovery: None,
         };
         println!(
             "{}",
@@ -345,11 +356,43 @@ pub fn run_view(
             return root_failure(cmd, json, &error);
         }
     };
-    if !json && let Some(store_id) = &resolved.store_id {
-        eprintln!(
-            "Using OpenSpec root: {store_id} ({})",
-            resolved.path.display()
-        );
+    root::emit_banner(&resolved, json);
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+        let status = Status {
+            severity: "error",
+            code: error.code,
+            message: error.message.clone(),
+            target: error.target.clone(),
+            fix: error.fix.clone(),
+            recovery: None,
+        };
+        if json {
+            if cmd == "list" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&ListError {
+                        specs: vec![],
+                        root: Some(Root::of(&resolved)),
+                        status: vec![status],
+                    })
+                    .unwrap()
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&ErrorOut {
+                        status: vec![status]
+                    })
+                    .unwrap()
+                );
+            }
+        } else {
+            eprintln!("✖ Error: {}", error.message);
+            if let Some(fix) = &error.fix {
+                eprintln!("Fix: {fix}");
+            }
+        }
+        return 1;
     }
     let project = resolved.path.as_path();
     if cmd == "validate"
@@ -586,7 +629,8 @@ fn validate(
                             code: "invalid_item",
                             message,
                             target: None,
-                            fix: None
+                            fix: None,
+                            recovery: None,
                         }]
                     })
                     .unwrap()

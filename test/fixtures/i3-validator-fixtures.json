@@ -1,11 +1,11 @@
 {
-  "source_sha": "1cd87c4e811dbfe6f3bd380fe111aafa2fee017e",
+  "source_sha": "288182470c89874d098609396b98ce129ff4d4ab",
   "source_clean_tracked": true,
   "source_note": "untracked ignored build dependencies not authenticated",
   "node_version": "v26.15.0",
   "node_sha256": "8d6c23efd53826dd23137d83c44b504c0909357067947bfc3245513ad42027c6",
   "cli_sha256": "ca136f0e9fd4951dcf93d8ed729ebc97b2d97d3980cd9dc9d42fc80e32e797c6",
-  "dist_cli_sha256": "353ee7a926de35abe4c345540757c4c8be327ef3e499caff7c7961ce8635fc36",
+  "dist_cli_sha256": "b1ae74b02159c1ad6df4053a15d8a354ceed4d81f27ebbeb51c6bc43b65c5dce",
   "platform": "Linux",
   "normalization": "temporary roots replaced; durationMs removed after type/range check",
   "isolation": "fresh temporary HOME/XDG and synthetic project; observed persistent bytes/link targets unchanged per case",

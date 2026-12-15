@@ -7,7 +7,13 @@
 //! failed operation leaves both the change and the main specs unchanged.
 
 use crate::{
-    compat::{delta, list_cmd, root, txn, validate_cmd},
+    compat::{
+        delta,
+        diagnostic::{StatusEntry, StatusPayload},
+        list_cmd,
+        presets::{self, PresetError},
+        root, txn, validate_cmd, view,
+    },
     spec_parser::Requirement,
 };
 use serde::Serialize;
@@ -43,6 +49,8 @@ struct RootOut<'a> {
     source: &'a str,
     #[serde(skip_serializing_if = "Option::is_none")]
     store_id: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    binding: Option<&'a Path>,
 }
 
 #[derive(Serialize)]
@@ -51,13 +59,18 @@ struct Status<'a> {
     code: &'a str,
     message: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    fix: Option<&'a str>,
+    target: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    fix: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    recovery: Option<&'static str>,
 }
 
 #[derive(Serialize)]
 struct Output<'a> {
     archive: Option<ArchiveInfo>,
-    root: RootOut<'a>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    root: Option<RootOut<'a>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     status: Option<Vec<Status<'a>>>,
 }
@@ -89,15 +102,13 @@ pub fn cli(args: &[String]) -> i32 {
     let resolved = match root::resolve(&selector, &cwd, true, &context) {
         Ok(resolved) => resolved,
         Err(error) => {
-            return fail(
-                &options,
-                &resolved_placeholder(),
-                "archive_error",
-                &error.message,
-                None,
-            );
+            return fail_no_root(&options, &error);
         }
     };
+    root::emit_banner(&resolved, options.json);
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+        return fail_preset(&options, &resolved, &error);
+    }
     let Some(name) = options.name.as_deref() else {
         return fail(
             &options,
@@ -108,7 +119,12 @@ pub fn cli(args: &[String]) -> i32 {
         );
     };
     let change_dir = resolved.path.join("openspec/changes").join(name);
-    if !change_dir.join("proposal.md").is_file() && !change_dir.join("specs").is_dir() {
+    let change_exists = name != "archive"
+        && !name.starts_with('.')
+        && fs::symlink_metadata(&change_dir)
+            .map(|metadata| metadata.file_type().is_dir())
+            .unwrap_or(false);
+    if !change_exists {
         let available = available_changes(&resolved.path);
         let message = format!(
             "Change '{name}' not found. Available changes: {}",
@@ -119,6 +135,9 @@ pub fn cli(args: &[String]) -> i32 {
             }
         );
         return fail(&options, &resolved, "change_not_found", &message, None);
+    }
+    if let Err(error) = presets::load_change_preset(&change_dir, &resolved.path) {
+        return fail_preset(&options, &resolved, &error);
     }
     if !options.no_validate {
         let result = validate_cmd::validate_change(&resolved.path, name);
@@ -154,7 +173,7 @@ pub fn cli(args: &[String]) -> i32 {
         }
     };
     let change = delta::load(&change_dir).unwrap_or(delta::Change { deltas: vec![] });
-    let (completed, total) = task_counts(&change_dir);
+    let (completed, total) = view::task_progress_counts(&change_dir, &resolved.path);
     let warnings = proposal_warnings(&change_dir);
     if !options.json {
         if !options.json && options.no_validate {
@@ -441,11 +460,12 @@ pub fn cli(args: &[String]) -> i32 {
                     specs_updated: !options.skip_specs,
                     totals: staged.as_ref().map(|staged| staged.totals),
                 }),
-                root: RootOut {
+                root: Some(RootOut {
                     path: &resolved.path,
                     source: resolved.source.as_str(),
                     store_id: resolved.store_id.as_deref(),
-                },
+                    binding: resolved.binding.as_deref(),
+                }),
                 status: None,
             })
             .expect("archive serializes")
@@ -566,9 +586,15 @@ pub fn cli_recover(args: &[String]) -> i32 {
             if json {
                 println!(
                     "{}",
-                    serde_json::to_string_pretty(&serde_json::json!({
-                        "status": [{"severity": "error", "code": "recovery_error", "message": message}]
-                    }))
+                    serde_json::to_string_pretty(&StatusPayload {
+                        status: vec![StatusEntry::error(
+                            "recovery_error",
+                            message,
+                            None,
+                            None,
+                            None,
+                        )],
+                    })
                     .expect("recovery error serializes")
                 );
             } else {
@@ -740,25 +766,6 @@ fn available_changes(project: &Path) -> Vec<String> {
     }
     names.sort();
     names
-}
-
-fn task_counts(dir: &Path) -> (usize, usize) {
-    let text = fs::read_to_string(dir.join("tasks.md")).unwrap_or_default();
-    let mut completed = 0;
-    let mut total = 0;
-    for line in text.lines() {
-        let trimmed = line.trim_start();
-        for marker in ["- [ ]", "- [x]", "- [X]"] {
-            if trimmed.starts_with(marker) {
-                total += 1;
-                if marker != "- [ ]" {
-                    completed += 1;
-                }
-                break;
-            }
-        }
-    }
-    (completed, total)
 }
 
 fn proposal_warnings(dir: &Path) -> Vec<String> {
@@ -1089,21 +1096,44 @@ fn fail(
     message: &str,
     fix: Option<&str>,
 ) -> i32 {
+    fail_with(
+        options,
+        Some(resolved),
+        code,
+        message,
+        None,
+        fix.map(str::to_owned),
+        None,
+    )
+}
+
+fn fail_with(
+    options: &Options,
+    resolved: Option<&root::ResolvedRoot>,
+    code: &str,
+    message: &str,
+    target: Option<String>,
+    fix: Option<String>,
+    recovery: Option<&'static str>,
+) -> i32 {
     if options.json {
         println!(
             "{}",
             serde_json::to_string_pretty(&Output {
                 archive: None,
-                root: RootOut {
+                root: resolved.map(|resolved| RootOut {
                     path: &resolved.path,
                     source: resolved.source.as_str(),
                     store_id: resolved.store_id.as_deref(),
-                },
+                    binding: resolved.binding.as_deref(),
+                }),
                 status: Some(vec![Status {
                     severity: "error",
                     code,
                     message: message.to_owned(),
+                    target,
                     fix,
+                    recovery,
                 }]),
             })
             .expect("archive error serializes")
@@ -1117,10 +1147,26 @@ fn fail(
     1
 }
 
-fn resolved_placeholder() -> root::ResolvedRoot {
-    root::ResolvedRoot {
-        path: PathBuf::new(),
-        source: root::RootSource::Nearest,
-        store_id: None,
-    }
+fn fail_no_root(options: &Options, error: &root::RootError) -> i32 {
+    fail_with(
+        options,
+        None,
+        error.code,
+        &error.message,
+        (!error.target.is_empty()).then(|| error.target.to_owned()),
+        (!error.fix.is_empty()).then(|| error.fix.clone()),
+        root::recovery_for_code(error.code),
+    )
+}
+
+fn fail_preset(options: &Options, resolved: &root::ResolvedRoot, error: &PresetError) -> i32 {
+    fail_with(
+        options,
+        Some(resolved),
+        error.code,
+        &error.message,
+        error.target.clone(),
+        error.fix.clone(),
+        None,
+    )
 }

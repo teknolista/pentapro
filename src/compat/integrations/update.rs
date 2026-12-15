@@ -52,6 +52,7 @@ struct UpdateErrorDocument<'a> {
     changes: [(); 0],
     notes: [(); 0],
     failures: [(); 0],
+    asks: bool,
     status: [UpdateErrorStatus<'a>; 1],
 }
 
@@ -61,6 +62,7 @@ pub fn json_error_payload(error: &IntegrationError) -> String {
         changes: [],
         notes: [],
         failures: [],
+        asks: false,
         status: [UpdateErrorStatus {
             severity: "error",
             code: "update_error",
@@ -112,6 +114,11 @@ pub fn run(env: &HostEnv, options: &UpdateOptions) -> Result<UpdateOutcome, Inte
         let mut plan = recorder.get_plan();
         plan.notes = dedupe_notes(data.notes);
         plan.failures = data.failures;
+        let probe = RealOps::at(project.clone());
+        plan.asks = !options.force
+            && catalog::skill_names()
+                .iter()
+                .any(|skill| probe.is_dir(&project.join(".windsurf/skills").join(skill)));
         return Ok(UpdateOutcome {
             lines: plan::format_human(&plan)
                 .lines()
@@ -1132,7 +1139,7 @@ mod json_error_tests {
         let error = IntegrationError::new("update_error", "boom");
         let text = json_error_payload(&error);
         assert!(text.starts_with(
-            "{\n  \"changes\": [],\n  \"notes\": [],\n  \"failures\": [],\n  \"status\": ["
+            "{\n  \"changes\": [],\n  \"notes\": [],\n  \"failures\": [],\n  \"asks\": false,\n  \"status\": ["
         ));
         assert!(text.contains("\"severity\": \"error\""));
         assert!(text.contains("\"code\": \"update_error\""));

@@ -21,7 +21,9 @@ fn print_init_help() {
         "  --tools <ids>              Configure AI tools non-interactively (all, none, or comma-separated ids)"
     );
     println!("  --language <language>      Write new OpenSpec artifacts in this language");
-    println!("  --force                    Auto-cleanup legacy files without prompting");
+    println!(
+        "  --force                    Clean up legacy files and discard affected global skill edits without prompting"
+    );
     println!("  --profile <core|custom>    Override global config profile");
     println!("  --no-animation             Show a static welcome screen");
     println!("  --copilot-cloud            Generate GitHub Copilot cloud files");
@@ -36,7 +38,9 @@ fn print_update_help() {
     println!("Update OpenSpec instruction files");
     println!();
     println!("Options:");
-    println!("  --force       Force update even when tools are up to date");
+    println!(
+        "  --force       Rewrite current skills and discard affected global skill edits without prompting"
+    );
     println!("  --dry-run     Report what the update would change without writing anything");
     println!("  --json        With --dry-run, print the planned changes as JSON");
     println!("  -h, --help    Show this help");

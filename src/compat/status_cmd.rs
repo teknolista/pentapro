@@ -1,6 +1,10 @@
 //! OpenSpec-compatible `status` command (I9 S5).
 
-use crate::compat::{root, view};
+use crate::compat::{
+    diagnostic::{StatusEntry, StatusPayload},
+    presets, project_config, root,
+    view::{self, ChangeLoadError},
+};
 use serde::{Serialize, Serializer, ser::SerializeMap};
 use std::{
     fs,
@@ -72,6 +76,8 @@ struct RootOut<'a> {
     source: &'a str,
     #[serde(skip_serializing_if = "Option::is_none")]
     store_id: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    binding: Option<&'a Path>,
 }
 
 #[derive(Serialize)]
@@ -80,6 +86,8 @@ struct Status<'a> {
     change_name: &'a str,
     #[serde(rename = "schemaName")]
     schema_name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    preset: Option<String>,
     #[serde(rename = "planningHome")]
     planning_home: PlanningHome<'a>,
     #[serde(rename = "changeRoot")]
@@ -102,9 +110,49 @@ struct Status<'a> {
 }
 
 #[derive(Serialize)]
+struct BatchFailureEntry {
+    #[serde(rename = "changeName")]
+    change_name: String,
+    status: Vec<StatusEntry>,
+}
+
+#[derive(Serialize)]
+#[serde(untagged)]
+enum BatchEntry<'a> {
+    Success(Box<Status<'a>>),
+    Failure(BatchFailureEntry),
+}
+
+#[derive(Serialize)]
 struct AllStatus<'a> {
-    changes: Vec<Status<'a>>,
+    changes: Vec<BatchEntry<'a>>,
     root: RootOut<'a>,
+}
+
+#[derive(Serialize)]
+struct NoChangesStatus<'a> {
+    changes: Vec<serde_json::Value>,
+    message: &'static str,
+    root: RootOut<'a>,
+}
+
+#[derive(Serialize)]
+struct PresetAllFailure<'a> {
+    changes: Vec<serde_json::Value>,
+    root: root::RootJson<'a>,
+    status: Vec<StatusEntry>,
+}
+
+#[derive(Serialize)]
+struct RootAllFailure {
+    changes: Vec<serde_json::Value>,
+    root: Option<()>,
+    status: Vec<StatusEntry>,
+}
+
+#[derive(Serialize)]
+struct StatusOnlyFailure {
+    status: Vec<StatusEntry>,
 }
 
 struct Options {
@@ -135,20 +183,68 @@ pub fn cli(args: &[String]) -> i32 {
     };
     let resolved = match root::resolve(&selector, &cwd, true, &context) {
         Ok(resolved) => resolved,
-        Err(error) => {
-            eprintln!("\u{1b}[31m\u{2716}\u{1b}[39m Error: {}", error.message);
-            return 1;
-        }
+        Err(error) => return root_failure(&options, &error),
     };
+    root::emit_banner(&resolved, options.json);
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+        return preset_failure(&options, &resolved, &error);
+    }
     let available = available_changes(&resolved.path);
+    if options.change.is_none() && available.is_empty() {
+        if options.json {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&NoChangesStatus {
+                    changes: Vec::new(),
+                    message: "No active changes.",
+                    root: RootOut {
+                        path: &resolved.path,
+                        source: resolved.source.as_str(),
+                        store_id: resolved.store_id.as_deref(),
+                        binding: resolved.binding.as_deref(),
+                    },
+                })
+                .expect("status serializes")
+            );
+        } else {
+            println!(
+                "No active changes. Create one with: {}",
+                project_config::with_store_flag(&resolved, "openspec new change <name>")
+            );
+        }
+        return 0;
+    }
     if options.all {
-        let mut changes = Vec::new();
+        let mut entries: Vec<BatchEntry> = Vec::new();
+        let mut failed = false;
+        let mut printed = false;
         for name in &available {
             match status_for(&resolved, name, &options, false) {
-                Ok(status) => changes.push(status),
-                Err(message) => {
-                    eprintln!("\u{1b}[31m\u{2716}\u{1b}[39m Error: {message}");
-                    return 1;
+                Ok(status) => {
+                    if options.json {
+                        entries.push(BatchEntry::Success(Box::new(status)));
+                    } else {
+                        if printed {
+                            println!();
+                        }
+                        printed = true;
+                        print_status(&status);
+                    }
+                }
+                Err(error) => {
+                    failed = true;
+                    if options.json {
+                        entries.push(BatchEntry::Failure(BatchFailureEntry {
+                            change_name: name.clone(),
+                            status: vec![error.status_value()],
+                        }));
+                    } else {
+                        if printed {
+                            println!();
+                        }
+                        printed = true;
+                        println!("\u{2717} {name}: {}", error.message);
+                    }
                 }
             }
         }
@@ -156,42 +252,74 @@ pub fn cli(args: &[String]) -> i32 {
             println!(
                 "{}",
                 serde_json::to_string_pretty(&AllStatus {
-                    changes,
+                    changes: entries,
                     root: RootOut {
                         path: &resolved.path,
                         source: resolved.source.as_str(),
                         store_id: resolved.store_id.as_deref(),
+                        binding: resolved.binding.as_deref(),
                     },
                 })
                 .expect("status serializes")
             );
-        } else {
-            let mut first = true;
-            for status in &changes {
-                if !first {
-                    println!();
-                }
-                first = false;
-                print_status(status);
-            }
         }
-        return 0;
+        return if failed { 1 } else { 0 };
     }
     let Some(name) = options.change.as_deref() else {
-        eprintln!(
-            "\u{1b}[31m\u{2716}\u{1b}[39m Error: Missing required option --change (or --all for every active change). Available changes:"
+        let message = format!(
+            "Missing required option --change (or --all for every active change). Available changes:\n  {}",
+            available.join("\n  ")
         );
-        for item in &available {
-            eprintln!("  {item}");
+        if options.json {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&StatusPayload {
+                    status: vec![StatusEntry::error(
+                        "change_error",
+                        message,
+                        None,
+                        None,
+                        None,
+                    )],
+                })
+                .unwrap()
+            );
+        } else {
+            eprintln!(
+                "\u{1b}[31m\u{2716}\u{1b}[39m Error: Missing required option --change (or --all for every active change). Available changes:"
+            );
+            for item in &available {
+                eprintln!("  {item}");
+            }
         }
         return 1;
     };
     if !available.iter().any(|item| item == name) {
-        eprintln!(
-            "\u{1b}[31m\u{2716}\u{1b}[39m Error: Change '{name}' not found. Available changes:"
+        let message = format!(
+            "Change '{name}' not found. Available changes:\n  {}",
+            available.join("\n  ")
         );
-        for item in &available {
-            eprintln!("  {item}");
+        if options.json {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&StatusPayload {
+                    status: vec![StatusEntry::error(
+                        "change_error",
+                        message,
+                        None,
+                        None,
+                        None,
+                    )],
+                })
+                .unwrap()
+            );
+        } else {
+            eprintln!(
+                "\u{1b}[31m\u{2716}\u{1b}[39m Error: Change '{name}' not found. Available changes:"
+            );
+            for item in &available {
+                eprintln!("  {item}");
+            }
         }
         return 1;
     }
@@ -207,11 +335,89 @@ pub fn cli(args: &[String]) -> i32 {
             }
             0
         }
-        Err(message) => {
-            eprintln!("\u{1b}[31m\u{2716}\u{1b}[39m Error: {message}");
+        Err(error) => {
+            if options.json {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&StatusOnlyFailure {
+                        status: vec![error.status_value()]
+                    })
+                    .unwrap()
+                );
+            } else {
+                eprintln!("\u{1b}[31m\u{2716}\u{1b}[39m Error: {}", error.message);
+                if let Some(fix) = &error.fix {
+                    eprintln!("Fix: {fix}");
+                }
+            }
             1
         }
     }
+}
+
+fn root_failure(options: &Options, error: &root::RootError) -> i32 {
+    if options.json {
+        let entry = root::root_error_entry(error);
+        if options.all {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&RootAllFailure {
+                    changes: Vec::new(),
+                    root: None,
+                    status: vec![entry],
+                })
+                .unwrap()
+            );
+        } else {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&StatusOnlyFailure {
+                    status: vec![entry],
+                })
+                .unwrap()
+            );
+        }
+    } else {
+        eprintln!("\u{1b}[31m\u{2716}\u{1b}[39m Error: {}", error.message);
+        if !error.fix.is_empty() {
+            eprintln!("Fix: {}", error.fix);
+        }
+    }
+    1
+}
+
+fn preset_failure(
+    options: &Options,
+    resolved: &root::ResolvedRoot,
+    error: &presets::PresetError,
+) -> i32 {
+    if options.json {
+        if options.all {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&PresetAllFailure {
+                    changes: Vec::new(),
+                    root: root::RootJson::of(resolved),
+                    status: vec![error.diagnostic()],
+                })
+                .unwrap()
+            );
+        } else {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&StatusOnlyFailure {
+                    status: vec![error.diagnostic()],
+                })
+                .unwrap()
+            );
+        }
+    } else {
+        eprintln!("\u{1b}[31m\u{2716}\u{1b}[39m Error: {}", error.message);
+        if let Some(fix) = &error.fix {
+            eprintln!("Fix: {fix}");
+        }
+    }
+    1
 }
 
 fn parse(args: &[String]) -> Result<Options, i32> {
@@ -303,17 +509,13 @@ fn status_for<'a>(
     name: &'a str,
     options: &Options,
     with_root: bool,
-) -> Result<Status<'a>, String> {
+) -> Result<Status<'a>, ChangeLoadError> {
     let change_dir = resolved.path.join("openspec/changes").join(name);
-    let workflow = view::workflow_status(&change_dir, &resolved.path)?;
-    let schema_name = options
-        .schema
-        .clone()
-        .unwrap_or_else(|| workflow.schema.clone());
-    let schema = match &options.schema {
-        Some(name) => view::resolve_schema(name, &resolved.path)?,
-        None => view::resolve_schema(&workflow.schema, &resolved.path)?,
-    };
+    let loaded = view::load_change_context(&change_dir, &resolved.path, options.schema.as_deref())?;
+    let workflow = view::workflow_status_for(&change_dir, &loaded);
+    let schema_name = loaded.schema_name.clone();
+    let schema = loaded.schema;
+    let preset = loaded.preset.as_ref().map(|preset| preset.name.clone());
     let completed = workflow
         .artifacts
         .iter()
@@ -422,6 +624,7 @@ fn status_for<'a>(
     Ok(Status {
         change_name: name,
         schema_name,
+        preset,
         planning_home: PlanningHome {
             kind: "repo",
             root: &resolved.path,
@@ -450,6 +653,7 @@ fn status_for<'a>(
             path: &resolved.path,
             source: resolved.source.as_str(),
             store_id: resolved.store_id.as_deref(),
+            binding: resolved.binding.as_deref(),
         }),
     })
 }
@@ -457,6 +661,9 @@ fn status_for<'a>(
 fn print_status(status: &Status<'_>) {
     println!("Change: {}", status.change_name);
     println!("Schema: {}", status.schema_name);
+    if let Some(preset) = &status.preset {
+        println!("Preset: {preset}");
+    }
     println!("Change root: {}", status.change_root);
     let completed = status
         .artifacts

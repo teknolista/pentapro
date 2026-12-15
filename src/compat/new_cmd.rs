@@ -1,6 +1,10 @@
 //! OpenSpec-compatible `new change` command (I9 S3).
 
-use crate::compat::{list_cmd, root};
+use crate::compat::{
+    list_cmd,
+    presets::{self, PresetError},
+    root, view,
+};
 use serde::Serialize;
 use std::{
     fs,
@@ -14,6 +18,8 @@ struct ChangeInfo {
     #[serde(rename = "metadataPath")]
     metadata_path: String,
     schema: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    preset: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -22,6 +28,8 @@ struct Root<'a> {
     source: &'a str,
     #[serde(skip_serializing_if = "Option::is_none")]
     store_id: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    binding: Option<&'a Path>,
 }
 
 #[derive(Serialize)]
@@ -38,13 +46,20 @@ struct Status<'a> {
     severity: &'a str,
     code: &'a str,
     message: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    target: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    fix: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    recovery: Option<&'static str>,
 }
 
 struct Options {
     name: String,
     description: Option<String>,
     goal: Option<String>,
-    schema: String,
+    schema: Option<String>,
+    preset: Option<String>,
     json: bool,
     store: Option<String>,
     store_path: Option<String>,
@@ -66,25 +81,67 @@ pub fn cli(args: &[String]) -> i32 {
     };
     let resolved = match root::resolve(&selector, &cwd, true, &context) {
         Ok(resolved) => resolved,
-        Err(failure) => return error(&options, &failure.message, None),
+        Err(failure) => return error_root(&options, &failure),
     };
+    root::emit_banner(&resolved, options.json);
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+        return error_preset(&options, &error);
+    }
     if let Err(message) = validate_name(&options.name) {
         return error(&options, &message, None);
     }
-    if !schema_exists(&resolved.path, &options.schema) {
-        let available = available_schemas(&resolved.path);
+    let preset = match presets::choose_preset_for_new_change(
+        options.preset.as_deref(),
+        options.schema.as_deref(),
+        &resolved.path,
+    ) {
+        Ok(preset) => preset,
+        Err(error) => return error_preset(&options, &error),
+    };
+    let explicit_schema = options.schema.as_deref().filter(|value| !value.is_empty());
+    let schema_name = preset
+        .as_ref()
+        .map(|preset| preset.schema.name.clone())
+        .or_else(|| explicit_schema.map(str::to_owned))
+        .or_else(|| view::read_project_schema(&resolved.path))
+        .unwrap_or_else(|| "spec-driven".to_owned());
+    let available = view::list_schema_names(&resolved.path);
+    if preset.is_none() && !available.contains(&schema_name) {
         let message = format!(
             "Schema '{}' not found. Available schemas:\n  {}",
-            options.schema,
+            schema_name,
             available.join("\n  ")
         );
         return error(&options, &message, None);
     }
+    let schema = if let Some(preset) = &preset {
+        view::load_schema_from_dir(&preset.schema.dir)
+    } else {
+        match view::resolve_schema_dir(&schema_name, &resolved.path) {
+            Ok((dir, _)) => view::load_schema_from_dir(&dir),
+            Err(message) => Err(message),
+        }
+    };
+    let schema = match schema {
+        Ok(schema) => schema,
+        Err(message) => return error(&options, &message, None),
+    };
+    let skip_specs = !schema
+        .artifacts
+        .iter()
+        .any(|artifact| view::is_specs_artifact_path(&artifact.generates));
     if !options.json {
-        eprintln!(
-            "- Creating change '{}' with schema '{}'...",
-            options.name, options.schema
-        );
+        if let Some(preset) = &preset {
+            eprintln!(
+                "- Creating change '{}' with preset '{}'...",
+                options.name, preset.name
+            );
+        } else {
+            eprintln!(
+                "- Creating change '{}' with schema '{}'...",
+                options.name, schema_name
+            );
+        }
     }
     let change_dir = resolved.path.join("openspec/changes").join(&options.name);
     if change_dir.exists() {
@@ -95,14 +152,23 @@ pub fn cli(args: &[String]) -> i32 {
         );
         return error(&options, &message, None);
     }
-    if let Err(message) = create(&change_dir, &options) {
+    if let Err(message) = create(
+        &resolved.path,
+        &change_dir,
+        &options,
+        &schema_name,
+        preset.as_ref().map(|value| value.name.as_str()),
+        skip_specs,
+    ) {
         return error(&options, &message, None);
     }
+    let preset_name = preset.as_ref().map(|value| value.name.clone());
     if options.json {
         let root_out = Root {
             path: &resolved.path,
             source: resolved.source.as_str(),
             store_id: resolved.store_id.as_deref(),
+            binding: resolved.binding.as_deref(),
         };
         println!(
             "{}",
@@ -111,7 +177,8 @@ pub fn cli(args: &[String]) -> i32 {
                     id: options.name.clone(),
                     path: change_dir.display().to_string(),
                     metadata_path: change_dir.join(".openspec.yaml").display().to_string(),
-                    schema: options.schema.clone(),
+                    schema: schema_name.clone(),
+                    preset: preset_name,
                 }),
                 root: Some(root_out),
                 status: None,
@@ -122,7 +189,10 @@ pub fn cli(args: &[String]) -> i32 {
     }
     let display = relative_display(&cwd, &change_dir);
     println!("Created change '{}' at {display}", options.name);
-    println!("Schema: {}", options.schema);
+    println!("Schema: {schema_name}");
+    if let Some(preset) = &preset_name {
+        println!("Preset: {preset}");
+    }
     println!("Next: openspec status --change {}", options.name);
     0
 }
@@ -130,7 +200,8 @@ pub fn cli(args: &[String]) -> i32 {
 fn parse(args: &[String]) -> Result<Options, i32> {
     let mut description = None;
     let mut goal = None;
-    let mut schema = "spec-driven".to_owned();
+    let mut schema: Option<String> = None;
+    let mut preset: Option<String> = None;
     let mut json = false;
     let mut store = None;
     let mut store_path = None;
@@ -166,11 +237,22 @@ fn parse(args: &[String]) -> Result<Options, i32> {
                     eprintln!("error: option '--schema <name>' argument missing");
                     return Err(1);
                 }
-                schema = args[index + 1].clone();
+                schema = Some(args[index + 1].clone());
                 index += 1;
             }
             value if value.starts_with("--schema=") => {
-                schema = value["--schema=".len()..].to_owned();
+                schema = Some(value["--schema=".len()..].to_owned());
+            }
+            "--preset" => {
+                if index + 1 >= args.len() {
+                    eprintln!("error: option '--preset <name>' argument missing");
+                    return Err(1);
+                }
+                preset = Some(args[index + 1].clone());
+                index += 1;
+            }
+            value if value.starts_with("--preset=") => {
+                preset = Some(value["--preset=".len()..].to_owned());
             }
             "--store" => {
                 if store.is_some() {
@@ -229,6 +311,7 @@ fn parse(args: &[String]) -> Result<Options, i32> {
         description,
         goal,
         schema,
+        preset,
         json,
         store,
         store_path,
@@ -243,7 +326,10 @@ fn print_help() {
     println!("Options:");
     println!("  --description <text>  Description to add to README.md");
     println!("  --goal <text>         Optional goal metadata to store with the change");
-    println!("  --schema <name>       Workflow schema to use (default: spec-driven)");
+    println!("  --preset <name>       Linked preset to use (default: the first linked preset)");
+    println!(
+        "  --schema <name>       Workflow schema to use, with no preset (default: spec-driven)"
+    );
     println!("  --json                Output as JSON");
     println!("  --store <id>          Store id to use as the OpenSpec root");
     println!("  -h, --help            display help for command");
@@ -275,36 +361,55 @@ fn validate_name(name: &str) -> Result<(), String> {
     Ok(())
 }
 
-fn schema_exists(project: &Path, name: &str) -> bool {
-    if name == "spec-driven" {
-        return true;
+fn create(
+    project: &Path,
+    dir: &PathBuf,
+    options: &Options,
+    schema_name: &str,
+    preset_name: Option<&str>,
+    skip_specs: bool,
+) -> Result<(), String> {
+    if let Some(parent) = dir.parent()
+        && let Err(error) = fs::create_dir_all(parent)
+    {
+        return Err(format!("cannot create {}: {error}", parent.display()));
     }
-    project.join("openspec/schemas").join(name).is_dir()
-}
-
-fn available_schemas(project: &Path) -> Vec<String> {
-    let mut names = vec!["spec-driven".to_owned()];
-    if let Ok(reader) = fs::read_dir(project.join("openspec/schemas")) {
-        for entry in reader.flatten() {
-            if entry.file_type().is_ok_and(|kind| kind.is_dir()) {
-                let name = entry.file_name().to_string_lossy().into_owned();
-                if !names.contains(&name) {
-                    names.push(name);
-                }
-            }
+    fs::create_dir(dir).map_err(|error| {
+        if error.kind() == std::io::ErrorKind::AlreadyExists {
+            format!(
+                "Change '{}' already exists at {}",
+                options.name,
+                dir.display()
+            )
+        } else {
+            format!("cannot create {}: {error}", dir.display())
         }
+    })?;
+    let openspec = project.join("openspec");
+    fs::create_dir_all(openspec.join("specs"))
+        .map_err(|error| format!("cannot create specs: {error}"))?;
+    fs::create_dir_all(openspec.join("changes").join("archive"))
+        .map_err(|error| format!("cannot create archive: {error}"))?;
+    if !openspec.join("config.yaml").exists() && !openspec.join("config.yml").exists() {
+        fs::write(openspec.join("config.yaml"), "schema: spec-driven\n")
+            .map_err(|error| format!("cannot write config: {error}"))?;
     }
-    names.sort();
-    names
-}
-
-fn create(dir: &PathBuf, options: &Options) -> Result<(), String> {
-    fs::create_dir_all(dir).map_err(|error| format!("cannot create {}: {error}", dir.display()))?;
-    let mut metadata = format!(
-        "schema: {}\ncreated: {}\n",
-        options.schema,
-        list_cmd::date_utc()
-    );
+    let mut metadata = String::new();
+    if let Some(preset_name) = preset_name {
+        metadata.push_str(&format!(
+            "preset: {}\n",
+            crate::compat::yaml::quote_scalar(preset_name)
+        ));
+    } else {
+        metadata.push_str(&format!(
+            "schema: {}\n",
+            crate::compat::yaml::quote_scalar(schema_name)
+        ));
+    }
+    metadata.push_str(&format!("created: {}\n", list_cmd::date_utc()));
+    if skip_specs {
+        metadata.push_str("skip_specs: true\n");
+    }
     if let Some(goal) = &options.goal {
         metadata.push_str(&format!("goal: {goal}\n"));
     }
@@ -337,14 +442,71 @@ fn error(options: &Options, message: &str, fix: Option<&str>) -> i32 {
                     severity: "error",
                     code: "change_error",
                     message: message.to_owned(),
+                    target: None,
+                    fix: fix.map(str::to_owned),
+                    recovery: None,
                 }]),
             })
             .expect("new change error serializes")
         );
     } else {
-        eprintln!("\u{1b}[31m✖\u{1b}[39m Error: {message}");
+        eprintln!("\u{1b}[31m\u{2716}\u{1b}[39m Error: {message}");
         if let Some(fix) = fix {
             eprintln!("{fix}");
+        }
+    }
+    1
+}
+
+fn error_preset(options: &Options, error: &PresetError) -> i32 {
+    if options.json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&Output {
+                change: None,
+                root: None,
+                status: Some(vec![Status {
+                    severity: "error",
+                    code: error.code,
+                    message: error.message.clone(),
+                    target: error.target.clone(),
+                    fix: error.fix.clone(),
+                    recovery: None,
+                }]),
+            })
+            .expect("new change error serializes")
+        );
+    } else {
+        eprintln!("\u{1b}[31m\u{2716}\u{1b}[39m Error: {}", error.message);
+        if let Some(fix) = &error.fix {
+            eprintln!("Fix: {fix}");
+        }
+    }
+    1
+}
+
+fn error_root(options: &Options, error: &root::RootError) -> i32 {
+    if options.json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&Output {
+                change: None,
+                root: None,
+                status: Some(vec![Status {
+                    severity: "error",
+                    code: error.code,
+                    message: error.message.clone(),
+                    target: (!error.target.is_empty()).then(|| error.target.to_owned()),
+                    fix: (!error.fix.is_empty()).then(|| error.fix.clone()),
+                    recovery: root::recovery_for_code(error.code),
+                }]),
+            })
+            .expect("new change error serializes")
+        );
+    } else {
+        eprintln!("\u{1b}[31m\u{2716}\u{1b}[39m Error: {}", error.message);
+        if !error.fix.is_empty() {
+            eprintln!("Fix: {}", error.fix);
         }
     }
     1

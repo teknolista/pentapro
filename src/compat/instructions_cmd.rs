@@ -6,9 +6,12 @@
 //! artifact reads never read lifecycle (I13-R15).
 
 use crate::compat::{
+    diagnostic::{StatusEntry, StatusPayload},
+    presets::{self, Preset, PresetError},
     project_config::{self, OperationLifecycle, ProjectConfig, print_warnings},
     references::{self, ReferenceIndexEntry},
-    root, view,
+    root,
+    view::{self, ChangeLoadError},
 };
 use serde::{Serialize, Serializer, ser::SerializeMap};
 use std::{
@@ -16,19 +19,6 @@ use std::{
     fs,
     path::{Path, PathBuf},
 };
-
-fn builtin_root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("src/compat/schema/assets")
-}
-
-fn schema_dir(project: &Path, name: &str) -> Option<PathBuf> {
-    let project_path = project.join("openspec/schemas").join(name);
-    if project_path.is_dir() {
-        return Some(project_path);
-    }
-    let builtin = builtin_root().join(name);
-    builtin.is_dir().then_some(builtin)
-}
 
 #[derive(Serialize)]
 struct PlanningHome<'a> {
@@ -54,6 +44,8 @@ struct RootOut<'a> {
     source: &'a str,
     #[serde(skip_serializing_if = "Option::is_none")]
     store_id: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    binding: Option<&'a Path>,
 }
 
 #[derive(Serialize)]
@@ -64,6 +56,8 @@ struct ArtifactOut<'a> {
     artifact_id: &'a str,
     #[serde(rename = "schemaName")]
     schema_name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    preset: Option<String>,
     #[serde(rename = "changeDir")]
     change_dir: String,
     #[serde(rename = "planningHome")]
@@ -125,6 +119,8 @@ struct ApplyOut<'a> {
     change_dir: String,
     #[serde(rename = "schemaName")]
     schema_name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    preset: Option<String>,
     #[serde(rename = "contextFiles")]
     context_files: ContextFiles,
     progress: Progress,
@@ -158,6 +154,8 @@ struct ArchiveOut<'a> {
     #[serde(rename = "changeName")]
     change_name: &'a str,
     #[serde(skip_serializing_if = "Option::is_none")]
+    preset: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     context: Option<String>,
     #[serde(rename = "operationGuidance", skip_serializing_if = "Option::is_none")]
     operation_guidance: Option<Vec<String>>,
@@ -171,6 +169,8 @@ struct ArchiveOut<'a> {
 #[derive(Serialize)]
 struct CreateOut<'a> {
     #[serde(skip_serializing_if = "Option::is_none")]
+    preset: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     context: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     lifecycle: Option<OperationLifecycle>,
@@ -183,6 +183,7 @@ struct Options {
     artifact: Option<String>,
     change: Option<String>,
     schema: Option<String>,
+    preset: Option<String>,
     json: bool,
     store: Option<String>,
     store_path: Option<String>,
@@ -190,10 +191,16 @@ struct Options {
 
 struct ConfigContext {
     config: ProjectConfig,
+    project_config: ProjectConfig,
+    preset: Option<Preset>,
     references: Vec<ReferenceIndexEntry>,
 }
 
-fn load_config(resolved: &root::ResolvedRoot, with_references: bool) -> ConfigContext {
+fn load_config(
+    resolved: &root::ResolvedRoot,
+    with_references: bool,
+    preset: Option<&Preset>,
+) -> ConfigContext {
     let read = project_config::read_config(&resolved.path);
     print_warnings(&read.warnings);
     let references = if with_references {
@@ -202,8 +209,11 @@ fn load_config(resolved: &root::ResolvedRoot, with_references: bool) -> ConfigCo
     } else {
         Vec::new()
     };
+    let config = presets::combine_settings(preset, &read.config);
     ConfigContext {
-        config: read.config,
+        config,
+        project_config: read.config,
+        preset: preset.cloned(),
         references,
     }
 }
@@ -213,6 +223,17 @@ pub fn cli(args: &[String]) -> i32 {
         Ok(options) => options,
         Err(code) => return code,
     };
+    let create_operation =
+        options.artifact.as_deref() == Some("create") && options.change.is_none();
+    if options.preset.is_some() && !create_operation {
+        return fail_code(
+            &options,
+            "change_error",
+            "--preset works only with: openspec instructions create. A change already has its preset or schema.",
+            None,
+            None,
+        );
+    }
     let progress = match options.artifact.as_deref() {
         Some("apply") => "- Generating apply instructions...",
         Some("archive") => "- Loading archive inputs...",
@@ -230,9 +251,6 @@ pub fn cli(args: &[String]) -> i32 {
         store: options.store.clone(),
         store_path: options.store_path.clone(),
     };
-    let create_operation = options.artifact.as_deref() == Some("create")
-        && options.change.is_none()
-        && options.schema.is_none();
     let resolved = match root::resolve(&selector, &cwd, !create_operation, &context) {
         Ok(resolved) => resolved,
         Err(error) => {
@@ -242,6 +260,13 @@ pub fn cli(args: &[String]) -> i32 {
             return fail_root(&options, &error);
         }
     };
+    root::emit_banner(&resolved, options.json);
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+        if create_operation {
+            return fail_preset_with_root(&options, &error, &resolved);
+        }
+        return fail_preset(&options, &error);
+    }
     if create_operation {
         return create(&options, &resolved, &cwd);
     }
@@ -281,32 +306,41 @@ pub fn cli(args: &[String]) -> i32 {
         );
     }
     let change_dir = resolved.path.join("openspec/changes").join(change);
+    let loaded =
+        match view::load_change_context(&change_dir, &resolved.path, options.schema.as_deref()) {
+            Ok(loaded) => loaded,
+            Err(error) => return fail_change_error(&options, &error),
+        };
+    let preset = loaded.preset.clone();
+    let schema_name = loaded.schema_name.clone();
+    let schema = loaded.schema.clone();
 
     if artifact == Some("archive") {
-        let context = load_config(&resolved, false);
-        let fields = project_config::operation_lifecycle(&resolved, "archive", &cwd);
-        return archive(&options, &resolved, change, &context.config, fields);
+        let context = load_config(&resolved, false, preset.as_ref());
+        let fields = project_config::operation_lifecycle_with_preset(
+            &resolved,
+            "archive",
+            &cwd,
+            preset.as_ref(),
+        );
+        return archive(
+            &options,
+            &resolved,
+            change,
+            preset.as_ref().map(|value| value.name.as_str()),
+            &context.config,
+            fields,
+        );
     }
-
-    let workflow = match view::workflow_status(&change_dir, &resolved.path) {
-        Ok(workflow) => workflow,
-        Err(message) => return fail(&options, &message),
-    };
-    let schema_name = options
-        .schema
-        .clone()
-        .unwrap_or_else(|| workflow.schema.clone());
-    let schema = match &options.schema {
-        Some(name) => view::resolve_schema(name, &resolved.path),
-        None => view::resolve_schema(&workflow.schema, &resolved.path),
-    };
-    let schema = match schema {
-        Ok(schema) => schema,
-        Err(message) => return fail(&options, &message),
-    };
+    let workflow = view::workflow_status_for(&change_dir, &loaded);
     if artifact == Some("apply") {
-        let context = load_config(&resolved, true);
-        let fields = project_config::operation_lifecycle(&resolved, "apply", &cwd);
+        let context = load_config(&resolved, true, preset.as_ref());
+        let fields = project_config::operation_lifecycle_with_preset(
+            &resolved,
+            "apply",
+            &cwd,
+            preset.as_ref(),
+        );
         return apply(
             &options,
             &resolved,
@@ -333,9 +367,6 @@ pub fn cli(args: &[String]) -> i32 {
             ),
         );
     };
-    let Some(directory) = schema_dir(&resolved.path, &schema_name) else {
-        return fail(&options, &format!("Schema '{schema_name}' not found"));
-    };
     let Some(definition) = schema
         .artifacts
         .iter()
@@ -343,11 +374,12 @@ pub fn cli(args: &[String]) -> i32 {
     else {
         return fail(&options, &format!("Unknown artifact '{artifact_id}'."));
     };
-    let context = load_config(&resolved, true);
-    if !context.config.rules.is_empty() {
-        warn_unknown_rule_keys(&context.config, &resolved.path);
-    }
-    let template_path = directory.join("templates").join(&definition.template);
+    let context = load_config(&resolved, true, preset.as_ref());
+    warn_rule_keys(&context, &resolved.path);
+    let template_path = loaded
+        .schema_dir
+        .join("templates")
+        .join(&definition.template);
     let template = fs::read_to_string(&template_path).unwrap_or_default();
     let dependencies: Vec<Dependency> = definition
         .requires
@@ -402,6 +434,7 @@ pub fn cli(args: &[String]) -> i32 {
         (!rules.is_empty()).then(|| rules.to_vec())
     };
     let references_value = (!context.references.is_empty()).then(|| context.references.clone());
+    let preset_name = preset.as_ref().map(|value| value.name.clone());
     if options.json {
         println!(
             "{}",
@@ -409,6 +442,7 @@ pub fn cli(args: &[String]) -> i32 {
                 change_name: change,
                 artifact_id,
                 schema_name: schema_name.clone(),
+                preset: preset_name.clone(),
                 change_dir: change_dir.display().to_string(),
                 planning_home: PlanningHome {
                     kind: "repo",
@@ -437,6 +471,7 @@ pub fn cli(args: &[String]) -> i32 {
         artifact_id,
         change,
         &schema_name,
+        preset_name.as_deref(),
         definition,
         &template,
         &dependencies,
@@ -455,6 +490,7 @@ fn print_artifact(
     artifact_id: &str,
     change: &str,
     schema_name: &str,
+    preset_name: Option<&str>,
     definition: &view::Artifact,
     template: &str,
     dependencies: &[Dependency],
@@ -472,6 +508,10 @@ fn print_artifact(
         project_config::escape_envelope_attribute(schema_name)
     );
     println!();
+    if let Some(preset_name) = preset_name {
+        println!("Preset: {preset_name}");
+        println!();
+    }
     println!("<task>");
     println!(
         "Create the {} artifact for change \"{}\".",
@@ -562,7 +602,7 @@ fn print_artifact(
     println!("</artifact>");
 }
 
-fn warn_unknown_rule_keys(config: &ProjectConfig, project: &Path) {
+fn warn_rule_keys(context: &ConfigContext, project: &Path) {
     let mut valid = BTreeSet::new();
     for name in view::list_schema_names(project) {
         if let Ok(schema) = view::resolve_schema(&name, project) {
@@ -571,12 +611,37 @@ fn warn_unknown_rule_keys(config: &ProjectConfig, project: &Path) {
             }
         }
     }
-    for key in config.rules.keys() {
+    if let Ok(linked) = presets::load_linked_presets(project) {
+        for preset in linked {
+            if let Ok(schema) = view::load_schema_from_dir(&preset.schema.dir) {
+                for artifact in schema.artifacts {
+                    valid.insert(artifact.id);
+                }
+            }
+        }
+    }
+    for key in context.project_config.rules.keys() {
         if !valid.contains(key) {
             eprintln!(
                 "Unknown artifact ID in rules: \"{key}\". It matches no artifact in any available schema. Known artifact IDs: {}",
                 valid.iter().cloned().collect::<Vec<_>>().join(", ")
             );
+        }
+    }
+    if let Some(preset) = &context.preset
+        && let Ok(schema) = view::load_schema_from_dir(&preset.schema.dir)
+    {
+        let ids: Vec<String> = schema.artifacts.iter().map(|a| a.id.clone()).collect();
+        for key in preset.settings.rules.keys() {
+            if !ids.contains(key) {
+                eprintln!(
+                    "Preset '{}': Unknown artifact ID in rules: \"{}\". The preset's schema, {}, has: {}",
+                    preset.name,
+                    key,
+                    preset.schema.name,
+                    ids.join(", ")
+                );
+            }
         }
     }
 }
@@ -670,6 +735,7 @@ fn apply(
                 change_name: change,
                 change_dir: change_dir.display().to_string(),
                 schema_name: schema_name.to_owned(),
+                preset: context.preset.as_ref().map(|value| value.name.clone()),
                 context_files: ContextFiles(artifact_outputs),
                 progress: Progress {
                     total,
@@ -696,6 +762,9 @@ fn apply(
     }
     println!("## Apply: {change}");
     println!("Schema: {schema_name}");
+    if let Some(preset) = &context.preset {
+        println!("Preset: {}", preset.name);
+    }
     println!();
     if !context.references.is_empty() {
         println!("{}", references::render_section(&context.references));
@@ -736,6 +805,7 @@ fn archive(
     options: &Options,
     resolved: &root::ResolvedRoot,
     change: &str,
+    preset_name: Option<&str>,
     config: &ProjectConfig,
     fields: project_config::LifecycleFields,
 ) -> i32 {
@@ -747,6 +817,7 @@ fn archive(
             "{}",
             serde_json::to_string_pretty(&ArchiveOut {
                 change_name: change,
+                preset: preset_name.map(str::to_owned),
                 context: operation_context,
                 operation_guidance,
                 lifecycle: fields.lifecycle,
@@ -759,19 +830,50 @@ fn archive(
     }
     println!("## Archive Inputs: {change}");
     println!();
+    if let Some(preset_name) = preset_name {
+        println!("Preset: {preset_name}");
+        println!();
+    }
     print_operation_inputs(operation_context.as_deref(), operation_guidance.as_deref());
     print_lifecycle(&fields);
     0
 }
 
 fn create(options: &Options, resolved: &root::ResolvedRoot, cwd: &Path) -> i32 {
-    let context = load_config(resolved, false);
-    let fields = project_config::operation_lifecycle(resolved, "create", cwd);
-    let operation_context = context.config.operation_context().map(str::to_owned);
+    let preset = match presets::choose_preset_for_new_change(
+        options.preset.as_deref(),
+        options.schema.as_deref(),
+        &resolved.path,
+    ) {
+        Ok(preset) => preset,
+        Err(error) => return fail_preset_with_root(options, &error, resolved),
+    };
+    if options.preset.is_none()
+        && let Some(schema) = options.schema.as_deref().filter(|value| !value.is_empty())
+    {
+        let available = view::list_schema_names(&resolved.path);
+        if !available.iter().any(|name| name == schema) {
+            let message = format!(
+                "Schema '{schema}' not found. Available schemas:\n  {}",
+                available.join("\n  ")
+            );
+            return fail_create_status(options, resolved, "change_error", &message, None, None);
+        }
+    }
+    let read = project_config::read_config(&resolved.path);
+    print_warnings(&read.warnings);
+    let combined = presets::combine_settings(preset.as_ref(), &read.config);
+    let fields =
+        project_config::operation_lifecycle_with_preset(resolved, "create", cwd, preset.as_ref());
+    let operation_context = combined
+        .context
+        .filter(|context| !context.trim().is_empty());
+    let preset_name = preset.as_ref().map(|value| value.name.clone());
     if options.json {
         println!(
             "{}",
             serde_json::to_string_pretty(&CreateOut {
+                preset: preset_name,
                 context: operation_context,
                 lifecycle: fields.lifecycle,
                 lifecycle_error: fields.lifecycle_error,
@@ -783,6 +885,10 @@ fn create(options: &Options, resolved: &root::ResolvedRoot, cwd: &Path) -> i32 {
     }
     println!("## Create Inputs");
     println!();
+    if let Some(preset_name) = preset_name {
+        println!("Preset: {preset_name}");
+        println!();
+    }
     print_operation_inputs(operation_context.as_deref(), None);
     print_lifecycle(&fields);
     0
@@ -880,6 +986,7 @@ fn parse(args: &[String]) -> Result<Options, i32> {
         artifact: None,
         change: None,
         schema: None,
+        preset: None,
         json: false,
         store: None,
         store_path: None,
@@ -909,6 +1016,17 @@ fn parse(args: &[String]) -> Result<Options, i32> {
             value if value.starts_with("--schema=") => {
                 options.schema = Some(value["--schema=".len()..].to_owned());
             }
+            "--preset" => {
+                if index + 1 >= args.len() {
+                    eprintln!("error: option '--preset <name>' argument missing");
+                    return Err(1);
+                }
+                options.preset = Some(args[index + 1].clone());
+                index += 1;
+            }
+            value if value.starts_with("--preset=") => {
+                options.preset = Some(value["--preset=".len()..].to_owned());
+            }
             "--json" => options.json = true,
             "--store" => {
                 if index + 1 >= args.len() {
@@ -928,7 +1046,7 @@ fn parse(args: &[String]) -> Result<Options, i32> {
             }
             "-h" | "--help" => {
                 println!(
-                    "Usage: pentapro compat openspec instructions [artifact] --change <id> [--json]"
+                    "Usage: pentapro compat openspec instructions [artifact] --change <id> [--preset <name>] [--json]"
                 );
                 return Err(0);
             }
@@ -972,31 +1090,33 @@ fn root_out(resolved: &root::ResolvedRoot) -> RootOut<'_> {
         path: &resolved.path,
         source: resolved.source.as_str(),
         store_id: resolved.store_id.as_deref(),
+        binding: resolved.binding.as_deref(),
     }
 }
 
-fn status_entry(error: &root::RootError) -> serde_json::Value {
-    let mut entry = serde_json::json!({
-        "severity": "error",
-        "code": error.code,
-        "message": error.message,
-    });
-    if !error.target.is_empty() {
-        entry["target"] = serde_json::Value::String(error.target.to_owned());
-    }
-    if !error.fix.is_empty() {
-        entry["fix"] = serde_json::Value::String(error.fix.clone());
-    }
-    entry
+#[derive(Serialize)]
+struct RootStatusPayload<'a> {
+    root: RootOut<'a>,
+    status: Vec<StatusEntry>,
+}
+
+#[derive(Serialize)]
+struct NullRootStatusPayload {
+    root: Option<()>,
+    status: Vec<StatusEntry>,
+}
+
+fn status_entry(error: &root::RootError) -> StatusEntry {
+    root::root_error_entry(error)
 }
 
 fn fail_root(options: &Options, error: &root::RootError) -> i32 {
     if options.json {
         println!(
             "{}",
-            serde_json::to_string_pretty(&serde_json::json!({
-                "status": [status_entry(error)]
-            }))
+            serde_json::to_string_pretty(&StatusPayload {
+                status: vec![status_entry(error)],
+            })
             .unwrap()
         );
     } else {
@@ -1012,10 +1132,10 @@ fn fail_create_root(options: &Options, error: &root::RootError) -> i32 {
     if options.json {
         println!(
             "{}",
-            serde_json::to_string_pretty(&serde_json::json!({
-                "root": serde_json::Value::Null,
-                "status": [status_entry(error)]
-            }))
+            serde_json::to_string_pretty(&NullRootStatusPayload {
+                root: None,
+                status: vec![status_entry(error)],
+            })
             .unwrap()
         );
     } else {
@@ -1027,13 +1147,141 @@ fn fail_create_root(options: &Options, error: &root::RootError) -> i32 {
     1
 }
 
+fn fail_change_error(options: &Options, error: &ChangeLoadError) -> i32 {
+    if options.json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&StatusPayload {
+                status: vec![error.status_value()],
+            })
+            .unwrap()
+        );
+    } else {
+        eprintln!("\u{1b}[31m\u{2716}\u{1b}[39m Error: {}", error.message);
+        if let Some(fix) = &error.fix {
+            eprintln!("Fix: {fix}");
+        }
+    }
+    1
+}
+
+fn fail_preset(options: &Options, error: &PresetError) -> i32 {
+    if options.json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&StatusPayload {
+                status: vec![error.diagnostic()],
+            })
+            .unwrap()
+        );
+    } else {
+        eprintln!("\u{1b}[31m\u{2716}\u{1b}[39m Error: {}", error.message);
+        if let Some(fix) = &error.fix {
+            eprintln!("Fix: {fix}");
+        }
+    }
+    1
+}
+
+fn fail_preset_with_root(
+    options: &Options,
+    error: &PresetError,
+    resolved: &root::ResolvedRoot,
+) -> i32 {
+    if options.json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&RootStatusPayload {
+                root: root_out(resolved),
+                status: vec![error.diagnostic()],
+            })
+            .unwrap()
+        );
+    } else {
+        eprintln!("\u{1b}[31m\u{2716}\u{1b}[39m Error: {}", error.message);
+        if let Some(fix) = &error.fix {
+            eprintln!("Fix: {fix}");
+        }
+    }
+    1
+}
+
+#[allow(clippy::too_many_arguments)]
+fn fail_create_status(
+    options: &Options,
+    resolved: &root::ResolvedRoot,
+    code: &str,
+    message: &str,
+    target: Option<&str>,
+    fix: Option<&str>,
+) -> i32 {
+    if options.json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&RootStatusPayload {
+                root: root_out(resolved),
+                status: vec![StatusEntry::error(
+                    code,
+                    message,
+                    target.map(str::to_owned),
+                    fix.map(str::to_owned),
+                    None,
+                )],
+            })
+            .unwrap()
+        );
+    } else {
+        eprintln!("\u{1b}[31m\u{2716}\u{1b}[39m Error: {message}");
+        if let Some(fix) = fix {
+            eprintln!("Fix: {fix}");
+        }
+    }
+    1
+}
+
+fn fail_code(
+    options: &Options,
+    code: &str,
+    message: &str,
+    target: Option<&str>,
+    fix: Option<&str>,
+) -> i32 {
+    if options.json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&StatusPayload {
+                status: vec![StatusEntry::error(
+                    code,
+                    message,
+                    target.map(str::to_owned),
+                    fix.map(str::to_owned),
+                    None,
+                )],
+            })
+            .unwrap()
+        );
+    } else {
+        eprintln!("\u{1b}[31m\u{2716}\u{1b}[39m Error: {message}");
+        if let Some(fix) = fix {
+            eprintln!("Fix: {fix}");
+        }
+    }
+    1
+}
+
 fn fail(options: &Options, message: &str) -> i32 {
     if options.json {
         println!(
             "{}",
-            serde_json::to_string_pretty(&serde_json::json!({
-                "status": [{"severity": "error", "code": "instructions_error", "message": message}]
-            }))
+            serde_json::to_string_pretty(&StatusPayload {
+                status: vec![StatusEntry::error(
+                    "instructions_error",
+                    message,
+                    None,
+                    None,
+                    None,
+                )],
+            })
             .unwrap()
         );
     } else {

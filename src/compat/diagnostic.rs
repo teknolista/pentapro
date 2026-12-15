@@ -117,6 +117,76 @@ impl Diagnostic {
     }
 }
 
+/// Ordered JSON status entry shared by compatibility error payloads.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct StatusEntry {
+    pub severity: &'static str,
+    pub code: String,
+    pub message: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub target: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fix: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recovery: Option<&'static str>,
+}
+
+impl StatusEntry {
+    pub fn error(
+        code: impl Into<String>,
+        message: impl Into<String>,
+        target: Option<String>,
+        fix: Option<String>,
+        recovery: Option<&'static str>,
+    ) -> Self {
+        Self {
+            severity: "error",
+            code: code.into(),
+            message: message.into(),
+            target,
+            fix,
+            recovery,
+        }
+    }
+
+    pub fn warning(
+        code: impl Into<String>,
+        message: impl Into<String>,
+        target: Option<String>,
+        fix: Option<String>,
+    ) -> Self {
+        Self {
+            severity: "warning",
+            code: code.into(),
+            message: message.into(),
+            target,
+            fix,
+            recovery: None,
+        }
+    }
+
+    pub fn from_diagnostic(diagnostic: &Diagnostic) -> Self {
+        let severity = match diagnostic.severity {
+            Severity::Error => "error",
+            Severity::Warning => "warning",
+            Severity::Info => "info",
+        };
+        Self {
+            severity,
+            code: diagnostic.code.to_owned(),
+            message: diagnostic.message.clone(),
+            target: diagnostic.target.map(str::to_owned),
+            fix: diagnostic.fix.clone(),
+            recovery: None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct StatusPayload {
+    pub status: Vec<StatusEntry>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ModelError {
     pub code: &'static str,

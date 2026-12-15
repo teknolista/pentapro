@@ -4,7 +4,12 @@
 //! validate` with deprecation warnings, names-only list output and a legacy
 //! single-item validation JSON shape.
 
-use crate::compat::{delta, root, validate_cmd};
+use crate::compat::{
+    delta,
+    diagnostic::StatusPayload,
+    presets::{self, PresetError},
+    root, validate_cmd, view,
+};
 use serde::Serialize;
 use std::{fs, path::Path};
 
@@ -47,6 +52,42 @@ struct LegacyValidation {
     valid: bool,
     issues: Vec<validate_cmd::Issue>,
     summary: LegacySummary,
+}
+
+fn preset_failure(json: bool, error: &PresetError) -> i32 {
+    if json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&StatusPayload {
+                status: vec![error.diagnostic()],
+            })
+            .unwrap()
+        );
+    } else {
+        eprintln!("Error: {}", error.message);
+        if let Some(fix) = &error.fix {
+            eprintln!("Fix: {fix}");
+        }
+    }
+    1
+}
+
+fn root_failure(json: bool, error: &root::RootError) -> i32 {
+    if json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&StatusPayload {
+                status: vec![root::root_error_entry(error)],
+            })
+            .unwrap()
+        );
+    } else {
+        eprintln!("{}", error.message);
+        if !error.fix.is_empty() {
+            eprintln!("Fix: {}", error.fix);
+        }
+    }
+    1
 }
 
 pub fn cli(kind: &str, args: &[String]) -> i32 {
@@ -95,11 +136,12 @@ fn list(kind: &str, args: &[String]) -> i32 {
     };
     let resolved = match root::resolve(&selector, &cwd, true, &context) {
         Ok(resolved) => resolved,
-        Err(error) => {
-            eprintln!("{}", error.message);
-            return 1;
-        }
+        Err(error) => return root_failure(json, &error),
     };
+    root::emit_banner(&resolved, json);
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+        return preset_failure(json, &error);
+    }
     if kind == "change" {
         let entries = change_entries(&resolved.path);
         if json {
@@ -142,7 +184,7 @@ fn change_entries(project: &Path) -> Vec<ChangeListEntry> {
             continue;
         }
         let change = delta::load(&entry.path()).unwrap_or(delta::Change { deltas: vec![] });
-        let (completed, total) = task_counts(&entry.path());
+        let (completed, total) = view::task_progress_counts(&entry.path(), project);
         entries.push(ChangeListEntry {
             id: id.clone(),
             title: id,
@@ -180,25 +222,6 @@ fn spec_entries(project: &Path) -> Vec<SpecListEntry> {
     }
     entries.sort_by(|left, right| left.id.cmp(&right.id));
     entries
-}
-
-fn task_counts(dir: &Path) -> (usize, usize) {
-    let text = fs::read_to_string(dir.join("tasks.md")).unwrap_or_default();
-    let mut completed = 0;
-    let mut total = 0;
-    for line in text.lines() {
-        let trimmed = line.trim_start();
-        for marker in ["- [ ]", "- [x]", "- [X]"] {
-            if trimmed.starts_with(marker) {
-                total += 1;
-                if marker != "- [ ]" {
-                    completed += 1;
-                }
-                break;
-            }
-        }
-    }
-    (completed, total)
 }
 
 fn validate(kind: &str, args: &[String]) -> i32 {
@@ -245,11 +268,18 @@ fn validate(kind: &str, args: &[String]) -> i32 {
     };
     let resolved = match root::resolve(&selector, &cwd, true, &context) {
         Ok(resolved) => resolved,
-        Err(error) => {
-            eprintln!("{}", error.message);
-            return 1;
-        }
+        Err(error) => return root_failure(json, &error),
     };
+    root::emit_banner(&resolved, json);
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+        return preset_failure(json, &error);
+    }
+    if kind == "change" {
+        let change_dir = resolved.path.join("openspec/changes").join(item);
+        if let Err(error) = presets::load_change_preset(&change_dir, &resolved.path) {
+            return preset_failure(json, &error);
+        }
+    }
     let result = if kind == "change" {
         validate_cmd::validate_change(&resolved.path, item)
     } else {
@@ -395,13 +425,17 @@ fn show(kind: &str, args: &[String]) -> i32 {
     };
     let resolved = match root::resolve(&selector, &cwd, true, &context) {
         Ok(resolved) => resolved,
-        Err(error) => {
-            eprintln!("{}", error.message);
-            return 1;
-        }
+        Err(error) => return root_failure(json, &error),
     };
+    root::emit_banner(&resolved, json);
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+        return preset_failure(json, &error);
+    }
     if kind == "change" {
         let dir = resolved.path.join("openspec/changes").join(item);
+        if let Err(error) = presets::load_change_preset(&dir, &resolved.path) {
+            return preset_failure(json, &error);
+        }
         let path = dir.join("proposal.md");
         let content = match fs::read_to_string(&path) {
             Ok(content) => content,

@@ -832,7 +832,9 @@ fn run_profile(args: &[String]) -> i32 {
     for argument in args {
         match argument.as_str() {
             "-h" | "--help" => {
-                println!("Usage: pentapro compat openspec config profile [core]");
+                println!("Usage: pentapro compat openspec config profile [options] [name]");
+                println!();
+                println!("Configure workflow profile (interactive picker, or by name)");
                 return 0;
             }
             other if other.starts_with('-') => {
@@ -1016,7 +1018,7 @@ fn print_group_help() {
     println!("  set <key> <val>  Set a value (auto-coerce types)");
     println!("  unset <key>      Remove a key (revert to default)");
     println!("  reset --all      Reset configuration to defaults");
-    println!("  profile [core]   Select a workflow profile");
+    println!("  profile [name]   Configure workflow profile (interactive picker, or by name)");
     println!("  edit             Open the config in an editor (refused)");
     println!();
     println!("Options:");

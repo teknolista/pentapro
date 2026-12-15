@@ -2,7 +2,7 @@
 //! (I9 S5). Built-in `spec-driven` assets are embedded in the repository;
 //! absolute asset paths therefore differ from the oracle installation path.
 
-use crate::compat::{root, view};
+use crate::compat::{diagnostic::StatusEntry, presets, root, view};
 use serde::{Serialize, Serializer, ser::SerializeMap};
 use std::{
     fs,
@@ -21,6 +21,20 @@ struct SchemaEntry {
     description: String,
     artifacts: Vec<String>,
     source: &'static str,
+}
+
+#[derive(Serialize)]
+struct SchemasFailure<'a> {
+    schemas: Vec<serde_json::Value>,
+    root: root::RootJson<'a>,
+    status: Vec<StatusEntry>,
+}
+
+#[derive(Serialize)]
+struct SchemasRootFailure {
+    schemas: Vec<serde_json::Value>,
+    root: Option<()>,
+    status: Vec<StatusEntry>,
 }
 
 #[derive(Serialize)]
@@ -59,12 +73,36 @@ struct WhichEntry {
 
 pub fn cli_schemas(args: &[String]) -> i32 {
     let mut json = false;
-    for argument in args {
-        match argument.as_str() {
+    let mut store: Option<String> = None;
+    let mut store_path: Option<String> = None;
+    let mut index = 0;
+    while index < args.len() {
+        match args[index].as_str() {
             "--json" => json = true,
-            "--store" => {}
+            "--store" => {
+                if index + 1 >= args.len() {
+                    eprintln!("error: option '--store <id>' argument missing");
+                    return 1;
+                }
+                store = Some(args[index + 1].clone());
+                index += 1;
+            }
+            value if value.starts_with("--store=") => {
+                store = Some(value["--store=".len()..].to_owned());
+            }
+            "--store-path" => {
+                if index + 1 >= args.len() {
+                    eprintln!("error: option '--store-path <path>' argument missing");
+                    return 1;
+                }
+                store_path = Some(args[index + 1].clone());
+                index += 1;
+            }
+            value if value.starts_with("--store-path=") => {
+                store_path = Some(value["--store-path=".len()..].to_owned());
+            }
             "-h" | "--help" => {
-                println!("Usage: pentapro compat openspec schemas [--json]");
+                println!("Usage: pentapro compat openspec schemas [--json] [--store <id>]");
                 return 0;
             }
             other => {
@@ -72,11 +110,57 @@ pub fn cli_schemas(args: &[String]) -> i32 {
                 return 1;
             }
         }
+        index += 1;
     }
-    let project = match project_root() {
-        Ok(project) => project,
-        Err(code) => return code,
+    let cwd = match std::env::current_dir() {
+        Ok(cwd) => cwd,
+        Err(_) => return 2,
     };
+    let context = root::Context::host();
+    let selector = root::Selector { store, store_path };
+    let resolved = match root::resolve(&selector, &cwd, true, &context) {
+        Ok(resolved) => resolved,
+        Err(error) => {
+            if json {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&SchemasRootFailure {
+                        schemas: Vec::new(),
+                        root: None,
+                        status: vec![root::root_error_entry(&error)],
+                    })
+                    .unwrap()
+                );
+            } else {
+                eprintln!("Error: {}", error.message);
+                if !error.fix.is_empty() {
+                    eprintln!("Fix: {}", error.fix);
+                }
+            }
+            return 1;
+        }
+    };
+    root::emit_banner(&resolved, json);
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+        if json {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&SchemasFailure {
+                    schemas: Vec::new(),
+                    root: root::RootJson::of(&resolved),
+                    status: vec![error.diagnostic()],
+                })
+                .unwrap()
+            );
+        } else {
+            eprintln!("Error: {}", error.message);
+            if let Some(fix) = &error.fix {
+                eprintln!("Fix: {fix}");
+            }
+        }
+        return 1;
+    }
+    let project = resolved.path;
     let mut entries = Vec::new();
     for name in project_schema_names(&project) {
         if let Ok(schema) = view::resolve_schema(&name, &project) {
@@ -153,7 +237,7 @@ fn which(args: &[String]) -> i32 {
             other => name = Some(other.to_owned()),
         }
     }
-    let project = match project_root() {
+    let project = match project_root(json) {
         Ok(project) => project,
         Err(code) => return code,
     };
@@ -252,7 +336,7 @@ fn validate(args: &[String]) -> i32 {
             other => name = Some(other.to_owned()),
         }
     }
-    let project = match project_root() {
+    let project = match project_root(json) {
         Ok(project) => project,
         Err(code) => return code,
     };
@@ -351,7 +435,7 @@ pub fn cli_templates(args: &[String]) -> i32 {
         }
         index += 1;
     }
-    let project = match project_root() {
+    let project = match project_root(json) {
         Ok(project) => project,
         Err(code) => return code,
     };
@@ -439,7 +523,7 @@ fn fork(args: &[String]) -> i32 {
         eprintln!("Schema names must be kebab-case (e.g., my-workflow)");
         return 1;
     }
-    let project = match project_root() {
+    let project = match project_root(json) {
         Ok(project) => project,
         Err(code) => return code,
     };
@@ -583,7 +667,7 @@ fn init(args: &[String]) -> i32 {
         eprintln!("Schema names must be kebab-case (e.g., my-workflow)");
         return 1;
     }
-    let project = match project_root() {
+    let project = match project_root(json) {
         Ok(project) => project,
         Err(code) => return code,
     };
@@ -866,7 +950,7 @@ fn valid_schema_name(name: &str) -> bool {
         && !name.contains("--")
 }
 
-fn project_root() -> Result<PathBuf, i32> {
+fn project_root(json: bool) -> Result<PathBuf, i32> {
     let cwd = match std::env::current_dir() {
         Ok(cwd) => cwd,
         Err(_) => return Err(2),
@@ -877,7 +961,17 @@ fn project_root() -> Result<PathBuf, i32> {
         store_path: None,
     };
     match root::resolve(&selector, &cwd, true, &context) {
-        Ok(resolved) => Ok(resolved.path),
+        Ok(resolved) => {
+            root::emit_banner(&resolved, json);
+            if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+                eprintln!("Error: {}", error.message);
+                if let Some(fix) = &error.fix {
+                    eprintln!("Fix: {fix}");
+                }
+                return Err(1);
+            }
+            Ok(resolved.path)
+        }
         Err(error) => {
             eprintln!("Error: {}", error.message);
             Err(1)

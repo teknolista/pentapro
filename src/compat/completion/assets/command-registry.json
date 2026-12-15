@@ -24,7 +24,7 @@
       },
       {
         "name": "force",
-        "description": "Auto-cleanup legacy files without prompting"
+        "description": "Clean up legacy files and discard affected global skill edits without prompting"
       },
       {
         "name": "profile",
@@ -73,7 +73,7 @@
     "flags": [
       {
         "name": "force",
-        "description": "Force update even when tools are up to date"
+        "description": "Rewrite current skills and discard affected global skill edits without prompting"
       },
       {
         "name": "dry-run",
@@ -384,6 +384,11 @@
         "takesValue": true
       },
       {
+        "name": "preset",
+        "description": "Linked preset to use, for create",
+        "takesValue": true
+      },
+      {
         "name": "json",
         "description": "Output as JSON"
       },
@@ -474,6 +479,11 @@
           {
             "name": "goal",
             "description": "Optional goal metadata to store with the change",
+            "takesValue": true
+          },
+          {
+            "name": "preset",
+            "description": "Linked preset to use",
             "takesValue": true
           },
           {
@@ -571,6 +581,34 @@
             "name": "id"
           }
         ],
+        "flags": [
+          {
+            "name": "json",
+            "description": "Output as JSON"
+          }
+        ]
+      },
+      {
+        "name": "bind",
+        "description": "Bind a store checkout to this project",
+        "acceptsPositional": true,
+        "positionalType": "path",
+        "positionals": [
+          {
+            "name": "path",
+            "type": "path"
+          }
+        ],
+        "flags": [
+          {
+            "name": "json",
+            "description": "Output as JSON"
+          }
+        ]
+      },
+      {
+        "name": "unbind",
+        "description": "Unbind the store checkout without deleting files",
         "flags": [
           {
             "name": "json",
@@ -1110,12 +1148,59 @@
       },
       {
         "name": "profile",
-        "description": "Configure workflow profile (interactive picker or preset shortcut)",
+        "description": "Configure workflow profile (interactive picker, or by name)",
         "acceptsPositional": true,
         "positionals": [
           {
-            "name": "preset",
+            "name": "name",
             "optional": true
+          }
+        ],
+        "flags": []
+      }
+    ]
+  },
+  {
+    "name": "preset",
+    "description": "Link presets to a project",
+    "flags": [],
+    "subcommands": [
+      {
+        "name": "add",
+        "description": "Link presets from a repo or a local folder",
+        "acceptsPositional": true,
+        "positionals": [
+          {
+            "name": "preset-and-repo-or-path",
+            "type": "path",
+            "optional": true
+          }
+        ],
+        "flags": []
+      },
+      {
+        "name": "update",
+        "description": "Move linked presets to the latest commit of their repos",
+        "acceptsPositional": true,
+        "positionals": [
+          {
+            "name": "repo",
+            "optional": true
+          }
+        ],
+        "flags": []
+      },
+      {
+        "name": "extract",
+        "description": "Move a project's setup into a new preset",
+        "acceptsPositional": true,
+        "positionals": [
+          {
+            "name": "preset"
+          },
+          {
+            "name": "path",
+            "type": "path"
           }
         ],
         "flags": []

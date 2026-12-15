@@ -381,7 +381,7 @@ fn update_noop_reports_up_to_date() {
         outcome
             .lines
             .iter()
-            .any(|line| line.contains("2 tool(s) up to date (v2.3.0)"))
+            .any(|line| line.contains("2 tool(s) up to date (v2.4.1)"))
     );
     assert!(
         outcome
@@ -425,6 +425,7 @@ fn plan_json_has_pinned_shape_and_order() {
             message: "note".to_owned(),
         }],
         failures: vec![],
+        asks: false,
     };
     let text = integrations::plan_json_text(&plan);
     let changes = text.find("\"changes\"").unwrap();
@@ -450,6 +451,7 @@ fn human_plan_lines_follow_the_matrix() {
         }],
         notes: vec![],
         failures: vec![],
+        asks: false,
     };
     assert_eq!(
         plan::format_human(&plan),
@@ -1108,7 +1110,11 @@ fn init_malformed_pointer_refuses_before_writes() {
     fs::write(&config, "store: 123\n").unwrap();
     let error = temp.run_init(init_options("claude")).unwrap_err();
     assert_eq!(error.code, "store_pointer_invalid");
-    assert!(error.message.contains("single store id string"));
+    assert!(
+        error
+            .message
+            .contains("the store key must be a store id, or a map with id and checkout")
+    );
 }
 
 #[test]
@@ -1157,7 +1163,7 @@ fn update_noop_human_output_matches_the_pinned_shape() {
         .iter()
         .map(|line| format!("{line}\n"))
         .collect();
-    let expected = "✓ All 2 tool(s) up to date (v2.3.0)\n  Tools: bob, claude\n\nUse --force to refresh files anyway.\nNote: 6 more workflows are available (new, continue, ff, bulk-archive, verify, onboard).\nAdd them with `openspec config profile`.\n";
+    let expected = "✓ All 2 tool(s) up to date (v2.4.1)\n  Tools: bob, claude\n\nUse --force to refresh files anyway.\nNote: 6 more workflows are available (new, continue, ff, bulk-archive, verify, onboard).\nAdd them with `openspec config profile`.\n";
     assert_eq!(rendered, expected);
 }
 
@@ -1201,6 +1207,7 @@ fn human_plan_lines_align_actions_and_include_notes_and_failures() {
             tool: "bob".to_owned(),
             error: "boom".to_owned(),
         }],
+        asks: false,
     };
     assert_eq!(
         plan::format_human(&plan),

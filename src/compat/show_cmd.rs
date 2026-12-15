@@ -1,7 +1,11 @@
 //! OpenSpec-compatible `show` command (I9 S2).
 
 use crate::{
-    compat::{delta, root},
+    compat::{
+        delta,
+        presets::{self, PresetError},
+        root,
+    },
     spec_parser::{self, Requirement},
 };
 use serde::Serialize;
@@ -13,6 +17,8 @@ struct Root<'a> {
     source: &'a str,
     #[serde(skip_serializing_if = "Option::is_none")]
     store_id: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    binding: Option<&'a Path>,
 }
 
 #[derive(Serialize)]
@@ -49,7 +55,11 @@ struct Status<'a> {
     code: &'a str,
     message: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    fix: Option<&'a str>,
+    target: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    fix: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    recovery: Option<&'static str>,
 }
 
 #[derive(Serialize)]
@@ -90,15 +100,20 @@ pub fn cli(args: &[String]) -> i32 {
     };
     let resolved = match root::resolve(&selector, &cwd, true, &context) {
         Ok(resolved) => resolved,
-        Err(error) => return error_out(options.json, "show_error", &error.message, None),
+        Err(error) => {
+            return error_out_diagnostic(
+                options.json,
+                error.code,
+                &error.message,
+                (!error.target.is_empty()).then(|| error.target.to_owned()),
+                (!error.fix.is_empty()).then(|| error.fix.clone()),
+                root::recovery_for_code(error.code),
+            );
+        }
     };
-    if !options.json
-        && let Some(store_id) = &resolved.store_id
-    {
-        eprintln!(
-            "Using OpenSpec root: {store_id} ({})",
-            resolved.path.display()
-        );
+    root::emit_banner(&resolved, options.json);
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+        return error_out_preset(options.json, &error);
     }
     let Some(item) = options.item.as_deref() else {
         if options.json {
@@ -124,7 +139,11 @@ pub fn cli(args: &[String]) -> i32 {
     let change_dir = resolved.path.join("openspec/changes").join(item);
     let change_path = change_dir.join("proposal.md");
     let spec_exists = safe_file(&spec_path);
-    let change_exists = safe_file(&change_path);
+    let change_exists = item != "archive"
+        && !item.starts_with('.')
+        && fs::symlink_metadata(&change_dir)
+            .map(|metadata| metadata.file_type().is_dir())
+            .unwrap_or(false);
     let kind = match options.kind.as_deref() {
         Some("spec") => "spec",
         Some("change") => "change",
@@ -348,6 +367,7 @@ fn show_spec(resolved: &root::ResolvedRoot, item: &str, path: &Path, options: &O
                 path: &resolved.path,
                 source: resolved.source.as_str(),
                 store_id: resolved.store_id.as_deref(),
+                binding: resolved.binding.as_deref(),
             },
         })
         .expect("show serializes")
@@ -370,6 +390,9 @@ fn show_change(
     }
     if options.requirement.is_some() {
         eprintln!("Warning: Ignoring flags not applicable to change: requirement");
+    }
+    if let Err(error) = presets::load_change_preset(change_dir, &resolved.path) {
+        return error_out_preset(options.json, &error);
     }
     let proposal_path = change_dir.join("proposal.md");
     let content = match fs::read_to_string(&proposal_path) {
@@ -398,6 +421,7 @@ fn show_change(
                 path: &resolved.path,
                 source: resolved.source.as_str(),
                 store_id: resolved.store_id.as_deref(),
+                binding: resolved.binding.as_deref(),
             },
         })
         .expect("show serializes")
@@ -493,6 +517,17 @@ pub(crate) fn unknown_item(project: &Path, item: &str, json: bool) -> i32 {
 }
 
 fn error_out(json: bool, code: &str, message: &str, fix: Option<&str>) -> i32 {
+    error_out_diagnostic(json, code, message, None, fix.map(str::to_owned), None)
+}
+
+fn error_out_diagnostic(
+    json: bool,
+    code: &str,
+    message: &str,
+    target: Option<String>,
+    fix: Option<String>,
+    recovery: Option<&'static str>,
+) -> i32 {
     if json {
         println!(
             "{}",
@@ -501,7 +536,9 @@ fn error_out(json: bool, code: &str, message: &str, fix: Option<&str>) -> i32 {
                     severity: "error",
                     code,
                     message: message.to_owned(),
-                    fix,
+                    target,
+                    fix: fix.clone(),
+                    recovery,
                 }],
             })
             .expect("error serializes")
@@ -513,4 +550,15 @@ fn error_out(json: bool, code: &str, message: &str, fix: Option<&str>) -> i32 {
         }
     }
     1
+}
+
+fn error_out_preset(json: bool, error: &PresetError) -> i32 {
+    error_out_diagnostic(
+        json,
+        error.code,
+        &error.message,
+        error.target.clone(),
+        error.fix.clone(),
+        None,
+    )
 }

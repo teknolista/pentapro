@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Merge the I13 parity overlay into the consolidated base ledger.
+"""Merge the I14 parity overlay into the consolidated 2.3.0 base ledger.
 
 This is the deterministic acceptance transition. It never deletes the overlay;
-the orchestrator removes it explicitly after the merge is reviewed. The 2.2.0
-registry snapshot is not touched.
+the orchestrator removes it explicitly after the merge is reviewed. The 2.2.0 and 2.3.0 registry snapshots are not touched.
 """
 from __future__ import annotations
 
@@ -12,22 +11,22 @@ import json
 import pathlib
 import sys
 
-OLD_VERSION = "2.2.0"
-NEW_VERSION = "2.3.0"
+OLD_VERSION = "2.3.0"
+NEW_VERSION = "2.4.1"
 
 
 def load(path: pathlib.Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def merge(base: dict, overlay: dict) -> dict:
-    if base.get("upstream", {}).get("version") != OLD_VERSION:
+def merge(base: dict, overlay: dict, old_version: str = OLD_VERSION, new_version: str = NEW_VERSION) -> dict:
+    if base.get("upstream", {}).get("version") != old_version:
         raise SystemExit(
-            f"base upstream must be {OLD_VERSION}, got {base.get('upstream', {}).get('version')}"
+            f"base upstream must be {old_version}, got {base.get('upstream', {}).get('version')}"
         )
-    if overlay.get("upstream", {}).get("version") != NEW_VERSION:
+    if overlay.get("upstream", {}).get("version") != new_version:
         raise SystemExit(
-            f"overlay upstream must be {NEW_VERSION}, got {overlay.get('upstream', {}).get('version')}"
+            f"overlay upstream must be {new_version}, got {overlay.get('upstream', {}).get('version')}"
         )
     base_keys = {row["surface_key"] for row in base["rows"]}
     overlay_keys = {row["surface_key"] for row in overlay["rows"]}
@@ -49,13 +48,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--base", type=pathlib.Path, required=True)
     parser.add_argument("--overlay", type=pathlib.Path, required=True)
     parser.add_argument("--output", type=pathlib.Path, required=True)
+    parser.add_argument("--old-version", default=OLD_VERSION)
+    parser.add_argument("--new-version", default=NEW_VERSION)
     parser.add_argument(
         "--check",
         action="store_true",
         help="verify the output file already equals the merged result",
     )
     args = parser.parse_args(argv)
-    merged = merge(load(args.base), load(args.overlay))
+    merged = merge(load(args.base), load(args.overlay), args.old_version, args.new_version)
     rendered = json.dumps(merged, indent=2) + "\n"
     if args.check:
         if not args.output.is_file() or args.output.read_text(encoding="utf-8") != rendered:

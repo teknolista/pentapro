@@ -47,6 +47,25 @@ pub struct ResolvedRoot {
     pub path: PathBuf,
     pub source: RootSource,
     pub store_id: Option<String>,
+    pub binding: Option<PathBuf>,
+}
+
+pub(crate) fn root_error_entry(error: &RootError) -> crate::compat::diagnostic::StatusEntry {
+    crate::compat::diagnostic::StatusEntry::error(
+        error.code,
+        error.message.clone(),
+        (!error.target.is_empty()).then(|| error.target.to_owned()),
+        (!error.fix.is_empty()).then(|| error.fix.clone()),
+        recovery_for_code(error.code),
+    )
+}
+
+pub fn recovery_for_code(code: &str) -> Option<&'static str> {
+    match code {
+        "store_checkout_unbound" => Some("agent"),
+        "store_checkout_binding_invalid" | "store_checkout_project_mismatch" => Some("user"),
+        _ => None,
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -208,13 +227,47 @@ fn find_repo_planning_root(start: &Path) -> Option<PathBuf> {
 pub(crate) enum PointerMalformed {
     Unparseable,
     NonString,
+    InvalidMap,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum StoreCheckout {
+    Shared,
+    Dedicated,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct StorePointer {
     pub(crate) value: Option<String>,
+    pub(crate) checkout: Option<StoreCheckout>,
     pub(crate) malformed: Option<PointerMalformed>,
     pub(crate) file_path: Option<PathBuf>,
+}
+
+pub(crate) fn store_pointer_problem(reason: PointerMalformed) -> &'static str {
+    match reason {
+        PointerMalformed::Unparseable => "the config file could not be read as YAML",
+        PointerMalformed::NonString => {
+            "the store key must be a store id, or a map with id and checkout"
+        }
+        PointerMalformed::InvalidMap => {
+            "a store map needs an id, and may only add checkout set to 'shared' or 'dedicated'"
+        }
+    }
+}
+
+pub(crate) fn store_pointer_fix(reason: PointerMalformed, file_path: &Path) -> String {
+    match reason {
+        PointerMalformed::Unparseable => format!("Fix the YAML syntax in {}.", file_path.display()),
+        PointerMalformed::NonString => format!(
+            "Edit {} so the store key is a registered store id, or remove it.",
+            file_path.display()
+        ),
+        PointerMalformed::InvalidMap => format!(
+            "Edit {} so store is an id, or a map with id and an optional checkout ('shared' or 'dedicated').",
+            file_path.display()
+        ),
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -251,19 +304,55 @@ fn resolve_config_file_path(project_root: &Path) -> Option<PathBuf> {
     is_regular_file(&yml_path).then_some(yml_path)
 }
 
+pub(crate) fn parse_store_declaration(
+    value: &saphyr::YamlOwned,
+) -> Result<(String, Option<StoreCheckout>), PointerMalformed> {
+    if let Some(text) = crate::compat::yaml::scalar_str(value) {
+        return Ok((text.to_owned(), None));
+    }
+    let Some(mapping) = crate::compat::yaml::mapping_node(value) else {
+        return Err(PointerMalformed::NonString);
+    };
+    let checkout = match crate::compat::yaml::get(mapping, "checkout") {
+        None => None,
+        Some(node) => match crate::compat::yaml::scalar_str(node) {
+            Some("shared") => Some(StoreCheckout::Shared),
+            Some("dedicated") => Some(StoreCheckout::Dedicated),
+            _ => return Err(PointerMalformed::InvalidMap),
+        },
+    };
+    let id = crate::compat::yaml::get(mapping, "id")
+        .and_then(crate::compat::yaml::scalar_str)
+        .map(str::to_owned);
+    let mut unknown = false;
+    for (key, _) in mapping.iter() {
+        match crate::compat::yaml::scalar_str(key) {
+            Some("id" | "checkout") => {}
+            _ => unknown = true,
+        }
+    }
+    match id {
+        Some(id) if !unknown => Ok((id, checkout)),
+        _ => Err(PointerMalformed::InvalidMap),
+    }
+}
+
 fn read_store_pointer(project_root: &Path) -> StorePointer {
+    let none = |file_path: Option<PathBuf>| StorePointer {
+        value: None,
+        checkout: None,
+        malformed: None,
+        file_path,
+    };
     let Some(config_path) = resolve_config_file_path(project_root) else {
-        return StorePointer {
-            value: None,
-            malformed: None,
-            file_path: None,
-        };
+        return none(None);
     };
     let bytes = match fs::read(&config_path) {
         Ok(bytes) => bytes,
         Err(_) => {
             return StorePointer {
                 value: None,
+                checkout: None,
                 malformed: Some(PointerMalformed::Unparseable),
                 file_path: Some(config_path),
             };
@@ -273,10 +362,6 @@ fn read_store_pointer(project_root: &Path) -> StorePointer {
     let document = match yaml::load_optional_document(&source) {
         Ok(document) => document,
         Err(_) => {
-            // Lifecycle has its own strict reader. Re-parse without that block
-            // so a duplicate/broken lifecycle entry does not become a broken
-            // store pointer; a malformed document outside lifecycle still does
-            // (I13-R1/I13-R6).
             let forgiving = crate::compat::project_config::forgiving_config_text(&source);
             match yaml::load_optional_document(&forgiving) {
                 Ok(Some(document)) => Some(document),
@@ -284,6 +369,7 @@ fn read_store_pointer(project_root: &Path) -> StorePointer {
                 Err(_) => {
                     return StorePointer {
                         value: None,
+                        checkout: None,
                         malformed: Some(PointerMalformed::Unparseable),
                         file_path: Some(config_path),
                     };
@@ -292,35 +378,25 @@ fn read_store_pointer(project_root: &Path) -> StorePointer {
         }
     };
     let Some(document) = document else {
-        return StorePointer {
-            value: None,
-            malformed: None,
-            file_path: Some(config_path),
-        };
+        return none(Some(config_path));
     };
     let Some(mapping) = yaml::mapping_node(document.root()) else {
-        return StorePointer {
-            value: None,
-            malformed: None,
-            file_path: Some(config_path),
-        };
+        return none(Some(config_path));
     };
     let Some(value) = yaml::get(mapping, "store") else {
-        return StorePointer {
-            value: None,
-            malformed: None,
-            file_path: Some(config_path),
-        };
+        return none(Some(config_path));
     };
-    match value.as_str() {
-        Some(value) => StorePointer {
-            value: Some(value.to_owned()),
+    match parse_store_declaration(value) {
+        Ok((id, checkout)) => StorePointer {
+            value: Some(id),
+            checkout,
             malformed: None,
             file_path: Some(config_path),
         },
-        None => StorePointer {
+        Err(malformed) => StorePointer {
             value: None,
-            malformed: Some(PointerMalformed::NonString),
+            checkout: None,
+            malformed: Some(malformed),
             file_path: Some(config_path),
         },
     }
@@ -346,7 +422,7 @@ fn classify(project_root: &Path) -> Classification {
     }
 }
 
-fn find_qualifying_root(start: &Path) -> Option<PathBuf> {
+pub(crate) fn find_qualifying_root(start: &Path) -> Option<PathBuf> {
     let mut candidate = find_repo_planning_root(start);
     while let Some(root) = candidate {
         let classification = classify(&root);
@@ -433,34 +509,9 @@ fn resolve_store_root(
             path: canonical,
             source,
             store_id: Some(id.to_owned()),
+            binding: None,
         }),
     }
-}
-
-fn resolve_declared(
-    id: &str,
-    pointer_file: &Path,
-    context: &Context,
-) -> Result<ResolvedRoot, RootError> {
-    resolve_store_root(id, RootSource::Declared, context).map_err(|error| {
-        if matches!(error.code, "store_registry_io" | "store_metadata_io") {
-            return error;
-        }
-        let declaration_fix = if error.code == "unknown_store" {
-            format!(
-                "Register the store (openspec store register <path> --id {id}) or edit {} to name a registered store.",
-                pointer_file.display()
-            )
-        } else {
-            error.fix
-        };
-        RootError {
-            code: error.code,
-            target: error.target,
-            message: format!("Declared in {}: {}", pointer_file.display(), error.message),
-            fix: declaration_fix,
-        }
-    })
 }
 
 fn resolve_default_store(id: &str, context: &Context) -> Result<ResolvedRoot, RootError> {
@@ -484,8 +535,219 @@ fn resolve_default_store(id: &str, context: &Context) -> Result<ResolvedRoot, Ro
     })
 }
 
+fn invalid_pointer_error(malformed: PointerMalformed, file_path: &Path) -> RootError {
+    RootError {
+        code: "invalid_store_pointer",
+        target: "store.pointer",
+        message: format!(
+            "Invalid store declaration in {}: {}.",
+            file_path.display(),
+            store_pointer_problem(malformed)
+        ),
+        fix: store_pointer_fix(malformed, file_path),
+    }
+}
+
+fn resolve_declared(
+    id: &str,
+    checkout: Option<StoreCheckout>,
+    pointer_file: &Path,
+    project_root: &Path,
+    start: &Path,
+    context: &Context,
+) -> Result<ResolvedRoot, RootError> {
+    if checkout == Some(StoreCheckout::Dedicated) {
+        return resolve_dedicated(id, project_root, start, context);
+    }
+    resolve_store_root(id, RootSource::Declared, context).map_err(|error| {
+        if matches!(error.code, "store_registry_io" | "store_metadata_io") {
+            return error;
+        }
+        let declaration_fix = if error.code == "unknown_store" {
+            format!(
+                "Register the store (openspec store register <path> --id {id}) or edit {} to name a registered store.",
+                pointer_file.display()
+            )
+        } else {
+            error.fix
+        };
+        RootError {
+            code: error.code,
+            target: error.target,
+            message: format!("Declared in {}: {}", pointer_file.display(), error.message),
+            fix: declaration_fix,
+        }
+    })
+}
+
+fn assert_not_nested_git_checkout(start: &Path, project_root: &Path) -> Result<(), RootError> {
+    let Some(nested) = store::binding::find_nested_git_checkout(start, project_root) else {
+        return Ok(());
+    };
+    Err(RootError {
+        code: "store_checkout_project_mismatch",
+        target: "store.checkout",
+        message: format!(
+            "{} is a separate Git checkout inside {} and has no openspec/config.yaml of its own. The store checkout bound to {} belongs to that directory, not this one.",
+            nested.display(),
+            project_root.display(),
+            project_root.display()
+        ),
+        fix: "Bring openspec/config.yaml into this checkout (for example by updating its branch), then rerun."
+            .to_owned(),
+    })
+}
+
+pub(crate) fn read_registered_checkout(
+    id: &str,
+    context: &Context,
+) -> Result<Option<(PathBuf, Option<String>)>, RootError> {
+    let registry = store::read_store_registry(context.global_data_dir().as_deref())
+        .map_err(|error| RootError::from_model(&error))?;
+    let Some(backend) = registry.as_ref().and_then(|registry| registry.get(id)) else {
+        return Ok(None);
+    };
+    let path = PathBuf::from(backend.local_path());
+    let canonical = fs::canonicalize(&path).unwrap_or_else(|_| resolve_lexical(&path));
+    let remote = backend.remote().map(str::to_owned).or_else(|| {
+        store::read_optional_store_metadata(&canonical)
+            .ok()
+            .flatten()
+            .and_then(|metadata| metadata.remote().map(str::to_owned))
+    });
+    Ok(Some((canonical, remote)))
+}
+
+pub(crate) fn check_store_checkout(id: &str, checkout_path: &Path) -> Result<PathBuf, String> {
+    if fs::metadata(checkout_path).is_err() {
+        return Err(format!("{} does not exist.", checkout_path.display()));
+    }
+    match inspect::inspect_registered_store(id, checkout_path) {
+        RegisteredInspection::Ok(root) => Ok(root),
+        RegisteredInspection::MetadataMissing(metadata_path) => Err(format!(
+            "{} is not a store checkout (no {}).",
+            checkout_path.display(),
+            metadata_path.display()
+        )),
+        RegisteredInspection::MetadataIdMismatch(actual) => Err(format!(
+            "{} is a checkout of store '{}'.",
+            checkout_path.display(),
+            actual
+        )),
+        RegisteredInspection::UnhealthyRoot(problems) => Err(format!(
+            "{} is not a healthy OpenSpec root: {}",
+            checkout_path.display(),
+            problems
+        )),
+        RegisteredInspection::MetadataError(error) => Err(format!(
+            "{} has unreadable store metadata: {}",
+            checkout_path.display(),
+            error.message
+        )),
+    }
+}
+
+fn find_enclosing_store_checkout(start: &Path, id: &str) -> Option<PathBuf> {
+    let mut current = canonical_directory(start);
+    loop {
+        if fs::symlink_metadata(
+            current
+                .join(store::STORE_METADATA_DIR_NAME)
+                .join(store::STORE_METADATA_FILE_NAME),
+        )
+        .is_ok()
+        {
+            return match inspect::inspect_registered_store(id, &current) {
+                RegisteredInspection::Ok(root) => Some(root),
+                _ => None,
+            };
+        }
+        let parent = current.parent()?.to_path_buf();
+        if parent == current {
+            return None;
+        }
+        current = parent;
+    }
+}
+
+fn resolve_dedicated(
+    id: &str,
+    project_root: &Path,
+    start: &Path,
+    context: &Context,
+) -> Result<ResolvedRoot, RootError> {
+    store::validate_store_id(id).map_err(|error| RootError::from_model(&error))?;
+    assert_not_nested_git_checkout(start, project_root)?;
+    let read = store::binding::read_store_checkout_binding(project_root);
+    let problem = match read {
+        store::binding::StoreCheckoutBindingRead::None { .. } => {
+            let registered = read_registered_checkout(id, context).ok().flatten();
+            let base = match registered {
+                Some((path, remote)) => format!(
+                    " You can base it on the registered checkout at {}{}, but that checkout itself cannot be bound.",
+                    path.display(),
+                    remote
+                        .map(|remote| format!(" (remote: {remote})"))
+                        .unwrap_or_default()
+                ),
+                None => String::new(),
+            };
+            let suggestion = project_root.join("openspec").join(".local").join(id);
+            return Err(RootError {
+                code: "store_checkout_unbound",
+                target: "store.checkout",
+                message: format!("This project needs its own checkout of '{id}'."),
+                fix: format!(
+                    "Create a new, separate checkout of the {id} repository for this directory.{base} Do not reuse a checkout that already exists unless the user named it. If the user or project has not said where to put it, or you cannot write outside this project, clone it into {} (Git ignores that folder once bound). Then run: openspec store bind <new-path>. If you cannot create it, stop and tell the user.",
+                    suggestion.display()
+                ),
+            });
+        }
+        store::binding::StoreCheckoutBindingRead::Unreadable { file_path, problem } => {
+            format!(
+                "the binding file {} cannot be read ({}).",
+                file_path.display(),
+                problem
+            )
+        }
+        store::binding::StoreCheckoutBindingRead::Ok { file_path, binding } => {
+            if binding.store != id {
+                format!(
+                    "the binding is for store '{}', but this project declares '{id}'.",
+                    binding.store
+                )
+            } else if binding.project != project_root.to_string_lossy() {
+                format!(
+                    "the binding was made for {}. This directory looks copied or moved.",
+                    binding.project
+                )
+            } else {
+                match check_store_checkout(id, Path::new(&binding.path)) {
+                    Ok(root) => {
+                        return Ok(ResolvedRoot {
+                            path: root,
+                            source: RootSource::Declared,
+                            store_id: Some(id.to_owned()),
+                            binding: Some(file_path),
+                        });
+                    }
+                    Err(problem) => problem,
+                }
+            }
+        }
+    };
+    Err(RootError {
+        code: "store_checkout_binding_invalid",
+        target: "store.checkout",
+        message: format!("This project's store checkout is unavailable: {problem}"),
+        fix: "Stop and tell the user. Do not create a replacement checkout: the old one may hold uncommitted planning work. Once they confirm, run openspec store unbind, then openspec store bind <path>."
+            .to_owned(),
+    })
+}
+
 fn resolve_nearest_or_declared(
     nearest: &Path,
+    start: &Path,
     context: &Context,
 ) -> Result<ResolvedRoot, RootError> {
     let classification = classify(nearest);
@@ -503,44 +765,23 @@ fn resolve_nearest_or_declared(
             path: nearest.to_path_buf(),
             source: RootSource::Nearest,
             store_id: None,
+            binding: None,
         });
     }
-
     if let Some(malformed) = classification.pointer.malformed {
         let file_path = classification
             .pointer
             .file_path
             .as_deref()
             .unwrap_or_else(|| Path::new("openspec/config.yaml"));
-        let (problem, fix) = match malformed {
-            PointerMalformed::Unparseable => (
-                "the config file could not be read as YAML",
-                format!("Fix the YAML syntax in {}.", file_path.display()),
-            ),
-            PointerMalformed::NonString => (
-                "the store key must be a single store id string",
-                format!(
-                    "Edit {} so the store key is a registered store id, or remove it.",
-                    file_path.display()
-                ),
-            ),
-        };
-        return Err(RootError {
-            code: "invalid_store_pointer",
-            target: "store.pointer",
-            message: format!(
-                "Invalid store declaration in {}: {problem}.",
-                file_path.display()
-            ),
-            fix,
-        });
+        return Err(invalid_pointer_error(malformed, file_path));
     }
-
     let Some(value) = classification.pointer.value else {
         return Ok(ResolvedRoot {
             path: nearest.to_path_buf(),
             source: RootSource::Nearest,
             store_id: None,
+            binding: None,
         });
     };
     let file_path = classification
@@ -548,7 +789,14 @@ fn resolve_nearest_or_declared(
         .file_path
         .as_deref()
         .unwrap_or_else(|| Path::new("openspec/config.yaml"));
-    resolve_declared(&value, file_path, context)
+    resolve_declared(
+        &value,
+        classification.pointer.checkout,
+        file_path,
+        nearest,
+        start,
+        context,
+    )
 }
 
 fn suggest_store_from_git_remote(start: &Path, registered: &[String]) -> Option<String> {
@@ -609,11 +857,37 @@ pub fn resolve(
     }
 
     if let Some(id) = &selector.store {
+        if let Some(enclosing) = find_enclosing_store_checkout(start, id) {
+            return Ok(ResolvedRoot {
+                path: enclosing,
+                source: RootSource::Store,
+                store_id: Some(id.clone()),
+                binding: None,
+            });
+        }
+        if let Some(project) = find_qualifying_root(start) {
+            let classification = classify(&project);
+            if !classification.has_planning_shape {
+                if let Some(malformed) = classification.pointer.malformed {
+                    let file_path = classification
+                        .pointer
+                        .file_path
+                        .as_deref()
+                        .unwrap_or_else(|| Path::new("openspec/config.yaml"));
+                    return Err(invalid_pointer_error(malformed, file_path));
+                }
+                if classification.pointer.value.as_deref() == Some(id.as_str())
+                    && classification.pointer.checkout == Some(StoreCheckout::Dedicated)
+                {
+                    return resolve_dedicated(id, &project, start, context);
+                }
+            }
+        }
         return resolve_store_root(id, RootSource::Store, context);
     }
 
     if let Some(nearest) = find_qualifying_root(start) {
-        return resolve_nearest_or_declared(&nearest, context);
+        return resolve_nearest_or_declared(&nearest, start, context);
     }
 
     let global = global_config::load(&context.env, context.platform);
@@ -643,7 +917,56 @@ pub fn resolve(
         path: canonical_directory(start),
         source: RootSource::Implicit,
         store_id: None,
+        binding: None,
     })
+}
+
+#[derive(serde::Serialize)]
+pub(crate) struct RootJson<'a> {
+    pub(crate) path: &'a Path,
+    pub(crate) source: &'a str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) store_id: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) binding: Option<&'a Path>,
+}
+
+impl<'a> RootJson<'a> {
+    pub(crate) fn of(resolved: &'a ResolvedRoot) -> Self {
+        Self {
+            path: &resolved.path,
+            source: resolved.source.as_str(),
+            store_id: resolved.store_id.as_deref(),
+            binding: resolved.binding.as_deref(),
+        }
+    }
+}
+
+pub fn emit_banner(resolved: &ResolvedRoot, json: bool) {
+    if json {
+        return;
+    }
+    if let Some(store_id) = &resolved.store_id {
+        eprintln!(
+            "Using OpenSpec root: {store_id} ({})",
+            resolved.path.display()
+        );
+        if let Some(binding) = &resolved.binding {
+            eprintln!("Bound in: {}", binding.display());
+        }
+    }
+}
+
+/// The nearest project whose config-only `store:` pointer names `store_id`.
+pub fn find_declaring_project_root(store_id: &str, start: &Path) -> Option<PathBuf> {
+    let nearest = find_qualifying_root(start)?;
+    let classification = classify(&nearest);
+    if classification.has_planning_shape
+        || classification.pointer.value.as_deref() != Some(store_id)
+    {
+        return None;
+    }
+    Some(nearest)
 }
 
 /// The pinned `validate` project-config pre-check: an unreadable or
@@ -896,9 +1219,20 @@ mod tests {
         assert!(error.message.contains("could not be read as YAML"));
 
         fs::write(&config, "store:\n  nested: id\n").expect("config");
+        let error = resolve_at(&temp, Selector::default(), false).expect_err("invalid map");
+        assert_eq!(error.code, "invalid_store_pointer");
+        assert!(error.message.contains(
+            "a store map needs an id, and may only add checkout set to 'shared' or 'dedicated'"
+        ));
+
+        fs::write(&config, "store: 123\n").expect("config");
         let error = resolve_at(&temp, Selector::default(), false).expect_err("non-string");
         assert_eq!(error.code, "invalid_store_pointer");
-        assert!(error.message.contains("single store id string"));
+        assert!(
+            error
+                .message
+                .contains("the store key must be a store id, or a map with id and checkout")
+        );
     }
 
     #[test]

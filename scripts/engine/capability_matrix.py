@@ -16,13 +16,13 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-MATRIX_ROW = re.compile(r"^\|\s*((?:I9|I13)-[A-Z]+-\d+)\s*\|")
+MATRIX_ROW = re.compile(r"^\|\s*((?:I9|I13|I14)-[A-Z]+-\d+)\s*\|")
 
 
 def matrix_rows(text: str, family: str | None = None) -> list[tuple[str, str]]:
     """Read behavior rows from an oracle matrix.
 
-    I9's table puts the statement in the second cell; I13's puts the
+    I9's table puts the statement in the second cell; I13's and I14's put the
     requirement in the second cell and the behavior in the third. Decision
     rows are not capabilities and are skipped.
     """
@@ -39,7 +39,7 @@ def matrix_rows(text: str, family: str | None = None) -> list[tuple[str, str]]:
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
         if len(cells) < 2:
             continue
-        statement_cell = 2 if identifier.startswith("I13-") else 1
+        statement_cell = 2 if identifier.startswith(("I13-", "I14-")) else 1
         if statement_cell >= len(cells):
             continue
         statement = cells[statement_cell].replace("`", "").strip()
