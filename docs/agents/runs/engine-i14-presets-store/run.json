@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-i14-presets-store",
-  "record_version": 24,
+  "record_version": 25,
   "objective": "Author and independently review the I14 OpenSpec 2.4.1 preset, dedicated store checkout and update-asks contract before any implementation.",
   "contracts": [
     "pentapro/changes/archive/2026-12-15_openspec-presets-store/change.md",
@@ -18,10 +18,10 @@
     "base_commit": "192305cf8ba49d03ff0a56b5af5536f8c368273e"
   },
   "orchestrator": "main-session",
-  "state": "RECORDS",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "cfb37ac5e346f6d3cd08cbc14a7ff6a0a48ba72d55b898690d6acf251151cf5d",
-    "head": "192305cf8ba49d03ff0a56b5af5536f8c368273e"
+    "head": "ee3fa2a46e00f9ab30e511b597dce80904faa55b"
   },
   "gates": [
     {
@@ -154,21 +154,21 @@
       "id": "i14-commit",
       "kind": "commit",
       "authorization": "Developer acceptance 2026-12-15 (\"ok, resultado aceito. Autorizo a consolidação e demais passos para finalizarmos a I14.\"): consolidation, archive, commit and normal push; no tag/release/deploy/merge.",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "ee3fa2a46e00f9ab30e511b597dce80904faa55b",
+      "observation": "Primary commit ee3fa2a46e00f9ab30e511b597dce80904faa55b on main (129 files, +21709/-1322) published to origin/main; git ls-remote verified remote ref matches the exact commit; factory-shipper reported verify.sh, strict parity (5 passed), fmt --check and diff --check passed; full 774-test suite and Linux/Windows-target clippy/check passed locally on the same tree. Hosted CI observation remains external."
     },
     {
       "id": "i14-push",
       "kind": "push",
       "authorization": "Developer acceptance 2026-12-15 (\"ok, resultado aceito. Autorizo a consolidação e demais passos para finalizarmos a I14.\"): consolidation, archive, commit and normal push; no tag/release/deploy/merge.",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "ee3fa2a46e00f9ab30e511b597dce80904faa55b",
+      "observation": "Primary commit ee3fa2a46e00f9ab30e511b597dce80904faa55b on main (129 files, +21709/-1322) published to origin/main; git ls-remote verified remote ref matches the exact commit; factory-shipper reported verify.sh, strict parity (5 passed), fmt --check and diff --check passed; full 774-test suite and Linux/Windows-target clippy/check passed locally on the same tree. Hosted CI observation remains external."
     }
   ],
   "blockers": [],
-  "next_action": "Delegate factory-shipper for the accepted, consolidated and archived I14 primary commit and normal push, then record the confirmed primary receipt and close the run with the receipt-only administrative commit.",
+  "next_action": "I14 delivered and accepted; no further action without a new request.",
   "history": [
     {
       "record_version": 1,
@@ -311,6 +311,12 @@
     {
       "record_version": 24,
       "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "cfb37ac5e346f6d3cd08cbc14a7ff6a0a48ba72d55b898690d6acf251151cf5d"
+    },
+    {
+      "record_version": 25,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "cfb37ac5e346f6d3cd08cbc14a7ff6a0a48ba72d55b898690d6acf251151cf5d"
     }
