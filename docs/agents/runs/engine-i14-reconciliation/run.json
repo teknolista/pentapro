@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-i14-reconciliation",
+  "record_version": 2,
+  "objective": "Evaluate the seven independent verification responses on I14, close verified residuals (full differential harness normalization, Windows install-smoke retry, stale evidence wording), refresh the installed PentaPRO collection and publish the accepted reconciliation with factory-shipper.",
+  "contracts": [
+    "pentapro/changes/archive/2026-12-15_openspec-presets-store/change.md",
+    "pentapro/changes/archive/2026-12-15_openspec-presets-store/proof.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "1ec9d1ae72e7301bf5c6bbff4b6dc0abaf01f324"
+  },
+  "orchestrator": "main-session",
+  "state": "RECORDS",
+  "snapshot": {
+    "fingerprint": "79d4c332802498b9577de78c50fbac529204ecbf4be520f6b46464912220646f",
+    "head": "1ec9d1ae72e7301bf5c6bbff4b6dc0abaf01f324"
+  },
+  "gates": [
+    {
+      "id": "recon-observations",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "79d4c332802498b9577de78c50fbac529204ecbf4be520f6b46464912220646f",
+      "evidence": "docs/agents/runs/engine-i14-reconciliation/evidence.md",
+      "reason": "Evaluated the seven independent verification responses: no blocking findings; residuals were unobserved hosted CI, full differential timeout, native runtime/host-model trials and accepted divergences. Fixed the verified differential normalization gap and Windows smoke retry."
+    },
+    {
+      "id": "recon-check",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "79d4c332802498b9577de78c50fbac529204ecbf4be520f6b46464912220646f",
+      "evidence": "docs/agents/runs/engine-i14-reconciliation/evidence.md",
+      "reason": "cargo fmt; Linux and Windows-target clippy/check; cargo test --locked 774 passed/0 failed (72 I14, 5 parity); strict parity 5/5; scripts/verify.sh 0 issues (848 Markdown, 2586 links); differential preflight 6 tests; YAML parse and git diff --check pass."
+    },
+    {
+      "id": "recon-differential",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "79d4c332802498b9577de78c50fbac529204ecbf4be520f6b46464912220646f",
+      "evidence": "docs/agents/runs/engine-i14-reconciliation/evidence.md",
+      "reason": "Full differential harness exited 0 with 322 PASS, 25 declared NORMALIZE lines and 0 failures against the identity-verified OpenSpec 2.4.1 reconstruction; PASS I5 update/dry-run-json under the I14-D-11 normalization."
+    },
+    {
+      "id": "recon-profiles",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "79d4c332802498b9577de78c50fbac529204ecbf4be520f6b46464912220646f",
+      "evidence": "docs/agents/runs/engine-i14-reconciliation/evidence.md",
+      "reason": "Installed collection synchronized: 27 skills, 6 roles for GitHub Copilot, OpenCode and Antigravity, plugin catalog equal source; check_agent_profiles reports 18/18 current with OpenCode model customizations preserved."
+    },
+    {
+      "id": "recon-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "79d4c332802498b9577de78c50fbac529204ecbf4be520f6b46464912220646f",
+      "evidence": "docs/agents/runs/engine-i14-reconciliation/evidence.md",
+      "reason": "2026-12-15 developer instruction evaluated the seven responses, approved resolving verified residuals, confirmed the accepted/archived set and authorized factory-shipper publication (normal commit/push only; no tag/release/deploy/merge)."
+    },
+    {
+      "id": "recon-ci",
+      "kind": "check",
+      "required": false,
+      "status": "unavailable",
+      "basis": "all",
+      "snapshot": null,
+      "evidence": null,
+      "reason": "CI requires the published revision; observation is recorded after push in run.json and does not gate the reconciliation delivery."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "recon-t1-evaluate",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i14-reconciliation/evidence.md"
+    },
+    {
+      "id": "recon-t2-fix",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "test/differential.py; .github/workflows/engine.yml; docs/agents/runs/engine-i14-reconciliation/evidence.md"
+    },
+    {
+      "id": "recon-t3-verify",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i14-reconciliation/evidence.md"
+    },
+    {
+      "id": "recon-t4-docs",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/archive/2026-12-15_openspec-presets-store/change.md; pentapro/changes/archive/2026-12-15_openspec-presets-store/proof.md; pentapro/product/features.md; pentapro/project/architecture.md; pentapro/production/operations.md; pentapro/proof/verification.md; pentapro/process/engine-roadmap.md; pentapro/process/index.md; README.md"
+    },
+    {
+      "id": "recon-t5-install",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": ".agents/skills; .agents/agents; .agents/plugin; docs/agents/runs/engine-i14-reconciliation/evidence.md"
+    },
+    {
+      "id": "recon-t6-ship",
+      "owner": "factory-shipper",
+      "status": "running",
+      "evidence": null
+    },
+    {
+      "id": "recon-t7-close",
+      "owner": "orchestrator",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "operations": [
+    {
+      "id": "op-commit",
+      "kind": "commit",
+      "authorization": "2026-12-15 developer instruction: evaluate seven I14 verification responses, fix verified residuals, confirm the accepted/archived set and publish the reconciliation through factory-shipper (normal commit/push only)",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "op-push",
+      "kind": "push",
+      "authorization": "2026-12-15 developer instruction: publish the I14 reconciliation through factory-shipper (normal push only; no tag/release/deploy/merge)",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Dispatch factory-shipper for the primary reconciliation commit and normal push, then record observed CI and close the run with a receipt-only closeout.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "79d4c332802498b9577de78c50fbac529204ecbf4be520f6b46464912220646f"
+    },
+    {
+      "record_version": 2,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "79d4c332802498b9577de78c50fbac529204ecbf4be520f6b46464912220646f"
+    }
+  ]
+}

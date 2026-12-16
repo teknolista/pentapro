@@ -198,6 +198,19 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
+          function Remove-WithRetry {
+            param([string]$Path, [switch]$Recurse)
+            for ($attempt = 0; $attempt -lt 20; $attempt++) {
+              try {
+                if ($Recurse) { Remove-Item $Path -Recurse -Force -ErrorAction Stop }
+                else { Remove-Item $Path -Force -ErrorAction Stop }
+                return
+              } catch {
+                if ($attempt -eq 19) { throw }
+                Start-Sleep -Milliseconds 250
+              }
+            }
+          }
           $root = Join-Path $env:RUNNER_TEMP "install-smoke"
           Remove-Item $root -Recurse -Force -ErrorAction SilentlyContinue
           $bin = Join-Path $root "bin"
@@ -226,7 +239,7 @@ jobs:
           if ($rollbackHash -ne $previousHash) { throw "rollback hash mismatch" }
           $version = & $installed --version
           if ($version -ne "pentapro 0.9.0") { throw "rollback version mismatch: $version" }
-          Remove-Item $installed
+          Remove-WithRetry -Path $installed
           if (Test-Path $installed) { throw "binary not removed" }
           if (-not (Test-Path (Join-Path $project "data.txt"))) { throw "project data lost" }
-          Remove-Item $root -Recurse -Force
+          Remove-WithRetry -Path $root -Recurse

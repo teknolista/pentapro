@@ -2324,6 +2324,12 @@ with tempfile.TemporaryDirectory(prefix="pentapro-diff-") as tmp:
             change for change in payload.get("changes", [])
             if not change.get("path", "").startswith(".agents/skills/openspec/")
         ]
+        # I14-D-11: global-skill prompts/output are outside the accepted Engine
+        # surface, and `asks` is only the partial `.windsurf` truth table.
+        payload.pop("globalSkills", None)
+        if "asks" in payload:
+            assert isinstance(payload["asks"], bool), payload["asks"]
+            payload["asks"] = "<I14-D-11-partial>"
         return json.dumps(payload, indent=2).encode() + b"\n"
 
     def i5_compare(label, args, norm=None):
@@ -2366,8 +2372,9 @@ with tempfile.TemporaryDirectory(prefix="pentapro-diff-") as tmp:
     i4_reset()
     for idx in range(2):
         i5_update_fixture(idx)
+    print("NORMALIZE I14-D-11: update plan omits globalSkills and compares the partial asks field as declared")
     i5_compare("update/dry-run-json", ["update", "--dry-run", "--json"], i5_norm_plan)
-    # Human plan differs only by the I5-D-03 router omission and is covered by test/integrations.rs.
+    # Human plan differs by the I5-D-03 router omission and I14-D-11 prompt coverage; covered by test/integrations.rs and test/i14.rs.
 
     i4_reset()
     for idx in range(2):
