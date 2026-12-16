@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-i14-reconciliation",
-  "record_version": 2,
+  "record_version": 3,
   "objective": "Evaluate the seven independent verification responses on I14, close verified residuals (full differential harness normalization, Windows install-smoke retry, stale evidence wording), refresh the installed PentaPRO collection and publish the accepted reconciliation with factory-shipper.",
   "contracts": [
     "pentapro/changes/archive/2026-12-15_openspec-presets-store/change.md",
@@ -13,10 +13,10 @@
     "base_commit": "1ec9d1ae72e7301bf5c6bbff4b6dc0abaf01f324"
   },
   "orchestrator": "main-session",
-  "state": "RECORDS",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "79d4c332802498b9577de78c50fbac529204ecbf4be520f6b46464912220646f",
-    "head": "1ec9d1ae72e7301bf5c6bbff4b6dc0abaf01f324"
+    "head": "93bca19200de55e08248443fdbdad4f652359a15"
   },
   "gates": [
     {
@@ -114,14 +114,14 @@
     {
       "id": "recon-t6-ship",
       "owner": "factory-shipper",
-      "status": "running",
-      "evidence": null
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i14-reconciliation/evidence.md; commit 93bca19200de55e08248443fdbdad4f652359a15; CI runs 49681178578/49681178655"
     },
     {
       "id": "recon-t7-close",
       "owner": "orchestrator",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i14-reconciliation/run.json; docs/agents/runs/engine-i14-reconciliation/events.jsonl"
     }
   ],
   "operations": [
@@ -129,21 +129,21 @@
       "id": "op-commit",
       "kind": "commit",
       "authorization": "2026-12-15 developer instruction: evaluate seven I14 verification responses, fix verified residuals, confirm the accepted/archived set and publish the reconciliation through factory-shipper (normal commit/push only)",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "93bca19200de55e08248443fdbdad4f652359a15",
+      "observation": "Primary reconciliation commit 93bca19200de55e08248443fdbdad4f652359a15 on main (15 files, +272/-21); factory-shipper verified diff/checks including scripts/verify.sh (849 Markdown, 2586 links, 27 version checks, 0 issues), cargo fmt, strict parity 5/5, cargo test --locked and workflow YAML parse; no tag/release/deploy/merge."
     },
     {
       "id": "op-push",
       "kind": "push",
       "authorization": "2026-12-15 developer instruction: publish the I14 reconciliation through factory-shipper (normal push only; no tag/release/deploy/merge)",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "93bca19200de55e08248443fdbdad4f652359a15",
+      "observation": "git ls-remote --heads origin refs/heads/main returned 93bca19200de55e08248443fdbdad4f652359a15 matching local main; hosted CI runs 49681178578 (Validate skill collection) and 49681178655 (Validate Rust engine: macos, rust, windows) completed success on 93bca19; no tag/release/deploy/merge."
     }
   ],
   "blockers": [],
-  "next_action": "Dispatch factory-shipper for the primary reconciliation commit and normal push, then record observed CI and close the run with a receipt-only closeout.",
+  "next_action": "None for this reconciliation: published at 93bca19200de55e08248443fdbdad4f652359a15 with hosted CI green and the receipt-only closeout recorded externally; I14 is complete and archived.",
   "history": [
     {
       "record_version": 1,
@@ -154,6 +154,12 @@
     {
       "record_version": 2,
       "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "79d4c332802498b9577de78c50fbac529204ecbf4be520f6b46464912220646f"
+    },
+    {
+      "record_version": 3,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "79d4c332802498b9577de78c50fbac529204ecbf4be520f6b46464912220646f"
     }
