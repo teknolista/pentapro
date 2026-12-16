@@ -14,6 +14,7 @@ use super::{
     catalog::{self, Tool},
     detect, legacy,
     plan::{Ops, RealOps},
+    scope_config,
     skills::{self, Profile},
 };
 
@@ -84,12 +85,13 @@ pub fn run(env: &HostEnv, options: &InitOptions) -> Result<InitOutcome, Integrat
         openspec.join("specs"),
         openspec.join("changes"),
         openspec.join("changes").join("archive"),
-        openspec.join("config.yaml"),
-        openspec.join("config.yml"),
-        project.join(".agents"),
     ] {
         guard_managed(&project, &path)?;
     }
+    for path in [openspec.join("config.yaml"), openspec.join("config.yml")] {
+        guard_managed_file(&project, &path)?;
+    }
+    guard_managed(&project, &project.join(".agents"))?;
     let extend_mode = openspec.is_dir();
 
     // INIT-03 pointer guard: a config-only `store:` repo installs integrations
@@ -243,10 +245,18 @@ pub fn run(env: &HostEnv, options: &InitOptions) -> Result<InitOutcome, Integrat
 
     // Config: only when neither YAML config exists; preserve existing bytes.
     // A pointer repo already has the config that declares its store.
+    let scope_explicit = options.scope.as_deref() == Some("project");
+    let tool_setup_failed = !install.failures.is_empty();
+    let save_scope = scope_explicit && !selected.is_empty() && !tool_setup_failed;
     let config_status = if integrations_only {
         existing_config_status(&openspec)
     } else {
-        create_config(&project, &openspec, language.as_deref())?
+        create_config(
+            &project,
+            &openspec,
+            language.as_deref(),
+            save_scope && !integrations_only,
+        )?
     };
     if !integrations_only {
         if let Some(persist) = copilot.persist {
@@ -261,6 +271,29 @@ pub fn run(env: &HostEnv, options: &InitOptions) -> Result<InitOutcome, Integrat
     } else {
         None
     };
+
+    let mut scope_messages: Vec<String> = Vec::new();
+    if save_scope {
+        if integrations_only {
+            scope_messages.push(scope_config::SKIPPED_POINTER_SCOPE_MESSAGE.to_owned());
+        } else {
+            match &config_status {
+                ConfigStatus::Created => {
+                    scope_messages
+                        .push(scope_config::message_for_saved_path("openspec/config.yaml"));
+                }
+                ConfigStatus::Exists(_) | ConfigStatus::Skipped => {
+                    match scope_config::remember_project_skills(&project) {
+                        Ok(Some(relative)) => {
+                            scope_messages.push(scope_config::message_for_saved_path(&relative));
+                        }
+                        Ok(None) => {}
+                        Err(failure) => scope_messages.extend(failure.guidance_lines()),
+                    }
+                }
+            }
+        }
+    }
 
     // Output.
     let mut failed_ids: Vec<&str> = install
@@ -462,6 +495,7 @@ pub fn run(env: &HostEnv, options: &InitOptions) -> Result<InitOutcome, Integrat
             format!("Preserved {line} (migrate its content manually)"),
         );
     }
+    lines.extend(scope_messages);
 
     let failure_count = failed_ids.len();
     let stderr_lines = setup_tools
@@ -811,6 +845,18 @@ enum ConfigStatus {
 }
 
 fn guard_managed(project: &Path, path: &Path) -> Result<(), IntegrationError> {
+    guard_managed_with_leaf(project, path, false)
+}
+
+fn guard_managed_file(project: &Path, path: &Path) -> Result<(), IntegrationError> {
+    guard_managed_with_leaf(project, path, true)
+}
+
+fn guard_managed_with_leaf(
+    project: &Path,
+    path: &Path,
+    file_leaf: bool,
+) -> Result<(), IntegrationError> {
     let relative = path.strip_prefix(project).map_err(|_| {
         IntegrationError::new(
             "unsafe_path",
@@ -830,7 +876,9 @@ fn guard_managed(project: &Path, path: &Path) -> Result<(), IntegrationError> {
                     ),
                 ));
             }
-            if !(metadata.file_type().is_file() || metadata.file_type().is_dir()) {
+            let is_file = metadata.file_type().is_file();
+            let is_dir = metadata.file_type().is_dir();
+            if !(is_file || is_dir) || (file_leaf && current == path && !is_file) {
                 return Err(IntegrationError::new(
                     "unsafe_path",
                     format!(
@@ -877,14 +925,26 @@ fn is_empty_dir(dir: &Path) -> bool {
 }
 
 fn serialize_config(context: Option<&str>) -> String {
-    let mut lines: Vec<String> = vec!["schema: spec-driven".to_owned(), String::new()];
+    serialize_config_with_scope(context, false)
+}
+
+fn serialize_config_with_scope(context: Option<&str>, include_scope: bool) -> String {
+    let mut lines: Vec<String> = vec!["schema: spec-driven".to_owned()];
     if let Some(context) = context {
+        lines.push(String::new());
         lines.push("context: |".to_owned());
         for line in context.split('\n') {
             lines.push(format!("  {line}"));
         }
+        if include_scope {
+            lines.push("skillsScope: project".to_owned());
+        }
         lines.push(String::new());
     } else {
+        if include_scope {
+            lines.push("skillsScope: project".to_owned());
+        }
+        lines.push(String::new());
         lines.extend(
             [
                 "# Project context (optional)",
@@ -944,11 +1004,12 @@ fn create_config(
     project: &Path,
     openspec: &Path,
     language: Option<&str>,
+    include_scope: bool,
 ) -> Result<ConfigStatus, IntegrationError> {
     let config_yaml = openspec.join("config.yaml");
     let config_yml = openspec.join("config.yml");
-    guard_managed(project, &config_yaml)?;
-    guard_managed(project, &config_yml)?;
+    guard_managed_file(project, &config_yaml)?;
+    guard_managed_file(project, &config_yml)?;
     if config_yaml.exists() {
         return Ok(ConfigStatus::Exists("config.yaml".to_owned()));
     }
@@ -959,7 +1020,7 @@ fn create_config(
         return Ok(ConfigStatus::Skipped);
     }
     let context = language.map(format_language_context);
-    let content = serialize_config(context.as_deref());
+    let content = serialize_config_with_scope(context.as_deref(), include_scope);
     match fs::write(&config_yaml, content) {
         Ok(()) => Ok(ConfigStatus::Created),
         Err(error) if language.is_some() => Err(IntegrationError::io(
@@ -1111,7 +1172,7 @@ fn persist_copilot_opt_in(project: &Path, value: bool) -> std::io::Result<()> {
         updated.push('\n');
     }
     updated.push_str(&format!("githubCopilot:\n  cloudAgent: {value}\n"));
-    guard_managed(project, &path).map_err(|error| {
+    guard_managed_file(project, &path).map_err(|error| {
         std::io::Error::new(std::io::ErrorKind::PermissionDenied, error.message)
     })?;
     fs::write(path, updated)

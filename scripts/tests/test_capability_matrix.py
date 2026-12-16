@@ -53,6 +53,12 @@ MATRIX_I14 = """
 | I14-D-01 | — | A decision row. | [process.md](process.md) | test | T |
 """
 
+MATRIX_I15 = """
+| I15-SHIM-01 | I15-R1 | Shim forwarding criterion. | [product.md](product.md) | test | T |
+| I15-DOC-01 | I15-R6 | Doctor health criterion. | [product.md](product.md) | test | T |
+| I15-D-01 | — | A decision row. | [process.md](process.md) | test | T |
+"""
+
 
 class CapabilityMatrixTests(unittest.TestCase):
     def test_matrix_rows_excludes_decisions_and_reads_per_family_columns(self):
@@ -69,6 +75,12 @@ class CapabilityMatrixTests(unittest.TestCase):
         self.assertEqual([row[0] for row in i14], ["I14-A-01", "I14-A-02"])
         self.assertEqual(i14[0][1], "First preset criterion.")
         self.assertNotIn("I14-R1", i14[0][1])
+
+    def test_i15_matrix_uses_third_statement_column(self):
+        i15 = capability_matrix.matrix_rows(MATRIX_I15)
+        self.assertEqual([row[0] for row in i15], ["I15-SHIM-01", "I15-DOC-01"])
+        self.assertEqual(i15[0][1], "Shim forwarding criterion.")
+        self.assertNotIn("I15-R1", i15[0][1])
 
     def test_missing_i14_family_is_visible(self):
         matrix = capability_matrix.matrix_rows(MATRIX_I9) + capability_matrix.matrix_rows(
@@ -194,6 +206,8 @@ class CapabilityMatrixTests(unittest.TestCase):
         i13_matrix = i13_dir / "oracle-matrix.md"
         i14_dir = self.current_contracts("openspec-presets-store")
         i14_matrix = i14_dir / "oracle-matrix.md"
+        i15_dir = self.current_contracts("openspec-replacement")
+        i15_matrix = i15_dir / "oracle-matrix.md"
         version = re.search(
             r'^version = "([^"]+)"', (root / "Cargo.toml").read_text(), re.M
         ).group(1)
@@ -202,7 +216,7 @@ class CapabilityMatrixTests(unittest.TestCase):
         overlay_rows = len(json.loads(overlay.read_text())["rows"]) if overlay_exists else 0
         current_rows = base_rows + overlay_rows
         ledgers = [str(base)] + ([str(overlay)] if overlay_exists else [])
-        matrices = [str(i9_matrix), str(i13_matrix), str(i14_matrix)]
+        matrices = [str(i9_matrix), str(i13_matrix), str(i14_matrix), str(i15_matrix)]
         checked = 0
         for generated_path in sorted((root / "docs/agents/runs").glob("*/capability-matrix.md")):
             generated = generated_path.read_text()

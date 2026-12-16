@@ -6992,6 +6992,276 @@
       "owner": "I14",
       "decision": null,
       "supersedes": null
+    },
+    {
+      "id": "I15-PAR-SHIM-01",
+      "surface_key": "openspec-shim#effect:forwarding",
+      "kind": "effect",
+      "matrix": "I15-SHIM-01",
+      "disposition": "implemented-pass",
+      "requirement": "I15-R1",
+      "source": "OpenSpec 2.4.1 CLI invocation compatibility + I15-D-01",
+      "evidence": "test:test/i15.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-spec",
+        "reason": "Reviewed contract and implementation evidence: docs/agents/runs/engine-i15-replacement/spec-review-i15-r4.md and test/i15.rs."
+      },
+      "owner": "I15",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I15-PAR-SHIM-02",
+      "surface_key": "openspec-shim#effect:raw-version",
+      "kind": "effect",
+      "matrix": "I15-SHIM-02",
+      "disposition": "implemented-pass",
+      "requirement": "I15-R1",
+      "source": "OpenSpec 2.4.1 CLI --version output + I15-D-01",
+      "evidence": "test:test/i15.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-spec",
+        "reason": "Reviewed contract and implementation evidence: docs/agents/runs/engine-i15-replacement/spec-review-i15-r4.md and test/i15.rs."
+      },
+      "owner": "I15",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I15-PAR-INIT-01",
+      "surface_key": "router-skill#effect:project-set-refresh",
+      "kind": "effect",
+      "matrix": "I15-INIT-01",
+      "disposition": "implemented-pass",
+      "requirement": "I15-R2",
+      "source": "OpenSpec 2.4.1 profiles/router skill + I15-D-02",
+      "evidence": "test:test/i15.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-spec",
+        "reason": "Reviewed contract and implementation evidence: docs/agents/runs/engine-i15-replacement/spec-review-i15-r4.md and test/i15.rs."
+      },
+      "owner": "I15",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I15-PAR-INIT-02",
+      "surface_key": "init#effect:i15-scope-persistence",
+      "kind": "effect",
+      "matrix": "I15-INIT-02",
+      "disposition": "implemented-pass",
+      "requirement": "I15-R3",
+      "source": "OpenSpec 2.4.1 project-skills-scope + I15-D-03",
+      "evidence": "test:test/i15.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-spec",
+        "reason": "Reviewed contract and implementation evidence: docs/agents/runs/engine-i15-replacement/spec-review-i15-r4.md and test/i15.rs."
+      },
+      "owner": "I15",
+      "decision": null,
+      "supersedes": "I14-PAR-REG-02"
+    },
+    {
+      "id": "I15-DIV-INIT-CONFIG",
+      "surface_key": "init#effect:config-save-bytes-flow",
+      "kind": "effect",
+      "matrix": "I15-INIT-02",
+      "disposition": "implemented-divergence",
+      "requirement": "I15-R3",
+      "source": "Declared Engine divergence/limit I15-D-03",
+      "evidence": "test:test/i15.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-spec",
+        "reason": "Reviewed contract and implementation evidence: docs/agents/runs/engine-i15-replacement/spec-review-i15-r4.md and test/i15.rs."
+      },
+      "owner": "I15",
+      "decision": "I15-D-03",
+      "supersedes": null
+    },
+    {
+      "id": "I15-DIV-LINK-USER",
+      "surface_key": "router-skill#effect:user-linked-copy-preserved",
+      "kind": "effect",
+      "matrix": "I15-INIT-01",
+      "disposition": "implemented-divergence",
+      "requirement": "I15-R2",
+      "source": "Declared Engine safety divergence I15-D-11",
+      "evidence": "test:test/i15.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-spec",
+        "reason": "Reviewed contract and implementation evidence: docs/agents/runs/engine-i15-replacement/spec-review-i15-r4.md and test/i15.rs."
+      },
+      "owner": "I15",
+      "decision": "I15-D-11",
+      "supersedes": null
+    },
+    {
+      "id": "I15-PAR-UPD-01",
+      "surface_key": "update#effect:i15-asks-scope",
+      "kind": "effect",
+      "matrix": "I15-UPD-01",
+      "disposition": "implemented-pass",
+      "requirement": "I15-R4",
+      "source": "OpenSpec 2.4.1 update scope prompt/asks + I15-D-04",
+      "evidence": "test:test/i15.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-spec",
+        "reason": "Reviewed contract and implementation evidence: docs/agents/runs/engine-i15-replacement/spec-review-i15-r4.md and test/i15.rs."
+      },
+      "owner": "I15",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I15-PAR-UPD-02",
+      "surface_key": "update#effect:i15-legacy-consent",
+      "kind": "effect",
+      "matrix": "I15-UPD-02",
+      "disposition": "implemented-pass",
+      "requirement": "I15-R5",
+      "source": "OpenSpec 2.4.1 legacy cleanup consent + I15-D-05",
+      "evidence": "test:test/i15.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-spec",
+        "reason": "Reviewed contract and implementation evidence: docs/agents/runs/engine-i15-replacement/spec-review-i15-r4.md and test/i15.rs."
+      },
+      "owner": "I15",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I15-PAR-DOC-01",
+      "surface_key": "doctor#effect:i15-relationship-health",
+      "kind": "effect",
+      "matrix": "I15-DOC-01",
+      "disposition": "implemented-pass",
+      "requirement": "I15-R6",
+      "source": "OpenSpec 2.4.1 doctor relationship health + I15-D-06",
+      "evidence": "test:test/i15.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-spec",
+        "reason": "Reviewed contract and implementation evidence: docs/agents/runs/engine-i15-replacement/spec-review-i15-r4.md and test/i15.rs."
+      },
+      "owner": "I15",
+      "decision": null,
+      "supersedes": "I13-DOCTOR"
+    },
+    {
+      "id": "I15-PAR-DOC-02",
+      "surface_key": "doctor#effect:i15-git-health",
+      "kind": "effect",
+      "matrix": "I15-DOC-02",
+      "disposition": "implemented-pass",
+      "requirement": "I15-R6",
+      "source": "OpenSpec 2.4.1 doctor local git facts + I15-D-06",
+      "evidence": "test:test/i15.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-spec",
+        "reason": "Reviewed contract and implementation evidence: docs/agents/runs/engine-i15-replacement/spec-review-i15-r4.md and test/i15.rs."
+      },
+      "owner": "I15",
+      "decision": null,
+      "supersedes": "I13-MX-REG-04"
+    },
+    {
+      "id": "I15-DIV-DOCTOR-SANITIZE",
+      "surface_key": "doctor#effect:remote-sanitize-limit",
+      "kind": "effect",
+      "matrix": "I15-DOC-02",
+      "disposition": "implemented-divergence",
+      "requirement": "I15-R6",
+      "source": "Declared Engine limit I15-D-06",
+      "evidence": "test:test/i15.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-spec",
+        "reason": "Reviewed contract and implementation evidence: docs/agents/runs/engine-i15-replacement/spec-review-i15-r4.md and test/i15.rs."
+      },
+      "owner": "I15",
+      "decision": "I15-D-06",
+      "supersedes": null
+    },
+    {
+      "id": "I15-PAR-INST-01",
+      "surface_key": "instructions#effect:skip-specs-rendering",
+      "kind": "effect",
+      "matrix": "I15-INST-01",
+      "disposition": "implemented-pass",
+      "requirement": "I15-R7",
+      "source": "OpenSpec 2.4.1 instructions skip_specs/blocked + I15-D-07",
+      "evidence": "test:test/i15.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-spec",
+        "reason": "Reviewed contract and implementation evidence: docs/agents/runs/engine-i15-replacement/spec-review-i15-r4.md and test/i15.rs."
+      },
+      "owner": "I15",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I15-PAR-YAML-01",
+      "surface_key": "presets#effect:explicit-null-placeholders",
+      "kind": "effect",
+      "matrix": "I15-YAML-01",
+      "disposition": "implemented-pass",
+      "requirement": "I15-R8",
+      "source": "OpenSpec 2.4.1 presets explicit-null + I15-D-08",
+      "evidence": "test:test/i15.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-spec",
+        "reason": "Reviewed contract and implementation evidence: docs/agents/runs/engine-i15-replacement/spec-review-i15-r4.md and test/i15.rs."
+      },
+      "owner": "I15",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I15-DIV-YAML-COMMENTS",
+      "surface_key": "presets#effect:explicit-null-comments",
+      "kind": "effect",
+      "matrix": "I15-YAML-01",
+      "disposition": "implemented-divergence",
+      "requirement": "I15-R8",
+      "source": "Declared Engine divergence I15-D-08",
+      "evidence": "test:test/i15.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-spec",
+        "reason": "Reviewed contract and implementation evidence: docs/agents/runs/engine-i15-replacement/spec-review-i15-r4.md and test/i15.rs."
+      },
+      "owner": "I15",
+      "decision": "I15-D-08",
+      "supersedes": null
+    },
+    {
+      "id": "I15-PAR-REG-01",
+      "surface_key": "matrix#effect:i15-reg-01",
+      "kind": "effect",
+      "matrix": "I15-REG-01",
+      "disposition": "implemented-pass",
+      "requirement": "I15-R9",
+      "source": "I15 Option A boundaries and regression matrix",
+      "evidence": "test:test/i15.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-spec",
+        "reason": "Reviewed contract and implementation evidence: docs/agents/runs/engine-i15-replacement/spec-review-i15-r4.md and test/i15.rs."
+      },
+      "owner": "I15",
+      "decision": null,
+      "supersedes": null
     }
   ]
 }

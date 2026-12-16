@@ -87,6 +87,12 @@ fn print_version_help() {
     println!("  -h, --help  Show this help");
 }
 
+/// `compat openspec --version` / `-V`: raw upstream-compatible version line.
+pub fn cli_raw_version() -> i32 {
+    println!("{TARGET_VERSION}");
+    0
+}
+
 /// `compat openspec version [--json] [--check]`.
 pub fn cli_version(args: &[String]) -> i32 {
     let mut json = false;

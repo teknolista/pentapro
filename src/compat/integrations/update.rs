@@ -17,8 +17,15 @@ use super::{
     catalog::{self, Tool},
     detect, legacy,
     plan::{self, Ops, Plan, PlanFailure, PlanNote, RealOps, Recorder},
+    scope_config,
     skills::{self, Profile},
 };
+
+const LEGACY_CONSENT_NOTE: &str = "Legacy OpenSpec artifacts were found. Update cleans them up only with --force or when you confirm at a terminal, so this plan leaves them alone; --dry-run --force lists that cleanup.";
+const LEGACY_CONSENT_WARNING: &str =
+    "⚠ Run with --force to auto-cleanup legacy files, or run interactively.";
+const LEGACY_PROMPT: &str = "Upgrade and clean up legacy files? [Y/n] ";
+const LEGACY_DECLINE: &str = "Skipping legacy cleanup. Continuing with skill update...";
 
 /// The validated `--json`/`--dry-run` pairing error (I5-PLAN-08).
 pub const JSON_REQUIRES_DRY_RUN: &str = "--json is only available with --dry-run.";
@@ -114,11 +121,10 @@ pub fn run(env: &HostEnv, options: &UpdateOptions) -> Result<UpdateOutcome, Inte
         let mut plan = recorder.get_plan();
         plan.notes = dedupe_notes(data.notes);
         plan.failures = data.failures;
-        let probe = RealOps::at(project.clone());
-        plan.asks = !options.force
-            && catalog::skill_names()
-                .iter()
-                .any(|skill| probe.is_dir(&project.join(".windsurf/skills").join(skill)));
+        let scope_due = data.scope_prompt_due;
+        let devin_due = data.devin_prompt_due;
+        let legacy_due = data.legacy_consent_due;
+        plan.asks = !options.force && (scope_due || devin_due || legacy_due);
         return Ok(UpdateOutcome {
             lines: plan::format_human(&plan)
                 .lines()
@@ -161,6 +167,9 @@ struct RunData {
     failed_tools: std::collections::BTreeSet<String>,
     drifted_tools: Vec<String>,
     edited_shared: Vec<String>,
+    scope_prompt_due: bool,
+    devin_prompt_due: bool,
+    legacy_consent_due: bool,
 }
 
 fn run_with(
@@ -183,7 +192,37 @@ fn run_with(
         failed_tools: std::collections::BTreeSet::new(),
         drifted_tools: Vec::new(),
         edited_shared: Vec::new(),
+        scope_prompt_due: false,
+        devin_prompt_due: false,
+        legacy_consent_due: false,
     };
+
+    let has_project = project.join(OPENSPEC_DIR_NAME).is_dir();
+    let configured_for_scope = detect::configured_tools(project, ops);
+    let project_has_own_skills = configured_for_scope
+        .iter()
+        .any(|tool| tool.global_skills_dir.is_none());
+    let saved_project_scope = scope_config::saved_project_scope(project);
+    data.scope_prompt_due = has_project && project_has_own_skills && !saved_project_scope;
+    data.devin_prompt_due = catalog::skill_names()
+        .iter()
+        .any(|skill| ops.is_dir(&project.join(".windsurf/skills").join(skill)));
+
+    // A dry run records prompts in asks and carries on; real interactive runs
+    // ask the project-only keep confirmation first, before other prompts.
+    if !options.force && !options.dry_run && data.scope_prompt_due && env.interactive() {
+        let answer = prompt_line("Keep OpenSpec skills in this project? [Y/n] ");
+        if confirm_default_yes(answer.as_deref()) {
+            match scope_config::remember_project_skills(project) {
+                Ok(Some(relative)) => {
+                    data.lines
+                        .push(scope_config::message_for_saved_path(&relative));
+                }
+                Ok(None) => {}
+                Err(failure) => data.lines.extend(failure.guidance_lines()),
+            }
+        }
+    }
 
     // Former-root migration before generation. The `.windsurf → .devin` move
     // asks at a terminal; declining leaves the files and reports no migration
@@ -246,22 +285,62 @@ fn run_with(
         }
     }
 
-    // Legacy artifacts cleanup (only released/current bytes are removed).
-    let legacy_report = match legacy::cleanup_legacy(project, ops) {
-        Ok(report) => report,
-        Err(error) => {
-            data.failures.push(PlanFailure {
+    // Legacy artifacts gate (all-or-nothing consent on update).
+    let legacy_detection = legacy::detect_legacy(project, ops);
+    data.legacy_consent_due = legacy_detection.consent_due(options.force);
+    let mut skip_legacy_sweep = false;
+    if data.legacy_consent_due {
+        if options.dry_run {
+            data.notes.push(PlanNote {
+                code: "legacy-artifacts".to_owned(),
+                message: LEGACY_CONSENT_NOTE.to_owned(),
+            });
+            skip_legacy_sweep = legacy_detection.has_removals();
+        } else if env.interactive() {
+            let answer = prompt_line(LEGACY_PROMPT);
+            if confirm_default_yes(answer.as_deref()) {
+                match legacy::cleanup_detected(project, &legacy_detection, ops) {
+                    Ok(report) => {
+                        if !report.modified.is_empty() || !report.deleted.is_empty() {
+                            data.notes.push(PlanNote {
+                                code: "legacy-artifacts".to_owned(),
+                                message: "Legacy OpenSpec command files and marker blocks are removed; edited files are kept.".to_owned(),
+                            });
+                        }
+                    }
+                    Err(error) => data.failures.push(PlanFailure {
+                        tool: "openspec".to_owned(),
+                        error: error.message,
+                    }),
+                }
+            } else {
+                println!("{LEGACY_DECLINE}");
+                skip_legacy_sweep = legacy_detection.has_removals();
+            }
+        } else {
+            data.lines.push(LEGACY_CONSENT_WARNING.to_owned());
+            skip_legacy_sweep = legacy_detection.has_removals();
+        }
+    } else if legacy_detection.auto_clean_due()
+        || (options.force && legacy_detection.has_removals())
+    {
+        match legacy::cleanup_detected(project, &legacy_detection, ops) {
+            Ok(report) => {
+                if !report.modified.is_empty() || !report.deleted.is_empty() {
+                    data.notes.push(PlanNote {
+                        code: "legacy-artifacts".to_owned(),
+                        message: "Legacy OpenSpec command files and marker blocks are removed; edited files are kept.".to_owned(),
+                    });
+                }
+            }
+            Err(error) => data.failures.push(PlanFailure {
                 tool: "openspec".to_owned(),
                 error: error.message,
-            });
-            legacy::LegacyReport::default()
+            }),
         }
-    };
-    if !legacy_report.modified.is_empty() || !legacy_report.deleted.is_empty() {
-        data.notes.push(PlanNote {
-            code: "legacy-artifacts".to_owned(),
-            message: "Legacy OpenSpec command files and marker blocks are removed; edited files are kept.".to_owned(),
-        });
+    }
+    if !options.dry_run && legacy_detection.project_md {
+        data.lines.extend(legacy::project_md_hint());
     }
 
     // Retired tools.
@@ -320,14 +399,18 @@ fn run_with(
     tools_to_update.dedup();
 
     if !options.force && tools_to_update.is_empty() {
-        let leftovers = match sweep_released(project, ops, options.dry_run) {
-            Ok(leftovers) => leftovers,
-            Err(error) => {
-                data.failures.push(PlanFailure {
-                    tool: "openspec".to_owned(),
-                    error: error.message,
-                });
-                Vec::new()
+        let leftovers = if skip_legacy_sweep {
+            Vec::new()
+        } else {
+            match sweep_released(project, ops, options.dry_run) {
+                Ok(leftovers) => leftovers,
+                Err(error) => {
+                    data.failures.push(PlanFailure {
+                        tool: "openspec".to_owned(),
+                        error: error.message,
+                    });
+                    Vec::new()
+                }
             }
         };
         if !leftovers.is_empty() {
@@ -432,14 +515,18 @@ fn run_with(
         }
     }
 
-    let leftovers = match sweep_released(project, ops, options.dry_run) {
-        Ok(leftovers) => leftovers,
-        Err(error) => {
-            data.failures.push(PlanFailure {
-                tool: "openspec".to_owned(),
-                error: error.message,
-            });
-            Vec::new()
+    let leftovers = if skip_legacy_sweep {
+        Vec::new()
+    } else {
+        match sweep_released(project, ops, options.dry_run) {
+            Ok(leftovers) => leftovers,
+            Err(error) => {
+                data.failures.push(PlanFailure {
+                    tool: "openspec".to_owned(),
+                    error: error.message,
+                });
+                Vec::new()
+            }
         }
     };
     if !leftovers.is_empty() && options.dry_run {
@@ -557,6 +644,16 @@ fn prompt_line(prompt: &str) -> Option<String> {
     let mut line = String::new();
     let read = std::io::stdin().read_line(&mut line).ok()?;
     (read > 0).then_some(line)
+}
+
+fn confirm_default_yes(answer: Option<&str>) -> bool {
+    match answer {
+        None => false,
+        Some(line) => {
+            let trimmed = line.trim();
+            !(trimmed.starts_with('n') || trimmed.starts_with('N'))
+        }
+    }
 }
 
 fn missing_link(project: &Path, tool: &Tool, workflows: &[String], ops: &dyn Ops) -> bool {
@@ -1115,6 +1212,15 @@ mod tests {
         let stale = find_stale_released_files_with(&root, &RealOps::at(root.clone()), &|_| true);
         assert!(!stale.iter().any(|path| path.starts_with(".codex/")));
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn legacy_confirm_default_yes_accepts_enter_and_declines_n_and_eof() {
+        assert!(!confirm_default_yes(None));
+        assert!(!confirm_default_yes(Some("n\n")));
+        assert!(!confirm_default_yes(Some("No\n")));
+        assert!(confirm_default_yes(Some("\n")));
+        assert!(confirm_default_yes(Some("y\n")));
     }
 
     #[test]

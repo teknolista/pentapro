@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Merge the I14 parity overlay into the consolidated 2.3.0 base ledger.
+"""Merge a parity overlay into a consolidated base ledger.
 
-This is the deterministic acceptance transition. It never deletes the overlay;
-the orchestrator removes it explicitly after the merge is reviewed. The 2.2.0 and 2.3.0 registry snapshots are not touched.
+The deterministic acceptance transition supports the I14 transition from the
+2.3.0 base to 2.4.1 and the I15 same-version 2.4.1 base+overlay merge. It never
+deletes the overlay; the orchestrator removes it explicitly after review. The
+2.2.0 and 2.3.0 registry snapshots are not touched.
 """
 from __future__ import annotations
 
@@ -20,13 +22,20 @@ def load(path: pathlib.Path) -> dict:
 
 
 def merge(base: dict, overlay: dict, old_version: str = OLD_VERSION, new_version: str = NEW_VERSION) -> dict:
-    if base.get("upstream", {}).get("version") != old_version:
+    base_version = base.get("upstream", {}).get("version")
+    overlay_version = overlay.get("upstream", {}).get("version")
+    same_version_241 = (
+        base_version == "2.4.1"
+        and overlay_version == "2.4.1"
+        and new_version == "2.4.1"
+    )
+    if base_version != old_version and not same_version_241:
         raise SystemExit(
-            f"base upstream must be {old_version}, got {base.get('upstream', {}).get('version')}"
+            f"base upstream must be {old_version}, got {base_version}"
         )
-    if overlay.get("upstream", {}).get("version") != new_version:
+    if overlay_version != new_version:
         raise SystemExit(
-            f"overlay upstream must be {new_version}, got {overlay.get('upstream', {}).get('version')}"
+            f"overlay upstream must be {new_version}, got {overlay_version}"
         )
     base_keys = {row["surface_key"] for row in base["rows"]}
     overlay_keys = {row["surface_key"] for row in overlay["rows"]}

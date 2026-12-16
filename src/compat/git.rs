@@ -158,6 +158,28 @@ pub fn origin_url(root: &Path) -> Option<String> {
     }
 }
 
+/// Local upstream tracking drift (`@{upstream}...HEAD`): `(behind, ahead)`.
+/// Null when there is no repository, no upstream, detached HEAD, degraded Git
+/// or parseable counts are unavailable.
+pub fn tracking_drift(root: &Path) -> Option<(u64, u64)> {
+    match probe(
+        root,
+        &["rev-list", "--left-right", "--count", "@{upstream}...HEAD"],
+        false,
+    ) {
+        Probe::Output(output) => {
+            let mut parts = output.split_whitespace();
+            let behind = parts.next()?.parse::<u64>().ok()?;
+            let ahead = parts.next()?.parse::<u64>().ok()?;
+            if parts.next().is_some() {
+                return None;
+            }
+            Some((behind, ahead))
+        }
+        _ => None,
+    }
+}
+
 pub fn has_commits(root: &Path) -> Option<bool> {
     match probe(root, &["rev-parse", "--verify", "--quiet", "HEAD"], false) {
         Probe::Output(_) => Some(true),

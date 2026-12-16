@@ -274,6 +274,25 @@ pub fn assemble(
     resolved: &ResolvedRoot,
     snapshot: &RegistrySnapshot,
 ) -> Vec<ReferenceIndexEntry> {
+    assemble_inner(declarations, resolved, snapshot, true)
+}
+
+/// Health-mode index used by `doctor`: no spec-file reads and no `specs` or
+/// `fetch` fields on entries.
+pub fn assemble_health(
+    declarations: &[crate::compat::project_config::ReferenceDecl],
+    resolved: &ResolvedRoot,
+    snapshot: &RegistrySnapshot,
+) -> Vec<ReferenceIndexEntry> {
+    assemble_inner(declarations, resolved, snapshot, false)
+}
+
+fn assemble_inner(
+    declarations: &[crate::compat::project_config::ReferenceDecl],
+    resolved: &ResolvedRoot,
+    snapshot: &RegistrySnapshot,
+    include_specs: bool,
+) -> Vec<ReferenceIndexEntry> {
     if declarations.is_empty() {
         return Vec::new();
     }
@@ -402,6 +421,16 @@ pub fn assemble(
             }
         };
         if canonical(&root) == resolved_path {
+            continue;
+        }
+        if !include_specs {
+            entries.push(ReferenceIndexEntry {
+                store_id: id.clone(),
+                root: Some(root.display().to_string()),
+                specs: None,
+                fetch: None,
+                status: Vec::new(),
+            });
             continue;
         }
         let specs = collect_spec_entries(&root);

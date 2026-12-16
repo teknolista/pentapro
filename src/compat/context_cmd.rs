@@ -57,7 +57,7 @@ struct DoctorRoot<'a> {
     #[serde(skip_serializing_if = "Option::is_none")]
     binding: Option<&'a Path>,
     healthy: bool,
-    status: Vec<StatusEntry>,
+    status: Vec<Diagnostic>,
 }
 
 #[derive(Serialize)]
@@ -75,12 +75,37 @@ struct ContextFailure<'a> {
     status: Vec<StatusEntry>,
 }
 
+#[derive(Serialize, Clone)]
+struct DoctorStoreMetadata {
+    present: bool,
+    valid: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    remote: Option<String>,
+}
+
+#[derive(Serialize, Clone)]
+struct DoctorDrift {
+    behind: u64,
+    ahead: u64,
+}
+
+#[derive(Serialize, Clone)]
+struct DoctorStore {
+    id: String,
+    metadata: DoctorStoreMetadata,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    origin_url: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    drift: Option<DoctorDrift>,
+    status: Vec<Diagnostic>,
+}
+
 #[derive(Serialize)]
-struct DoctorOut<'a> {
+struct DoctorHealth<'a> {
     root: DoctorRoot<'a>,
-    store: Option<serde_json::Value>,
-    references: Vec<serde_json::Value>,
-    status: Vec<String>,
+    store: Option<DoctorStore>,
+    references: Vec<ReferenceIndexEntry>,
+    status: Vec<Diagnostic>,
 }
 
 struct Common {
@@ -456,7 +481,9 @@ pub fn cli_doctor(args: &[String]) -> i32 {
                 index += 1;
             }
             "-h" | "--help" => {
-                println!("Usage: pentapro compat openspec doctor [--json] [--store <id>]");
+                println!(
+                    "Usage: pentapro compat openspec doctor [--json] [--store <id>] [--store-path <path>]"
+                );
                 return 0;
             }
             other => {
@@ -499,49 +526,151 @@ pub fn cli_doctor(args: &[String]) -> i32 {
         }
     };
     root::emit_banner(&resolved, common.json);
+
     let inspection = crate::compat::store::inspect::inspect_openspec_root(&resolved.path);
     let healthy = inspection.healthy;
-    let mut root_status: Vec<StatusEntry> = inspection
+    let root_status: Vec<Diagnostic> = inspection
         .status
         .iter()
-        .map(StatusEntry::from_diagnostic)
+        .map(root_status_to_doctor)
         .collect();
-    let facts = root::pointer_root_facts(&resolved.path);
+
+    let snapshot = references::registry_snapshot();
+    let config = project_config::read_config(&resolved.path);
+    let declared_count = config.config.references.len();
+    let entries = references::assemble_health(&config.config.references, &resolved, &snapshot);
+
+    let mut top_status: Vec<Diagnostic> = Vec::new();
+    if snapshot.unreadable {
+        top_status.push(doctor_warning(
+            "relationship_registry_unreadable",
+            "relationships",
+            "The store registry is unreadable; reference health cannot be checked.",
+            "Run: openspec store doctor",
+        ));
+    }
     if resolved.source == root::RootSource::Nearest {
-        let file = facts
-            .pointer
-            .file_path
-            .as_deref()
-            .unwrap_or_else(|| Path::new("openspec/config.yaml"));
-        if let Some(malformed) = facts.pointer.malformed {
-            let problem = root::store_pointer_problem(malformed);
-            root_status.push(StatusEntry::warning(
-                "root_pointer_invalid",
+        let facts = root::pointer_root_facts(&resolved.path);
+        if facts.has_planning_shape {
+            let file = facts
+                .pointer
+                .file_path
+                .as_deref()
+                .unwrap_or_else(|| Path::new("openspec/config.yaml"));
+            if let Some(value) = &facts.pointer.value {
+                top_status.push(doctor_warning(
+                    "root_pointer_ignored",
+                    "relationships",
+                    format!(
+                        "{} declares store '{}', but this directory is a real OpenSpec root; the declaration is ignored.",
+                        file.display(),
+                        value
+                    ),
+                    &format!(
+                        "Remove the store: line from {}, or move the planning files into the store.",
+                        file.display()
+                    ),
+                ));
+            } else if let Some(reason) = facts.pointer.malformed {
+                let problem = root::store_pointer_problem(reason);
+                top_status.push(doctor_warning(
+                    "root_pointer_invalid",
+                    "relationships",
+                    format!(
+                        "{} declares a store: pointer that cannot be used ({}).",
+                        file.display(),
+                        problem
+                    ),
+                    &format!("Fix or remove the store: line in {}.", file.display()),
+                ));
+            }
+        }
+    }
+    if resolved.source == root::RootSource::Declared
+        && let Some(pointer_root) =
+            crate::compat::integrations::pointer::find_repo_planning_root(&cwd)
+    {
+        let pointer_read = project_config::read_config(&pointer_root);
+        if !pointer_read.config.references.is_empty() {
+            let file = doctor_config_path(&pointer_root);
+            top_status.push(doctor_warning(
+                "pointer_declarations_inert",
+                "relationships",
                 format!(
-                    "{} declares a store: pointer that cannot be used ({problem}).",
+                    "{} declares references, but commands read the resolved store's config — these declarations are inert.",
                     file.display()
                 ),
-                Some("relationships".to_owned()),
-                Some(format!(
-                    "Fix or remove the store: line in {}.",
-                    file.display()
-                )),
-            ));
-        } else if let Some(value) = &facts.pointer.value {
-            root_status.push(StatusEntry::warning(
-                "root_pointer_ignored",
-                format!(
-                    "{} declares store '{value}', but this directory is a real OpenSpec root; the declaration is ignored.",
-                    file.display()
-                ),
-                Some("relationships".to_owned()),
-                Some(format!(
-                    "Remove the store: line from {}, or move the planning files into the store.",
-                    file.display()
-                )),
+                "Move the references declarations into the store's openspec/config.yaml.",
             ));
         }
     }
+
+    let store = resolved.store_id.as_deref().map(|store_id| {
+        let metadata = crate::compat::store::read_optional_store_metadata(&resolved.path);
+        let (present, valid, remote) = match metadata {
+            Ok(Some(metadata)) => (
+                true,
+                true,
+                metadata.remote().map(str::to_owned),
+            ),
+            _ => (false, false, None),
+        };
+        let is_repo = crate::compat::git::is_git_repository_at_root(&resolved.path);
+        let origin_url = is_repo
+            .then(|| crate::compat::git::origin_url(&resolved.path))
+            .flatten();
+        let drift = is_repo
+            .then(|| crate::compat::git::tracking_drift(&resolved.path))
+            .flatten()
+            .map(|(behind, ahead)| DoctorDrift { behind, ahead });
+        let mut store_status = Vec::new();
+        if let (Some(canonical), Some(origin)) = (remote.as_deref(), origin_url.as_deref())
+            && canonical != origin
+        {
+            store_status.push(doctor_info(
+                "store_remote_divergence",
+                "store.metadata",
+                format!(
+                    "The store.yaml remote ({}) differs from the checkout's origin ({}).",
+                    project_config::sanitize_inline(canonical, 200),
+                    project_config::sanitize_inline(origin, 200)
+                ),
+            ));
+        }
+        if let Some(drift) = &drift
+            && drift.behind > 0
+        {
+            let message = if drift.ahead > 0 {
+                format!(
+                    "This store checkout has diverged from its upstream tracking branch ({} behind, {} ahead); teammates on newer commits may resolve different specs.",
+                    drift.behind, drift.ahead
+                )
+            } else {
+                format!(
+                    "This store checkout is {} commit{} behind its upstream tracking branch; teammates on newer commits may resolve different specs.",
+                    drift.behind,
+                    if drift.behind == 1 { "" } else { "s" }
+                )
+            };
+            store_status.push(doctor_info(
+                "store_checkout_drift",
+                "store.git",
+                message,
+            ));
+        }
+        DoctorStore {
+            id: store_id.to_owned(),
+            metadata: DoctorStoreMetadata {
+                present,
+                valid,
+                remote,
+            },
+            origin_url,
+            drift,
+            status: store_status,
+        }
+    });
+
     if common.json {
         let doctor_root = DoctorRoot {
             path: &resolved.path,
@@ -553,51 +682,151 @@ pub fn cli_doctor(args: &[String]) -> i32 {
         };
         println!(
             "{}",
-            serde_json::to_string_pretty(&DoctorOut {
+            serde_json::to_string_pretty(&DoctorHealth {
                 root: doctor_root,
-                store: None,
-                references: Vec::new(),
-                status: Vec::new(),
+                store: store.clone(),
+                references: entries.clone(),
+                status: top_status.clone(),
             })
             .expect("doctor serializes")
         );
     } else {
-        println!("Doctor");
-        println!();
-        println!("Root");
-        println!("  Location: {}", resolved.path.display());
-        println!(
-            "  OpenSpec root: {}",
-            if healthy { "ok" } else { "unhealthy" }
+        print_doctor_human(
+            &resolved,
+            healthy,
+            &root_status,
+            store.as_ref(),
+            &entries,
+            declared_count,
+            &top_status,
         );
-        if let Some(store_id) = &resolved.store_id {
-            let metadata_path = resolved
-                .path
-                .join(crate::compat::store::STORE_METADATA_DIR_NAME)
-                .join(crate::compat::store::STORE_METADATA_FILE_NAME);
-            let valid = crate::compat::store::read_optional_store_metadata(&resolved.path)
-                .ok()
-                .flatten()
-                .is_some_and(|metadata| metadata.id() == store_id);
-            let _ = metadata_path;
-            println!(
-                "  Store: {store_id} (metadata {})",
-                if valid { "ok" } else { "invalid" }
-            );
-        }
-        if let Some(binding) = &resolved.binding {
-            println!("  Bound checkout: {}", resolved.path.display());
-            println!("  Binding file: {}", binding.display());
-        }
-        for diagnostic in &root_status {
-            println!("  - {}", diagnostic.message);
-            if let Some(fix) = &diagnostic.fix {
-                println!("    Fix: {fix}");
-            }
-        }
-        println!();
-        println!("References");
-        println!("  (none declared)");
     }
     0
+}
+
+fn root_status_to_doctor(diagnostic: &crate::compat::diagnostic::Diagnostic) -> Diagnostic {
+    use crate::compat::diagnostic::Severity;
+    Diagnostic {
+        severity: match diagnostic.severity {
+            Severity::Error => "error",
+            Severity::Warning => "warning",
+            Severity::Info => "info",
+        },
+        code: diagnostic.code.to_owned(),
+        message: diagnostic.message.clone(),
+        target: diagnostic.target.map(str::to_owned),
+        fix: diagnostic.fix.clone(),
+    }
+}
+
+fn doctor_warning(code: &str, target: &str, message: impl Into<String>, fix: &str) -> Diagnostic {
+    Diagnostic {
+        severity: "warning",
+        code: code.to_owned(),
+        message: message.into(),
+        target: Some(target.to_owned()),
+        fix: Some(fix.to_owned()),
+    }
+}
+
+fn doctor_info(code: &str, target: &str, message: impl Into<String>) -> Diagnostic {
+    Diagnostic {
+        severity: "info",
+        code: code.to_owned(),
+        message: message.into(),
+        target: Some(target.to_owned()),
+        fix: None,
+    }
+}
+
+fn doctor_config_path(project_root: &Path) -> PathBuf {
+    let yaml = project_root.join("openspec/config.yaml");
+    if yaml.exists() {
+        return yaml;
+    }
+    let yml = project_root.join("openspec/config.yml");
+    if yml.exists() {
+        return yml;
+    }
+    yaml
+}
+
+fn print_doctor_human(
+    resolved: &root::ResolvedRoot,
+    healthy: bool,
+    root_status: &[Diagnostic],
+    store: Option<&DoctorStore>,
+    references: &[ReferenceIndexEntry],
+    declared_count: usize,
+    top_status: &[Diagnostic],
+) {
+    println!("Doctor");
+    println!();
+    println!("Root");
+    println!("  Location: {}", resolved.path.display());
+    println!(
+        "  OpenSpec root: {}",
+        if healthy { "ok" } else { "unhealthy" }
+    );
+    if let Some(store) = store {
+        println!(
+            "  Store: {} (metadata {})",
+            store.id,
+            if store.metadata.valid {
+                "ok"
+            } else {
+                "invalid"
+            }
+        );
+    }
+    if let Some(binding) = &resolved.binding {
+        println!("  Bound checkout: {}", resolved.path.display());
+        println!("  Binding file: {}", binding.display());
+    }
+    for diagnostic in root_status
+        .iter()
+        .chain(store.map(|store| store.status.as_slice()).unwrap_or(&[]))
+    {
+        println!("  - {}", diagnostic.message);
+        if let Some(fix) = &diagnostic.fix {
+            println!("    Fix: {fix}");
+        }
+    }
+    println!();
+    println!("References");
+    if references.is_empty() {
+        println!(
+            "  {}",
+            if declared_count > 0 {
+                "(declared references all resolve to this root)"
+            } else {
+                "(none declared)"
+            }
+        );
+    } else {
+        for entry in references {
+            if entry.status.is_empty() {
+                let suffix = entry
+                    .root
+                    .as_ref()
+                    .map(|root| format!(" ({root})"))
+                    .unwrap_or_default();
+                println!("  - {}: ok{suffix}", entry.store_id);
+            } else {
+                for diagnostic in &entry.status {
+                    println!("  - {}: {}", entry.store_id, diagnostic.message);
+                    if let Some(fix) = &diagnostic.fix {
+                        println!("    Fix: {fix}");
+                    }
+                }
+            }
+        }
+    }
+    for diagnostic in top_status {
+        println!();
+        println!("Note: {}", diagnostic.message);
+        if let Some(fix) = &diagnostic.fix {
+            println!("Fix: {fix}");
+        }
+    }
 }

@@ -9,9 +9,10 @@
 //! orchestrator wires `pub mod integrations;` into `compat.rs`) and in the
 //! `test/integrations.rs` harness through a `#[path]` include.
 //!
-//! Project scope only (I5-D-03): any resolved global skill scope is refused
-//! with `unsupported_global_scope` before mutation, and an omitted scope is
-//! project. The router skill is not installed for project sets.
+//! Project scope only: any resolved global skill scope is refused with
+//! `unsupported_global_scope` before mutation, and an omitted scope is
+//! project. Project sets install the router skill whenever the profile has at
+//! least one workflow (I15-D-02; zero-workflow profiles install no skills).
 #![allow(dead_code)]
 #![allow(clippy::collapsible_if)]
 #![allow(clippy::collapsible_match)]
@@ -36,6 +37,7 @@ pub mod plan;
 pub mod pointer;
 pub mod profile_config;
 pub mod prompt;
+pub mod scope_config;
 pub mod skills;
 pub mod update;
 

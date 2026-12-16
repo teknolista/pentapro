@@ -88,11 +88,15 @@ pub trait Ops {
     fn write_file(&mut self, path: &Path, content: &str, tool: &str) -> io::Result<()>;
     fn remove_file(&mut self, path: &Path, tool: &str) -> io::Result<()>;
     fn remove_dir(&mut self, path: &Path, tool: &str) -> io::Result<()>;
+    /// Remove a tool-owned skill directory or a tool-owned link itself without
+    /// following links (used when a profile's workflows become empty).
+    fn remove_skill(&mut self, path: &Path, tool: &str) -> io::Result<()>;
     fn link_skill(&mut self, link: &Path, target: &Path, tool: &str) -> io::Result<()>;
     fn move_file(&mut self, from: &Path, to: &Path, tool: &str) -> io::Result<()>;
     fn read(&self, path: &Path) -> io::Result<String>;
     fn exists(&self, path: &Path) -> bool;
     fn is_dir(&self, path: &Path) -> bool;
+    fn is_file(&self, path: &Path) -> bool;
     fn list_dir(&self, path: &Path) -> Vec<String>;
     fn link_target(&self, path: &Path) -> Option<PathBuf>;
 }
@@ -217,6 +221,30 @@ impl Ops for RealOps {
         }
     }
 
+    fn remove_skill(&mut self, path: &Path, _tool: &str) -> io::Result<()> {
+        self.guard_parents(path)?;
+        match fs::symlink_metadata(path) {
+            Ok(metadata) if metadata.file_type().is_symlink() => {
+                #[cfg(unix)]
+                {
+                    fs::remove_file(path)
+                }
+                #[cfg(not(unix))]
+                {
+                    fs::remove_dir(path).or_else(|_| fs::remove_file(path))
+                }
+            }
+            Ok(metadata) if metadata.is_file() => fs::remove_file(path),
+            Ok(metadata) if metadata.is_dir() => fs::remove_dir_all(path),
+            Ok(_) => Err(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                format!("non-regular managed path: {}", path.display()),
+            )),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
+            Err(error) => Err(error),
+        }
+    }
+
     fn link_skill(&mut self, link: &Path, target: &Path, _tool: &str) -> io::Result<()> {
         self.guard_parents(link)?;
         create_skill_link(link, target)
@@ -251,6 +279,12 @@ impl Ops for RealOps {
     fn is_dir(&self, path: &Path) -> bool {
         fs::metadata(path)
             .map(|meta| meta.is_dir())
+            .unwrap_or(false)
+    }
+
+    fn is_file(&self, path: &Path) -> bool {
+        fs::symlink_metadata(path)
+            .map(|meta| meta.file_type().is_file())
             .unwrap_or(false)
     }
 
@@ -585,6 +619,26 @@ impl Ops for Recorder {
         Ok(())
     }
 
+    fn remove_skill(&mut self, path: &Path, tool: &str) -> io::Result<()> {
+        let path = strip_curdir(path);
+        if let Some(target) = self.links.remove(&path) {
+            let _ = target;
+            self.stage(&path, Stage::Deleted, tool);
+            return Ok(());
+        }
+        if self.link_target(&path).is_some() {
+            self.stage(&path, Stage::Deleted, tool);
+            return Ok(());
+        }
+        if self.is_dir(&path) {
+            for file in self.files_under(&path) {
+                self.stage(&file, Stage::Deleted, tool);
+            }
+        }
+        self.stage(&path, Stage::Deleted, tool);
+        Ok(())
+    }
+
     fn link_skill(&mut self, link: &Path, target: &Path, tool: &str) -> io::Result<()> {
         let link = strip_curdir(link);
         if self.link_target(&link).is_some() {
@@ -694,6 +748,22 @@ impl Ops for Recorder {
             Some(Stage::File(_)) | Some(Stage::Deleted) => false,
             None => fs::metadata(path)
                 .map(|meta| meta.is_dir())
+                .unwrap_or(false),
+        }
+    }
+
+    fn is_file(&self, path: &Path) -> bool {
+        if self.blocked(path) {
+            return false;
+        }
+        if self.links.contains_key(&strip_curdir(path)) {
+            return false;
+        }
+        match self.staged_entry(path) {
+            Some(Stage::File(_)) => true,
+            Some(Stage::Directory) | Some(Stage::Deleted) => false,
+            None => fs::symlink_metadata(path)
+                .map(|meta| meta.file_type().is_file())
                 .unwrap_or(false),
         }
     }

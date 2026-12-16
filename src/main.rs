@@ -271,7 +271,7 @@ fn compat_cli(args: &[String]) -> i32 {
     }
     let cmd = &args[2];
     if cmd == "--version" || cmd == "-V" {
-        return compat::version::cli_version(&[]);
+        return compat::version::cli_raw_version();
     }
     if cmd == "version" {
         return compat::version::cli_version(&args[3..]);

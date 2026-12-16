@@ -131,8 +131,13 @@ fn init_writes_structure_skills_links_and_marker() {
     assert!(project.join("openspec/config.yaml").exists());
     assert!(skill(&project, "openspec-propose").exists());
     assert!(
-        !skill(&project, "openspec").exists(),
-        "project sets omit the router skill"
+        skill(&project, "openspec").exists(),
+        "project sets install the router skill"
+    );
+    assert!(
+        project
+            .join(".agents/skills/openspec/references/answers.md")
+            .exists()
     );
 
     let marker = fs::read_to_string(project.join(".agents/skills/.openspec-target")).unwrap();
@@ -140,12 +145,12 @@ fn init_writes_structure_skills_links_and_marker() {
 
     assert!(project.join(".claude/skills/openspec-propose").exists());
     assert!(project.join(".bob/skills/openspec-propose").exists());
-    assert_eq!(outcome.skills, 6);
+    assert_eq!(outcome.skills, 7);
     assert!(
         outcome
             .lines
             .iter()
-            .any(|line| line.contains("6 skills in .agents/skills/"))
+            .any(|line| line.contains("7 skills in .agents/skills/"))
     );
 
     let known = temp.home().join(".local/share/openspec/projects.json");
@@ -230,7 +235,7 @@ fn init_preserves_existing_config_bytes() {
     temp.run_init(init_options("claude")).unwrap();
     assert_eq!(
         fs::read_to_string(&config).unwrap(),
-        "schema: spec-driven\n# user bytes\n"
+        "schema: spec-driven\n# user bytes\nskillsScope: project\n"
     );
 }
 
@@ -644,7 +649,7 @@ fn init_copilot_flag_beats_persisted_config() {
 fn init_all_selects_every_catalog_id() {
     let temp = Temp::new();
     let outcome = temp.run_init(init_options("all")).unwrap();
-    assert_eq!(outcome.skills, 6);
+    assert_eq!(outcome.skills, 7);
     let marker =
         fs::read_to_string(temp.project().join(".agents/skills/.openspec-target")).unwrap();
     assert_eq!(marker.lines().count(), 87);
@@ -1149,7 +1154,7 @@ fn init_human_output_matches_the_project_core_variant() {
         })
         .map(|line| format!("{line}\n"))
         .collect();
-    let expected = "\nOpenSpec Setup Complete\n\nCreated: Claude Code\n6 skills in .agents/skills/ (also in .claude/skills/)\nConfig: openspec/config.yaml (schema: spec-driven)\n\nGetting started:\n  Start your first change: /openspec-propose \"your idea\"\n\nNote: 6 more workflows are available (new, continue, ff, bulk-archive, verify, onboard).\nAdd them with `openspec config profile`.\n\nLearn more: https://github.com/Fission-AI/OpenSpec\nFeedback:   https://github.com/Fission-AI/OpenSpec/issues\n\n";
+    let expected = "\nOpenSpec Setup Complete\n\nCreated: Claude Code\n7 skills in .agents/skills/ (also in .claude/skills/)\nConfig: openspec/config.yaml (schema: spec-driven)\n\nGetting started:\n  Start your first change: /openspec-propose \"your idea\"\n\nNote: 6 more workflows are available (new, continue, ff, bulk-archive, verify, onboard).\nAdd them with `openspec config profile`.\n\nLearn more: https://github.com/Fission-AI/OpenSpec\nFeedback:   https://github.com/Fission-AI/OpenSpec/issues\n\nSaved \"skillsScope: project\". Commit openspec/config.yaml to share this choice with your team.\n";
     assert_eq!(rendered, expected);
 }
 
@@ -1376,17 +1381,37 @@ fn update_refuses_a_symlinked_skill_file() {
 }
 
 #[test]
-fn update_preserves_an_existing_router_skill_from_an_oracle_project() {
+fn update_refreshes_an_existing_router_skill_from_an_oracle_project() {
     let temp = Temp::new();
     temp.run_init(init_options("agents")).unwrap();
     let project = temp.project();
     let router = project.join(".agents/skills/openspec/SKILL.md");
-    fs::create_dir_all(router.parent().unwrap()).unwrap();
     fs::write(&router, "---\nname: openspec\n---\nrouter\n").unwrap();
-    temp.run_update(UpdateOptions::default()).unwrap();
+    fs::create_dir_all(project.join(".agents/skills/openspec/references")).unwrap();
+    fs::write(
+        project.join(".agents/skills/openspec/references/without-skills.md"),
+        "stale\n",
+    )
+    .unwrap();
+    let outcome = temp.run_update(UpdateOptions::default()).unwrap();
+    assert_eq!(outcome.exit_code, 0);
+    assert_eq!(
+        fs::read_to_string(&router).unwrap(),
+        integrations::assets::skill_markdown("openspec").unwrap()
+    );
+    for (relative, _) in integrations::assets::skill_files("openspec") {
+        assert!(
+            project
+                .join(".agents/skills/openspec")
+                .join(relative)
+                .exists(),
+            "{relative}"
+        );
+    }
     assert!(
-        router.exists(),
-        "the deprecated router is preserved, not deleted"
+        !project
+            .join(".agents/skills/openspec/references/without-skills.md")
+            .exists()
     );
 }
 

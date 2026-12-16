@@ -487,12 +487,29 @@ fn presets_is_explicit_null(source: &str) -> bool {
         if marked_key_string(key) != Some("presets") {
             continue;
         }
-        return matches!(value.data, YamlDataOwned::BadValue)
-            && marked_span_slice(source, value)
-                .trim()
-                .eq_ignore_ascii_case("!!null");
+        return match &value.data {
+            YamlDataOwned::BadValue => marked_span_slice(source, value).trim() == "!!null",
+            YamlDataOwned::Tagged(tag, inner) => {
+                tag.handle.is_empty()
+                    && tag.suffix == "tag:yaml.org,2002:null"
+                    && matches!(inner.data, YamlDataOwned::Value(ScalarOwned::Null))
+            }
+            _ => false,
+        };
     }
     false
+}
+
+fn presets_value_is_null(raw: &YamlOwned, source: &str) -> bool {
+    match raw {
+        YamlOwned::BadValue => presets_is_explicit_null(source),
+        YamlOwned::Tagged(tag, inner) => {
+            tag.handle.is_empty()
+                && tag.suffix == "tag:yaml.org,2002:null"
+                && yaml::is_null_node(inner)
+        }
+        _ => yaml::is_null_node(raw),
+    }
 }
 
 fn top_level_presets_key(source: &str) -> bool {
@@ -555,9 +572,7 @@ pub fn read_preset_links(root: &Path) -> Result<Vec<PresetLink>, PresetError> {
     let Some(raw) = yaml::get(mapping, "presets") else {
         return Ok(Vec::new());
     };
-    if yaml::is_null_node(raw)
-        || (matches!(raw, YamlOwned::BadValue) && presets_is_explicit_null(&content))
-    {
+    if presets_value_is_null(raw, &content) {
         return Ok(Vec::new());
     }
     let parsed = parse_preset_links_node(raw, &file_path)?;

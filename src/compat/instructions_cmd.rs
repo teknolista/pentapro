@@ -20,6 +20,10 @@ use std::{
     path::{Path, PathBuf},
 };
 
+const SKIP_SPECS_INSTRUCTIONS_WARNING: &str = "This change declares skip_specs: true in .openspec.yaml (no spec-level behavior changes), so this artifact is skipped.\nDo not create spec files - they will conflict with that marker. If requirements now change, remove skip_specs from .openspec.yaml and rerun this command.";
+const SKIPPED_DEPENDENCY_DESCRIPTION: &str =
+    "Skipped: the change declares skip_specs, so this artifact has no files to read.";
+
 #[derive(Serialize)]
 struct PlanningHome<'a> {
     kind: &'a str,
@@ -36,6 +40,8 @@ struct Dependency {
     done: bool,
     path: String,
     description: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    skipped: Option<bool>,
 }
 
 #[derive(Serialize)]
@@ -76,6 +82,10 @@ struct ArtifactOut<'a> {
     rules: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     references: Option<Vec<ReferenceIndexEntry>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    skipped: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    warning: Option<String>,
     template: String,
     dependencies: Vec<Dependency>,
     unlocks: Vec<String>,
@@ -390,25 +400,30 @@ pub fn cli(args: &[String]) -> i32 {
                 .iter()
                 .find(|entry| &entry.id == required)
                 .map(|entry| {
-                    let done = workflow
+                    let state = workflow
                         .artifacts
                         .iter()
                         .find(|(id, _)| id == required)
-                        .is_some_and(|(_, state)| {
-                            matches!(
-                                state,
-                                view::ArtifactState::Done | view::ArtifactState::Skipped
-                            )
-                        });
+                        .map(|(_, state)| *state);
+                    let done = matches!(
+                        state,
+                        Some(view::ArtifactState::Done | view::ArtifactState::Skipped)
+                    );
+                    let skipped = matches!(state, Some(view::ArtifactState::Skipped));
                     Dependency {
                         id: required.clone(),
                         done,
                         path: entry.generates.clone(),
                         description: entry.description.clone(),
+                        skipped: skipped.then_some(true),
                     }
                 })
         })
         .collect();
+    let artifact_skipped = workflow
+        .artifacts
+        .iter()
+        .any(|(id, state)| id == artifact_id && matches!(state, view::ArtifactState::Skipped));
     let unlocks: Vec<String> = schema
         .artifacts
         .iter()
@@ -458,6 +473,8 @@ pub fn cli(args: &[String]) -> i32 {
                 context: context_value,
                 rules: rules_value,
                 references: references_value,
+                skipped: artifact_skipped.then_some(true),
+                warning: artifact_skipped.then(|| SKIP_SPECS_INSTRUCTIONS_WARNING.to_owned()),
                 template,
                 dependencies,
                 unlocks,
@@ -481,6 +498,7 @@ pub fn cli(args: &[String]) -> i32 {
         context_value.as_deref(),
         rules_value.as_deref(),
         &context.references,
+        artifact_skipped,
     );
     0
 }
@@ -500,6 +518,7 @@ fn print_artifact(
     context: Option<&str>,
     rules: Option<&[String]>,
     references: &[ReferenceIndexEntry],
+    skipped: bool,
 ) {
     println!(
         "<artifact id=\"{}\" change=\"{}\" schema=\"{}\">",
@@ -510,6 +529,28 @@ fn print_artifact(
     println!();
     if let Some(preset_name) = preset_name {
         println!("Preset: {preset_name}");
+        println!();
+    }
+    if skipped {
+        println!("<warning>");
+        println!("{SKIP_SPECS_INSTRUCTIONS_WARNING}");
+        println!("</warning>");
+        println!();
+        println!("</artifact>");
+        return;
+    }
+    let missing_dependencies: Vec<&str> = dependencies
+        .iter()
+        .filter(|dependency| !dependency.done)
+        .map(|dependency| dependency.id.as_str())
+        .collect();
+    if !missing_dependencies.is_empty() {
+        println!("<warning>");
+        println!(
+            "This artifact has unmet dependencies. Complete them first or proceed with caution."
+        );
+        println!("Missing: {}", missing_dependencies.join(", "));
+        println!("</warning>");
         println!();
     }
     println!("<task>");
@@ -561,10 +602,16 @@ fn print_artifact(
         );
         println!();
         for dependency in dependencies {
+            if dependency.skipped == Some(true) {
+                println!("<dependency id=\"{}\" status=\"skipped\">", dependency.id);
+                println!("  <description>{SKIPPED_DEPENDENCY_DESCRIPTION}</description>");
+                println!("</dependency>");
+                continue;
+            }
             println!(
                 "<dependency id=\"{}\" status=\"{}\">",
                 dependency.id,
-                if dependency.done { "done" } else { "pending" }
+                if dependency.done { "done" } else { "missing" }
             );
             println!(
                 "  <path>{}</path>",

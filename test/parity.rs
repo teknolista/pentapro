@@ -24,10 +24,12 @@ const SNAPSHOT_REL: &str = "pentapro/proof/parity-registry-2.2.0.json";
 const SNAPSHOT_230_REL: &str = "pentapro/proof/parity-registry-2.3.0.json";
 const CONSOLIDATED_LEDGER_REL: &str = "pentapro/proof/parity-ledger.json";
 const OVERLAY_LEDGER_REL: &str = "pentapro/changes/openspec-presets-store/parity-ledger-i14.json";
+const OVERLAY_I15_REL: &str = "pentapro/changes/openspec-replacement/parity-ledger-i15.json";
 const PROBES_REL: &str = "pentapro/proof/parity-probes.json";
 const I9_DIR_REL: &str = "pentapro/changes/archive/2026-12-10_engine-full-parity";
 const I13_NAME: &str = "openspec-parity-refresh";
 const I14_NAME: &str = "openspec-presets-store";
+const I15_NAME: &str = "openspec-replacement";
 
 const SNAPSHOT_SHA: &str = "c58d3c5e64085879cb62bee85f4338882fd90892a8c8e075f255cad5cc691810";
 const SNAPSHOT_230_SHA: &str = "ae3d32b8cb4b37ecd0f6e5fafcda7ca3b23f0649784a0594c1b7442836899ec2";
@@ -38,7 +40,7 @@ const NEW_COMMIT: &str = "288182470c89874d098609396b98ce129ff4d4ab";
 const BASELINE_COUNT: usize = 79;
 const BASELINE_SHA: &str = "4c5525acbcb39dd0f01e85368a34f81b9ceb35a26450e39a4bd2a66bde3803a4";
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 struct Ledger {
     schema_version: u32,
@@ -46,7 +48,7 @@ struct Ledger {
     rows: Vec<Row>,
 }
 
-#[derive(Debug, Deserialize, Clone)]
+#[derive(Debug, Deserialize, Clone, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 struct Upstream {
     name: String,
@@ -55,7 +57,7 @@ struct Upstream {
     registry_sha256: String,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 struct Row {
     id: String,
@@ -90,7 +92,7 @@ struct Expect {
     stderr_contains: Option<String>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 struct HumanReview {
     reviewer: String,
@@ -142,7 +144,7 @@ fn strict() -> bool {
 }
 
 fn matrix_ids(text: &str, family: &str) -> BTreeSet<String> {
-    let pattern = Regex::new(r"(?m)^\|\s*((?:I9|I13|I14)-[A-Z]+-\d+)\s*\|").unwrap();
+    let pattern = Regex::new(r"(?m)^\|\s*((?:I9|I13|I14|I15)-[A-Z]+-\d+)\s*\|").unwrap();
     pattern
         .captures_iter(text)
         .map(|capture| capture[1].to_owned())
@@ -171,6 +173,14 @@ fn i13_requirement_ids(text: &str) -> BTreeSet<String> {
 
 fn i14_requirement_ids(text: &str) -> BTreeSet<String> {
     let pattern = Regex::new(r"(?m)^\|\s*(I14-R\d+)\s*\|").unwrap();
+    pattern
+        .captures_iter(text)
+        .map(|capture| capture[1].to_owned())
+        .collect()
+}
+
+fn i15_requirement_ids(text: &str) -> BTreeSet<String> {
+    let pattern = Regex::new(r"(?m)^\|\s*(I15-R\d+)\s*\|").unwrap();
     pattern
         .captures_iter(text)
         .map(|capture| capture[1].to_owned())
@@ -221,6 +231,8 @@ fn family_prefix(value: &str) -> Option<&'static str> {
         Some("I13")
     } else if value.starts_with("I14-") {
         Some("I14")
+    } else if value.starts_with("I15-") {
+        Some("I15")
     } else {
         None
     }
@@ -231,6 +243,7 @@ fn family_rank(family: &str) -> u8 {
         "I9" => 0,
         "I13" => 1,
         "I14" => 2,
+        "I15" => 3,
         other => panic!("unknown family {other}"),
     }
 }
@@ -449,6 +462,69 @@ fn missing_surfaces(
         .collect()
 }
 
+fn validate_i15_overlay(base: &Ledger, overlay: &Ledger) -> Result<(), String> {
+    if base.upstream.version != "2.4.1" || overlay.upstream.version != "2.4.1" {
+        return Err(format!(
+            "I15 overlay requires same-version 2.4.1 base and overlay, got {} and {}",
+            base.upstream.version, overlay.upstream.version
+        ));
+    }
+    if overlay.upstream.commit != NEW_COMMIT || overlay.upstream.name != "openspec" {
+        return Err("I15 overlay upstream identity mismatch".to_owned());
+    }
+    if overlay.upstream.registry_sha256 != base.upstream.registry_sha256 {
+        return Err("I15 overlay registry hash disagrees with the base ledger".to_owned());
+    }
+    let mut ids: BTreeSet<String> = base.rows.iter().map(|row| row.id.clone()).collect();
+    let mut keys: BTreeSet<String> = base
+        .rows
+        .iter()
+        .map(|row| row.surface_key.clone())
+        .collect();
+    for row in &overlay.rows {
+        if row.owner != "I15" {
+            return Err(format!("overlay row {} is not owned by I15", row.id));
+        }
+        if !ids.insert(row.id.clone()) {
+            return Err(format!("duplicate overlay row id {}", row.id));
+        }
+        if !keys.insert(row.surface_key.clone()) {
+            return Err(format!("duplicate overlay surface_key {}", row.surface_key));
+        }
+        if row_family(row)? != "I15" {
+            return Err(format!("overlay row {} is not in I15 family", row.id));
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn i15_overlay_same_version_validation_and_negative_controls() {
+    let root = root();
+    let overlay_path = root.join(OVERLAY_I15_REL);
+    if !overlay_path.exists() {
+        return;
+    }
+    let base: Ledger = serde_json::from_str(&read(&root.join(CONSOLIDATED_LEDGER_REL))).unwrap();
+    let overlay: Ledger = serde_json::from_str(&read(&overlay_path)).unwrap();
+    validate_i15_overlay(&base, &overlay).expect("I15 overlay validates");
+    let mut wrong_version = overlay.clone();
+    wrong_version.upstream.version = "2.4.0".to_owned();
+    assert!(validate_i15_overlay(&base, &wrong_version).is_err());
+    let mut wrong_owner = overlay.clone();
+    wrong_owner.rows[0].owner = "I14".to_owned();
+    assert!(validate_i15_overlay(&base, &wrong_owner).is_err());
+    let mut duplicate_key = overlay.clone();
+    duplicate_key.rows[1].surface_key = base.rows[0].surface_key.clone();
+    assert!(validate_i15_overlay(&base, &duplicate_key).is_err());
+    let mut duplicate_id = overlay.clone();
+    duplicate_id.rows[1].id = base.rows[0].id.clone();
+    assert!(validate_i15_overlay(&base, &duplicate_id).is_err());
+    let mut duplicate_overlay_key = overlay.clone();
+    duplicate_overlay_key.rows[1].surface_key = duplicate_overlay_key.rows[0].surface_key.clone();
+    assert!(validate_i15_overlay(&base, &duplicate_overlay_key).is_err());
+}
+
 #[test]
 fn parity_ledger_matches_the_pinned_inventory() {
     let root = root();
@@ -464,6 +540,18 @@ fn parity_ledger_matches_the_pinned_inventory() {
     } else {
         None
     };
+    let i15_overlay_path = root.join(OVERLAY_I15_REL);
+    let i15_overlay: Option<Ledger> = if i15_overlay_path.exists() {
+        Some(
+            serde_json::from_str(&read(&i15_overlay_path))
+                .expect("I15 overlay has the strict schema"),
+        )
+    } else {
+        None
+    };
+    let i15_dir = contract_dir(&root, I15_NAME);
+    let i15_matrix = matrix_ids(&read(&i15_dir.join("oracle-matrix.md")), "I15");
+    let i15_requirements = i15_requirement_ids(&read(&i15_dir.join("product.md")));
 
     let registry_text = read(&root.join(REGISTRY_REL));
     let registry = registry_keys(&registry_text);
@@ -497,47 +585,68 @@ fn parity_ledger_matches_the_pinned_inventory() {
     let i14_requirements = i14_requirement_ids(&read(&i14_dir.join("product.md")));
 
     let base_row_count = base.rows.len();
-    let mut rows: Vec<Row> = base.rows;
-    match (base.upstream.version.as_str(), overlay) {
-        ("2.3.0", Some(overlay)) => {
-            assert_eq!(base.upstream.commit, BASE_230_COMMIT, "base commit");
-            assert_eq!(
-                base.upstream.registry_sha256, SNAPSHOT_230_SHA,
-                "base identity must equal the preserved 2.3.0 snapshot"
-            );
-            assert_eq!(base_row_count, 363, "2.3.0 base row count changed");
-            assert_eq!(overlay.schema_version, 1, "overlay schema_version");
-            assert_eq!(overlay.upstream.version, "2.4.1", "overlay version");
-            assert_eq!(overlay.upstream.commit, NEW_COMMIT, "overlay commit");
-            assert_eq!(
-                overlay.upstream.registry_sha256, digest,
-                "overlay registry hash must equal the current 2.4.1 registry"
-            );
-            assert!(
-                overlay.rows.iter().all(|row| row.owner == "I14"),
-                "overlay may contain only I14 rows"
-            );
-            let overlay_ids: BTreeSet<&str> =
-                overlay.rows.iter().map(|row| row.id.as_str()).collect();
-            assert_eq!(
-                overlay_ids.len(),
-                overlay.rows.len(),
-                "duplicate overlay row id"
-            );
-            rows.extend(overlay.rows);
+    let mut rows: Vec<Row> = base.rows.clone();
+    if let Some(overlay14) = overlay {
+        assert_eq!(
+            base.upstream.version, "2.3.0",
+            "legacy I14 overlay base version"
+        );
+        assert_eq!(base.upstream.commit, BASE_230_COMMIT, "base commit");
+        assert_eq!(
+            base.upstream.registry_sha256, SNAPSHOT_230_SHA,
+            "base identity must equal the preserved 2.3.0 snapshot"
+        );
+        assert_eq!(base_row_count, 363, "2.3.0 base row count changed");
+        assert_eq!(overlay14.schema_version, 1, "overlay schema_version");
+        assert_eq!(overlay14.upstream.version, "2.4.1", "overlay version");
+        assert_eq!(overlay14.upstream.commit, NEW_COMMIT, "overlay commit");
+        assert_eq!(
+            overlay14.upstream.registry_sha256, digest,
+            "overlay registry hash must equal the current 2.4.1 registry"
+        );
+        assert!(
+            overlay14.rows.iter().all(|row| row.owner == "I14"),
+            "overlay may contain only I14 rows"
+        );
+        let overlay_ids: BTreeSet<&str> =
+            overlay14.rows.iter().map(|row| row.id.as_str()).collect();
+        assert_eq!(
+            overlay_ids.len(),
+            overlay14.rows.len(),
+            "duplicate overlay row id"
+        );
+        assert!(i15_overlay.is_none(), "cannot combine I14 and I15 overlays");
+        rows.extend(overlay14.rows);
+    } else if let Some(overlay15) = i15_overlay {
+        assert_eq!(
+            base.upstream.version, "2.4.1",
+            "I15 overlay requires 2.4.1 base"
+        );
+        assert_eq!(base.upstream.commit, NEW_COMMIT, "base commit");
+        assert_eq!(
+            base.upstream.registry_sha256, digest,
+            "base registry hash must equal the current 2.4.1 registry"
+        );
+        assert_eq!(base_row_count, 434, "2.4.1 base row count changed");
+        assert_eq!(overlay15.schema_version, 1, "I15 overlay schema_version");
+        validate_i15_overlay(&base, &overlay15).unwrap_or_else(|error| panic!("{error}"));
+        rows.extend(overlay15.rows);
+    } else {
+        match base.upstream.version.as_str() {
+            "2.4.1" => {
+                assert_eq!(base.upstream.commit, NEW_COMMIT, "merged base commit");
+                assert_eq!(
+                    base.upstream.registry_sha256, digest,
+                    "merged base registry hash must equal the current 2.4.1 registry"
+                );
+                assert!(
+                    base.rows.iter().any(|row| row.owner == "I15"),
+                    "2.4.1 base requires merged I15 rows or the I15 overlay"
+                );
+            }
+            "2.3.0" => panic!("2.4.1 base requires the merged I14 rows; I14 overlay is missing"),
+            version => panic!("unexpected ledger upstream version {version}"),
         }
-        ("2.4.1", None) => {
-            assert_eq!(base.upstream.commit, NEW_COMMIT, "merged base commit");
-            assert_eq!(
-                base.upstream.registry_sha256, digest,
-                "merged base registry hash must equal the current 2.4.1 registry"
-            );
-        }
-        ("2.3.0", None) => {
-            panic!("2.4.1 base requires the merged I14 rows; I14 overlay is missing")
-        }
-        ("2.4.1", Some(_)) => panic!("merged 2.4.1 base must not keep the I14 overlay"),
-        (version, _) => panic!("unexpected ledger upstream version {version}"),
     }
 
     let dispositions = [
@@ -615,12 +724,14 @@ fn parity_ledger_matches_the_pinned_inventory() {
             "I9" => &i9_matrix,
             "I13" => &i13_matrix,
             "I14" => &i14_matrix,
+            "I15" => &i15_matrix,
             other => panic!("unknown family {other}"),
         };
         let requirements = match family {
             "I9" => &i9_requirements,
             "I13" => &i13_requirements,
             "I14" => &i14_requirements,
+            "I15" => &i15_requirements,
             other => panic!("unknown family {other}"),
         };
         assert!(
@@ -715,8 +826,8 @@ fn parity_ledger_matches_the_pinned_inventory() {
             continue;
         };
         assert!(
-            matches!(row.owner.as_str(), "I13" | "I14"),
-            "only I13/I14 rows may supersede"
+            matches!(row.owner.as_str(), "I13" | "I14" | "I15"),
+            "only I13/I14/I15 rows may supersede"
         );
         let target_row = rows
             .iter()
@@ -752,11 +863,12 @@ fn parity_ledger_matches_the_pinned_inventory() {
     }
 
     let missing_registry = missing_surfaces(&covered_registry, &registry);
-    for family in ["I9", "I13", "I14"] {
+    for family in ["I9", "I13", "I14", "I15"] {
         let matrix = match family {
             "I9" => &i9_matrix,
             "I13" => &i13_matrix,
             "I14" => &i14_matrix,
+            "I15" => &i15_matrix,
             _ => unreachable!(),
         };
         let covered = covered_matrix.get(family).cloned().unwrap_or_default();
@@ -767,7 +879,11 @@ fn parity_ledger_matches_the_pinned_inventory() {
             missing.len()
         );
     }
-    for (family, requirements) in [("I13", &i13_requirements), ("I14", &i14_requirements)] {
+    for (family, requirements) in [
+        ("I13", &i13_requirements),
+        ("I14", &i14_requirements),
+        ("I15", &i15_requirements),
+    ] {
         let covered = covered_requirements
             .get(family)
             .cloned()
@@ -792,6 +908,8 @@ fn parity_ledger_matches_the_pinned_inventory() {
     assert_eq!(i13_requirements.len(), 15, "I13 requirement count changed");
     assert_eq!(i14_matrix.len(), 60, "I14 matrix row count changed");
     assert_eq!(i14_requirements.len(), 15, "I14 requirement count changed");
+    assert_eq!(i15_matrix.len(), 11, "I15 matrix row count changed");
+    assert_eq!(i15_requirements.len(), 9, "I15 requirement count changed");
     for key in &baseline_keys {
         assert!(
             registry.contains_key(key),
@@ -843,13 +961,14 @@ fn parity_ledger_matches_the_pinned_inventory() {
         );
     } else {
         eprintln!(
-            "parity coverage: {} ledger rows, {} registry surfaces, {} missing ({} baseline); I13 matrix {} rows; I14 matrix {} rows",
+            "parity coverage: {} ledger rows, {} registry surfaces, {} missing ({} baseline); I13 matrix {} rows; I14 matrix {} rows; I15 matrix {} rows",
             rows.len(),
             registry.len(),
             missing_registry.len(),
             baseline_keys.len(),
             i13_matrix.len(),
-            i14_matrix.len()
+            i14_matrix.len(),
+            i15_matrix.len()
         );
         if !missing_registry.is_empty() {
             let extra: Vec<&String> = missing_registry
@@ -952,7 +1071,7 @@ fn wrong_family_row_is_rejected() {
         supersedes: None,
     };
     assert!(row_family(&row).is_err(), "I13 id with I9 family must fail");
-    let mut mixed = row;
+    let mut mixed = row.clone();
     mixed.id = "MX-1".to_owned();
     mixed.matrix = "I13-A-01".to_owned();
     mixed.requirement = "I9-R1".to_owned();
@@ -961,6 +1080,14 @@ fn wrong_family_row_is_rejected() {
         row_family(&mixed).is_err(),
         "mixed matrix/requirement must fail"
     );
+    let mut i15 = row;
+    i15.id = "I15-TEST".to_owned();
+    i15.matrix = "I15-DOC-01".to_owned();
+    i15.requirement = "I15-R6".to_owned();
+    i15.owner = "I15".to_owned();
+    assert_eq!(row_family(&i15).unwrap(), "I15");
+    i15.matrix = "I14-UPD-01".to_owned();
+    assert!(row_family(&i15).is_err());
 }
 
 #[test]

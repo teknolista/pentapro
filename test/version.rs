@@ -144,14 +144,14 @@ fn unsupported_options_follow_commander_exit() {
 }
 
 #[test]
-fn compat_version_alias_matches_command() {
+fn compat_version_alias_prints_raw_version() {
     let t = Temp::new();
-    let alias = t.run(&["compat", "openspec", "--version"]);
-    assert!(alias.status.success());
-    assert_eq!(
-        String::from_utf8_lossy(&alias.stdout),
-        "OpenSpec 2.4.1 (standalone)\n"
-    );
+    for flag in ["--version", "-V"] {
+        let alias = t.run(&["compat", "openspec", flag]);
+        assert!(alias.status.success(), "{flag}");
+        assert_eq!(String::from_utf8_lossy(&alias.stdout), "2.4.1\n");
+        assert!(alias.stderr.is_empty(), "{flag}");
+    }
 }
 
 #[test]

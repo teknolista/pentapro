@@ -1294,7 +1294,9 @@ fn store_doctor_root_failure_and_binding_shapes() {
     assert_eq!(root["store_id"], "team");
     assert_eq!(root["source"], "declared");
     assert!(root["binding"].is_string());
-    assert_eq!(value["store"], serde_json::Value::Null);
+    assert_eq!(value["store"]["id"], "team");
+    assert_eq!(value["store"]["metadata"]["present"], true);
+    assert_eq!(value["store"]["metadata"]["valid"], true);
     assert_eq!(value["references"], serde_json::json!([]));
     assert_eq!(value["status"], serde_json::json!([]));
     assert!(root["status"].is_array());
@@ -2008,8 +2010,8 @@ fn doctor_reports_malformed_pointer_warning_without_failing_root() {
     assert!(out.status.success(), "{} {}", text(&out), stderr(&out));
     let value = json(&out);
     assert_eq!(value["root"]["healthy"], true);
-    assert_eq!(value["root"]["status"][0]["code"], "root_pointer_invalid");
-    assert_eq!(value["status"], serde_json::json!([]));
+    assert_eq!(value["root"]["status"], serde_json::json!([]));
+    assert_eq!(value["status"][0]["code"], "root_pointer_invalid");
 }
 
 #[test]
@@ -5162,16 +5164,10 @@ fn preset_extract_preserves_copied_schema_directory_modes() {
 
 #[test]
 fn presets_explicit_null_requires_top_level_value() {
-    let valid = [
-        (
-            "bom-upper-crlf",
-            "\u{feff}presets: !!NULL # note\r\nschema: spec-driven\r\n",
-        ),
-        (
-            "bom-later-line",
-            "\u{feff}schema: spec-driven\npresets: !!null\n",
-        ),
-    ];
+    let valid = [(
+        "bom-later-line",
+        "\u{feff}schema: spec-driven\npresets: !!null\n",
+    )];
     for (label, config_body) in valid {
         let t = Temp::new();
         t.config(config_body);
@@ -5198,6 +5194,14 @@ fn presets_explicit_null_requires_top_level_value() {
             "\u{feff}schema: spec-driven\ncontext: |\n  presets: !!null\npresets: !!float nope\n",
         ),
         ("plain-bad-tag", "schema: spec-driven\npresets: !!int foo\n"),
+        (
+            "bom-upper-crlf",
+            "\u{feff}presets: !!NULL # note\r\nschema: spec-driven\r\n",
+        ),
+        (
+            "upper-uri-tag",
+            "\u{feff}schema: spec-driven\npresets: !<TAG:yaml.org,2002:null>\n",
+        ),
     ];
     for (label, config_body) in invalid {
         let t = Temp::new();

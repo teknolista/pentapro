@@ -2,7 +2,8 @@
 //!
 //! Every tool's project skills live in `.agents/skills/`; linked tools get a
 //! relative link (or a copy where links are unavailable) in their own folder.
-//! Project sets never install the router skill (I5-D-03).
+//! Project sets install the router skill whenever the profile has any workflow
+//! (I15-D-02 supersedes the I5-D-03 router omission).
 
 use std::{
     collections::BTreeSet,
@@ -67,9 +68,12 @@ pub fn profile_workflows(profile: Profile, custom: Option<&[String]>) -> Vec<Str
     }
 }
 
-/// The skill directories a project install writes, in workflow order. The
-/// router (`openspec`) is deliberately excluded for project sets.
+/// The skill directories a project install writes, in workflow order plus the
+/// router skill (`openspec`) whenever the profile has at least one workflow.
 pub fn project_skill_dirs(workflows: &[String]) -> Vec<String> {
+    if workflows.is_empty() {
+        return Vec::new();
+    }
     let mut dirs = Vec::new();
     for workflow in workflows {
         if workflow == ROUTER_WORKFLOW {
@@ -81,7 +85,71 @@ pub fn project_skill_dirs(workflows: &[String]) -> Vec<String> {
             }
         }
     }
+    if let Some(router) = catalog::skill_dir_for_workflow(ROUTER_WORKFLOW)
+        && !dirs.iter().any(|existing| existing == router)
+    {
+        dirs.push(router.to_owned());
+    }
     dirs
+}
+
+fn expected_skill_files(skill: &str) -> BTreeSet<String> {
+    assets::skill_files(skill)
+        .iter()
+        .map(|(relative, _)| (*relative).to_owned())
+        .collect()
+}
+
+fn skill_dir_is_current_expected(dir: &Path, skill: &str, ops: &dyn Ops) -> bool {
+    for (relative, bytes) in assets::skill_files(skill) {
+        let target = dir.join(relative);
+        if !ops.exists(&target) || ops.is_dir(&target) || ops.link_target(&target).is_some() {
+            return false;
+        }
+        let expected =
+            assets::normalize_generated_file(std::str::from_utf8(bytes).unwrap_or_default());
+        match ops.read(&target) {
+            Ok(content) if assets::normalize_generated_file(&content) == expected => {}
+            _ => return false,
+        }
+    }
+    true
+}
+
+fn prune_unexpected_skill_entries(
+    ops: &mut dyn Ops,
+    current: &Path,
+    prefix: &str,
+    expected: &BTreeSet<String>,
+) -> std::io::Result<()> {
+    for name in ops.list_dir(current) {
+        let full = current.join(&name);
+        let relative = if prefix.is_empty() {
+            name.clone()
+        } else {
+            format!("{prefix}/{name}")
+        };
+        if ops.link_target(&full).is_some() {
+            if !expected.contains(&relative) {
+                ops.remove_file(&full, "openspec")?;
+            }
+            continue;
+        }
+        if ops.is_dir(&full) {
+            let nested_prefix = format!("{relative}/");
+            if expected.iter().any(|path| path.starts_with(&nested_prefix)) {
+                prune_unexpected_skill_entries(ops, &full, &relative, expected)?;
+                if ops.list_dir(&full).is_empty() {
+                    ops.remove_dir(&full, "openspec")?;
+                }
+            } else {
+                ops.remove_dir(&full, "openspec")?;
+            }
+        } else if !expected.contains(&relative) {
+            ops.remove_file(&full, "openspec")?;
+        }
+    }
+    Ok(())
 }
 
 /// The pinned `.openspec-target` bytes for a tool set.
@@ -146,23 +214,47 @@ fn link_spot(project: &Path, tool: &Tool, skill: &str, ops: &dyn Ops) -> LinkSpo
             LinkSpot::User
         };
     }
-    let skill_file = link.join("SKILL.md");
-    if !ops.exists(&skill_file) {
+    if !ops.exists(&link) {
         return LinkSpot::Missing;
     }
-    if ops.is_dir(&skill_file) {
+    if !ops.is_dir(&link) {
         return LinkSpot::User;
     }
-    let Ok(content) = ops.read(&skill_file) else {
-        return LinkSpot::User;
-    };
-    let expected = assets::skill_markdown(skill).unwrap_or_default();
-    if assets::normalize_generated_file(&content) == assets::normalize_generated_file(expected) {
+    let mut all_current = true;
+    for (relative, bytes) in assets::skill_files(skill) {
+        let segments: Vec<&str> = relative.split('/').collect();
+        let mut parent = link.clone();
+        for segment in &segments[..segments.len().saturating_sub(1)] {
+            parent.push(segment);
+            if ops.link_target(&parent).is_some() || (ops.exists(&parent) && !ops.is_dir(&parent)) {
+                return LinkSpot::User;
+            }
+        }
+        let file = link.join(relative);
+        if ops.link_target(&file).is_some() || ops.is_dir(&file) {
+            return LinkSpot::User;
+        }
+        if !ops.exists(&file) {
+            all_current = false;
+            continue;
+        }
+        let Ok(content) = ops.read(&file) else {
+            return LinkSpot::User;
+        };
+        let expected =
+            assets::normalize_generated_file(std::str::from_utf8(bytes).unwrap_or_default());
+        if assets::normalize_generated_file(&content) == expected {
+            continue;
+        }
+        all_current = false;
+        if !is_released_generated(&content) {
+            return LinkSpot::User;
+        }
+    }
+    if all_current {
         LinkSpot::Copy
-    } else if is_released_generated(&content) {
-        LinkSpot::Released
     } else {
-        LinkSpot::User
+        LinkSpot::Released
     }
 }
 
@@ -239,7 +331,7 @@ pub fn install_shared_skills(
                 }
                 let own = link_skill_dir(project, tool, name);
                 if ops.exists(&own) || ops.link_target(&own).is_some() {
-                    ops.remove_dir(&own, &tool.value).map_err(|error| {
+                    ops.remove_skill(&own, &tool.value).map_err(|error| {
                         IntegrationError::io("skill_remove_failed", &own, &error)
                     })?;
                     result.removed += 1;
@@ -256,6 +348,22 @@ pub fn install_shared_skills(
     }
 
     for skill in &skill_dirs {
+        let skill_dir = shared.join(skill);
+        if ops.link_target(&skill_dir).is_some() {
+            return Err(IntegrationError::new(
+                "skill_write_failed",
+                format!(
+                    "Refusing to refresh a symlinked managed skill folder: {}",
+                    skill_dir.display()
+                ),
+            ));
+        }
+        let needs_refresh = !skill_dir_is_current_expected(&skill_dir, skill, ops);
+        if needs_refresh {
+            let expected = expected_skill_files(skill);
+            prune_unexpected_skill_entries(ops, &skill_dir, "", &expected)
+                .map_err(|error| IntegrationError::io("skill_write_failed", &skill_dir, &error))?;
+        }
         for (relative, bytes) in assets::skill_files(skill) {
             let text = std::str::from_utf8(bytes).map_err(|error| {
                 IntegrationError::new(
@@ -282,9 +390,7 @@ pub fn install_shared_skills(
 
     // Keep the shared copy current and drop skills no workflow selects.
     for name in catalog::skill_names() {
-        if skill_dirs.iter().any(|skill| skill == name)
-            || catalog::skill_dir_for_workflow(ROUTER_WORKFLOW) == Some(name.as_str())
-        {
+        if skill_dirs.iter().any(|skill| skill == name) {
             continue;
         }
         let dir = shared.join(name);
@@ -303,8 +409,8 @@ pub fn install_shared_skills(
             let link = link_skill_dir(project, tool, skill);
             let target = shared_skill_dir(project, skill);
             match link_spot(project, tool, skill, ops) {
-                LinkSpot::Link => {}
-                LinkSpot::Missing | LinkSpot::Copy | LinkSpot::Released => {
+                LinkSpot::Link | LinkSpot::Copy => {}
+                LinkSpot::Missing | LinkSpot::Released => {
                     if let Err(error) = ops.link_skill(&link, &target, &tool.value) {
                         result.failures.push(ToolFailure {
                             tool: tool.value.clone(),
@@ -318,21 +424,18 @@ pub fn install_shared_skills(
             }
         }
         // Deselected skills in the tool's own folder.
-        if let Ok(entries) = std::fs::read_dir(project.join(&tool.project_skills_dir)) {
-            for entry in entries.flatten() {
-                let name = entry.file_name().to_string_lossy().into_owned();
-                if catalog::skill_names().iter().any(|skill| skill == &name)
-                    && !skill_dirs.iter().any(|skill| skill == &name)
-                    && catalog::skill_dir_for_workflow(ROUTER_WORKFLOW) != Some(name.as_str())
-                {
-                    let dir = entry.path();
-                    match ops.remove_dir(&dir, &tool.value) {
-                        Ok(()) => result.removed += 1,
-                        Err(error) => result.failures.push(ToolFailure {
-                            tool: tool.value.clone(),
-                            error: format!("could not remove {}: {error}", dir.display()),
-                        }),
-                    }
+        let own_root = project.join(&tool.project_skills_dir);
+        for name in ops.list_dir(&own_root) {
+            if catalog::skill_names().iter().any(|skill| skill == &name)
+                && !skill_dirs.iter().any(|skill| skill == &name)
+            {
+                let dir = own_root.join(&name);
+                match ops.remove_skill(&dir, &tool.value) {
+                    Ok(()) => result.removed += 1,
+                    Err(error) => result.failures.push(ToolFailure {
+                        tool: tool.value.clone(),
+                        error: format!("could not remove {}: {error}", dir.display()),
+                    }),
                 }
             }
         }
@@ -386,25 +489,24 @@ pub fn skill_files_drift(project: &Path, tool: &Tool, workflows: &[String], ops:
         vec![shared_skills_dir(project)]
     };
     for skill in project_skill_dirs(workflows) {
-        for (relative, bytes) in assets::skill_files(&skill) {
-            let expected =
-                assets::normalize_generated_file(std::str::from_utf8(bytes).unwrap_or_default());
-            let mut found = false;
-            for dir in &dirs {
+        for dir in &dirs {
+            if !ops.is_dir(dir) {
+                continue;
+            }
+            for (relative, bytes) in assets::skill_files(&skill) {
+                let expected = assets::normalize_generated_file(
+                    std::str::from_utf8(bytes).unwrap_or_default(),
+                );
                 let file = dir.join(&skill).join(relative);
                 if !ops.exists(&file) {
-                    continue;
+                    return true;
                 }
-                found = true;
                 let Ok(content) = ops.read(&file) else {
                     return true;
                 };
                 if assets::normalize_generated_file(&content) != expected {
                     return true;
                 }
-            }
-            if !found {
-                return true;
             }
         }
     }
@@ -455,15 +557,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn core_project_set_has_six_skills_and_no_router() {
+    fn core_project_set_has_seven_skills_with_router() {
         let workflows = profile_workflows(Profile::Core, None);
         assert_eq!(
             workflows,
             vec!["propose", "explore", "apply", "update", "sync", "archive"]
         );
         let dirs = project_skill_dirs(&workflows);
-        assert_eq!(dirs.len(), 6);
-        assert!(!dirs.iter().any(|dir| dir == "openspec"));
+        assert_eq!(dirs.len(), 7);
+        assert_eq!(dirs.last().map(String::as_str), Some("openspec"));
     }
 
     #[test]

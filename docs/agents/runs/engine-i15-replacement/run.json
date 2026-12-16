@@ -1,0 +1,246 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-i15-replacement",
+  "record_version": 12,
+  "objective": "Implement the I15 Option A OpenSpec local replacement: openspec shim, router skill installation, skillsScope persistence, project-scope update asks/legacy cleanup safety, doctor relationship health, skip_specs rendering and explicit-null YAML edits, preserving offline/project-scoped policy.",
+  "contracts": [
+    "pentapro/changes/archive/2026-12-16_openspec-replacement/change.md",
+    "pentapro/changes/archive/2026-12-16_openspec-replacement/product.md",
+    "pentapro/changes/archive/2026-12-16_openspec-replacement/project.md",
+    "pentapro/changes/archive/2026-12-16_openspec-replacement/production.md",
+    "pentapro/changes/archive/2026-12-16_openspec-replacement/proof.md",
+    "pentapro/changes/archive/2026-12-16_openspec-replacement/process.md",
+    "pentapro/changes/archive/2026-12-16_openspec-replacement/oracle-matrix.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "ea6fdfcf5c6f72410113a064bc4d387e911399de"
+  },
+  "orchestrator": "main-session",
+  "state": "RECORDS",
+  "snapshot": {
+    "fingerprint": "c8151259a6369ae6329155d52fb8b20b0031c17d80d517541d87d250e4879bdb",
+    "head": "ea6fdfcf5c6f72410113a064bc4d387e911399de"
+  },
+  "gates": [
+    {
+      "id": "i15-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidence": "docs/agents/runs/engine-i15-replacement/spec-review-i15-r4.md",
+      "reason": "Round-4 PASS WITH NOTES (i15-spec-04), no blocking findings; N12-N17 applied. Contract reviewed before implementation and archived 2026-12-16; active-change scope is now empty. Later contract edits were non-normative evidence/status/closure bookkeeping only."
+    },
+    {
+      "id": "i15-implementation",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "190f342e9f5c831227e2a265a146716d2d6a6b5bb1c1f28b8a48373f696f9b16",
+      "evidence": "docs/agents/runs/engine-i15-replacement/implementation-evidence.md",
+      "reason": "I15-T3..T10 implemented and round-3 residuals fixed (regular-file legacy gating, preset empty-value inline comment placement, store-config predicate/group-ownership assertions). Reviewed code snapshot f7703391 unchanged; final source hash includes consolidated baseline pillars/ledger, archived contract, version/collection metadata and test-tooling registration of the I15 matrix in test_capability_matrix. Final gates: fmt, Linux and Windows-target clippy/check, cargo test --locked (803 passed, 0 failed, 24 test/i15.rs), strict parity post-merge (6 passed), differential harness (322 PASS, 25 NORMALIZE, 0 failures), scripts/verify.sh exit 0, merged ledger/matrix 449/355/0/0."
+    },
+    {
+      "id": "i15-verify",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "190f342e9f5c831227e2a265a146716d2d6a6b5bb1c1f28b8a48373f696f9b16",
+      "evidence": "docs/agents/runs/engine-i15-replacement/verify-i15-03.md",
+      "reason": "PASS WITH NOTES (i15-verify-03; 0 blocking, 5 non-blocking) on corrected source f7703391ec062be293dfaad7ba59d5cf4758cca3072e4bb73a344a4de257ab7d; all gates, strict parity, differential 322/25, verify.sh, merge/matrix 449/355/0/0 and 162 oracle probe assertions passed. Post-report changes are closure docs/evidence, ledger merge/archive and test-only I15 matrix registration; product code unchanged and final gates rerun on source 190f342e."
+    },
+    {
+      "id": "i15-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "190f342e9f5c831227e2a265a146716d2d6a6b5bb1c1f28b8a48373f696f9b16",
+      "evidence": "docs/agents/runs/engine-i15-replacement/review-i15-03.md",
+      "reason": "PASS WITH NOTES (i15-review-03; 0 blocking, 2 non-blocking) on corrected source f7703391ec062be293dfaad7ba59d5cf4758cca3072e4bb73a344a4de257ab7d; round-3 fixes and prior findings independently probed with 0 failures, 803 tests, strict parity and differential passed. Bookkeeping notes reconciled in closure; post-report changes are closure docs/evidence, ledger merge/archive and test-only I15 matrix registration; product code unchanged and final gates rerun on source 190f342e."
+    },
+    {
+      "id": "i15-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "c8151259a6369ae6329155d52fb8b20b0031c17d80d517541d87d250e4879bdb",
+      "evidence": "Developer message 2026-12-16: \"Em seguida, considere aprovado todo o conjunto que você implementou e arquive a change. Ao final, acione o factory-shipper para publicarmos no repositório.\"",
+      "reason": "Explicit developer result acceptance after evaluation of five audit responses and verified round-3 residual fixes; default scope authorized consolidation into baseline pillars, overlay merge, archive, commit and normal push for I15. No tag, release, deployment or merge authorized."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "i15-t1-contract",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/openspec-replacement/change.md, product.md, project.md, production.md, proof.md, process.md, oracle-matrix.md"
+    },
+    {
+      "id": "i15-t2-spec",
+      "owner": "orchestrator/factory-spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i15-replacement/spec-review-i15-r4.md"
+    },
+    {
+      "id": "i15-t3-shim",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "Cargo.toml, src/bin/openspec.rs, src/compat/version.rs, test/i15.rs, test/version.rs, README.md"
+    },
+    {
+      "id": "i15-t4-router",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "src/compat/integrations/skills.rs, src/compat/integrations/plan.rs, test/i15.rs, test/integrations.rs, test/differential.py"
+    },
+    {
+      "id": "i15-t5-update",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "src/compat/integrations/scope_config.rs, init.rs, update.rs, legacy.rs, test/i15.rs, test/integrations.rs, test/i14.rs"
+    },
+    {
+      "id": "i15-t6-doctor",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "src/compat/context_cmd.rs, src/compat/references.rs, src/compat/git.rs, test/i15.rs, test/i14.rs"
+    },
+    {
+      "id": "i15-t7-skip",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "src/compat/instructions_cmd.rs, test/i15.rs"
+    },
+    {
+      "id": "i15-t8-yaml",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "src/compat/presets.rs, src/compat/preset_edit.rs, test/i15.rs, test/i14.rs"
+    },
+    {
+      "id": "i15-t9-parity",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/openspec-replacement/parity-ledger-i15.json, test/parity.rs, scripts/engine/capability_matrix.py, scripts/engine/merge_parity_overlay.py, scripts/tests/test_capability_matrix.py, scripts/tests/test_parity_merge.py"
+    },
+    {
+      "id": "i15-t10-checks",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i15-replacement/implementation-evidence.md"
+    },
+    {
+      "id": "i15-t11-verify-review",
+      "owner": "orchestrator/factory-verifier/factory-reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i15-replacement/verify-i15-01.md, review-i15-01.md, verify-i15-02.md, review-i15-02.md, verify-i15-03.md, review-i15-03.md"
+    },
+    {
+      "id": "i15-t12-accept",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "Developer acceptance 2026-12-16 recorded in run.json i15-accept gate; change consolidated and archived at pentapro/changes/archive/2026-12-16_openspec-replacement/"
+    }
+  ],
+  "operations": [
+    {
+      "id": "i15-commit",
+      "kind": "commit",
+      "authorization": "Developer acceptance 2026-12-16 (\"considere aprovado todo o conjunto que você implementou e arquive a change. Ao final, acione o factory-shipper para publicarmos no repositório\"): consolidation, archive, commit and normal push; no tag/release/deploy/merge.",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "i15-push",
+      "kind": "push",
+      "authorization": "Developer acceptance 2026-12-16 (\"considere aprovado todo o conjunto que você implementou e arquive a change. Ao final, acione o factory-shipper para publicarmos no repositório\"): consolidation, archive, commit and normal push; no tag/release/deploy/merge.",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Dispatch factory-shipper (i15-ship-01) to review, commit and normally push the accepted consolidated/archived I15 tree to origin/main; then record primary receipt and complete bounded receipt-only closeout.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "5f1d39afd1007be55ff7a431257890e66f999f08549d12b840c030b6340ed4a9"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "5f1d39afd1007be55ff7a431257890e66f999f08549d12b840c030b6340ed4a9"
+    },
+    {
+      "record_version": 3,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "5f1d39afd1007be55ff7a431257890e66f999f08549d12b840c030b6340ed4a9"
+    },
+    {
+      "record_version": 4,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "f56b3b62c3f900d347179ab1a176ea1722cd2ccdfe5bc223de56f7a182bc8f90"
+    },
+    {
+      "record_version": 5,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "1680f1a28998c20ec7f0b08d774dbb6963d3acdeb96efa932101bfd01f81d67d"
+    },
+    {
+      "record_version": 6,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "a6953afff2915622e273b644b043e0c6d74ecbefe937ef77486ae30974ad1508"
+    },
+    {
+      "record_version": 7,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "f6a13e68abf745c5d6712a162cf89003e32f010eced5c79ba1f093e8c7bc4f5a"
+    },
+    {
+      "record_version": 8,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "d103a9212794dfce061546fb90f3609911b9bd394091adf4023cac8476b63690"
+    },
+    {
+      "record_version": 9,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "9cbcbdbeeabb4b5bd430bee6fa5a4f2e4214dacdf2d1f2cd42a024298a2a5a5a"
+    },
+    {
+      "record_version": 10,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "c76c026060e6ac13b9ad70a173cb92d4e058c581a9159c5adf6087d057e069e8"
+    },
+    {
+      "record_version": 11,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "d57f3ffccd74485fd20c7981a9a5fafbc99e894ea2503660e233ab5d9a164bce"
+    },
+    {
+      "record_version": 12,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "c8151259a6369ae6329155d52fb8b20b0031c17d80d517541d87d250e4879bdb"
+    }
+  ]
+}

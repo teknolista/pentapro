@@ -930,9 +930,44 @@ fn empty_flow_list(value: &str) -> bool {
 
 fn empty_presets_value(value: &str) -> bool {
     value.eq_ignore_ascii_case("null")
-        || value.eq_ignore_ascii_case("!!null")
+        || value == "!!null"
         || value == "~"
+        || value == "!<tag:yaml.org,2002:null>"
         || empty_flow_list(value)
+}
+
+fn next_line_null_placeholder(lines: &[&str]) -> Option<(usize, Option<String>)> {
+    let key_indent = indent_width(lines.first()?);
+    let mut found = None;
+    for (index, line) in lines.iter().enumerate().skip(1) {
+        let trimmed = trim_yaml_start(line).trim_end_matches(['\r', '\n']);
+        if trimmed.is_empty() || trimmed.starts_with('#') {
+            continue;
+        }
+        if indent_width(line) <= key_indent {
+            return None;
+        }
+        let (value, comment) = match trimmed.find(" #") {
+            Some(hash) => {
+                let comment = trimmed[hash + 1..]
+                    .trim_end_matches(['\r', '\n'])
+                    .to_owned();
+                (trimmed[..hash].trim(), Some(comment))
+            }
+            None => (trimmed.trim(), None),
+        };
+        if !matches!(
+            value,
+            "!!null" | "null" | "Null" | "NULL" | "~" | "!<tag:yaml.org,2002:null>"
+        ) {
+            return None;
+        }
+        if found.is_some() {
+            return None;
+        }
+        found = Some((index, comment));
+    }
+    found
 }
 
 fn reset_presets_header(lines: &mut [String], first: &str, newline: &str) -> Option<String> {
@@ -1168,7 +1203,7 @@ pub fn edit_add_presets(
     };
     let _ = links_count;
     let ranges = block_item_ranges(&block);
-    let mut lines: Vec<String>;
+    let lines: Vec<String>;
     if let Some(index) = existing_index
         && let Some(range) = ranges.get(index)
     {
@@ -1179,12 +1214,25 @@ pub fn edit_add_presets(
         let colon = find_colon(first).unwrap_or(0);
         let after = first[colon + 1..].trim();
         let value = after.split('#').next().unwrap_or("").trim();
-        lines = block.lines.iter().map(|line| (*line).to_owned()).collect();
-        let header_comment = if empty_presets_value(value) {
+        let next_line_placeholder = if value.is_empty() && ranges.is_empty() {
+            next_line_null_placeholder(&block.lines)
+        } else {
+            None
+        };
+        let mut lines: Vec<String> = block.lines.iter().map(|line| (*line).to_owned()).collect();
+        let header_comment = if empty_presets_value(value) || value.is_empty() {
             reset_presets_header(&mut lines, first, newline)
         } else {
             None
         };
+        let placeholder_comment = next_line_placeholder
+            .as_ref()
+            .and_then(|(_, comment)| comment.clone());
+        if let Some((index, _)) = next_line_placeholder
+            && index < lines.len()
+        {
+            lines.remove(index);
+        }
         let _ = colon;
         let key_indent = indent_width(block.lines[0]);
         let item_indent = ranges
@@ -1206,7 +1254,12 @@ pub fn edit_add_presets(
             path = yaml::quote_scalar(written_folder),
             use_ = names.join(", "),
         );
-        if let Some(comment) = header_comment {
+        if let Some(ref comment) = header_comment {
+            entry.push_str(&format!("{}{comment}{newline}", " ".repeat(item_indent)));
+        }
+        if let Some(comment) = placeholder_comment
+            && header_comment.as_deref() != Some(comment.as_str())
+        {
             entry.push_str(&format!("{}{comment}{newline}", " ".repeat(item_indent)));
         }
         // Insert before trailing comments/blank lines that belong after the
@@ -1260,13 +1313,26 @@ pub fn edit_extract_config(
             let colon = find_colon(first).unwrap_or(0);
             let after = first[colon + 1..].trim();
             let value = after.split('#').next().unwrap_or("").trim();
+            let next_line_placeholder = if value.is_empty() && ranges.is_empty() {
+                next_line_null_placeholder(&block.lines)
+            } else {
+                None
+            };
             let mut lines: Vec<String> =
                 block.lines.iter().map(|line| (*line).to_owned()).collect();
-            let header_comment = if empty_presets_value(value) {
+            let header_comment = if empty_presets_value(value) || value.is_empty() {
                 reset_presets_header(&mut lines, first, block.newline)
             } else {
                 None
             };
+            let placeholder_comment = next_line_placeholder
+                .as_ref()
+                .and_then(|(_, comment)| comment.clone());
+            if let Some((index, _)) = next_line_placeholder
+                && index < lines.len()
+            {
+                lines.remove(index);
+            }
             let key_indent = indent_width(block.lines[0]);
             let item_indent = ranges
                 .first()
@@ -1279,7 +1345,16 @@ pub fn edit_extract_config(
                 path = yaml::quote_scalar(folder_written),
                 newline = block.newline,
             );
-            if let Some(comment) = header_comment {
+            if let Some(ref comment) = header_comment {
+                entry.push_str(&format!(
+                    "{}{comment}{newline}",
+                    " ".repeat(item_indent),
+                    newline = block.newline
+                ));
+            }
+            if let Some(comment) = placeholder_comment
+                && header_comment.as_deref() != Some(comment.as_str())
+            {
                 entry.push_str(&format!(
                     "{}{comment}{newline}",
                     " ".repeat(item_indent),

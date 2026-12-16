@@ -148,38 +148,6 @@ impl StatusEntry {
             recovery,
         }
     }
-
-    pub fn warning(
-        code: impl Into<String>,
-        message: impl Into<String>,
-        target: Option<String>,
-        fix: Option<String>,
-    ) -> Self {
-        Self {
-            severity: "warning",
-            code: code.into(),
-            message: message.into(),
-            target,
-            fix,
-            recovery: None,
-        }
-    }
-
-    pub fn from_diagnostic(diagnostic: &Diagnostic) -> Self {
-        let severity = match diagnostic.severity {
-            Severity::Error => "error",
-            Severity::Warning => "warning",
-            Severity::Info => "info",
-        };
-        Self {
-            severity,
-            code: diagnostic.code.to_owned(),
-            message: diagnostic.message.clone(),
-            target: diagnostic.target.map(str::to_owned),
-            fix: diagnostic.fix.clone(),
-            recovery: None,
-        }
-    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
