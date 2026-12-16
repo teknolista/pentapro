@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-i15-replacement",
-  "record_version": 12,
+  "record_version": 13,
   "objective": "Implement the I15 Option A OpenSpec local replacement: openspec shim, router skill installation, skillsScope persistence, project-scope update asks/legacy cleanup safety, doctor relationship health, skip_specs rendering and explicit-null YAML edits, preserving offline/project-scoped policy.",
   "contracts": [
     "pentapro/changes/archive/2026-12-16_openspec-replacement/change.md",
@@ -18,10 +18,10 @@
     "base_commit": "ea6fdfcf5c6f72410113a064bc4d387e911399de"
   },
   "orchestrator": "main-session",
-  "state": "RECORDS",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "c8151259a6369ae6329155d52fb8b20b0031c17d80d517541d87d250e4879bdb",
-    "head": "ea6fdfcf5c6f72410113a064bc4d387e911399de"
+    "head": "1f53e2c6b5c8c61d3ab89290b167d8e534a99a95"
   },
   "gates": [
     {
@@ -154,21 +154,21 @@
       "id": "i15-commit",
       "kind": "commit",
       "authorization": "Developer acceptance 2026-12-16 (\"considere aprovado todo o conjunto que você implementou e arquive a change. Ao final, acione o factory-shipper para publicarmos no repositório\"): consolidation, archive, commit and normal push; no tag/release/deploy/merge.",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "1f53e2c6b5c8c61d3ab89290b167d8e534a99a95",
+      "observation": "Primary commit 1f53e2c6b5c8c61d3ab89290b167d8e534a99a95 on main (69 files, +7454/-459) pushed to origin/main with explicit branch-only refspec; git ls-remote verified remote ref matches exact commit; factory-shipper ran scripts/verify.sh exit 0, cargo fmt --all --check exit 0, strict parity 6/6 and cargo test --locked 803 passed/0 failed; Linux/Windows-target clippy/check and differential harness 322 PASS/25 NORMALIZE/0 FAIL remain inherited local evidence on the same tree. Hosted CI at observation: Validate Rust engine run 49876787165 queued; Validate skill collection run 49876786954 in_progress; completion/conclusion not observed. No tag, release, deployment or merge."
     },
     {
       "id": "i15-push",
       "kind": "push",
       "authorization": "Developer acceptance 2026-12-16 (\"considere aprovado todo o conjunto que você implementou e arquive a change. Ao final, acione o factory-shipper para publicarmos no repositório\"): consolidation, archive, commit and normal push; no tag/release/deploy/merge.",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "1f53e2c6b5c8c61d3ab89290b167d8e534a99a95",
+      "observation": "Primary commit 1f53e2c6b5c8c61d3ab89290b167d8e534a99a95 on main (69 files, +7454/-459) pushed to origin/main with explicit branch-only refspec; git ls-remote verified remote ref matches exact commit; factory-shipper ran scripts/verify.sh exit 0, cargo fmt --all --check exit 0, strict parity 6/6 and cargo test --locked 803 passed/0 failed; Linux/Windows-target clippy/check and differential harness 322 PASS/25 NORMALIZE/0 FAIL remain inherited local evidence on the same tree. Hosted CI at observation: Validate Rust engine run 49876787165 queued; Validate skill collection run 49876786954 in_progress; completion/conclusion not observed. No tag, release, deployment or merge."
     }
   ],
   "blockers": [],
-  "next_action": "Dispatch factory-shipper (i15-ship-01) to review, commit and normally push the accepted consolidated/archived I15 tree to origin/main; then record primary receipt and complete bounded receipt-only closeout.",
+  "next_action": "I15 delivered and accepted; primary commit/push confirmed and completion receipts published through the bounded administrative closeout. No further action without a new request.",
   "history": [
     {
       "record_version": 1,
@@ -239,6 +239,12 @@
     {
       "record_version": 12,
       "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "c8151259a6369ae6329155d52fb8b20b0031c17d80d517541d87d250e4879bdb"
+    },
+    {
+      "record_version": 13,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "c8151259a6369ae6329155d52fb8b20b0031c17d80d517541d87d250e4879bdb"
     }
