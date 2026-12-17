@@ -7442,6 +7442,204 @@
       "owner": "I16",
       "decision": null,
       "supersedes": null
+    },
+    {
+      "id": "I17-PAR-SKILLS-01",
+      "surface_key": "global-skills#effect:global-skills-paths",
+      "kind": "effect",
+      "matrix": "I17-SKILLS-01",
+      "disposition": "implemented-divergence",
+      "requirement": "I17-R1",
+      "source": "OpenSpec 2.4.1 global skill dirs/locks/scan + skills 1.9.1 agent table + I17-D-02",
+      "evidence": "test/i17.rs; src/compat/integrations/global_skills.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Evidence: test/i17.rs and src/compat/integrations/global_skills.rs cover the pinned 79-agent table, directories, env overrides, scan order, both lock readers and displayPath."
+      },
+      "owner": "I17",
+      "decision": "I17-D-02",
+      "supersedes": null
+    },
+    {
+      "id": "I17-PAR-SKILLS-02",
+      "surface_key": "global-skills#effect:global-skills-install",
+      "kind": "effect",
+      "matrix": "I17-SKILLS-02",
+      "disposition": "implemented-divergence",
+      "requirement": "I17-R2",
+      "source": "OpenSpec 2.4.1 global install/refresh/change classification + skills 1.9.1 install + I17-D-02",
+      "evidence": "test/i17.rs; src/compat/integrations/global_skills.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Evidence: test/i17.rs and src/compat/integrations/global_skills.rs cover install/change classification, Git tree SHA-1, copy/symlink mode, lock recording, machine lock and category conflict."
+      },
+      "owner": "I17",
+      "decision": "I17-D-02",
+      "supersedes": null
+    },
+    {
+      "id": "I17-PAR-SKILLS-03",
+      "surface_key": "global-skills#effect:global-skills-removal",
+      "kind": "effect",
+      "matrix": "I17-SKILLS-03",
+      "disposition": "implemented-divergence",
+      "requirement": "I17-R3",
+      "source": "OpenSpec 2.4.1 global removal/approval/failure reporting + skills 1.9.1 remove + I17-D-02",
+      "evidence": "test/i17.rs; docs/agents/runs/engine-i17-global-skills/run.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Evidence: test/i17.rs covers removal targets, remaining-use detection, strict lock failures, approval/force and removed-skills messages."
+      },
+      "owner": "I17",
+      "decision": "I17-D-02",
+      "supersedes": null
+    },
+    {
+      "id": "I17-PAR-INIT-01",
+      "surface_key": "global-skills#effect:global-skills-scope",
+      "kind": "effect",
+      "matrix": "I17-INIT-01",
+      "disposition": "implemented-pass",
+      "requirement": "I17-R4",
+      "source": "OpenSpec 2.4.1 init scope resolution/global setup checks + I17-R4",
+      "evidence": "test/i17.rs; test/integrations.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Evidence: test/i17.rs and test/integrations.rs cover scope resolution order, env/flag validation, warnings/errors and global setup output."
+      },
+      "owner": "I17",
+      "decision": null,
+      "supersedes": "PAR-INIT-09"
+    },
+    {
+      "id": "I17-PAR-INIT-02",
+      "surface_key": "global-skills#effect:global-skills-init-move",
+      "kind": "effect",
+      "matrix": "I17-INIT-02",
+      "disposition": "implemented-divergence",
+      "requirement": "I17-R4",
+      "source": "OpenSpec 2.4.1 init move/cloud/forget + I17-D-05",
+      "evidence": "test/i17.rs; pentapro/proof/verification.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Evidence: test/i17.rs covers move prechecks, cloud rollback/required persistence, forget-scope fail-closed reasons, output and pruning."
+      },
+      "owner": "I17",
+      "decision": "I17-D-05",
+      "supersedes": null
+    },
+    {
+      "id": "I17-PAR-UPD-01",
+      "surface_key": "global-skills#effect:global-skills-update-branch",
+      "kind": "effect",
+      "matrix": "I17-UPD-01",
+      "disposition": "implemented-divergence",
+      "requirement": "I17-R5",
+      "source": "OpenSpec 2.4.1 update branches/failure model + I17-D-03",
+      "evidence": "test/i17.rs; docs/agents/runs/engine-i17-global-skills/run.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Evidence: test/i17.rs covers update project/global/home/outside branches, hints, target rules and combined failure channels/exits."
+      },
+      "owner": "I17",
+      "decision": "I17-D-03",
+      "supersedes": null
+    },
+    {
+      "id": "I17-PAR-UPD-02",
+      "surface_key": "global-skills#effect:global-skills-update-prompts",
+      "kind": "effect",
+      "matrix": "I17-UPD-02",
+      "disposition": "implemented-divergence",
+      "requirement": "I17-R5",
+      "source": "OpenSpec 2.4.1 update switch/setup prompts + I17-D-02",
+      "evidence": "test/i17.rs; test/i15.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Evidence: test/i17.rs and test/i15.rs cover functional scope select/confirm/EOF and switch/setup flows."
+      },
+      "owner": "I17",
+      "decision": "I17-D-02",
+      "supersedes": "I15-PAR-UPD-01"
+    },
+    {
+      "id": "I17-PAR-UPD-03",
+      "surface_key": "global-skills#effect:global-skills-update-plan",
+      "kind": "effect",
+      "matrix": "I17-UPD-03",
+      "disposition": "implemented-pass",
+      "requirement": "I17-R5",
+      "source": "OpenSpec 2.4.1 update plan globalSkills/format + I17-R5",
+      "evidence": "test/i17.rs; test/differential.py",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Evidence: test/i17.rs and test/differential.py cover globalSkills JSON order/shape, plan human formatting, asks truth table and hashes/notes."
+      },
+      "owner": "I17",
+      "decision": null,
+      "supersedes": "I14-PAR-UPD-03"
+    },
+    {
+      "id": "I17-PAR-PROMPT-01",
+      "surface_key": "global-skills#effect:global-codex-prompts",
+      "kind": "effect",
+      "matrix": "I17-PROMPT-01",
+      "disposition": "implemented-pass",
+      "requirement": "I17-R6",
+      "source": "OpenSpec 2.4.1 legacy global Codex prompts/deferred cleanup + I17-R6",
+      "evidence": "test/i17.rs; test/fixtures/i17/codex-prompts/opsx-apply.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Evidence: test/i17.rs covers CODEX_HOME, allowlist, released vs edited, deferred summary/cleanup, blocking and init/update behavior."
+      },
+      "owner": "I17",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I17-PAR-PROMPT-02",
+      "surface_key": "global-skills#effect:global-legacy-upgrade",
+      "kind": "effect",
+      "matrix": "I17-PROMPT-02",
+      "disposition": "implemented-divergence",
+      "requirement": "I17-R6",
+      "source": "OpenSpec 2.4.1 legacy tool discovery/upgrade/onboarding + I17-D-02",
+      "evidence": "test/i17.rs; test/fixtures/i17/codex-prompts/opsx-apply.md",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Evidence: test/i17.rs covers legacy tool discovery, interactive multi-select, inferred Codex workflows, shared install, onboarding and dry-run planning."
+      },
+      "owner": "I17",
+      "decision": "I17-D-02",
+      "supersedes": null
+    },
+    {
+      "id": "I17-PAR-DOC-01",
+      "surface_key": "global-skills#effect:global-skills-boundaries",
+      "kind": "effect",
+      "matrix": "I17-DOC-01",
+      "disposition": "implemented-pass",
+      "requirement": "I17-R7",
+      "source": "I17 boundaries, parity overlay/tooling, differential and process checks",
+      "evidence": "test/i17.rs; test/parity.rs; scripts/tests/test_capability_matrix.py; test/differential.py",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Evidence: test/i17.rs, test/parity.rs, scripts/tests/test_capability_matrix.py and test/differential.py cover overlay validation, tooling and differential isolation."
+      },
+      "owner": "I17",
+      "decision": null,
+      "supersedes": null
     }
   ]
 }

@@ -8,9 +8,9 @@
 use std::path::{Path, PathBuf};
 
 use super::{
-    IntegrationError, adapters, catalog,
+    HostEnv, IntegrationError, adapters, catalog, detect, global_skills,
     plan::Ops,
-    skills::{ROUTER_WORKFLOW, is_released_generated},
+    skills::{ALL_WORKFLOWS, ROUTER_WORKFLOW, is_released_generated},
 };
 
 pub const MARKER_START: &str = "<!-- OPENSPEC:START -->";
@@ -27,12 +27,51 @@ pub const LEGACY_CONFIG_FILES: &[&str] = &[
     "QWEN.md",
 ];
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MigrationTiming {
+    BeforeGeneration,
+    AfterGeneration,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct LegacyRoot {
+    pub tool_id: &'static str,
+    pub from: &'static str,
+    pub to: &'static str,
+    pub needs_consent: bool,
+    pub timing: MigrationTiming,
+}
+
 /// Former tool roots whose OpenSpec-managed content moves to the current root.
-pub const LEGACY_ROOTS: &[(&str, &str, &str)] = &[
-    ("kimi", ".kimi", ".kimi-code"),
-    ("devin", ".windsurf", ".devin"),
-    ("codex", ".codex", ".agents"),
-    ("antigravity", ".agent", ".agents"),
+pub const LEGACY_ROOTS: &[LegacyRoot] = &[
+    LegacyRoot {
+        tool_id: "kimi",
+        from: ".kimi",
+        to: ".kimi-code",
+        needs_consent: false,
+        timing: MigrationTiming::BeforeGeneration,
+    },
+    LegacyRoot {
+        tool_id: "devin",
+        from: ".windsurf",
+        to: ".devin",
+        needs_consent: true,
+        timing: MigrationTiming::BeforeGeneration,
+    },
+    LegacyRoot {
+        tool_id: "codex",
+        from: ".codex",
+        to: ".agents",
+        needs_consent: false,
+        timing: MigrationTiming::AfterGeneration,
+    },
+    LegacyRoot {
+        tool_id: "antigravity",
+        from: ".agent",
+        to: ".agents",
+        needs_consent: false,
+        timing: MigrationTiming::AfterGeneration,
+    },
 ];
 
 /// Directory-based 1.x command folders: managed filenames OpenSpec wrote.
@@ -265,7 +304,13 @@ pub fn remove_marker_block(content: &str) -> String {
 pub struct LegacyReport {
     pub modified: Vec<String>,
     pub deleted: Vec<String>,
+    /// Removed legacy command directories (also present in `deleted` for
+    /// compatibility), formatted like the pinned cleanup summary.
+    pub deleted_dirs: Vec<String>,
     pub preserved: Vec<String>,
+    pub deleted_file_labels: Vec<(String, String)>,
+    pub kept_files: Vec<String>,
+    pub errors: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -275,12 +320,22 @@ pub enum LegacyRemoval {
     Directory(String),
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GlobalPromptMatch {
+    pub path: String,
+    pub tool_id: String,
+    pub managed_file_name: String,
+    pub workflow_ids: Vec<String>,
+    pub replacement_label: Option<String>,
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct LegacyDetection {
     pub removals: Vec<LegacyRemoval>,
     /// Whether each removal is released output (parallel to `removals`).
     pub released: Vec<bool>,
     pub project_md: bool,
+    pub global_prompts: Vec<GlobalPromptMatch>,
 }
 
 impl LegacyDetection {
@@ -292,15 +347,28 @@ impl LegacyDetection {
         self.released.iter().all(|released| *released)
     }
 
-    pub fn has_artifacts(&self) -> bool {
-        self.has_removals() || self.project_md
+    pub fn has_global_prompts(&self) -> bool {
+        !self.global_prompts.is_empty()
     }
 
-    /// Whether update needs consent for a detected legacy artifact without
-    /// `--force`: either a consent-requiring removable artifact, or only the
-    /// hint-only `openspec/project.md` exists.
+    pub fn has_artifacts(&self) -> bool {
+        self.has_removals() || self.project_md || self.has_global_prompts()
+    }
+
+    /// The released-only project removal predicate: ignores project.md and
+    /// home prompts, and is false with `--force`.
+    pub fn project_files_unedited(&self, force: bool) -> bool {
+        !force && self.has_removals() && self.all_removals_released()
+    }
+
+    /// Whether update needs consent/prompt for a detected legacy artifact
+    /// without `--force`: home prompts always require it; a hint-only
+    /// project.md (or edited/non-released project removal) requires it;
+    /// released-only project removals without home prompts do not.
     pub fn consent_due(&self, force: bool) -> bool {
-        !force && self.has_artifacts() && !(self.has_removals() && self.all_removals_released())
+        !force
+            && self.has_artifacts()
+            && (self.has_global_prompts() || !self.project_files_unedited(force))
     }
 
     /// Whether a non-force update may clean detected removals automatically.
@@ -315,6 +383,29 @@ fn managed_names_for_dir(relative: &str) -> &'static [&'static str] {
         .find(|(dir, _)| *dir == relative)
         .map(|(_, names)| *names)
         .unwrap_or(&[])
+}
+
+fn legacy_command_dir_for_relative(relative: &str) -> Option<&'static str> {
+    LEGACY_DIR_COMMANDS.iter().map(|(dir, _)| *dir).find(|dir| {
+        relative
+            .strip_prefix(*dir)
+            .is_some_and(|rest| rest.starts_with('/'))
+    })
+}
+
+fn push_kept_entry(
+    report: &mut LegacyReport,
+    project: &Path,
+    relative_dir: &str,
+    name: String,
+    ops: &dyn Ops,
+) {
+    let full = project.join(relative_dir).join(&name);
+    let suffix = if ops.is_dir(&full) { "/" } else { "" };
+    let path = format!("{relative_dir}/{name}{suffix}");
+    if !report.kept_files.iter().any(|existing| existing == &path) {
+        report.kept_files.push(path);
+    }
 }
 
 fn readable_regular_no_link(
@@ -521,6 +612,7 @@ pub fn cleanup_detected(
     if detection.project_md {
         report.preserved.push("openspec/project.md".to_owned());
     }
+    let mut touched_command_dirs: Vec<String> = Vec::new();
     for removal in &detection.removals {
         match removal {
             LegacyRemoval::ConfigFile(relative) => {
@@ -545,6 +637,11 @@ pub fn cleanup_detected(
                     })?;
                     report.deleted.push(relative.clone());
                 }
+                if let Some(dir) = legacy_command_dir_for_relative(relative)
+                    && !touched_command_dirs.iter().any(|existing| existing == dir)
+                {
+                    touched_command_dirs.push(dir.to_owned());
+                }
             }
             LegacyRemoval::Directory(relative) => {
                 let managed_names = managed_names_for_dir(relative);
@@ -553,22 +650,72 @@ pub fn cleanup_detected(
                     continue;
                 };
                 let dir = project.join(relative.replace('/', std::path::MAIN_SEPARATOR_STR));
+                let mut removed_files: Vec<String> = Vec::new();
                 for (name, _) in managed {
                     let path = dir.join(&name);
                     if ops.is_file(&path) && ops.link_target(&path).is_none() {
                         ops.remove_file(&path, "openspec").map_err(|error| {
                             IntegrationError::io("legacy_delete_failed", &path, &error)
                         })?;
-                        report.deleted.push(format!("{relative}/{name}"));
+                        removed_files.push(format!("{relative}/{name}"));
                     }
                 }
-                if ops.list_dir(&dir).is_empty() {
+                let remaining: Vec<String> = ops
+                    .list_dir(&dir)
+                    .into_iter()
+                    .filter(|name| ops.exists(&dir.join(name)))
+                    .collect();
+                if remaining.is_empty() {
                     ops.remove_dir(&dir, "openspec").map_err(|error| {
                         IntegrationError::io("legacy_delete_failed", &dir, &error)
                     })?;
                     report.deleted.push(relative.clone());
+                    report.deleted_dirs.push(relative.clone());
+                } else {
+                    report.deleted.extend(removed_files);
+                    for name in remaining {
+                        push_kept_entry(&mut report, project, relative, name, ops);
+                    }
                 }
             }
+        }
+    }
+    for relative in touched_command_dirs {
+        let dir = project.join(relative.replace('/', std::path::MAIN_SEPARATOR_STR));
+        if ops.link_target(&dir).is_some() || !reachable_without_link(project, &relative) {
+            continue;
+        }
+        let remaining: Vec<String> = ops
+            .list_dir(&dir)
+            .into_iter()
+            .filter(|name| ops.exists(&dir.join(name)))
+            .collect();
+        if remaining.is_empty() {
+            if ops.is_dir(&dir) {
+                ops.remove_dir(&dir, "openspec")
+                    .map_err(|error| IntegrationError::io("legacy_delete_failed", &dir, &error))?;
+                report.deleted_dirs.push(relative);
+            }
+        } else {
+            for name in remaining {
+                push_kept_entry(&mut report, project, &relative, name, ops);
+            }
+        }
+    }
+    for prompt in &detection.global_prompts {
+        let path = Path::new(&prompt.path);
+        match ops.remove_global_file(path, "openspec") {
+            Ok(()) => {
+                report.deleted.push(prompt.path.clone());
+                if let Some(label) = &prompt.replacement_label {
+                    report
+                        .deleted_file_labels
+                        .push((prompt.path.clone(), label.clone()));
+                }
+            }
+            Err(error) => report
+                .errors
+                .push(format!("Failed to delete {}: {error}", prompt.path)),
         }
     }
     Ok(report)
@@ -693,11 +840,379 @@ pub fn devin_consent_prompt(count: usize) -> String {
     )
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LegacyRootMigration {
+    pub tool_id: String,
+    pub from: String,
+    pub to: String,
+    pub skill_dirs: usize,
+    pub command_files: usize,
+    pub kept_in_place: usize,
+    pub needs_consent: bool,
+}
+
+pub fn legacy_roots_for_tool(tool_id: &str) -> Vec<LegacyRoot> {
+    LEGACY_ROOTS
+        .iter()
+        .copied()
+        .filter(|root| root.tool_id == tool_id)
+        .collect()
+}
+
+pub fn has_movable_content(migration: &LegacyRootMigration) -> bool {
+    migration.skill_dirs > 0 || migration.command_files > 0
+}
+
+pub fn describe_legacy_migration(migration: &LegacyRootMigration) -> String {
+    let mut parts: Vec<String> = Vec::new();
+    if migration.skill_dirs > 0 {
+        parts.push(format!(
+            "{} skill{}",
+            migration.skill_dirs,
+            if migration.skill_dirs == 1 { "" } else { "s" }
+        ));
+    }
+    if migration.command_files > 0 {
+        parts.push(format!(
+            "{} command{}",
+            migration.command_files,
+            if migration.command_files == 1 {
+                ""
+            } else {
+                "s"
+            }
+        ));
+    }
+    parts.join(" and ")
+}
+
+pub fn kept_in_place_notice(migration: &LegacyRootMigration) -> Option<String> {
+    if migration.kept_in_place == 0 {
+        return None;
+    }
+    let count = migration.kept_in_place;
+    Some(format!(
+        "Left {count} file{} in {}/ that differ{} from the copy in {}/. Nothing was overwritten — compare the two and delete the {}/ copy once you have kept anything you customized.",
+        if count == 1 { "" } else { "s" },
+        migration.from,
+        if count == 1 { "s" } else { "" },
+        migration.to,
+        migration.from
+    ))
+}
+
+pub fn migration_moved_line(migration: &LegacyRootMigration) -> Option<String> {
+    has_movable_content(migration).then(|| {
+        format!(
+            "Migrated {}: {} → {}",
+            describe_legacy_migration(migration),
+            migration.from,
+            migration.to
+        )
+    })
+}
+
+pub fn migration_removed_old_line(migration: &LegacyRootMigration) -> Option<String> {
+    has_movable_content(migration).then(|| {
+        format!(
+            "Removed old {} from {}",
+            describe_legacy_migration(migration),
+            migration.from
+        )
+    })
+}
+
+fn is_skill_file(source: &Path, destination: &Path) -> bool {
+    source.file_name().is_some_and(|name| name == "SKILL.md")
+        && destination
+            .file_name()
+            .is_some_and(|name| name == "SKILL.md")
+}
+
+fn is_legacy_codex_equivalent(legacy: &str, current: &str) -> bool {
+    let normalized_legacy = super::assets::normalize_generated_content(legacy);
+    let normalized_current = super::assets::normalize_generated_content(current);
+    if normalized_legacy == normalized_current {
+        return true;
+    }
+    let mut converted = normalized_current;
+    for name in catalog::skill_names() {
+        let dual = format!("${name} (Codex) or /{name} (other agents)");
+        if converted.contains(&dual) {
+            converted = converted.replace(&dual, &format!("${name}"));
+        }
+    }
+    normalized_legacy == converted
+}
+
+fn is_redundant_legacy_copy(legacy: &str, current: &str, skill_file: bool) -> bool {
+    legacy == current
+        || (skill_file && is_legacy_codex_equivalent(legacy, current))
+        || is_released_generated(legacy)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum LegacyDisposition {
+    Skip,
+    Move,
+    Drop,
+    Keep,
+}
+
+fn same_path(source: &Path, destination: &Path) -> bool {
+    match (
+        std::fs::canonicalize(source),
+        std::fs::canonicalize(destination),
+    ) {
+        (Ok(left), Ok(right)) => left == right,
+        _ => false,
+    }
+}
+
+fn classify_managed_file(source: &Path, destination: &Path, ops: &dyn Ops) -> LegacyDisposition {
+    if same_path(source, destination) {
+        return LegacyDisposition::Skip;
+    }
+    if !ops.exists(destination) {
+        return LegacyDisposition::Move;
+    }
+    let (Ok(source_content), Ok(destination_content)) = (ops.read(source), ops.read(destination))
+    else {
+        return LegacyDisposition::Keep;
+    };
+    if is_redundant_legacy_copy(
+        &source_content,
+        &destination_content,
+        is_skill_file(source, destination),
+    ) {
+        LegacyDisposition::Drop
+    } else {
+        LegacyDisposition::Keep
+    }
+}
+
+fn artifacts_within(project: &Path, paths: &[&Path]) -> bool {
+    paths
+        .iter()
+        .all(|path| super::assert_path_within(project, path).is_ok())
+}
+
+fn remove_dir_if_empty(path: &Path) {
+    if let Ok(mut entries) = std::fs::read_dir(path)
+        && entries.next().is_none()
+    {
+        let _ = std::fs::remove_dir(path);
+    }
+}
+
+fn migrate_skill_dirs(
+    project: &Path,
+    tool_id: &str,
+    current_root: &str,
+    legacy_root: &str,
+    ops: &mut dyn Ops,
+    require_destination: bool,
+    plan_only: bool,
+) -> (usize, usize) {
+    let legacy_skills_dir = project.join(legacy_root).join("skills");
+    if !ops.exists(&legacy_skills_dir) {
+        return (0, 0);
+    }
+    let current_skills_dir = project.join(current_root).join("skills");
+    let mut moved = 0;
+    let mut kept = 0;
+    for dir_name in catalog::skill_names() {
+        let source = legacy_skills_dir.join(dir_name);
+        let source_skill = source.join("SKILL.md");
+        if ops.link_target(&source).is_some() || !ops.exists(&source_skill) {
+            continue;
+        }
+        let destination = current_skills_dir.join(dir_name);
+        let destination_skill = destination.join("SKILL.md");
+        if require_destination && !ops.exists(&destination_skill) {
+            continue;
+        }
+        if !artifacts_within(project, &[&source_skill, &destination_skill]) {
+            eprintln!(
+                "Skipping legacy {legacy_root}/skills/{dir_name} migration because it resolves outside this project."
+            );
+            continue;
+        }
+        match classify_managed_file(&source_skill, &destination_skill, ops) {
+            LegacyDisposition::Skip => continue,
+            LegacyDisposition::Keep => kept += 1,
+            disposition => {
+                let applied = if disposition == LegacyDisposition::Drop {
+                    ops.remove_file(&source_skill, tool_id)
+                } else {
+                    ops.move_file(&source_skill, &destination_skill, tool_id)
+                };
+                if applied.is_ok() {
+                    if !plan_only {
+                        remove_dir_if_empty(&source);
+                    }
+                    moved += 1;
+                }
+            }
+        }
+    }
+    (moved, kept)
+}
+
+pub(crate) fn legacy_command_path(
+    current: &str,
+    current_root: &str,
+    legacy_root: &str,
+) -> Option<String> {
+    let normalized = current.replace('\\', "/");
+    let mut parts = normalized.split('/');
+    let first = parts.next()?;
+    if first != current_root {
+        return None;
+    }
+    let rest: Vec<&str> = parts.collect();
+    let mut out = vec![legacy_root];
+    out.extend(rest);
+    Some(out.join("/"))
+}
+
+fn migrate_command_files(
+    project: &Path,
+    tool: &catalog::Tool,
+    legacy_root: &str,
+    ops: &mut dyn Ops,
+    require_destination: bool,
+) -> (usize, usize) {
+    let Some(current_root) = tool.skills_dir.as_deref() else {
+        return (0, 0);
+    };
+    if !adapters::is_adapter_backed(&tool.value) {
+        return (0, 0);
+    }
+    let mut moved = 0;
+    let mut kept = 0;
+    for (_workflow, current) in adapters::command_paths(&tool.value) {
+        let Some(legacy_path) = legacy_command_path(&current, current_root, legacy_root) else {
+            continue;
+        };
+        let source = project.join(legacy_path.replace('/', std::path::MAIN_SEPARATOR_STR));
+        if !ops.exists(&source) {
+            continue;
+        }
+        let destination = project.join(current.replace('/', std::path::MAIN_SEPARATOR_STR));
+        if require_destination && !ops.exists(&destination) {
+            continue;
+        }
+        if !artifacts_within(project, &[&source, &destination]) {
+            eprintln!(
+                "Skipping legacy {legacy_path} migration because it resolves outside this project."
+            );
+            continue;
+        }
+        match classify_managed_file(&source, &destination, ops) {
+            LegacyDisposition::Skip => continue,
+            LegacyDisposition::Keep => kept += 1,
+            disposition => {
+                let applied = if disposition == LegacyDisposition::Drop {
+                    ops.remove_file(&source, tool.value.as_str())
+                } else {
+                    ops.move_file(&source, &destination, tool.value.as_str())
+                };
+                if applied.is_ok() {
+                    moved += 1;
+                }
+            }
+        }
+    }
+    (moved, kept)
+}
+
+pub fn migrate_legacy_roots_timed(
+    project: &Path,
+    ops: &mut dyn Ops,
+    timing: MigrationTiming,
+    tool_ids: Option<&[String]>,
+    allow_devin: bool,
+    plan_only: bool,
+) -> Result<Vec<LegacyRootMigration>, IntegrationError> {
+    let mut migrations = Vec::new();
+    for tool in catalog::tools() {
+        if let Some(ids) = tool_ids
+            && !ids.iter().any(|id| id == &tool.value)
+        {
+            continue;
+        }
+        let Some(current_root) = tool.skills_dir.as_deref() else {
+            continue;
+        };
+        for legacy in legacy_roots_for_tool(&tool.value) {
+            if legacy.timing != timing || legacy.from == current_root {
+                continue;
+            }
+            if !allow_devin && tool_ids.is_none() && legacy.needs_consent {
+                continue;
+            }
+            let legacy_root_path = project.join(legacy.from);
+            if !ops.exists(&legacy_root_path) {
+                continue;
+            }
+            let current_root_path = project.join(current_root);
+            if !artifacts_within(project, &[&legacy_root_path, &current_root_path]) {
+                eprintln!(
+                    "Skipping legacy {}/ migration because the directory resolves outside this project.",
+                    legacy.from
+                );
+                continue;
+            }
+            let require_destination = timing == MigrationTiming::AfterGeneration;
+            let (skill_moved, skill_kept) = migrate_skill_dirs(
+                project,
+                &tool.value,
+                current_root,
+                legacy.from,
+                ops,
+                require_destination,
+                plan_only,
+            );
+            let (command_moved, command_kept) =
+                migrate_command_files(project, tool, legacy.from, ops, require_destination);
+            if !plan_only {
+                remove_dir_if_empty(&legacy_root_path.join("skills"));
+                remove_dir_if_empty(&legacy_root_path.join("workflows"));
+                remove_dir_if_empty(&legacy_root_path);
+            }
+            if skill_moved > 0 || command_moved > 0 || skill_kept > 0 || command_kept > 0 {
+                migrations.push(LegacyRootMigration {
+                    tool_id: tool.value.clone(),
+                    from: legacy.from.to_owned(),
+                    to: legacy.to.to_owned(),
+                    skill_dirs: skill_moved,
+                    command_files: command_moved,
+                    kept_in_place: skill_kept + command_kept,
+                    needs_consent: legacy.needs_consent,
+                });
+            }
+        }
+    }
+    Ok(migrations)
+}
+
 pub fn migrate_legacy_roots(
     project: &Path,
     ops: &mut dyn Ops,
 ) -> Result<Vec<String>, IntegrationError> {
-    migrate_legacy_roots_allowed(project, ops, true)
+    let migrations = migrate_legacy_roots_timed(
+        project,
+        ops,
+        MigrationTiming::BeforeGeneration,
+        None,
+        true,
+        false,
+    )?;
+    Ok(migrations
+        .into_iter()
+        .filter_map(|migration| migration_moved_line(&migration))
+        .collect())
 }
 
 /// Migrate former roots, optionally declining the consent-gated Devin move.
@@ -706,55 +1221,18 @@ pub fn migrate_legacy_roots_allowed(
     ops: &mut dyn Ops,
     allow_devin: bool,
 ) -> Result<Vec<String>, IntegrationError> {
-    let mut moved = Vec::new();
-    for (tool_id, from, to) in LEGACY_ROOTS {
-        if *tool_id == "devin" && !allow_devin {
-            continue;
-        }
-        let from_dir = project.join(from);
-        let to_dir = project.join(to);
-        if !ops.exists(&from_dir) || from == to {
-            continue;
-        }
-        for skill in catalog::skill_names() {
-            let source = from_dir.join("skills").join(skill);
-            let destination = to_dir.join("skills").join(skill);
-            if !ops.exists(&source) {
-                continue;
-            }
-            if !ops.exists(&destination) {
-                ops.move_file(&source, &destination, "openspec")
-                    .map_err(|error| IntegrationError::io("migration_failed", &source, &error))?;
-                moved.push(format!("{from}/skills/{skill} → {to}/skills/{skill}"));
-                continue;
-            }
-            let source_skill = source.join("SKILL.md");
-            let destination_skill = destination.join("SKILL.md");
-            let same = match (ops.read(&source_skill), ops.read(&destination_skill)) {
-                (Ok(left), Ok(right)) => {
-                    super::assets::normalize_generated_file(&left)
-                        == super::assets::normalize_generated_file(&right)
-                }
-                _ => false,
-            };
-            let released = ops
-                .read(&source_skill)
-                .map(|content| is_released_generated(&content))
-                .unwrap_or(false);
-            if same || released {
-                ops.remove_dir(&source, "openspec").map_err(|error| {
-                    IntegrationError::io("migration_cleanup_failed", &source, &error)
-                })?;
-                moved.push(format!("{from}/skills/{skill} dropped"));
-            } else {
-                moved.push(format!("{from}/skills/{skill} kept (differs from {to})"));
-            }
-        }
-        // Remove the now-empty former root when only OpenSpec managed it.
-        let _ = std::fs::remove_dir(from_dir.join("skills"));
-        let _ = std::fs::remove_dir(&from_dir);
-    }
-    Ok(moved)
+    let migrations = migrate_legacy_roots_timed(
+        project,
+        ops,
+        MigrationTiming::BeforeGeneration,
+        None,
+        allow_devin,
+        false,
+    )?;
+    Ok(migrations
+        .into_iter()
+        .filter_map(|migration| migration_moved_line(&migration))
+        .collect())
 }
 
 /// Whether a project-relative path is reachable without traversing a link.
@@ -880,4 +1358,702 @@ mod command_cleanup_tests {
         );
         let _ = fs::remove_dir_all(&root);
     }
+}
+
+// ── Global Codex prompt model (I17-R6) ──────────────────────────────────────
+
+pub const LEGACY_GLOBAL_CODEX_WORKFLOWS: &[(&str, &str)] = &[
+    ("opsx-propose.md", "propose"),
+    ("opsx-explore.md", "explore"),
+    ("opsx-new.md", "new"),
+    ("opsx-continue.md", "continue"),
+    ("opsx-apply.md", "apply"),
+    ("opsx-update.md", "update"),
+    ("opsx-ff.md", "ff"),
+    ("opsx-sync.md", "sync"),
+    ("opsx-archive.md", "archive"),
+    ("opsx-bulk-archive.md", "bulk-archive"),
+    ("opsx-verify.md", "verify"),
+    ("opsx-onboard.md", "onboard"),
+];
+
+pub const CODEX_REPLACEMENT_LABEL: &str = "Codex skills";
+
+fn trimmed_env_path(value: Option<&std::path::Path>) -> Option<PathBuf> {
+    let value = value?;
+    let text = value.to_string_lossy();
+    let trimmed = text.trim();
+    (!trimmed.is_empty()).then(|| PathBuf::from(trimmed))
+}
+
+pub fn codex_prompt_dir(env: &HostEnv) -> Option<PathBuf> {
+    let home = trimmed_env_path(env.codex_home.as_deref())
+        .or_else(|| env.home_dir().map(|home| home.join(".codex")))?;
+    let resolved = if home.is_absolute() {
+        home
+    } else {
+        std::env::current_dir()
+            .map(|cwd| cwd.join(&home))
+            .unwrap_or(home)
+    };
+    Some(global_skills::normalize_components(&resolved).join("prompts"))
+}
+
+fn read_regular_no_link_content(path: &Path) -> Option<String> {
+    let metadata = std::fs::symlink_metadata(path).ok()?;
+    if !metadata.file_type().is_file() {
+        return None;
+    }
+    // Node decodes UTF-8 with replacement characters, so invalid bytes in an
+    // otherwise regular prompt file must be reported as edited/never removed.
+    std::fs::read(path)
+        .ok()
+        .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+}
+
+fn global_prompt_metadata(prompt_dir: &Path, file_name: &str) -> Option<GlobalPromptMatch> {
+    let workflow = LEGACY_GLOBAL_CODEX_WORKFLOWS
+        .iter()
+        .find(|(name, _)| *name == file_name)
+        .map(|(_, workflow)| (*workflow).to_owned())?;
+    let path = prompt_dir.join(file_name);
+    let resolved = global_skills::normalize_components(&path);
+    if resolved.parent() != Some(global_skills::normalize_components(prompt_dir).as_path()) {
+        return None;
+    }
+    Some(GlobalPromptMatch {
+        path: resolved.to_string_lossy().into_owned(),
+        tool_id: "codex".to_owned(),
+        managed_file_name: file_name.to_owned(),
+        workflow_ids: vec![workflow],
+        replacement_label: Some(CODEX_REPLACEMENT_LABEL.to_owned()),
+    })
+}
+
+/// Allowlisted released global Codex prompts, in readdir entry order.
+pub fn detect_global_prompts(env: &HostEnv) -> Vec<GlobalPromptMatch> {
+    let Some(prompt_dir) = codex_prompt_dir(env) else {
+        return Vec::new();
+    };
+    let Ok(entries) = std::fs::read_dir(&prompt_dir) else {
+        return Vec::new();
+    };
+    let mut found = Vec::new();
+    for entry in entries.flatten() {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let path = prompt_dir.join(&name);
+        let metadata = match std::fs::symlink_metadata(&path) {
+            Ok(metadata) => metadata,
+            Err(_) => continue,
+        };
+        if !metadata.file_type().is_file() {
+            continue;
+        }
+        let Some(meta) = global_prompt_metadata(&prompt_dir, &name) else {
+            continue;
+        };
+        let Some(content) = read_regular_no_link_content(&path) else {
+            continue;
+        };
+        if is_released_generated(&content) {
+            found.push(meta);
+        }
+    }
+    found
+}
+
+/// Edited same-name regular non-link prompts, in readdir entry order.
+pub fn find_edited_global_prompts(env: &HostEnv) -> Vec<String> {
+    let Some(prompt_dir) = codex_prompt_dir(env) else {
+        return Vec::new();
+    };
+    let Ok(entries) = std::fs::read_dir(&prompt_dir) else {
+        return Vec::new();
+    };
+    let mut edited = Vec::new();
+    for entry in entries.flatten() {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let path = prompt_dir.join(&name);
+        let metadata = match std::fs::symlink_metadata(&path) {
+            Ok(metadata) => metadata,
+            Err(_) => continue,
+        };
+        if !metadata.file_type().is_file() {
+            continue;
+        }
+        let Some(meta) = global_prompt_metadata(&prompt_dir, &name) else {
+            continue;
+        };
+        let Some(content) = read_regular_no_link_content(&path) else {
+            continue;
+        };
+        if !is_released_generated(&content) {
+            edited.push(meta.path);
+        }
+    }
+    edited
+}
+
+pub fn format_edited_global_prompts(edited: &[String]) -> Vec<String> {
+    if edited.is_empty() {
+        return Vec::new();
+    }
+    let one = edited.len() == 1;
+    let mut lines = vec![format!(
+        "Kept {} prompt {} in your home folder that {} from what OpenSpec generated (likely edited):",
+        edited.len(),
+        if one { "file" } else { "files" },
+        if one { "differs" } else { "differ" }
+    )];
+    for path in edited {
+        lines.push(format!("  {path}"));
+    }
+    lines.push("Move anything worth keeping into the skill, then delete by hand.".to_owned());
+    lines.push(String::new());
+    lines
+}
+
+pub fn format_deferred_global_prompt_summary(matches: &[GlobalPromptMatch]) -> String {
+    if matches.is_empty() {
+        return String::new();
+    }
+    let mut lines = vec![
+        "Deferred global prompts cleanup".to_owned(),
+        "These global prompts will only be removed after matching replacement skills are installed."
+            .to_owned(),
+    ];
+    for prompt in matches {
+        let label = if prompt.tool_id.is_empty() {
+            String::new()
+        } else {
+            format!("{}: ", prompt.tool_id)
+        };
+        lines.push(format!("  • {label}{}", prompt.path));
+    }
+    lines.join("\n")
+}
+
+pub fn detect_legacy_with_global(project: &Path, env: &HostEnv, ops: &dyn Ops) -> LegacyDetection {
+    let mut detection = detect_legacy(project, ops);
+    detection.global_prompts = detect_global_prompts(env);
+    detection
+}
+
+pub fn omit_global_prompts(detection: &LegacyDetection) -> LegacyDetection {
+    let mut next = detection.clone();
+    next.global_prompts.clear();
+    next
+}
+
+pub fn pick_global_prompts(detection: &LegacyDetection, paths: &[String]) -> LegacyDetection {
+    let selected: Vec<GlobalPromptMatch> = detection
+        .global_prompts
+        .iter()
+        .filter(|prompt| paths.iter().any(|path| path == &prompt.path))
+        .cloned()
+        .collect();
+    LegacyDetection {
+        global_prompts: selected,
+        ..LegacyDetection::default()
+    }
+}
+
+pub fn omit_tool_legacy_artifacts(
+    detection: &LegacyDetection,
+    tool_ids: &[String],
+) -> LegacyDetection {
+    if tool_ids.is_empty() {
+        return detection.clone();
+    }
+    let mut next = detection.clone();
+    let pairs: Vec<(LegacyRemoval, bool)> = next
+        .removals
+        .iter()
+        .zip(next.released.iter())
+        .filter(|(removal, _)| match removal {
+            LegacyRemoval::ConfigFile(_) => true,
+            _ => {
+                let relative = match removal {
+                    LegacyRemoval::File(path) | LegacyRemoval::Directory(path) => path.as_str(),
+                    LegacyRemoval::ConfigFile(_) => "",
+                };
+                legacy_tool_id_for_relative(relative)
+                    .map(|tool| !tool_ids.iter().any(|skip| skip == tool))
+                    .unwrap_or(true)
+            }
+        })
+        .map(|(removal, released)| (removal.clone(), *released))
+        .collect();
+    let (removals, released): (Vec<_>, Vec<_>) = pairs.into_iter().unzip();
+    next.removals = removals;
+    next.released = released;
+    next
+}
+
+fn tool_for_dir(relative: &str) -> Option<&'static str> {
+    match relative {
+        ".claude/commands/openspec" => Some("claude"),
+        ".codebuddy/commands/openspec" => Some("codebuddy"),
+        ".qoder/commands/openspec" => Some("qoder"),
+        ".lingma/commands/openspec" => Some("lingma"),
+        ".crush/commands/openspec" => Some("crush"),
+        ".gemini/commands/openspec" => Some("gemini"),
+        _ => None,
+    }
+}
+
+pub fn legacy_tool_id_for_relative(relative: &str) -> Option<&'static str> {
+    let normalized = relative.replace('\\', "/");
+    if let Some(tool) = tool_for_dir(&normalized) {
+        return Some(tool);
+    }
+    for (dir, tool) in [
+        (".claude/commands/openspec/", "claude"),
+        (".codebuddy/commands/openspec/", "codebuddy"),
+        (".qoder/commands/openspec/", "qoder"),
+        (".lingma/commands/openspec/", "lingma"),
+        (".crush/commands/openspec/", "crush"),
+        (".gemini/commands/openspec/", "gemini"),
+    ] {
+        if normalized.starts_with(dir) {
+            return Some(tool);
+        }
+    }
+    let rules: &[(&str, Option<&str>, Option<&str>, &str)] = &[
+        (
+            ".cursor/commands/",
+            Some("openspec-"),
+            Some(".md"),
+            "cursor",
+        ),
+        (
+            ".windsurf/workflows/",
+            Some("openspec-"),
+            Some(".md"),
+            "devin",
+        ),
+        (".kilocode/workflows/", None, Some(".md"), "kilocode"),
+        (
+            ".kiro/prompts/",
+            Some("openspec-"),
+            Some(".prompt.md"),
+            "kiro",
+        ),
+        (
+            ".github/prompts/",
+            Some("openspec-"),
+            Some(".prompt.md"),
+            "github-copilot",
+        ),
+        (
+            ".amazonq/prompts/",
+            Some("openspec-"),
+            Some(".md"),
+            "amazon-q",
+        ),
+        (
+            ".clinerules/workflows/",
+            Some("openspec-"),
+            Some(".md"),
+            "cline",
+        ),
+        (".clinerules/", Some("openspec-"), Some(".md"), "cline"),
+        (".roo/commands/", Some("openspec-"), Some(".md"), "roocode"),
+        (
+            ".augment/commands/",
+            Some("openspec-"),
+            Some(".md"),
+            "auggie",
+        ),
+        (
+            ".factory/commands/",
+            Some("openspec-"),
+            Some(".md"),
+            "factory",
+        ),
+        (".opencode/command/", Some("opsx-"), Some(".md"), "opencode"),
+        (
+            ".opencode/command/",
+            Some("openspec-"),
+            Some(".md"),
+            "opencode",
+        ),
+        (
+            ".continue/prompts/",
+            Some("openspec-"),
+            Some(".prompt"),
+            "continue",
+        ),
+        (
+            ".agent/workflows/",
+            Some("openspec-"),
+            Some(".md"),
+            "antigravity",
+        ),
+        (".iflow/commands/", Some("openspec-"), Some(".md"), "iflow"),
+        (".qwen/commands/", Some("opsx-"), Some(".toml"), "qwen"),
+        (".qwen/commands/", Some("openspec-"), Some(".toml"), "qwen"),
+        (".qwen/commands/", Some("openspec-"), Some(".md"), "qwen"),
+        (".codex/prompts/", Some("openspec-"), Some(".md"), "codex"),
+        (
+            ".cospec/openspec/commands/",
+            Some("openspec-"),
+            Some(".md"),
+            "costrict",
+        ),
+    ];
+    for (prefix, starts, ends, tool) in rules {
+        if let Some(rest) = normalized.strip_prefix(prefix) {
+            if rest.contains('/') {
+                continue;
+            }
+            if let Some(starts) = starts
+                && !rest.starts_with(starts)
+            {
+                continue;
+            }
+            if let Some(ends) = ends
+                && !rest.ends_with(ends)
+            {
+                continue;
+            }
+            if *tool == "kilocode" {
+                let rest = normalized.strip_prefix(prefix).unwrap_or("");
+                let allowed = ALL_WORKFLOWS
+                    .iter()
+                    .any(|workflow| rest == format!("opsx-{workflow}.md"))
+                    || matches!(
+                        rest,
+                        "openspec-proposal.md" | "openspec-apply.md" | "openspec-archive.md"
+                    );
+                if !allowed {
+                    continue;
+                }
+            }
+            if *tool == "cline" && *prefix == ".clinerules/" {
+                let rest = normalized.strip_prefix(prefix).unwrap_or("");
+                if !matches!(
+                    rest,
+                    "openspec-proposal.md" | "openspec-apply.md" | "openspec-archive.md"
+                ) {
+                    continue;
+                }
+            }
+            return Some(tool);
+        }
+    }
+    None
+}
+
+/// Tool ids that had legacy slash command dirs/files or global prompts,
+/// excluding retired ids (not the tool-selection/upgrade menu input order is
+/// detection order; callers filter configured tools).
+pub fn get_tools_from_legacy(detection: &LegacyDetection) -> Vec<String> {
+    let mut tools: Vec<String> = Vec::new();
+    for removal in &detection.removals {
+        let relative = match removal {
+            LegacyRemoval::File(path) | LegacyRemoval::Directory(path) => path.as_str(),
+            LegacyRemoval::ConfigFile(_) => continue,
+        };
+        if let Some(tool) = legacy_tool_id_for_relative(relative)
+            && catalog::retired(tool).is_none()
+            && !tools.iter().any(|existing| existing == tool)
+        {
+            tools.push(tool.to_owned());
+        }
+    }
+    for prompt in &detection.global_prompts {
+        if catalog::retired(&prompt.tool_id).is_none()
+            && !tools.iter().any(|existing| existing == &prompt.tool_id)
+        {
+            tools.push(prompt.tool_id.clone());
+        }
+    }
+    tools
+}
+
+pub fn get_legacy_workflow_ids_for_tool(detection: &LegacyDetection, tool_id: &str) -> Vec<String> {
+    let mut workflows = Vec::new();
+    for prompt in &detection.global_prompts {
+        if prompt.tool_id != tool_id {
+            continue;
+        }
+        for workflow in &prompt.workflow_ids {
+            if !workflows.iter().any(|existing| existing == workflow) {
+                workflows.push(workflow.clone());
+            }
+        }
+    }
+    workflows
+}
+
+pub fn has_legacy_renamed_roots(project: &Path, _ops: &dyn Ops) -> bool {
+    for tool in catalog::tools() {
+        let Some(current_root) = tool.skills_dir.as_deref() else {
+            continue;
+        };
+        for legacy in legacy_roots_for_tool(&tool.value) {
+            if legacy.timing != MigrationTiming::BeforeGeneration || legacy.from == current_root {
+                continue;
+            }
+            let skills_root = project.join(legacy.from).join("skills");
+            if catalog::skill_names()
+                .iter()
+                .any(|skill| skills_root.join(skill).join("SKILL.md").exists())
+            {
+                return true;
+            }
+            if adapters::is_adapter_backed(&tool.value)
+                && adapters::command_paths(&tool.value)
+                    .iter()
+                    .any(|(_, current)| {
+                        legacy_command_path(current, current_root, legacy.from)
+                            .map(|relative| {
+                                project
+                                    .join(relative.replace('/', std::path::MAIN_SEPARATOR_STR))
+                                    .exists()
+                            })
+                            .unwrap_or(false)
+                    })
+            {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+pub fn format_detection_summary(detection: &LegacyDetection) -> String {
+    let mut removals: Vec<String> = Vec::new();
+    let mut updates: Vec<String> = Vec::new();
+    for removal in &detection.removals {
+        match removal {
+            LegacyRemoval::ConfigFile(name) => updates.push(name.clone()),
+            LegacyRemoval::Directory(path) => removals.push(format!("{path}/")),
+            LegacyRemoval::File(path) => removals.push(path.clone()),
+        }
+    }
+    if removals.is_empty() && updates.is_empty() && !detection.project_md {
+        return String::new();
+    }
+    let mut lines = vec![
+        "Upgrading to the new OpenSpec".to_owned(),
+        String::new(),
+        "OpenSpec now uses agent skills, the emerging standard across coding".to_owned(),
+        "agents. This simplifies your setup while keeping everything working".to_owned(),
+        "as before.".to_owned(),
+        String::new(),
+    ];
+    if !removals.is_empty() {
+        lines.push("Files to remove".to_owned());
+        lines.push(
+            "These files will be deleted entirely. Back up any custom content before proceeding:"
+                .to_owned(),
+        );
+        for path in &removals {
+            lines.push(format!("  • {path}"));
+        }
+    }
+    if !updates.is_empty() {
+        if !removals.is_empty() {
+            lines.push(String::new());
+        }
+        lines.push("Files to update".to_owned());
+        lines.push("OpenSpec markers will be removed, your content preserved:".to_owned());
+        for path in &updates {
+            lines.push(format!("  • {path}"));
+        }
+    }
+    if detection.project_md {
+        if !removals.is_empty() || !updates.is_empty() {
+            lines.push(String::new());
+        }
+        lines.extend(project_md_hint());
+    }
+    lines.join("\n")
+}
+
+pub fn format_cleanup_summary(report: &LegacyReport) -> String {
+    if report.deleted.is_empty()
+        && report.deleted_dirs.is_empty()
+        && report.modified.is_empty()
+        && report.kept_files.is_empty()
+        && report.errors.is_empty()
+        && report.preserved.is_empty()
+    {
+        return String::new();
+    }
+    let mut lines: Vec<String> = Vec::new();
+    if !report.deleted.is_empty()
+        || !report.deleted_dirs.is_empty()
+        || !report.modified.is_empty()
+        || !report.kept_files.is_empty()
+    {
+        lines.push("Cleaned up legacy files:".to_owned());
+        for path in &report.deleted {
+            if report.deleted_dirs.iter().any(|dir| dir == path) {
+                continue;
+            }
+            let replacement = report
+                .deleted_file_labels
+                .iter()
+                .find(|(candidate, _)| candidate == path)
+                .map(|(_, label)| format!(" (replaced by {label})"))
+                .unwrap_or_default();
+            lines.push(format!("  ✓ Removed {path}{replacement}"));
+        }
+        for dir in &report.deleted_dirs {
+            lines.push(format!("  ✓ Removed {dir}/ (replaced by OpenSpec skills)"));
+        }
+        for path in &report.kept_files {
+            lines.push(format!("  • Kept {path} (not created by OpenSpec)"));
+        }
+        for path in &report.modified {
+            lines.push(format!("  ✓ Removed OpenSpec markers from {path}"));
+        }
+    }
+    if !report.preserved.is_empty() {
+        if !lines.is_empty() {
+            lines.push(String::new());
+        }
+        lines.extend(project_md_hint());
+    }
+    if !report.errors.is_empty() {
+        if !lines.is_empty() {
+            lines.push(String::new());
+        }
+        lines.push("Errors during cleanup:".to_owned());
+        for error in &report.errors {
+            lines.push(format!("  ⚠ {error}"));
+        }
+    }
+    lines.join("\n")
+}
+
+fn is_openspec_source(source: &str) -> bool {
+    let mut text = source.trim().to_lowercase();
+    for prefix in [
+        "https://github.com/",
+        "http://github.com/",
+        "git@github.com:",
+    ] {
+        if let Some(rest) = text.strip_prefix(prefix) {
+            text = rest.to_owned();
+            break;
+        }
+    }
+    while text.ends_with('/') {
+        text.pop();
+    }
+    if let Some(rest) = text.strip_suffix("/skills") {
+        text = rest.to_owned();
+    }
+    if let Some(rest) = text.strip_suffix(".git") {
+        text = rest.to_owned();
+    }
+    text == "fission-ai/openspec"
+}
+
+fn infer_pre_list_tool(project: &Path, ops: &dyn Ops) -> Option<String> {
+    let shared = project.join(".agents").join("skills");
+    if !ops.exists(&shared) {
+        return None;
+    }
+    let mut found_generic = false;
+    for name in catalog::skill_names() {
+        let skill_file = shared.join(name).join("SKILL.md");
+        if !ops.exists(&skill_file) {
+            continue;
+        }
+        let Ok(content) = ops.read(&skill_file) else {
+            continue;
+        };
+        if !is_released_generated(&content) {
+            continue;
+        }
+        if content.contains("$openspec-") {
+            return Some("codex".to_owned());
+        }
+        if content.contains("/openspec-") {
+            found_generic = true;
+        }
+    }
+    found_generic.then(|| "agents".to_owned())
+}
+
+fn infer_skills_lock_tool(project: &Path, ops: &dyn Ops) -> Option<String> {
+    let lock_file = project.join("skills-lock.json");
+    let text = ops.read(&lock_file).ok()?;
+    let value: serde_json::Value = serde_json::from_str(&text).ok()?;
+    let skills = value.get("skills")?.as_object()?;
+    let names: Vec<String> = catalog::skill_names()
+        .iter()
+        .filter(|name| {
+            skills
+                .get(name.as_str())
+                .and_then(|entry| entry.get("source"))
+                .and_then(serde_json::Value::as_str)
+                .is_some_and(is_openspec_source)
+        })
+        .cloned()
+        .collect();
+    if names.is_empty() {
+        return None;
+    }
+    let shared = project.join(".agents").join("skills");
+    if names
+        .iter()
+        .any(|name| ops.exists(&shared.join(name).join("SKILL.md")))
+    {
+        Some("agents".to_owned())
+    } else {
+        None
+    }
+}
+
+/// Pinned `readSkillToolList`: explicit list, then pre-list released wording,
+/// then skills-lock OpenSpec source fallback.
+pub fn read_skill_tool_list(project: &Path, ops: &dyn Ops) -> Vec<String> {
+    let listed: Vec<String> = detect::read_tool_list(project, ops);
+    if !listed.is_empty() {
+        return listed;
+    }
+    infer_pre_list_tool(project, ops)
+        .or_else(|| infer_skills_lock_tool(project, ops))
+        .into_iter()
+        .collect()
+}
+
+pub fn is_codex_tool_listed(project: &Path, ops: &dyn Ops) -> bool {
+    read_skill_tool_list(project, ops)
+        .iter()
+        .any(|id| id == "codex")
+}
+
+/// Installed workflow ids for codex from the shared `.agents/skills` tree
+/// only, gated by `isToolListed(project, "codex")` pinned fallback semantics.
+pub fn scan_installed_workflows_for_codex(project: &Path, ops: &dyn Ops) -> Vec<String> {
+    if !is_codex_tool_listed(project, ops) {
+        return Vec::new();
+    }
+    let shared = project.join(".agents").join("skills");
+    let mut installed = Vec::new();
+    for workflow in ALL_WORKFLOWS {
+        if let Some(dir) = catalog::skill_dir_for_workflow(workflow)
+            && ops.exists(&shared.join(dir).join("SKILL.md"))
+        {
+            installed.push((*workflow).to_owned());
+        }
+    }
+    installed
+}
+
+/// Legacy upgrade setup uses the shared project installer with per-tool
+/// workflows; only workflows with an installed skill count.
+pub fn effective_workflows(workflows: &[String], installed: &[String]) -> Vec<String> {
+    workflows
+        .iter()
+        .filter(|workflow| installed.iter().any(|item| item == *workflow))
+        .cloned()
+        .collect()
 }

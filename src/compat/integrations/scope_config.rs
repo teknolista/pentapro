@@ -766,3 +766,88 @@ pub fn remember_project_skills(project_root: &Path) -> Result<Option<String>, Sc
         .map_err(|error| fail(project_root, &path, &error.reason))?;
     Ok(Some(relative))
 }
+
+// ── Clearing `skillsScope: project` on a move to global scope (I17) ─────────
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ForgetScopeFailure {
+    pub config_relative: String,
+    pub reason: String,
+}
+
+fn fail_forget(project_root: &Path, path: &Path, reason: &str) -> ForgetScopeFailure {
+    ForgetScopeFailure {
+        config_relative: relative_config_path(project_root, path),
+        reason: reason.to_owned(),
+    }
+}
+
+impl ForgetScopeFailure {
+    pub fn guidance_lines(&self) -> [String; 2] {
+        [
+            format!(
+                "Could not clear skillsScope in {}. {}",
+                self.config_relative, self.reason
+            ),
+            "Project skills were kept. Check file permissions and locks, then retry the switch."
+                .to_owned(),
+        ]
+    }
+}
+
+/// Remove the top-level `skillsScope` setting while preserving every other
+/// byte (BOM, comments, CRLF, mode and gid). Existing configs that cannot be
+/// edited safely fail closed with the pinned reasons.
+pub fn forget_project_skills(project_root: &Path) -> Result<bool, ForgetScopeFailure> {
+    let Some(path) = existing_config_path(project_root) else {
+        return Ok(false);
+    };
+    if let Err(reason) = guard_scope_path(project_root, &path) {
+        return Err(fail_forget(project_root, &path, reason));
+    }
+    let metadata = match fs::symlink_metadata(&path) {
+        Ok(metadata) => metadata,
+        Err(error) => return Err(fail_forget(project_root, &path, &error.to_string())),
+    };
+    if metadata.file_type().is_symlink() || !metadata.file_type().is_file() {
+        return Err(fail_forget(project_root, &path, REASON_UNSAFE_PATH));
+    }
+    let source = match fs::read_to_string(&path) {
+        Ok(source) => source,
+        Err(error) => return Err(fail_forget(project_root, &path, &error.to_string())),
+    };
+    let parsed = load_optional(parse_source(&source));
+    let document = match parsed {
+        Ok(Some(document)) => document,
+        Ok(None) | Err(()) => {
+            return Err(fail_forget(project_root, &path, REASON_VALID_MAPPING));
+        }
+    };
+    let Some(mapping) = mapping_node(&document) else {
+        return Err(fail_forget(project_root, &path, REASON_VALID_MAPPING));
+    };
+    if get(mapping, "skillsScope").is_none() {
+        return Ok(false);
+    }
+    if root_is_flow_mapping(&source) {
+        return Err(fail_forget(project_root, &path, REASON_FLOW_MAPPING));
+    }
+    let spans = top_level_spans(&source)
+        .map_err(|_| fail_forget(project_root, &path, REASON_VALID_MAPPING))?;
+    let Some((_, span)) = spans.iter().find(|(key, _)| key == "skillsScope") else {
+        return Err(fail_forget(project_root, &path, REASON_VALID_MAPPING));
+    };
+    let setting = &source[span.start..span.end];
+    if setting_has_anchor_or_alias(setting) {
+        return Err(fail_forget(project_root, &path, REASON_ANCHOR_ALIAS));
+    }
+    if metadata.permissions().readonly() {
+        return Err(fail_forget(project_root, &path, REASON_READ_ONLY));
+    }
+    let mut edited = String::with_capacity(source.len());
+    edited.push_str(&source[..span.start]);
+    edited.push_str(&source[span.end..]);
+    write_atomic_existing(project_root, &path, &edited)
+        .map_err(|failure| fail_forget(project_root, &path, &failure.reason))?;
+    Ok(true)
+}

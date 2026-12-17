@@ -19,24 +19,115 @@ pub fn target_list_path(project: &Path) -> PathBuf {
     shared_skills_dir(project).join(TARGET_FILE_NAME)
 }
 
-/// The known tools named by `.agents/skills/.openspec-target`.
+fn is_openspec_source(source: &str) -> bool {
+    let mut text = source.trim().to_lowercase();
+    for prefix in [
+        "https://github.com/",
+        "http://github.com/",
+        "git@github.com:",
+    ] {
+        if let Some(rest) = text.strip_prefix(prefix) {
+            text = rest.to_owned();
+            break;
+        }
+    }
+    while text.ends_with('/') {
+        text.pop();
+    }
+    if let Some(rest) = text.strip_suffix("/skills") {
+        text = rest.to_owned();
+    }
+    if let Some(rest) = text.strip_suffix(".git") {
+        text = rest.to_owned();
+    }
+    text == "fission-ai/openspec"
+}
+
+fn infer_pre_list_tool(project: &Path, ops: &dyn Ops) -> Option<String> {
+    let shared = shared_skills_dir(project);
+    if !ops.exists(&shared) {
+        return None;
+    }
+    let mut found_generic = false;
+    for name in catalog::skill_names() {
+        let skill_file = shared.join(name).join("SKILL.md");
+        if !ops.exists(&skill_file) {
+            continue;
+        }
+        let Ok(content) = ops.read(&skill_file) else {
+            continue;
+        };
+        if !super::skills::is_released_generated(&content) {
+            continue;
+        }
+        if content.contains("$openspec-") {
+            return Some("codex".to_owned());
+        }
+        if content.contains("/openspec-") {
+            found_generic = true;
+        }
+    }
+    found_generic.then(|| "agents".to_owned())
+}
+
+fn infer_skills_lock_tool(project: &Path, ops: &dyn Ops) -> Option<String> {
+    let lock_file = project.join("skills-lock.json");
+    let text = ops.read(&lock_file).ok()?;
+    let value: serde_json::Value = serde_json::from_str(&text).ok()?;
+    let skills = value.get("skills")?.as_object()?;
+    let names: Vec<String> = catalog::skill_names()
+        .iter()
+        .filter(|name| {
+            skills
+                .get(name.as_str())
+                .and_then(|entry| entry.get("source"))
+                .and_then(serde_json::Value::as_str)
+                .is_some_and(is_openspec_source)
+        })
+        .cloned()
+        .collect();
+    if names.is_empty() {
+        return None;
+    }
+    let shared = shared_skills_dir(project);
+    if names
+        .iter()
+        .any(|name| ops.exists(&shared.join(name).join("SKILL.md")))
+    {
+        Some("agents".to_owned())
+    } else {
+        None
+    }
+}
+
+/// The known tools named by `.agents/skills/.openspec-target`, with pinned
+/// pre-list released-output and `skills-lock.json` inference fallbacks.
 pub fn read_tool_list(project: &Path, ops: &dyn Ops) -> Vec<String> {
     let path = target_list_path(project);
-    let Ok(text) = ops.read(&path) else {
-        return Vec::new();
-    };
     let known: Vec<&str> = catalog::tools()
         .iter()
         .map(|tool| tool.value.as_str())
         .collect();
-    text.split(['\n', '\r'])
-        .map(str::trim)
-        .filter(|line| !line.is_empty())
-        .map(|line| {
-            let first = line.split_whitespace().next().unwrap_or(line);
-            catalog::resolve_alias(first)
+    let explicit: Vec<String> = ops
+        .read(&path)
+        .map(|text| {
+            text.split(['\n', '\r'])
+                .map(str::trim)
+                .filter(|line| !line.is_empty())
+                .map(|line| {
+                    let first = line.split_whitespace().next().unwrap_or(line);
+                    catalog::resolve_alias(first)
+                })
+                .filter(|id| known.contains(&id.as_str()))
+                .collect()
         })
-        .filter(|id| known.contains(&id.as_str()))
+        .unwrap_or_default();
+    if !explicit.is_empty() {
+        return explicit;
+    }
+    infer_pre_list_tool(project, ops)
+        .or_else(|| infer_skills_lock_tool(project, ops))
+        .into_iter()
         .collect()
 }
 

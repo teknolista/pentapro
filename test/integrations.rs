@@ -52,6 +52,7 @@ impl Temp {
         HostEnv {
             home: Some(self.home()),
             ci: true,
+            skills_scope: Some("project".to_owned()),
             ..HostEnv::default()
         }
     }
@@ -164,9 +165,20 @@ fn init_refuses_global_scope_before_mutation() {
     let temp = Temp::new();
     let mut options = init_options("claude");
     options.scope = Some("global".to_owned());
-    let error = temp.run_init(options).unwrap_err();
-    assert_eq!(error.code, "unsupported_global_scope");
-    assert!(!temp.project().join("openspec").exists());
+    let outcome = temp.run_init(options).unwrap();
+    assert!(temp.project().join("openspec").exists());
+    assert!(!temp.project().join(".agents/skills").exists());
+    assert!(
+        temp.home()
+            .join(".agents/skills/openspec-propose/SKILL.md")
+            .exists()
+    );
+    assert!(
+        outcome
+            .lines
+            .iter()
+            .any(|line| line == "7 skills in ~/.agents/skills/ for every project on this machine")
+    );
 }
 
 #[test]
@@ -180,12 +192,32 @@ fn init_honors_env_project_scope_and_refuses_env_global() {
         ..InitOptions::default()
     };
     assert!(init::run(&env, &options).is_ok());
+    assert!(
+        temp.project()
+            .join(".agents/skills/openspec-propose/SKILL.md")
+            .exists()
+    );
 
     let temp = Temp::new();
     let mut env = temp.env();
     env.skills_scope = Some("global".to_owned());
-    let error = init::run(&env, &options).unwrap_err();
-    assert_eq!(error.code, "unsupported_global_scope");
+    let options = InitOptions {
+        tools: Some("claude".to_owned()),
+        path: Some(temp.project()),
+        ..InitOptions::default()
+    };
+    let outcome = init::run(&env, &options).unwrap();
+    assert!(
+        temp.home()
+            .join(".agents/skills/openspec-propose/SKILL.md")
+            .exists()
+    );
+    assert!(
+        outcome
+            .lines
+            .iter()
+            .any(|line| line.contains("for every project on this machine"))
+    );
 }
 
 #[test]
@@ -341,10 +373,17 @@ fn update_json_requires_dry_run() {
     assert_eq!(error.message, update::JSON_REQUIRES_DRY_RUN);
 }
 
+fn seed_core_profile(temp: &Temp) {
+    let config = temp.home().join(".config/openspec/config.json");
+    fs::create_dir_all(config.parent().unwrap()).unwrap();
+    fs::write(&config, "{\"featureFlags\":{},\"profile\":\"core\"}\n").unwrap();
+}
+
 #[test]
 fn update_restores_missing_skills() {
     let temp = Temp::new();
     temp.run_init(init_options("claude,cursor")).unwrap();
+    seed_core_profile(&temp);
     let project = temp.project();
     fs::remove_dir_all(project.join(".agents/skills/openspec-propose")).unwrap();
     temp.run_update(UpdateOptions {
@@ -359,6 +398,7 @@ fn update_restores_missing_skills() {
 fn update_dry_run_plans_without_writing() {
     let temp = Temp::new();
     temp.run_init(init_options("claude")).unwrap();
+    seed_core_profile(&temp);
     let project = temp.project();
     fs::remove_dir_all(project.join(".agents/skills/openspec-propose")).unwrap();
     let outcome = temp
@@ -431,6 +471,7 @@ fn plan_json_has_pinned_shape_and_order() {
         }],
         failures: vec![],
         asks: false,
+        global_skills: None,
     };
     let text = integrations::plan_json_text(&plan);
     let changes = text.find("\"changes\"").unwrap();
@@ -457,6 +498,7 @@ fn human_plan_lines_follow_the_matrix() {
         notes: vec![],
         failures: vec![],
         asks: false,
+        global_skills: None,
     };
     assert_eq!(
         plan::format_human(&plan),
@@ -721,6 +763,7 @@ fn pty_init(temp: &Temp, input: &str) -> std::process::Output {
         .args(["compat", "openspec", "init"])
         .current_dir(temp.project())
         .env("HOME", temp.home())
+        .env("OPENSPEC_SKILLS_SCOPE", "project")
         .env_remove("CI")
         .env_remove("OPEN_SPEC_INTERACTIVE")
         .env_remove("XDG_CONFIG_HOME")
@@ -861,6 +904,7 @@ fn pty_update(temp: &Temp, input: &str) -> std::process::Output {
         .args(["compat", "openspec", "update"])
         .current_dir(temp.project())
         .env("HOME", temp.home())
+        .env("OPENSPEC_SKILLS_SCOPE", "project")
         .env_remove("CI")
         .env_remove("OPEN_SPEC_INTERACTIVE")
         .env_remove("XDG_CONFIG_HOME")
@@ -1213,6 +1257,7 @@ fn human_plan_lines_align_actions_and_include_notes_and_failures() {
             error: "boom".to_owned(),
         }],
         asks: false,
+        global_skills: None,
     };
     assert_eq!(
         plan::format_human(&plan),

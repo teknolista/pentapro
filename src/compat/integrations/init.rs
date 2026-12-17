@@ -1,8 +1,9 @@
 //! `init` — the pinned noninteractive skills-only integration flow
-//! (I5-INIT-01..22).
+//! (I5-INIT-01..22, I17 global scope).
 //!
-//! Project scope only: any resolved global skill scope is refused before
-//! mutation (I5-D-03). `--tools none` still creates the structure and config.
+//! Project scope installs into `.agents/skills`; global scope installs the
+//! machine-wide skill set in `~/.agents/skills` and each supported tool's global
+//! directory. `--tools none` still creates the structure and config.
 
 use std::{
     fs,
@@ -12,11 +13,12 @@ use std::{
 use super::{
     HostEnv, IntegrationError, OPENSPEC_DIR_NAME, assets,
     catalog::{self, Tool},
-    detect, legacy,
+    detect, global_skills, legacy,
     plan::{Ops, RealOps},
     scope_config,
     skills::{self, Profile},
 };
+use saphyr::{LoadableYamlNode, ScalarOwned, YamlOwned};
 
 const MAX_CONTEXT_SIZE: usize = 50 * 1024;
 
@@ -56,9 +58,13 @@ pub fn run(env: &HostEnv, options: &InitOptions) -> Result<InitOutcome, Integrat
     // `--tools` list is validated here too, before a missing target is created.
     let language = validate_language(options.language.as_deref())?;
     let profile = parse_profile(options.profile.as_deref())?;
-    let scope = resolve_scope(env, options.scope.as_deref())?;
-    if scope != "project" {
-        return Err(unsupported_global_scope());
+    if let Some(scope) = options.scope.as_deref()
+        && !matches!(scope, "global" | "project")
+    {
+        return Err(IntegrationError::new(
+            "invalid_scope",
+            format!("Invalid --scope \"{scope}\". Use global or project."),
+        ));
     }
     let explicit_tools = match options.tools.as_deref() {
         Some(raw) => Some(resolve_selected_tools(Some(raw), &[])?),
@@ -147,30 +153,123 @@ pub fn run(env: &HostEnv, options: &InitOptions) -> Result<InitOutcome, Integrat
             ));
         }
         super::remember_project(env, &project);
+    } else if let Some(language) = &language {
+        // Pinned `assertLanguageCanBeApplied`: validate before scope resolution,
+        // global setup and legacy cleanup mutate anything.
+        assert_language_can_be_applied(&project, &openspec, language)?;
     }
 
     // Tool detection is project-local only.
-    let ops = RealOps::at(project.clone());
+    let mut ops = RealOps::at(project.clone());
     let detected = detect::available_tools(&project, &ops);
     let configured_before: Vec<String> = detect::configured_tool_ids(&project, &ops);
     let was_configured = |tool: &str| configured_before.iter().any(|id| id == tool);
 
-    let selected_ids = match explicit_tools {
-        Some(ids) => ids,
-        None if env.interactive() => {
-            super::prompt::pick_tools(&project, &detected, &configured_before, env, extend_mode)?
+    let has_project_skills = global_skills::project_has_own_skills(env, &project, &ops);
+    let resolution = resolve_skill_scope(
+        env,
+        options,
+        &project,
+        &detected,
+        has_project_skills,
+        explicit_tools.as_deref(),
+    )?;
+    let mut picked_tools: Option<Vec<String>> = None;
+    if resolution.scope == "global" {
+        let mut pending_lines: Vec<String> = Vec::new();
+        let outcome = set_up_with_global_skills(
+            env,
+            &project,
+            &openspec,
+            options,
+            language.as_deref(),
+            &profile,
+            extend_mode,
+            integrations_only,
+            &detected,
+            &configured_before,
+            has_project_skills,
+            resolution.scope_is_default,
+            explicit_tools.as_deref(),
+            &mut pending_lines,
+        );
+        match outcome {
+            Ok(GlobalSetupFlow::Done(mut global_outcome)) => {
+                let mut lines = pending_lines;
+                lines.append(&mut global_outcome.lines);
+                global_outcome.lines = lines;
+                super::remember_project(env, &project);
+                return Ok(global_outcome);
+            }
+            Ok(GlobalSetupFlow::FallbackToProject(ids)) => {
+                picked_tools = Some(ids);
+            }
+            Err(error) => {
+                for line in pending_lines {
+                    println!("{line}");
+                }
+                return Err(error);
+            }
         }
-        None => resolve_selected_tools(None, &detected)?,
+    }
+
+    let mut legacy_report = legacy::LegacyReport::default();
+    let mut deferred_global_prompts: Vec<legacy::GlobalPromptMatch> = Vec::new();
+    if !integrations_only {
+        let detection = legacy::detect_legacy_with_global(&project, env, &ops);
+        if detection.has_artifacts() {
+            let immediate = legacy::omit_global_prompts(&detection);
+            let immediate_summary = legacy::format_detection_summary(&immediate);
+            if !immediate_summary.is_empty() {
+                println!();
+                println!("{immediate_summary}");
+                println!();
+            }
+            let deferred_summary =
+                legacy::format_deferred_global_prompt_summary(&detection.global_prompts);
+            if !deferred_summary.is_empty() {
+                println!("{deferred_summary}");
+                println!();
+            }
+            let can_prompt = options.tools.is_none() && env.interactive();
+            let proceed = if options.force || !can_prompt {
+                true
+            } else {
+                super::prompt::confirm("Upgrade and clean up legacy files? [Y/n] ", true)
+            };
+            if !proceed {
+                return Ok(InitOutcome {
+                    lines: vec![
+                        "Initialization cancelled.".to_owned(),
+                        "Run with --force to skip this prompt, or manually remove legacy files."
+                            .to_owned(),
+                    ],
+                    ..InitOutcome::default()
+                });
+            }
+            legacy_report = legacy::cleanup_detected(&project, &immediate, &mut ops)?;
+            deferred_global_prompts = detection.global_prompts.clone();
+        }
+    }
+
+    let selected_ids = match picked_tools {
+        Some(ids) => ids,
+        None => match explicit_tools {
+            Some(ids) => ids,
+            None if env.interactive() => super::prompt::pick_tools(
+                &project,
+                &detected,
+                &configured_before,
+                env,
+                extend_mode,
+            )?,
+            None => resolve_selected_tools(None, &detected)?,
+        },
     };
     let selected: Vec<&'static Tool> = selected_ids
         .iter()
         .filter_map(|id| catalog::tool(id))
         .collect();
-
-    // --language cannot differ from an existing config's context.
-    if let Some(language) = &language {
-        assert_language_can_be_applied(&project, &openspec, language)?;
-    }
 
     if extend_mode {
         // Record before later setup steps so an interrupted/failed run still
@@ -178,16 +277,33 @@ pub fn run(env: &HostEnv, options: &InitOptions) -> Result<InitOutcome, Integrat
         super::remember_project(env, &project);
     }
 
-    // Legacy cleanup and former-root migration before generation (init).
-    let mut ops = RealOps::at(project.clone());
-    // Noninteractive: the pinned init auto-cleans. A pointer repo installs
-    // integrations only, so it skips the repo-local legacy cleanup.
-    let legacy_report = if integrations_only {
-        legacy::LegacyReport::default()
+    // Before-generation former-root migrations (kimi/devin). After-generation
+    // roots (codex/antigravity) run once replacement skills exist below.
+    let mut migration_lines: Vec<String> = Vec::new();
+    let before_migrations = legacy::migrate_legacy_roots_timed(
+        &project,
+        &mut ops,
+        legacy::MigrationTiming::BeforeGeneration,
+        None,
+        true,
+        false,
+    )?;
+    for migration in &before_migrations {
+        if let Some(line) = legacy::migration_moved_line(migration) {
+            migration_lines.push(line);
+        }
+        if let Some(line) = legacy::kept_in_place_notice(migration) {
+            migration_lines.push(line);
+        }
+    }
+
+    // One-time profile migration (global config only, extend mode) runs before
+    // workflow resolution and generation so the saved profile drives both.
+    let migration_line = if extend_mode {
+        migrate_profile_if_needed(env, &project, &ops)?
     } else {
-        legacy::cleanup_legacy(&project, &mut ops)?
+        None
     };
-    let migrated = legacy::migrate_legacy_roots(&project, &mut ops)?;
 
     // Structure + anchors (never for a pointer repo).
     if !integrations_only {
@@ -231,6 +347,75 @@ pub fn run(env: &HostEnv, options: &InitOptions) -> Result<InitOutcome, Integrat
         super::adapters::prune_empty_parents(&project, &reconciled.removed);
     }
 
+    // After-generation former-root migrations run for successfully generated
+    // tools now that their replacement skills exist (codex/antigravity).
+    let failed_tool_ids: Vec<String> = install
+        .failures
+        .iter()
+        .map(|failure| failure.tool.clone())
+        .collect();
+    let migrated_tools: Vec<String> = selected_ids
+        .iter()
+        .filter(|id| !failed_tool_ids.iter().any(|failed| failed == *id))
+        .cloned()
+        .collect();
+    let after_migrations = legacy::migrate_legacy_roots_timed(
+        &project,
+        &mut ops,
+        legacy::MigrationTiming::AfterGeneration,
+        Some(&migrated_tools),
+        true,
+        false,
+    )?;
+    for migration in &after_migrations {
+        if let Some(line) = legacy::migration_moved_line(migration) {
+            migration_lines.push(line);
+        }
+        if let Some(line) = legacy::kept_in_place_notice(migration) {
+            migration_lines.push(line);
+        }
+    }
+
+    let mut finalize_lines: Vec<String> = Vec::new();
+    if !deferred_global_prompts.is_empty() {
+        let available = legacy::scan_installed_workflows_for_codex(&project, &ops);
+        let removable: Vec<legacy::GlobalPromptMatch> = deferred_global_prompts
+            .iter()
+            .filter(|prompt| {
+                prompt
+                    .workflow_ids
+                    .iter()
+                    .all(|workflow| available.iter().any(|item| item == workflow))
+            })
+            .cloned()
+            .collect();
+        let blocked: Vec<legacy::GlobalPromptMatch> = deferred_global_prompts
+            .iter()
+            .filter(|prompt| !removable.iter().any(|match_| match_.path == prompt.path))
+            .cloned()
+            .collect();
+        if !removable.is_empty() {
+            let selected_detection = legacy::LegacyDetection {
+                global_prompts: removable,
+                ..legacy::LegacyDetection::default()
+            };
+            let report = legacy::cleanup_detected(&project, &selected_detection, &mut ops)?;
+            let summary = legacy::format_cleanup_summary(&report);
+            if !summary.is_empty() {
+                finalize_lines.extend(summary.lines().map(str::to_owned));
+                finalize_lines.push(String::new());
+            }
+        }
+        if !blocked.is_empty() {
+            finalize_lines
+                .push("Preserved deferred global prompts without replacement skills:".to_owned());
+            for prompt in blocked {
+                finalize_lines.push(format!("  - {}: {}", prompt.tool_id, prompt.path));
+            }
+            finalize_lines.push(String::new());
+        }
+    }
+
     // Retired tools.
     let retired = legacy::cleanup_retired(&project, &mut ops)?;
 
@@ -264,13 +449,6 @@ pub fn run(env: &HostEnv, options: &InitOptions) -> Result<InitOutcome, Integrat
             let _ = persist_copilot_opt_in(&project, persist);
         }
     }
-
-    // Profile migration only on extend-mode init (never fresh init).
-    let migration_line = if extend_mode {
-        migrate_profile_if_needed(env, &project, &ops).unwrap_or(None)
-    } else {
-        None
-    };
 
     let mut scope_messages: Vec<String> = Vec::new();
     if save_scope {
@@ -442,41 +620,27 @@ pub fn run(env: &HostEnv, options: &InitOptions) -> Result<InitOutcome, Integrat
             lines.push("Config: skipped (non-interactive mode)".to_owned());
         }
     }
-    lines.push(String::new());
-    lines.push("Getting started:".to_owned());
-    lines.push(format!(
-        "  Start your first change: {} \"your idea\"",
-        skill_reference("propose")
-    ));
-    let missing: Vec<&str> = skills::ALL_WORKFLOWS
-        .iter()
-        .copied()
-        .filter(|workflow| !workflows.iter().any(|current| current == workflow))
-        .collect();
-    if !selected.is_empty() && !missing.is_empty() {
-        lines.push(String::new());
-        let label = if missing.len() == 1 {
-            "workflow is"
-        } else {
-            "workflows are"
-        };
-        let pronoun = if missing.len() == 1 { "it" } else { "them" };
-        lines.push(format!(
-            "Note: {} more {label} available ({}).",
-            missing.len(),
-            missing.join(", ")
-        ));
-        lines.push(format!("Add {pronoun} with `openspec config profile`."));
-    }
+    append_getting_started(
+        &mut lines,
+        &workflows,
+        !created.is_empty() || !refreshed.is_empty(),
+    );
     lines.push(String::new());
     lines.push("Learn more: https://github.com/Fission-AI/OpenSpec".to_owned());
     lines.push("Feedback:   https://github.com/Fission-AI/OpenSpec/issues".to_owned());
-    if selected.iter().any(|tool| tool.requires_ide_restart) {
+    if created
+        .iter()
+        .chain(refreshed.iter())
+        .any(|tool| tool.requires_ide_restart)
+    {
         lines.push(String::new());
         lines.push("Restart your IDE to refresh skills.".to_owned());
     }
     lines.push(String::new());
 
+    for line in finalize_lines.iter().rev() {
+        lines.insert(0, line.clone());
+    }
     if let Some(line) = migration_line {
         lines.insert(0, line);
     }
@@ -486,8 +650,8 @@ pub fn run(env: &HostEnv, options: &InitOptions) -> Result<InitOutcome, Integrat
     for line in &legacy_report.deleted {
         lines.insert(0, format!("Removed {line}"));
     }
-    for line in &migrated {
-        lines.insert(0, format!("Migrated {line}"));
+    for line in migration_lines.iter().rev() {
+        lines.insert(0, line.clone());
     }
     for line in &legacy_report.preserved {
         lines.insert(
@@ -536,55 +700,622 @@ fn cwd() -> PathBuf {
     std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."))
 }
 
-fn unsupported_global_scope() -> IntegrationError {
-    IntegrationError::new(
-        "unsupported_global_scope",
-        "Global skill scope is not supported by this engine. Skills are installed in the project (.agents/skills).",
-    )
-    .with_fix("Run with --scope project (the default).")
+#[derive(Debug, Clone)]
+struct ScopeResolution {
+    scope: &'static str,
+    scope_is_default: bool,
 }
 
-fn resolve_scope(env: &HostEnv, explicit: Option<&str>) -> Result<String, IntegrationError> {
-    if let Some(scope) = explicit {
-        return match scope {
-            "project" => Ok("project".to_owned()),
-            "global" => Err(unsupported_global_scope()),
-            other => Err(IntegrationError::new(
-                "invalid_scope",
-                format!("Invalid --scope \"{other}\". Use global or project."),
-            )),
-        };
+fn uses_shared_skills(tool: &Tool) -> bool {
+    tool.skills_dir.is_some() && tool.global_skills_dir.is_none()
+}
+
+fn resolve_skill_scope(
+    env: &HostEnv,
+    options: &InitOptions,
+    project: &Path,
+    detected: &[&Tool],
+    has_project_skills: bool,
+    explicit_tools: Option<&[String]>,
+) -> Result<ScopeResolution, IntegrationError> {
+    let tools_arg = options.tools.as_deref();
+    if tools_arg.map(|raw| raw.trim().to_lowercase()).as_deref() == Some("none") {
+        return Ok(ScopeResolution {
+            scope: "project",
+            scope_is_default: false,
+        });
+    }
+    if let Some(scope) = options.scope.as_deref() {
+        return Ok(ScopeResolution {
+            scope: if scope == "global" {
+                "global"
+            } else {
+                "project"
+            },
+            scope_is_default: false,
+        });
+    }
+    if has_project_skills || scope_config::saved_project_scope(project) {
+        return Ok(ScopeResolution {
+            scope: "project",
+            scope_is_default: false,
+        });
     }
     if let Some(scope) = env
         .skills_scope
         .as_deref()
         .map(str::trim)
-        .filter(|s| !s.is_empty())
+        .filter(|value| !value.is_empty())
     {
         return match scope {
-            "project" => Ok("project".to_owned()),
-            "global" => Err(unsupported_global_scope()),
+            "project" => Ok(ScopeResolution {
+                scope: "project",
+                scope_is_default: false,
+            }),
+            "global" => Ok(ScopeResolution {
+                scope: "global",
+                scope_is_default: false,
+            }),
             other => Err(IntegrationError::new(
                 "invalid_scope",
                 format!("Invalid OPENSPEC_SKILLS_SCOPE \"{other}\". Use global or project."),
             )),
         };
     }
-    if saved_skills_scope(env).as_deref() == Some("global") {
-        return Err(unsupported_global_scope());
+    if let Some(saved) = global_skills::read_saved_global_skills_scope(env) {
+        return Ok(ScopeResolution {
+            scope: match saved {
+                global_skills::SavedGlobalSkillsScope::Global => "global",
+                global_skills::SavedGlobalSkillsScope::Project => "project",
+            },
+            scope_is_default: false,
+        });
     }
-    // I5-D-03: the pinned default was global; the engine default is project.
-    Ok("project".to_owned())
+    let tool_values: Vec<String> = if let Some(ids) = explicit_tools {
+        ids.to_vec()
+    } else {
+        detected.iter().map(|tool| tool.value.clone()).collect()
+    };
+    if options.copilot_cloud == Some(true)
+        || (tools_arg.map(|raw| raw.trim().to_lowercase()).as_deref() != Some("all")
+            && tool_values
+                .iter()
+                .any(|id| !global_skills::supports_global_skills(id)))
+    {
+        return Ok(ScopeResolution {
+            scope: "project",
+            scope_is_default: false,
+        });
+    }
+    Ok(ScopeResolution {
+        scope: "global",
+        scope_is_default: true,
+    })
 }
 
-fn saved_skills_scope(env: &HostEnv) -> Option<String> {
+enum GlobalSetupFlow {
+    Done(InitOutcome),
+    FallbackToProject(Vec<String>),
+}
+
+#[allow(clippy::too_many_arguments)]
+fn set_up_with_global_skills(
+    env: &HostEnv,
+    project: &Path,
+    openspec: &Path,
+    options: &InitOptions,
+    language: Option<&str>,
+    profile_override: &Option<Profile>,
+    extend_mode: bool,
+    integrations_only: bool,
+    detected: &[&Tool],
+    configured_before: &[String],
+    has_project_skills: bool,
+    scope_is_default: bool,
+    explicit_tools: Option<&[String]>,
+    pending_lines: &mut Vec<String>,
+) -> Result<GlobalSetupFlow, IntegrationError> {
+    if options.copilot_cloud == Some(true) {
+        return Err(IntegrationError::new(
+            "global_scope_copilot_cloud",
+            "--copilot-cloud sets up the GitHub-hosted agent, which only sees skills kept in the project. Add --scope project.",
+        ));
+    }
+    if global_skills::is_home_folder(env, project) {
+        return Err(IntegrationError::new(
+            "global_scope_home",
+            "This is your home folder, where the global skills live. Run openspec init inside a project.",
+        ));
+    }
+    let mut ops = RealOps::at(project.to_path_buf());
+    let installed = global_skills::read_global_skills(env);
+    let move_configured = configured_for_move(project, &ops);
+    let has_project_skills = has_project_skills || !move_configured.is_empty();
+    let moves_project =
+        has_project_skills || (!integrations_only && scope_config::saved_project_scope(project));
+    let configured: Vec<String> = if has_project_skills {
+        move_configured.clone()
+    } else {
+        Vec::new()
+    };
+    let can_prompt = options.tools.is_none() && env.interactive();
+    let selected_ids: Vec<String> = if options.tools.is_some()
+        || (installed.skills.is_empty() && !has_project_skills)
+    {
+        match options.tools.as_deref() {
+            Some(_) => explicit_tools.unwrap_or(&[]).to_vec(),
+            None if env.interactive() => {
+                super::prompt::pick_tools(project, detected, configured_before, env, extend_mode)?
+            }
+            None => resolve_selected_tools(None, detected)?,
+        }
+    } else {
+        configured.clone()
+    };
+    let tools: Vec<&'static Tool> = selected_ids
+        .iter()
+        .map(|id| {
+            catalog::tool(id).ok_or_else(|| {
+                IntegrationError::new("invalid_tools", format!("Unknown tool '{id}'."))
+            })
+        })
+        .collect::<Result<_, _>>()?;
+    let supported: Vec<&'static Tool> = tools
+        .iter()
+        .copied()
+        .filter(|tool| global_skills::supports_global_skills(&tool.value))
+        .collect();
+    let unsupported: Vec<&'static Tool> = tools
+        .iter()
+        .copied()
+        .filter(|tool| !global_skills::supports_global_skills(&tool.value))
+        .collect();
+    if scope_is_default && options.tools.is_none() && !moves_project && !unsupported.is_empty() {
+        return Ok(GlobalSetupFlow::FallbackToProject(selected_ids));
+    }
+    if !unsupported.is_empty()
+        && options
+            .tools
+            .as_deref()
+            .map(|raw| raw.trim().to_lowercase())
+            .as_deref()
+            != Some("all")
+    {
+        let names = unsupported
+            .iter()
+            .map(|tool| tool.name.as_str())
+            .collect::<Vec<_>>()
+            .join(", ");
+        let one = unsupported.len() == 1;
+        pending_lines.push(format!(
+            "{names} {} covered by the global skills. Where you use {}, run: openspec init --scope project --tools {}",
+            if one { "isn't" } else { "aren't" },
+            if one { "it" } else { "them" },
+            unsupported
+                .iter()
+                .map(|tool| tool.value.as_str())
+                .collect::<Vec<_>>()
+                .join(",")
+        ));
+    }
+    if !tools.is_empty()
+        && supported.is_empty()
+        && (installed.skills.is_empty() || options.tools.is_some())
+    {
+        return Err(IntegrationError::new(
+            "global_skills_no_supported_tools",
+            format!(
+                "None of the selected tools are covered by the global skills, so nothing was set up. Run: openspec init --scope project --tools {}",
+                tools
+                    .iter()
+                    .map(|tool| tool.value.as_str())
+                    .collect::<Vec<_>>()
+                    .join(",")
+            ),
+        ));
+    }
+    if moves_project {
+        let uncovered: Vec<&Tool> = catalog::tools()
+            .iter()
+            .filter(|tool| {
+                configured.iter().any(|id| id == &tool.value)
+                    && uses_shared_skills(tool)
+                    && !global_skills::supports_global_skills(&tool.value)
+            })
+            .collect();
+        if !uncovered.is_empty() {
+            return Err(IntegrationError::new(
+                "global_scope_uncovered_project_tools",
+                format!(
+                    "This project is set up for {}, which the global skills don't cover, so it keeps its own skills. Nothing was changed.",
+                    uncovered
+                        .iter()
+                        .map(|tool| tool.name.as_str())
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                ),
+            ));
+        }
+        let cloud_on = options.copilot_cloud != Some(false)
+            && match read_copilot_cloud_opt_in(project) {
+                Some(value) => value,
+                None => has_existing_managed_cloud_files(project, &ops),
+            };
+        if cloud_on {
+            return Err(IntegrationError::new(
+                "global_scope_copilot_cloud_enabled",
+                "This project has the GitHub Copilot cloud files set up, and that agent only sees skills kept in the project, so it keeps its own skills. Nothing was changed. To move it anyway and turn the cloud files off, add --no-copilot-cloud.",
+            ));
+        }
+        if has_project_skills {
+            remove_project_skills(project, &mut ops, true)?;
+        }
+    }
+    let moved_tools: Vec<String> = if moves_project {
+        move_configured
+            .iter()
+            .filter(|id| global_skills::supports_global_skills(id))
+            .cloned()
+            .collect()
+    } else {
+        Vec::new()
+    };
+    let migration = if moves_project && profile_override.is_none() {
+        compute_profile_migration_value(env, project, detected, &ops)
+    } else {
+        None
+    };
+    let active_workflows = resolve_workflows(profile_override, env)?;
+    let mut global_count: Option<usize> = None;
+    let mut removed_guidance: Option<String> = None;
+    if !installed.skills.is_empty() || !supported.is_empty() || !moved_tools.is_empty() {
+        let mut tool_ids: Vec<String> = supported.iter().map(|tool| tool.value.clone()).collect();
+        for id in &moved_tools {
+            if !tool_ids.iter().any(|existing| existing == id) {
+                tool_ids.push(id.clone());
+            }
+        }
+        let workflows = migration
+            .as_ref()
+            .map(|(_, workflows)| workflows.clone())
+            .unwrap_or_else(|| active_workflows.clone());
+        let result = global_skills::install_global_skills(
+            env,
+            &global_skills::GlobalInstallInput {
+                tool_ids: Some(tool_ids),
+                workflows,
+                version: super::OPENSPEC_TARGET_VERSION.to_owned(),
+                dry_run: false,
+                overwrite_edits: options.force,
+                rewrite_current: false,
+                interactive: can_prompt,
+                moves_project,
+            },
+        )
+        .map_err(|error| IntegrationError::new(error.code, error.message))?;
+        global_count = Some(result.skills.len());
+        removed_guidance = global_skills::describe_removed_skills(&result.removed_skills, true);
+    }
+    let mut pre_lines: Vec<String> = Vec::new();
+    if let Some(guidance) = removed_guidance {
+        pre_lines.push(guidance);
+    }
+    let mut migration_line: Option<String> = None;
+    if moves_project {
+        if global_count.unwrap_or(0) == 0 {
+            return Err(IntegrationError::new(
+                "project_keeps_skills",
+                "This project kept its skills. Choose a workflow with \"openspec config profile\" before switching to global skills.",
+            ));
+        }
+        if let Some((migration_profile, workflows)) = &migration {
+            let path = env
+                .global_config_path()
+                .ok_or_else(|| IntegrationError::new("config_path", "No global config path"))?;
+            let existing = super::read_regular_text(&path);
+            let profile_name = if *migration_profile == Profile::Core {
+                "core"
+            } else {
+                "custom"
+            };
+            let content = super::profile_config::migrate_global_config(
+                existing.as_deref(),
+                profile_name,
+                workflows,
+            )
+            .ok_or_else(|| {
+                IntegrationError::new(
+                    "config_write_failed",
+                    "The global config could not be parsed; leaving it unchanged.",
+                )
+            })?;
+            atomic_write_0600(&path, &content)?;
+            if *migration_profile == Profile::Custom {
+                migration_line = Some(format!(
+                    "Migrated: custom profile with {} workflows",
+                    workflows.len()
+                ));
+            }
+        }
+        if let Some(line) = migration_line {
+            pre_lines.push(line);
+        }
+        if options.copilot_cloud == Some(false) {
+            remove_copilot_cloud_files_rollback(project, &mut ops, || {
+                persist_copilot_cloud_opt_in(project, false, true)
+            })?;
+        }
+        if has_project_skills {
+            remove_project_skills(project, &mut ops, false)?;
+            pre_lines.push("Removed this project's own OpenSpec skills".to_owned());
+        } else {
+            scope_config::forget_project_skills(project).map_err(|failure| {
+                IntegrationError::new("scope_clear_failed", failure.guidance_lines().join("\n"))
+            })?;
+        }
+        let commit_prefix = if has_project_skills {
+            "Commit the removed files and any config changes. "
+        } else {
+            "Commit the updated OpenSpec config. "
+        };
+        pre_lines.push(format!(
+            "{commit_prefix}After pulling that commit, each teammate runs openspec update in a terminal and answers Yes to set up their tools, or runs openspec init --tools <ids> in a script."
+        ));
+    }
+    // Read the effective profile after any migration was persisted so output
+    // matches pinned `getActiveWorkflows` reading the saved global config.
+    let active_workflows = resolve_workflows(profile_override, env)?;
+    let config_status = if integrations_only {
+        existing_config_status(openspec)
+    } else {
+        create_structure(project, openspec)?;
+        create_config(project, openspec, language, false)?
+    };
+    let mut lines = pre_lines;
+    if !extend_mode && !integrations_only {
+        // The progress lines sit after the early move output and before the
+        // success block, mirroring Project init.
+        let position = lines.len();
+        lines.insert(position, "- Creating OpenSpec structure...".to_owned());
+        lines.insert(position + 1, "▌ OpenSpec structure created".to_owned());
+    }
+    lines.push(String::new());
+    lines.push("OpenSpec Setup Complete".to_owned());
+    lines.push(String::new());
+    if !supported.is_empty() {
+        lines.push(format!(
+            "Created: {}",
+            supported
+                .iter()
+                .map(|tool| tool.name.as_str())
+                .collect::<Vec<_>>()
+                .join(", ")
+        ));
+    }
+    if let Some(count) = global_count {
+        lines.push(format!(
+            "{count} skills in ~/.agents/skills/ for every project on this machine"
+        ));
+    }
+    for tool in &supported {
+        if global_skills::installer_agent_id_for_public(&tool.value) != "universal" {
+            continue;
+        }
+        if let Some(note) = &tool.setup_note {
+            lines.push(format!("Setup required for {}: {note}", tool.name));
+        }
+    }
+    match &config_status {
+        ConfigStatus::Created => {
+            lines.push("Config: openspec/config.yaml (schema: spec-driven)".to_owned());
+        }
+        ConfigStatus::Exists(name) => {
+            lines.push(format!("Config: openspec/{name} (exists)"));
+        }
+        ConfigStatus::Skipped => {
+            lines.push("Config: skipped (non-interactive mode)".to_owned());
+        }
+    }
+    append_getting_started(&mut lines, &active_workflows, !supported.is_empty());
+    lines.push(String::new());
+    lines.push("Learn more: https://github.com/Fission-AI/OpenSpec".to_owned());
+    lines.push("Feedback:   https://github.com/Fission-AI/OpenSpec/issues".to_owned());
+    if supported.iter().any(|tool| tool.requires_ide_restart) {
+        lines.push(String::new());
+        lines.push("Restart your IDE to refresh skills.".to_owned());
+    }
+    lines.push(String::new());
+    Ok(GlobalSetupFlow::Done(InitOutcome {
+        lines,
+        stderr_lines: Vec::new(),
+        created: supported.len(),
+        refreshed: 0,
+        failed: 0,
+        skills: global_count.unwrap_or(0),
+        removed_commands: 0,
+        config_created: matches!(&config_status, ConfigStatus::Created),
+        extend_mode,
+    }))
+}
+
+fn compute_profile_migration_value(
+    env: &HostEnv,
+    project: &Path,
+    tools: &[&Tool],
+    ops: &dyn Ops,
+) -> Option<(Profile, Vec<String>)> {
+    if super::global_config_is_unreadable(env) {
+        return None;
+    }
     let path = env.global_config_path()?;
-    let text = super::read_regular_text(&path)?;
-    let value: serde_json::Value = serde_json::from_str(&text).ok()?;
-    value
-        .get("skillsScope")
-        .and_then(serde_json::Value::as_str)
-        .map(str::to_owned)
+    let value = if path.exists() {
+        match super::read_regular_text(&path)
+            .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
+        {
+            Some(value) if value.is_object() => value,
+            _ => return None,
+        }
+    } else {
+        serde_json::json!({})
+    };
+    if value.get("profile").is_some() {
+        return None;
+    }
+    let installed = skills::scan_installed_workflows_for_migration(project, tools, ops);
+    if installed.is_empty() {
+        return None;
+    }
+    let is_core = installed.len() == skills::CORE_WORKFLOWS.len()
+        && skills::CORE_WORKFLOWS
+            .iter()
+            .all(|core| installed.iter().any(|workflow| workflow == core));
+    Some((
+        if is_core {
+            Profile::Core
+        } else {
+            Profile::Custom
+        },
+        installed,
+    ))
+}
+
+fn configured_for_move(project: &Path, ops: &dyn Ops) -> Vec<String> {
+    let detected = detect::configured_tool_ids(project, ops);
+    let mut configured = Vec::new();
+    for tool in catalog::tools() {
+        let mut present = detected.iter().any(|id| id == &tool.value);
+        if !present
+            && let Some(skills_dir) = tool.skills_dir.as_deref()
+            && skills_dir != ".agents"
+        {
+            present |= detect::has_open_spec_skill(&project.join(skills_dir).join("skills"), ops);
+        }
+        if !present {
+            for root in &tool.legacy_skills_dirs {
+                present |= detect::has_open_spec_skill(&project.join(root).join("skills"), ops);
+            }
+        }
+        if !present && super::adapters::is_adapter_backed(&tool.value) {
+            present = super::adapters::command_paths_including_former_roots(&tool.value)
+                .into_iter()
+                .any(|(_workflow, relative)| {
+                    ops.exists(&project.join(relative.replace('/', std::path::MAIN_SEPARATOR_STR)))
+                });
+        }
+        if present {
+            configured.push(tool.value.clone());
+        }
+    }
+    configured
+}
+
+fn remove_project_skills(
+    project: &Path,
+    ops: &mut RealOps,
+    check_only: bool,
+) -> Result<(), IntegrationError> {
+    let configured = configured_for_move(project, ops);
+    let command_tools: Vec<String> = configured
+        .iter()
+        .filter(|id| super::adapters::is_adapter_backed(id))
+        .cloned()
+        .collect();
+    // Dry shared-skill pass: tool failures only; edited skill folders are not
+    // refused here (the package replaces folders whole).
+    let configured_tools: Vec<&'static Tool> = configured
+        .iter()
+        .filter_map(|id| catalog::tool(id))
+        .collect();
+    let mut recorder = super::plan::Recorder::new(project.to_path_buf(), None);
+    let plan = skills::install_shared_skills(project, &configured_tools, &[], &mut recorder)?;
+    if !plan.failures.is_empty() {
+        let message = plan
+            .failures
+            .iter()
+            .map(|failure| failure.error.clone())
+            .collect::<Vec<_>>()
+            .join("\n");
+        return Err(IntegrationError::new("skill_install_failed", message));
+    }
+    let mut kept: Vec<String> = Vec::new();
+    for tool in &command_tools {
+        let classified =
+            super::adapters::classify_command_files_with_former_roots(project, tool, ops, true);
+        kept.extend(classified.kept);
+        kept.extend(classified.unchecked);
+    }
+    if !kept.is_empty() {
+        return Err(IntegrationError::new(
+            "project_command_edits",
+            format!(
+                "These files have your own changes, so the project keeps its copy: {}. Nothing was removed. Delete them, or move your changes to a skill under another name, then run this again.",
+                kept.join(", ")
+            ),
+        ));
+    }
+    if check_only {
+        return Ok(());
+    }
+    scope_config::forget_project_skills(project).map_err(|failure| {
+        IntegrationError::new("scope_clear_failed", failure.guidance_lines().join("\n"))
+    })?;
+    let mut removed_commands: Vec<String> = Vec::new();
+    for tool in &command_tools {
+        let classified =
+            super::adapters::classify_command_files_with_former_roots(project, tool, ops, true);
+        for relative in &classified.removed {
+            let path = project.join(relative);
+            ops.remove_file(&path, tool)
+                .map_err(|error| IntegrationError::io("command_remove_failed", &path, &error))?;
+            removed_commands.push(relative.clone());
+        }
+    }
+    super::adapters::prune_empty_parents(project, &removed_commands);
+    let cleanup = skills::install_shared_skills(project, &configured_tools, &[], ops)?;
+    if !cleanup.failures.is_empty() {
+        let message = cleanup
+            .failures
+            .iter()
+            .map(|failure| failure.error.clone())
+            .collect::<Vec<_>>()
+            .join("\n");
+        return Err(IntegrationError::new("skill_install_failed", message));
+    }
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    skills::add_cleanup_root(
+        project,
+        project.join(".agents").join("skills"),
+        &mut candidates,
+    );
+    for tool in &configured_tools {
+        if tool.linked {
+            skills::add_cleanup_root(
+                project,
+                project.join(&tool.project_skills_dir),
+                &mut candidates,
+            );
+        }
+        if let Some(skills_dir) = tool.skills_dir.as_deref()
+            && skills_dir != ".agents"
+        {
+            skills::add_cleanup_root(
+                project,
+                project.join(skills_dir).join("skills"),
+                &mut candidates,
+            );
+        }
+        for legacy in &tool.legacy_skills_dirs {
+            skills::add_cleanup_root(
+                project,
+                project.join(legacy).join("skills"),
+                &mut candidates,
+            );
+        }
+    }
+    for candidate in candidates {
+        ops.prune_empty_dir(&candidate);
+    }
+    Ok(())
 }
 
 fn parse_profile(profile: Option<&str>) -> Result<Option<Profile>, IntegrationError> {
@@ -600,40 +1331,39 @@ fn parse_profile(profile: Option<&str>) -> Result<Option<Profile>, IntegrationEr
 }
 
 fn resolve_workflows(
-    profile: &Option<Profile>,
+    profile_override: &Option<Profile>,
     env: &HostEnv,
 ) -> Result<Vec<String>, IntegrationError> {
-    let (profile, custom) = match profile {
-        Some(profile) => (*profile, None),
-        None => {
-            let path = env.global_config_path();
-            let raw = path
-                .as_deref()
-                .and_then(super::read_regular_text)
-                .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok());
-            match raw {
-                Some(value) => {
-                    let profile = match value.get("profile").and_then(serde_json::Value::as_str) {
-                        Some("custom") => Profile::Custom,
-                        _ => Profile::Core,
-                    };
-                    let workflows = value
-                        .get("workflows")
-                        .and_then(serde_json::Value::as_array)
-                        .map(|items| {
-                            items
-                                .iter()
-                                .filter_map(serde_json::Value::as_str)
-                                .map(str::to_owned)
-                                .collect::<Vec<_>>()
-                        });
-                    (profile, workflows)
-                }
-                None => (Profile::Core, None),
-            }
+    let path = env.global_config_path();
+    let raw = path
+        .as_deref()
+        .and_then(super::read_regular_text)
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok());
+    let (saved_profile, saved_workflows) = match raw {
+        Some(value) if value.is_object() => {
+            let profile = match value.get("profile").and_then(serde_json::Value::as_str) {
+                Some("custom") => Profile::Custom,
+                _ => Profile::Core,
+            };
+            let workflows = value
+                .get("workflows")
+                .and_then(serde_json::Value::as_array)
+                .map(|items| {
+                    items
+                        .iter()
+                        .filter_map(serde_json::Value::as_str)
+                        .map(str::to_owned)
+                        .collect::<Vec<_>>()
+                });
+            (profile, workflows)
         }
+        _ => (Profile::Core, None),
     };
-    Ok(skills::profile_workflows(profile, custom.as_deref()))
+    let profile = profile_override.unwrap_or(saved_profile);
+    Ok(skills::profile_workflows(
+        profile,
+        saved_workflows.as_deref(),
+    ))
 }
 
 fn validate_language(language: Option<&str>) -> Result<Option<String>, IntegrationError> {
@@ -806,8 +1536,9 @@ fn resolve_selected_tools(
         .collect();
     let invalid: Vec<&str> = tokens
         .iter()
-        .filter(|token| !valid.contains(&token.as_str()))
-        .map(|token| token.as_str())
+        .zip(normalized.iter())
+        .filter(|(_token, normalized)| !valid.contains(&normalized.as_str()))
+        .map(|(token, _)| token.as_str())
         .collect();
     if !invalid.is_empty() {
         let available = valid.clone();
@@ -1054,6 +1785,54 @@ fn skill_reference(command: &str) -> String {
     format!("/{skill}")
 }
 
+fn append_getting_started(
+    lines: &mut Vec<String>,
+    workflows: &[String],
+    has_successful_tools: bool,
+) {
+    lines.push(String::new());
+    let advertised = if workflows.iter().any(|workflow| workflow == "propose") {
+        lines.push("Getting started:".to_owned());
+        lines.push(format!(
+            "  Start your first change: {} \"your idea\"",
+            skill_reference("propose")
+        ));
+        true
+    } else if workflows.iter().any(|workflow| workflow == "new") {
+        lines.push("Getting started:".to_owned());
+        lines.push(format!(
+            "  Start your first change: {} \"your idea\"",
+            skill_reference("new")
+        ));
+        true
+    } else {
+        lines.push("Done. Run 'openspec config profile' to configure your workflows.".to_owned());
+        false
+    };
+    if advertised && has_successful_tools {
+        let missing: Vec<&str> = skills::ALL_WORKFLOWS
+            .iter()
+            .copied()
+            .filter(|workflow| !workflows.iter().any(|current| current == workflow))
+            .collect();
+        if !missing.is_empty() {
+            lines.push(String::new());
+            let label = if missing.len() == 1 {
+                "workflow is"
+            } else {
+                "workflows are"
+            };
+            let pronoun = if missing.len() == 1 { "it" } else { "them" };
+            lines.push(format!(
+                "Note: {} more {label} available ({}).",
+                missing.len(),
+                missing.join(", ")
+            ));
+            lines.push(format!("Add {pronoun} with `openspec config profile`."));
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 struct CopilotDecision {
     write: bool,
@@ -1116,29 +1895,416 @@ fn resolve_copilot_decision(
     })
 }
 
-fn read_copilot_opt_in(project: &Path) -> Option<bool> {
-    let content = config_text(project)?;
-    let mut in_section = false;
-    for line in content.lines() {
-        let trimmed = line.trim();
-        if trimmed.starts_with("githubCopilot:") {
-            in_section = true;
-            continue;
-        }
-        if in_section {
-            if trimmed.starts_with("cloudAgent:") {
-                return match trimmed.trim_start_matches("cloudAgent:").trim() {
-                    "true" => Some(true),
-                    "false" => Some(false),
-                    _ => None,
-                };
-            }
-            if !line.starts_with([' ', '\t']) && !trimmed.is_empty() {
-                break;
-            }
+pub(crate) fn project_config_path(project: &Path) -> Option<PathBuf> {
+    for name in ["config.yaml", "config.yml"] {
+        let path = project.join(OPENSPEC_DIR_NAME).join(name);
+        if fs::symlink_metadata(&path).is_ok() {
+            return Some(path);
         }
     }
     None
+}
+
+fn yaml_scalar_bool(node: &YamlOwned) -> Option<bool> {
+    match node {
+        YamlOwned::Tagged(_, inner) => yaml_scalar_bool(inner),
+        YamlOwned::Value(ScalarOwned::Boolean(value)) => Some(*value),
+        YamlOwned::Representation(text, _, _) => match text.trim() {
+            "true" => Some(true),
+            "false" => Some(false),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+fn yaml_mapping(node: &YamlOwned) -> Option<&saphyr::MappingOwned> {
+    match node {
+        YamlOwned::Tagged(_, inner) => yaml_mapping(inner),
+        _ => node.as_mapping(),
+    }
+}
+
+fn yaml_get<'a>(mapping: &'a saphyr::MappingOwned, key: &str) -> Option<&'a YamlOwned> {
+    mapping
+        .iter()
+        .find(|(key_node, _)| key_node.as_str() == Some(key))
+        .map(|(_, value)| value)
+}
+
+pub(crate) fn read_copilot_cloud_opt_in(project: &Path) -> Option<bool> {
+    let path = project_config_path(project)?;
+    let source = super::read_regular_text(&path)?;
+    let text = source.strip_prefix('\u{feff}').unwrap_or(&source);
+    let mut docs = YamlOwned::load_from_str(text).ok()?;
+    if docs.len() != 1 {
+        return None;
+    }
+    let document = docs.remove(0);
+    let mapping = yaml_mapping(&document)?;
+    let section = yaml_get(mapping, "githubCopilot")?;
+    let section = yaml_mapping(section)?;
+    yaml_scalar_bool(yaml_get(section, "cloudAgent")?)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum CopilotRootKind {
+    EmptyOrComment,
+    Mapping,
+    NonMap,
+    Invalid,
+}
+
+fn significant_yaml_without_comments(source: &str) -> String {
+    let mut out = String::new();
+    for line in source.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() || trimmed.starts_with('#') {
+            continue;
+        }
+        out.push_str(trimmed);
+        out.push('\n');
+    }
+    out
+}
+
+fn copilot_root_kind(source: &str) -> CopilotRootKind {
+    let text = source.strip_prefix('\u{feff}').unwrap_or(source);
+    let docs = match YamlOwned::load_from_str(text) {
+        Ok(docs) => docs,
+        Err(_) => return CopilotRootKind::Invalid,
+    };
+    if docs.is_empty() {
+        return CopilotRootKind::EmptyOrComment;
+    }
+    if docs.len() != 1 {
+        return CopilotRootKind::Invalid;
+    }
+    let document = docs.into_iter().next().unwrap();
+    match &document {
+        YamlOwned::Mapping(_) => CopilotRootKind::Mapping,
+        YamlOwned::Tagged(_, inner) if inner.as_mapping().is_some() => CopilotRootKind::Mapping,
+        YamlOwned::Value(ScalarOwned::Null) => {
+            let significant = significant_yaml_without_comments(source);
+            let stripped: String = significant
+                .lines()
+                .filter(|line| *line != "---" && *line != "...")
+                .collect::<Vec<_>>()
+                .join("\n");
+            if stripped.trim().is_empty() {
+                CopilotRootKind::EmptyOrComment
+            } else {
+                CopilotRootKind::NonMap
+            }
+        }
+        _ => CopilotRootKind::NonMap,
+    }
+}
+
+pub(crate) fn is_managed_copilot(path: &str, content: &str) -> bool {
+    let normalized = content.replace("\r\n", "\n");
+    if path.contains("workflows") || path == "setup" {
+        if normalized == assets::COPILOT_SETUP_STEPS.replace("\r\n", "\n") {
+            return true;
+        }
+        let body = assets::COPILOT_SETUP_STEPS.replace("\r\n", "\n");
+        if let Some((_, after_marker)) = body.split_once('\n') {
+            let legacy = after_marker.trim_start_matches('\n');
+            if normalized == legacy {
+                return true;
+            }
+        }
+        return normalized
+            .contains("Generated by OpenSpec for GitHub Copilot coding agent support.");
+    }
+    normalized == assets::COPILOT_AGENT.replace("\r\n", "\n")
+        || normalized.contains("Generated by OpenSpec for GitHub Copilot coding agent support.")
+        || (normalized.contains("# OpenSpec Agent") && normalized.contains("name: OpenSpec"))
+}
+
+pub(crate) fn has_existing_managed_cloud_files(project: &Path, ops: &dyn Ops) -> bool {
+    for (relative, kind) in [
+        (".github/workflows/copilot-setup-steps.yml", "workflows"),
+        (".github/agents/openspec.agent.md", "agents"),
+    ] {
+        if let Ok(content) = ops.read(&project.join(relative))
+            && is_managed_copilot(kind, &content)
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn newline_for(source: &str) -> &'static str {
+    if source.contains("\r\n") {
+        "\r\n"
+    } else {
+        "\n"
+    }
+}
+
+fn line_end(text: &str, start: usize) -> usize {
+    match text[start..].find('\n') {
+        Some(index) => start + index + 1,
+        None => text.len(),
+    }
+}
+
+fn leading_whitespace(line: &str) -> &str {
+    &line[..line.len() - line.trim_start_matches([' ', '\t']).len()]
+}
+
+fn split_lines_with_offsets(source: &str) -> Vec<(usize, usize, &str)> {
+    let mut lines = Vec::new();
+    let mut start = 0;
+    while start < source.len() {
+        let end = line_end(source, start);
+        lines.push((start, end, &source[start..end]));
+        start = end;
+    }
+    lines
+}
+
+fn top_level_key_name(line: &str) -> Option<&str> {
+    let trimmed_line = line.trim_end_matches(['\r', '\n']);
+    if let Some(rest) = trimmed_line.strip_prefix("#") {
+        let _ = rest;
+        return None;
+    }
+    if !leading_whitespace(trimmed_line).is_empty() {
+        return None;
+    }
+    let colon = trimmed_line.find(':')?;
+    let key = trimmed_line[..colon].trim();
+    Some(key.trim_matches('"').trim_matches('\''))
+}
+
+fn persist_copilot_bytes(source: &str, value: bool, required: bool) -> Result<Option<String>, ()> {
+    let kind = copilot_root_kind(source);
+    match kind {
+        CopilotRootKind::Invalid => {
+            if required {
+                Err(())
+            } else {
+                Ok(None)
+            }
+        }
+        CopilotRootKind::EmptyOrComment => {
+            let newline = newline_for(source);
+            if source.is_empty() {
+                return Ok(Some(format!(
+                    "githubCopilot:{newline}  cloudAgent: {value}{newline}"
+                )));
+            }
+            let mut edited = source.to_owned();
+            if !edited.ends_with('\n') {
+                edited.push_str(newline);
+            }
+            edited.push_str(&format!(
+                "githubCopilot:{newline}  cloudAgent: {value}{newline}"
+            ));
+            Ok(Some(edited))
+        }
+        CopilotRootKind::NonMap => {
+            if required {
+                Err(())
+            } else {
+                let newline = newline_for(source);
+                Ok(Some(format!(
+                    "githubCopilot:{newline}  cloudAgent: {value}{newline}"
+                )))
+            }
+        }
+        CopilotRootKind::Mapping => {
+            let lines = split_lines_with_offsets(source);
+            let newline = newline_for(source);
+            let mut section_line_index = None;
+            for (index, (_start, _end, line)) in lines.iter().enumerate() {
+                if top_level_key_name(line) == Some("githubCopilot") {
+                    section_line_index = Some(index);
+                    break;
+                }
+            }
+            let rendered_key = format!("githubCopilot:{newline}  cloudAgent: {value}{newline}");
+            if let Some(index) = section_line_index {
+                let (start, key_end, key_line) = lines[index];
+                let key_text = key_line.trim_end_matches(['\r', '\n']);
+                let after_colon = key_text
+                    .split_once(':')
+                    .map(|(_, rest)| rest.trim())
+                    .unwrap_or("");
+                let inline_value = after_colon
+                    .split(" #")
+                    .next()
+                    .unwrap_or(after_colon)
+                    .split('\t')
+                    .next()
+                    .unwrap_or("")
+                    .trim();
+                let is_block_map = inline_value.is_empty();
+                if !is_block_map {
+                    let mut section_end = line_end(source, start);
+                    // Replace any indented block lines that belong to a flow/scalar
+                    // section, leaving following top-level comments intact.
+                    for (_line_start, line_end_at, line) in lines.iter().skip(index + 1) {
+                        let trimmed = line.trim_end_matches(['\r', '\n']);
+                        if trimmed.trim().is_empty() {
+                            continue;
+                        }
+                        if leading_whitespace(trimmed).is_empty() {
+                            break;
+                        }
+                        section_end = *line_end_at;
+                    }
+                    let mut result = String::new();
+                    result.push_str(&source[..start]);
+                    result.push_str(&rendered_key);
+                    result.push_str(&source[section_end..]);
+                    return Ok(Some(result));
+                }
+                // Find this top-level mapping's block extent: through the last
+                // indented non-blank line, not consuming following comments.
+                let mut section_end = key_end;
+                let mut last_indented_end = key_end;
+                for (line_start, line_end_at, line) in lines.iter().skip(index + 1) {
+                    let trimmed = line.trim_end_matches(['\r', '\n']);
+                    if trimmed.trim().is_empty() {
+                        continue;
+                    }
+                    if leading_whitespace(trimmed).is_empty() {
+                        break;
+                    }
+                    let _ = line_start;
+                    last_indented_end = *line_end_at;
+                }
+                section_end = last_indented_end.max(section_end);
+                // Replace a nested cloudAgent line or insert one at the end of
+                // the section block, preserving unrelated bytes/comments.
+                let mut new_block = String::new();
+                let mut cursor = start;
+                let mut replaced = false;
+                let mut nested_indent: Option<String> = None;
+                for (line_start, line_end_at, line) in lines.iter().skip(index + 1) {
+                    if *line_start >= section_end {
+                        break;
+                    }
+                    let trimmed = line.trim_end_matches(['\r', '\n']);
+                    let indent = leading_whitespace(trimmed);
+                    if !indent.is_empty() && nested_indent.is_none() && !trimmed.trim().is_empty() {
+                        nested_indent = Some(indent.to_owned());
+                    }
+                    if !replaced
+                        && !indent.is_empty()
+                        && trimmed.trim_start().starts_with("cloudAgent:")
+                    {
+                        new_block.push_str(&source[cursor..*line_start]);
+                        new_block.push_str(indent);
+                        new_block.push_str(&format!("cloudAgent: {value}{newline}"));
+                        cursor = *line_end_at;
+                        replaced = true;
+                    }
+                }
+                new_block.push_str(&source[cursor..section_end]);
+                if !replaced {
+                    if !new_block.ends_with('\n') {
+                        new_block.push_str(newline);
+                    }
+                    let indent = nested_indent.unwrap_or_else(|| "  ".to_owned());
+                    new_block.push_str(&format!("{indent}cloudAgent: {value}{newline}"));
+                }
+                let mut result = String::new();
+                result.push_str(&source[..start]);
+                result.push_str(&new_block);
+                result.push_str(&source[section_end..]);
+                return Ok(Some(result));
+            }
+            let mut result = source.to_owned();
+            if !result.ends_with('\n') {
+                result.push_str(newline);
+            }
+            result.push_str(&rendered_key);
+            Ok(Some(result))
+        }
+    }
+}
+
+pub(crate) fn persist_copilot_cloud_opt_in(
+    project: &Path,
+    value: bool,
+    required: bool,
+) -> Result<(), IntegrationError> {
+    let config_path = project_config_path(project)
+        .unwrap_or_else(|| project.join(OPENSPEC_DIR_NAME).join("config.yaml"));
+    if fs::symlink_metadata(&config_path).is_err() {
+        if !required {
+            return Ok(());
+        }
+        if let Some(parent) = config_path.parent() {
+            fs::create_dir_all(parent)
+                .map_err(|error| IntegrationError::io("config_write_failed", parent, &error))?;
+        }
+        let content = format!("schema: spec-driven\ngithubCopilot:\n  cloudAgent: {value}\n");
+        return fs::write(&config_path, content)
+            .map_err(|error| IntegrationError::io("config_write_failed", &config_path, &error));
+    }
+    let source = fs::read_to_string(&config_path)
+        .map_err(|error| IntegrationError::io("config_write_failed", &config_path, &error))?;
+    match persist_copilot_bytes(&source, value, required) {
+        Err(()) => Err(IntegrationError::new(
+            "copilot_config_invalid",
+            format!(
+                "Cannot save the hosted Copilot setting in {}. Fix the YAML and run update again.",
+                config_path.display()
+            ),
+        )),
+        Ok(None) => Ok(()),
+        Ok(Some(edited)) => fs::write(&config_path, edited)
+            .map_err(|error| IntegrationError::io("config_write_failed", &config_path, &error)),
+    }
+}
+
+/// Remove managed Copilot cloud files with pinned snapshot/restore semantics.
+pub(crate) fn remove_copilot_cloud_files_rollback(
+    project: &Path,
+    ops: &mut dyn Ops,
+    mut after_remove: impl FnMut() -> Result<(), IntegrationError>,
+) -> Result<usize, IntegrationError> {
+    let files = [
+        (".github/workflows/copilot-setup-steps.yml", "workflows"),
+        (".github/agents/openspec.agent.md", "agents"),
+    ];
+    let mut managed: Vec<(PathBuf, String)> = Vec::new();
+    for (relative, kind) in files {
+        let path = project.join(relative);
+        if let Ok(content) = ops.read(&path)
+            && is_managed_copilot(kind, &content)
+        {
+            managed.push((path, content));
+        }
+    }
+    let mut removed: Vec<(PathBuf, String)> = Vec::new();
+    let rollback = |removed: &[(PathBuf, String)], ops: &mut dyn Ops| {
+        for (path, content) in removed {
+            let _ = ops.write_file(path, content, "github-copilot");
+        }
+    };
+    for (path, content) in managed {
+        if let Err(error) = ops.remove_file(&path, "github-copilot") {
+            rollback(&removed, ops);
+            return Err(IntegrationError::io("copilot_remove_failed", &path, &error));
+        }
+        removed.push((path, content));
+    }
+    if let Err(error) = after_remove() {
+        rollback(&removed, ops);
+        return Err(error);
+    }
+    Ok(removed.len())
+}
+
+fn read_copilot_opt_in(project: &Path) -> Option<bool> {
+    read_copilot_cloud_opt_in(project)
 }
 
 fn config_text(project: &Path) -> Option<String> {
@@ -1152,44 +2318,8 @@ fn config_text(project: &Path) -> Option<String> {
 }
 
 fn persist_copilot_opt_in(project: &Path, value: bool) -> std::io::Result<()> {
-    let Some(path) = ["config.yaml", "config.yml"]
-        .iter()
-        .map(|name| project.join(OPENSPEC_DIR_NAME).join(name))
-        .find(|path| path.exists())
-    else {
-        return Ok(());
-    };
-    let content = super::read_regular_text(&path)
-        .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, "not a regular file"))?;
-    if content
-        .lines()
-        .any(|line| line.trim_start().starts_with("githubCopilot:"))
-    {
-        return Ok(());
-    }
-    let mut updated = content;
-    if !updated.ends_with('\n') {
-        updated.push('\n');
-    }
-    updated.push_str(&format!("githubCopilot:\n  cloudAgent: {value}\n"));
-    guard_managed_file(project, &path).map_err(|error| {
-        std::io::Error::new(std::io::ErrorKind::PermissionDenied, error.message)
-    })?;
-    fs::write(path, updated)
-}
-
-fn is_managed_copilot(path: &str, content: &str) -> bool {
-    let normalized = content.replace("\r\n", "\n");
-    match path {
-        "setup" => normalized == assets::COPILOT_SETUP_STEPS.replace("\r\n", "\n"),
-        _ => {
-            normalized == assets::COPILOT_AGENT.replace("\r\n", "\n")
-                || normalized
-                    .contains("Generated by OpenSpec for GitHub Copilot coding agent support.")
-                || (normalized.contains("# OpenSpec Agent")
-                    && normalized.contains("name: OpenSpec"))
-        }
-    }
+    persist_copilot_cloud_opt_in(project, value, false)
+        .map_err(|error| std::io::Error::other(error.message))
 }
 
 fn has_managed_copilot_files(project: &Path) -> bool {
@@ -1292,26 +2422,31 @@ fn migrate_profile_if_needed(
     project: &Path,
     ops: &dyn Ops,
 ) -> Result<Option<String>, IntegrationError> {
+    if super::global_config_is_unreadable(env) {
+        return Ok(None);
+    }
     let Some(path) = env.global_config_path() else {
         return Ok(None);
     };
-    let raw = super::read_regular_text(&path);
-    if let Some(text) = &raw {
-        if let Ok(value) = serde_json::from_str::<serde_json::Value>(text) {
-            if value.get("profile").is_some() {
-                return Ok(None);
-            }
+    if path.exists() {
+        let value = super::read_regular_text(&path)
+            .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok());
+        let Some(value) = value.filter(serde_json::Value::is_object) else {
+            return Ok(None);
+        };
+        if value.get("profile").is_some() {
+            return Ok(None);
         }
     }
-    let tools: Vec<&Tool> = detect::configured_tools(project, ops);
-    let installed = skills::scan_installed_workflows(project, &tools, ops);
+    let tools: Vec<&Tool> = detect::available_tools(project, ops);
+    let installed = skills::scan_installed_workflows_for_migration(project, &tools, ops);
     if installed.is_empty() {
         return Ok(None);
     }
-    let is_core = !installed.is_empty()
-        && installed
+    let is_core = installed.len() == skills::CORE_WORKFLOWS.len()
+        && skills::CORE_WORKFLOWS
             .iter()
-            .all(|workflow| skills::CORE_WORKFLOWS.iter().any(|core| core == workflow));
+            .all(|core| installed.iter().any(|workflow| workflow == core));
     let profile = if is_core { "core" } else { "custom" };
     let mut extra = String::new();
     if profile == "custom" {

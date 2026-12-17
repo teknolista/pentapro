@@ -1,0 +1,21 @@
+# I17 specification review i17-spec-04
+
+- Invocation: `i17-spec-04`, run `engine-i17-global-skills`, snapshot `ecf30cb9076bb8c8d73acdbcc2aa0f0ef3c0d510ea7a545e3be5e4f5b44c58a7` (pre-correction), record_version 5.
+- Verdict: **FAIL** — 2 blocking findings (B-1, B-2) and 12 non-blocking clarifications (N-B1..N-B12). B2/B3/B4 and most N1–N10 substantively resolved; counts/overlay/feasibility verified.
+- Blocking findings and resolutions applied in contract correction batch 4 (2026-12-17):
+  - B-1 `openspec/AGENTS.md` detection is marker-independent presence (content only gates released-only auto-clean vs edited/consent-blocking) in product R6/project R5 (project R6 already correct); added tests/evidence.
+  - B-2 project R6/proof R6 upgrade dry-run wording corrected to legacy-tool skill/install changes and after-generation moves/failures only; subsequent update-loop command reconciliation and legacy command removals separate; no upgrade-helper reconcileCommandFiles.
+- Non-blocking corrections applied:
+  - N-B1 ordinary init (non-required) Copilot persistence; update reads `githubCopilot.cloudAgent` but never persists it (product/project/matrix/proof/production).
+  - N-B2 named superseded `test/integrations.rs` assertions `init_refuses_global_scope_before_mutation` and `init_honors_env_project_scope_and_refuses_env_global` rewritten to expect global setup/env-global success (pinning cannot preserve), PTY init helper pinned/updated; added to product/project/proof/change/process/matrix.
+  - N-B3 Engine Recorder notes/failures switch to recorder insertion order (notes deduped keeping first code, failures append), no BTreeMap/sort; dry-run assembly project notes then global notes, project failures then global-skills failure; raw/JSON/human order assertions updated (product/project/proof/matrix).
+  - N-B4 production move wording aligned with no-cloud-parent-prune/user-owned cloud preserved/no legacy cleanup; removed false "global status URL only", clarified init URLs and lock metadata sourceUrl.
+  - N-B5 missing target uses resolved target path as plan root (no cwd substitution) in project/matrix.
+  - N-B6 proof R2 and project R2 state install/update output never includes category-conflict fix text (only wrapped `Refusing to replace ...`), despite diagnostic carrying fix.
+  - N-B7 `isToolListed` uses pinned `readSkillToolList` semantics: explicit `.openspec-target`, pre-list released shared SKILL.md `$openspec-`→codex / `/openspec-`→agents fallback, `skills-lock.json` OpenSpec source + shared skill→agents; added to product/project/proof/matrix and planned tests.
+  - N-B8 differential env unsets `OPENSPEC_SKILLS_SCOPE` in `i4_env` and `i5_norm_plan` stops popping `globalSkills`, compares `globalSkills`/`asks` exactly (with documented remaining normalization); change/process/matrix/proof updated.
+  - N-B9 zero-workflow removed line only when prior managed skills removed; unchanged zero-skill machine prints `✓ The 0 skills for this machine are up to date (v2.4.1)` (product/project/proof/matrix/production).
+  - N-B10 legacy multi-select exact title `Select tools to set up with the new skill system:` (product/proof/matrix).
+  - N-B11 cloud move rollback config-unchanged claim qualified: pre-write persist failures (parse/non-map root) leave config unchanged, write-IO failure may leave partial config because pinned does not snapshot config (product/project/proof/matrix/production).
+  - N-B12 parity supersedes owner allowlist explicitly includes `"I17"` alongside I13–I16; overlay locators concrete archive-stable existing path tokens with no wildcards/placeholders (product/project/proof/matrix).
+- Dispatched re-review as `i17-spec-05`.

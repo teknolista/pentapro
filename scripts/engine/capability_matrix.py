@@ -4,7 +4,7 @@
 Stdlib only, no network. The ledgers are the surface inventory; this script
 only projects them into human-readable release evidence. Multiple ledgers are
 merged (base + change overlay or a single merged ledger), and multiple matrix
-families (I9, I13, I14, I15, I16) are read with their own column layout.
+families (I9, I13, I14, I15, I16, I17) are read with their own column layout.
 """
 from __future__ import annotations
 
@@ -16,14 +16,15 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-MATRIX_ROW = re.compile(r"^\|\s*((?:I9|I13|I14|I15|I16)-[A-Z]+-\d+)\s*\|")
+MATRIX_ROW = re.compile(r"^\|\s*((?:I9|I13|I14|I15|I16|I17)-[A-Z]+-\d+)\s*\|")
 
 
 def matrix_rows(text: str, family: str | None = None) -> list[tuple[str, str]]:
     """Read behavior rows from an oracle matrix.
 
-    I9's table puts the statement in the second cell; I13's, I14's, I15's and
-    I16's put the requirement in the second cell and the behavior in the third.
+    I9's table puts the statement in the second cell; I13's, I14's, I15's,
+    I16's and I17's put the requirement in the second cell and the behavior in
+    the third.
     Decision rows are not capabilities and are skipped.
     """
     rows = []
@@ -40,7 +41,7 @@ def matrix_rows(text: str, family: str | None = None) -> list[tuple[str, str]]:
         if len(cells) < 2:
             continue
         statement_cell = (
-            2 if identifier.startswith(("I13-", "I14-", "I15-", "I16-")) else 1
+            2 if identifier.startswith(("I13-", "I14-", "I15-", "I16-", "I17-")) else 1
         )
         if statement_cell >= len(cells):
             continue

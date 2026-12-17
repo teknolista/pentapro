@@ -191,7 +191,13 @@ pub fn normalize_generated_content(content: &str) -> String {
     let Some(frontmatter_end) = normalized
         .strip_prefix("---\n")
         .and_then(|rest| rest.find("\n---"))
-        .map(|end| end + 4)
+        .map(|end| {
+            let mut end = 4 + end + 4;
+            if normalized[end..].starts_with('\n') {
+                end += 1;
+            }
+            end
+        })
     else {
         return normalized;
     };

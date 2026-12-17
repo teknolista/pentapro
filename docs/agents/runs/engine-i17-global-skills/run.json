@@ -1,0 +1,253 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-i17-global-skills",
+  "record_version": 18,
+  "objective": "Implement I17 OpenSpec 2.4.1 global skill scope: machine-wide skill install/refresh/removal, init scope resolution and project move, update global branches/prompts/globalSkills plan, global Codex prompt cleanup, update legacy-tool upgrade, parity and baseline reconciliation.",
+  "contracts": [
+    "pentapro/changes/archive/2026-12-17_openspec-global-skills/change.md",
+    "pentapro/changes/archive/2026-12-17_openspec-global-skills/product.md",
+    "pentapro/changes/archive/2026-12-17_openspec-global-skills/project.md",
+    "pentapro/changes/archive/2026-12-17_openspec-global-skills/production.md",
+    "pentapro/changes/archive/2026-12-17_openspec-global-skills/proof.md",
+    "pentapro/changes/archive/2026-12-17_openspec-global-skills/process.md",
+    "pentapro/changes/archive/2026-12-17_openspec-global-skills/oracle-matrix.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "f183ff079e4d118dff48157f36f070af9a13d6e7"
+  },
+  "orchestrator": "main-session",
+  "state": "RECORDS",
+  "snapshot": {
+    "fingerprint": "931fdabd543c988cacc80c9edf236ea4db7c22c7bf79c7f48fc96c7e56e94678",
+    "head": "f183ff079e4d118dff48157f36f070af9a13d6e7"
+  },
+  "gates": [
+    {
+      "id": "i17-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "c7c78fd621fc35584483e2b4c6dcb9eb59377ffb2d8c544c3f9ac63d71b954d1",
+      "evidence": "docs/agents/runs/engine-i17-global-skills/spec-review-i17-05.md",
+      "reason": "i17-spec-05 PASS WITH NOTES (0 blocking, 7 editorial notes applied before implementation); original reviewed snapshot 7c583058...; current active-change scope differs only by implementation-phase overlay and non-normative proof/process/change record reconciliation."
+    },
+    {
+      "id": "i17-implementation",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "95c0db8fbcd02ca6f37cae997757b185a04fbd2096d3e8806c8d82998654b248",
+      "evidence": "pentapro/changes/archive/2026-12-17_openspec-global-skills/proof.md",
+      "reason": "Implementation i17-impl-01..05 complete; final independent verification/review PASS WITH NOTES 0 blocking; source unchanged after reviewed snapshot f33ec8fe (source 95c0db8f)."
+    },
+    {
+      "id": "i17-verify",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "95c0db8fbcd02ca6f37cae997757b185a04fbd2096d3e8806c8d82998654b248",
+      "evidence": "docs/agents/runs/engine-i17-global-skills/verify-i17-05.md",
+      "reason": "i17-verify-05 PASS WITH NOTES (0 blocking): full local gates green (28 binaries/980 tests, i17 125, strict parity 8, scripts 250 OK/4 skipped, verify.sh exit 0, Linux+Windows-target clippy/check), 93 isolated probe checks pass; limits full differential missing oracle build and native Windows/macOS runtime unavailable."
+    },
+    {
+      "id": "i17-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "95c0db8fbcd02ca6f37cae997757b185a04fbd2096d3e8806c8d82998654b248",
+      "evidence": "docs/agents/runs/engine-i17-global-skills/review-i17-05.md",
+      "reason": "i17-review-05 PASS WITH NOTES (0 blocking): prior blockers and impl-05 fixes verified, gates green; non-blocking residuals N-05-1..4 (output formatting/tool-specific hints/display slash) recorded in proof.md."
+    },
+    {
+      "id": "i17-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "931fdabd543c988cacc80c9edf236ea4db7c22c7bf79c7f48fc96c7e56e94678",
+      "evidence": "Developer message 2026-12-17: \"Ok, aceito e autorizo o lote consolidado de correções... Em seguida, considere aprovado todo o conjunto que você implementou e arquive a change. Ao término, acione o factory-shipper para publicarmos no repositório.\"",
+      "reason": "Explicit developer result acceptance after review of five external verification/audit responses that converged with no blocking code findings; authorized consolidated correction batch (no further code correction required), baseline docs/ledger reconciliation, archive and publication via factory-shipper. Change archived 2026-12-17; ledger merged to 470 rows/376 matrix rows. No tag/release/deploy/merge authorized."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "i17-t1-contract",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/openspec-global-skills/change.md and pillars/matrix; spec gate i17-spec-05 PASS WITH NOTES"
+    },
+    {
+      "id": "i17-t2-spec",
+      "owner": "orchestrator/factory-spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i17-global-skills/spec-review-i17-01.md..spec-review-i17-05.md; i17-spec-05 PASS WITH NOTES, notes applied 2026-12-17"
+    },
+    {
+      "id": "i17-t3-global-skills-core",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i17-global-skills/impl-05.md; invocation i17-impl-05"
+    },
+    {
+      "id": "i17-t4-init-global",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i17-global-skills/impl-05.md; invocation i17-impl-05"
+    },
+    {
+      "id": "i17-t5-update-global-plan",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i17-global-skills/impl-05.md; invocation i17-impl-05"
+    },
+    {
+      "id": "i17-t6-tests-parity",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i17-global-skills/impl-05.md; invocation i17-impl-05"
+    },
+    {
+      "id": "i17-t7-checks",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i17-global-skills/proof.md; verify-i17-05.md; review-i17-05.md"
+    },
+    {
+      "id": "i17-t8-verify-review",
+      "owner": "orchestrator/factory-verifier/factory-reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i17-global-skills/verify-i17-05.md; review-i17-05.md; impl-01..05.md (final PASS WITH NOTES 0 blocking)"
+    },
+    {
+      "id": "i17-t9-accept",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "Developer acceptance 2026-12-17 after review of five external verification responses; change archived at pentapro/changes/archive/2026-12-17_openspec-global-skills/; baseline docs/ledger/lessons LL-041 reconciled; proof.md acceptance section."
+    },
+    {
+      "id": "i17-t10-ship",
+      "owner": "orchestrator/factory-shipper",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "operations": [],
+  "blockers": [],
+  "next_action": "Dispatch factory-shipper to review, commit and push the accepted I17 change; then record primary/receipt publication evidence and proceed to the next Option B proposition.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "442cc3ff36cf0532219af1cc3a2d7979f25a7ab49c5a78d7f998aca14cf2ac09"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "442cc3ff36cf0532219af1cc3a2d7979f25a7ab49c5a78d7f998aca14cf2ac09"
+    },
+    {
+      "record_version": 3,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "6553961e6eb75aab3f1f2ab9f2922f4257f80bbdfc72f7f7aaf68937beb8cc71"
+    },
+    {
+      "record_version": 4,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "1d0ea658838025ff5d860005726ea1e45098150fc26a69b425f0a7a449b3a1a8"
+    },
+    {
+      "record_version": 5,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "ecf30cb9076bb8c8d73acdbcc2aa0f0ef3c0d510ea7a545e3be5e4f5b44c58a7"
+    },
+    {
+      "record_version": 6,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "7c583058d10d90a40687588c35d4ad5347d90ba8fdc5ca986d66b5bfc87aae94"
+    },
+    {
+      "record_version": 7,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "bb3cf8c29f47a47951256a51665a1be5d7c27e15e0a637257b9c9f4c0cf72eee"
+    },
+    {
+      "record_version": 8,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "89289ee0567999ae4f6418eca8e6bbea04962996ec966a4b9441a44612eda0ef"
+    },
+    {
+      "record_version": 9,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "89289ee0567999ae4f6418eca8e6bbea04962996ec966a4b9441a44612eda0ef"
+    },
+    {
+      "record_version": 10,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "afe496606dc993f3184ef0487c534f7d9e760c4714bb627ab5892b6f589e7cc9"
+    },
+    {
+      "record_version": 11,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "afe496606dc993f3184ef0487c534f7d9e760c4714bb627ab5892b6f589e7cc9"
+    },
+    {
+      "record_version": 12,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "7c429853c7f20a30525929ad7352b9056b267491e010a03c77ce2a3939296982"
+    },
+    {
+      "record_version": 13,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "7c429853c7f20a30525929ad7352b9056b267491e010a03c77ce2a3939296982"
+    },
+    {
+      "record_version": 14,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "9e066b34d3bd3bbbb549a8ec013ac22fa5bc3a3758bd98bfb1879e09eb7ca786"
+    },
+    {
+      "record_version": 15,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "9e066b34d3bd3bbbb549a8ec013ac22fa5bc3a3758bd98bfb1879e09eb7ca786"
+    },
+    {
+      "record_version": 16,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "f33ec8fe38a28c2475d70e5e5f1b747ff0e183c44f95e3d80fd36a8ae84279c4"
+    },
+    {
+      "record_version": 17,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "931fdabd543c988cacc80c9edf236ea4db7c22c7bf79c7f48fc96c7e56e94678"
+    },
+    {
+      "record_version": 18,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "931fdabd543c988cacc80c9edf236ea4db7c22c7bf79c7f48fc96c7e56e94678"
+    }
+  ]
+}

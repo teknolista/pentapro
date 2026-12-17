@@ -42,6 +42,7 @@ pub struct Pty {
     removals: Vec<String>,
     input: Vec<u8>,
     delay: Option<Duration>,
+    chunks: Option<Vec<(Duration, Vec<u8>)>>,
 }
 
 impl Pty {
@@ -54,6 +55,7 @@ impl Pty {
             removals: Vec::new(),
             input: Vec::new(),
             delay: None,
+            chunks: None,
         }
     }
 
@@ -100,6 +102,13 @@ impl Pty {
         self
     }
 
+    /// Send several input chunks with a delay before each (for prompt steps
+    /// and Ctrl-C cancel after reaching a later prompt).
+    pub fn timed_input(mut self, chunks: Vec<(Duration, Vec<u8>)>) -> Self {
+        self.chunks = Some(chunks);
+        self
+    }
+
     pub fn run(self) -> Output {
         let mut command_text = quote(&self.program.to_string_lossy());
         for argument in &self.args {
@@ -126,10 +135,20 @@ impl Pty {
         }
 
         let mut child = command.spawn().expect("script");
-        if let Some(delay) = self.delay {
-            thread::sleep(delay);
-        }
-        {
+        if let Some(chunks) = self.chunks {
+            let mut stdin = child.stdin.take().expect("pty stdin");
+            for (delay, bytes) in chunks {
+                thread::sleep(delay);
+                if stdin.write_all(&bytes).is_err() {
+                    break;
+                }
+                let _ = stdin.flush();
+            }
+            drop(stdin);
+        } else {
+            if let Some(delay) = self.delay {
+                thread::sleep(delay);
+            }
             let mut stdin = child.stdin.take().expect("pty stdin");
             stdin.write_all(&self.input).expect("write pty input");
         }

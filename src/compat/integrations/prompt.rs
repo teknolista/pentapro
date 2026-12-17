@@ -12,6 +12,7 @@ use std::path::Path;
 use super::{
     HostEnv, IntegrationError,
     catalog::{self, Tool},
+    global_skills,
 };
 
 #[derive(Debug, Clone)]
@@ -31,16 +32,20 @@ pub fn detected_ids(project_detected: &[&Tool], env: &HostEnv) -> Vec<String> {
         .iter()
         .map(|tool| tool.value.clone())
         .collect();
-    if let Some(home) = env.home_dir() {
-        for tool in catalog::tools() {
-            let Some(relative) = &tool.installer_global_skills_dir_relative else {
-                continue;
-            };
-            let global = home.join(relative);
-            let exists = global.parent().map(Path::exists).unwrap_or(false) || global.exists();
-            if exists && !ids.iter().any(|id| id == &tool.value) {
-                ids.push(tool.value.clone());
-            }
+    for tool in catalog::tools() {
+        if tool.installer_global_skills_dir_relative.is_none() {
+            continue;
+        }
+        let agent_id = global_skills::installer_agent_id_for_public(&tool.value);
+        let Some(agent) = global_skills::installer_agent(&agent_id) else {
+            continue;
+        };
+        let Some(global) = global_skills::raw_global_skills_dir(env, agent) else {
+            continue;
+        };
+        let exists = global.parent().map(Path::exists).unwrap_or(false) || global.exists();
+        if exists && !ids.iter().any(|id| id == &tool.value) {
+            ids.push(tool.value.clone());
         }
     }
     ids
@@ -254,5 +259,141 @@ mod tests {
             .find(|choice| choice.value == "claude")
             .unwrap();
         assert!(!claude.pre_selected);
+    }
+}
+
+/// Deferred global-prompt / update prompt outcomes the command flow needs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ScopeChoice {
+    Project,
+    Global,
+}
+
+fn read_prompt_line() -> Option<String> {
+    let mut line = String::new();
+    match std::io::stdin().read_line(&mut line) {
+        Ok(0) | Err(_) => None,
+        Ok(_) => Some(line),
+    }
+}
+
+/// Pinned confirm semantics: bracket default on empty input, y/yes and n/no
+/// accepted case-insensitively, other input re-prompts, EOF declines.
+pub fn confirm(prompt: &str, default: bool) -> bool {
+    loop {
+        print!("{prompt}");
+        let _ = std::io::stdout().flush();
+        let Some(line) = read_prompt_line() else {
+            return false;
+        };
+        match line.trim().to_lowercase().as_str() {
+            "y" | "yes" => return true,
+            "n" | "no" => return false,
+            "" => return default,
+            _ => continue,
+        }
+    }
+}
+
+/// Functional update scope select. EOF aborts with `prompt_eof` and no writes.
+pub fn select_scope() -> Result<ScopeChoice, IntegrationError> {
+    println!("Where should OpenSpec keep this project\u{2019}s skills?");
+    println!("1. Keep in this project   Keep the skills in this repo.");
+    println!(
+        "2. Switch to global       Install the skills globally, for every project on this machine."
+    );
+    loop {
+        print!("> ");
+        let _ = std::io::stdout().flush();
+        let Some(line) = read_prompt_line() else {
+            return Err(IntegrationError::new(
+                "prompt_eof",
+                "Closed stdin before selecting a scope.",
+            ));
+        };
+        match line.trim().to_lowercase().as_str() {
+            "" | "1" | "project" => return Ok(ScopeChoice::Project),
+            "2" | "global" => return Ok(ScopeChoice::Global),
+            _ => continue,
+        }
+    }
+}
+
+/// Functional legacy tool multi-select: choices are pre-selected, numeric
+/// input toggles visible choices, other text filters, empty accepts, `none`
+/// clears and accepts empty; EOF is `prompt_eof`.
+pub fn select_legacy_tools(candidates: &[&Tool]) -> Result<Vec<String>, IntegrationError> {
+    let mut selected: Vec<String> = candidates.iter().map(|tool| tool.value.clone()).collect();
+    let mut filter = String::new();
+    println!("Select tools to set up with the new skill system:");
+    loop {
+        let term = filter.trim().to_lowercase();
+        let visible: Vec<&Tool> = candidates
+            .iter()
+            .copied()
+            .filter(|tool| {
+                term.is_empty()
+                    || tool.name.to_lowercase().contains(&term)
+                    || tool.value.to_lowercase().contains(&term)
+                    || tool
+                        .search_aliases
+                        .iter()
+                        .any(|alias| alias.to_lowercase().contains(&term))
+            })
+            .collect();
+        if visible.is_empty() {
+            println!("No matching tools.");
+        } else {
+            for (index, tool) in visible.iter().enumerate() {
+                let marker = if selected.iter().any(|id| id == &tool.value) {
+                    "x"
+                } else {
+                    " "
+                };
+                println!("  {}. [{}] {}", index + 1, marker, tool.name);
+            }
+        }
+        print!("> ");
+        let _ = std::io::stdout().flush();
+        let Some(line) = read_prompt_line() else {
+            return Err(IntegrationError::new(
+                "prompt_eof",
+                "Closed stdin before selecting tools.",
+            ));
+        };
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            let ordered: Vec<String> = candidates
+                .iter()
+                .filter(|tool| selected.iter().any(|id| id == &tool.value))
+                .map(|tool| tool.value.clone())
+                .collect();
+            return Ok(ordered);
+        }
+        if trimmed.eq_ignore_ascii_case("none") {
+            return Ok(Vec::new());
+        }
+        let tokens: Vec<&str> = trimmed
+            .split([',', ' ', '\t'])
+            .filter(|token| !token.is_empty())
+            .collect();
+        if !tokens.is_empty() && tokens.iter().all(|token| token.parse::<usize>().is_ok()) {
+            for token in tokens {
+                let Ok(number) = token.parse::<usize>() else {
+                    continue;
+                };
+                if number == 0 || number > visible.len() {
+                    continue;
+                }
+                let value = visible[number - 1].value.clone();
+                if let Some(position) = selected.iter().position(|id| id == &value) {
+                    selected.remove(position);
+                } else {
+                    selected.push(value);
+                }
+            }
+            continue;
+        }
+        filter = trimmed.to_owned();
     }
 }

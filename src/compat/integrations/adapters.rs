@@ -12,7 +12,7 @@ use std::{
 };
 
 use super::{
-    assets,
+    assets, catalog, legacy,
     plan::Ops,
     skills::{ALL_WORKFLOWS, is_released_generated},
 };
@@ -46,10 +46,43 @@ pub fn current_commands() -> &'static BTreeMap<String, BTreeMap<String, String>>
     })
 }
 
-/// Project-relative command paths a tool's adapter knows, for every workflow.
+/// Project-relative command paths a tool's adapter knows, for every workflow
+/// (current root only).
 pub fn command_paths(tool_id: &str) -> Vec<(String, String)> {
+    command_candidates(tool_id, false)
+        .into_iter()
+        .map(|candidate| (candidate.workflow, candidate.relative))
+        .collect()
+}
+
+/// Project-relative command paths a tool's adapter knows at its current root
+/// plus each of its pinned former roots.
+pub fn command_paths_including_former_roots(tool_id: &str) -> Vec<(String, String)> {
+    command_candidates(tool_id, true)
+        .into_iter()
+        .map(|candidate| (candidate.workflow, candidate.relative))
+        .collect()
+}
+
+#[derive(Debug, Clone)]
+struct CommandCandidate {
+    workflow: String,
+    relative: String,
+    current_relative: String,
+}
+
+fn command_candidates(tool_id: &str, include_former_roots: bool) -> Vec<CommandCandidate> {
     let Some(adapter) = adapter(tool_id) else {
         return Vec::new();
+    };
+    let current_root = catalog::tool(tool_id).and_then(|tool| tool.skills_dir.clone());
+    let former_roots: Vec<String> = if include_former_roots {
+        legacy::legacy_roots_for_tool(tool_id)
+            .into_iter()
+            .map(|legacy| legacy.from.to_owned())
+            .collect()
+    } else {
+        Vec::new()
     };
     let mut paths = Vec::new();
     let mut seen = std::collections::BTreeSet::new();
@@ -60,9 +93,28 @@ pub fn command_paths(tool_id: &str) -> Vec<(String, String)> {
         if path.starts_with('/') || path.starts_with('\\') {
             continue;
         }
-        let posix = path.replace('\\', "/");
-        if seen.insert(posix.clone()) {
-            paths.push(((*workflow).to_owned(), posix));
+        let current = path.replace('\\', "/");
+        if seen.insert(current.clone()) {
+            paths.push(CommandCandidate {
+                workflow: (*workflow).to_owned(),
+                relative: current.clone(),
+                current_relative: current.clone(),
+            });
+        }
+        if let Some(current_root) = current_root.as_deref() {
+            for legacy_root in &former_roots {
+                let Some(former) = legacy::legacy_command_path(&current, current_root, legacy_root)
+                else {
+                    continue;
+                };
+                if seen.insert(former.clone()) {
+                    paths.push(CommandCandidate {
+                        workflow: (*workflow).to_owned(),
+                        relative: former,
+                        current_relative: current.clone(),
+                    });
+                }
+            }
         }
     }
     paths
@@ -75,37 +127,51 @@ pub struct ReconcileResult {
     pub unchecked: Vec<String>,
 }
 
-/// Classify a tool's command files as generated (safe to delete) or kept.
+/// Classify a tool's current-root command files as generated (safe to delete)
+/// or kept.
 pub fn classify_command_files(project: &Path, tool_id: &str, ops: &dyn Ops) -> ReconcileResult {
+    classify_command_files_with_former_roots(project, tool_id, ops, false)
+}
+
+/// Classify a tool's command files, optionally including its pinned
+/// former-root command paths (move cleanup).
+pub fn classify_command_files_with_former_roots(
+    project: &Path,
+    tool_id: &str,
+    ops: &dyn Ops,
+    include_former_roots: bool,
+) -> ReconcileResult {
     let mut result = ReconcileResult::default();
     let current = current_commands().get(tool_id);
-    for (_workflow, relative) in command_paths(tool_id) {
-        let full = project.join(&relative);
-        if !ops.exists(&full) {
+    for candidate in command_candidates(tool_id, include_former_roots) {
+        let full = project.join(
+            candidate
+                .relative
+                .replace('/', std::path::MAIN_SEPARATOR_STR),
+        );
+        if !ops.exists(&full) && ops.link_target(&full).is_none() {
             continue;
         }
         let Ok(content) = ops.read(&full) else {
-            result.unchecked.push(relative);
+            result.unchecked.push(candidate.relative);
             continue;
         };
         let normalized = assets::normalize_generated_file(&content);
         let matches_current = current
-            .and_then(|paths| paths.get(&relative_path_key(tool_id, &relative)))
-            .or_else(|| current.and_then(|paths| paths.get(&relative)))
+            .and_then(|paths| {
+                paths
+                    .get(&candidate.current_relative)
+                    .or_else(|| paths.get(&candidate.relative))
+            })
             .map(|expected| assets::normalize_generated_file(expected) == normalized)
             .unwrap_or(false);
         if matches_current || is_released_generated(&content) {
-            result.removed.push(relative);
+            result.removed.push(candidate.relative);
         } else {
-            result.kept.push(relative);
+            result.kept.push(candidate.relative);
         }
     }
     result
-}
-
-/// Current-commands keys use the adapter's platform path; match by suffix too.
-fn relative_path_key(_tool_id: &str, relative: &str) -> String {
-    relative.to_owned()
 }
 
 /// Delete generated command files, keeping edited ones (I5-UPD-05).
@@ -129,6 +195,9 @@ pub fn prune_empty_parents(project: &Path, removed: &[String]) {
         let mut dir = project.join(relative).parent().map(Path::to_path_buf);
         while let Some(current) = dir {
             if current == project || !current.starts_with(project) {
+                break;
+            }
+            if !super::reaches_without_link_path(project, &current) {
                 break;
             }
             match std::fs::remove_dir(&current) {

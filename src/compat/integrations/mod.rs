@@ -9,10 +9,11 @@
 //! orchestrator wires `pub mod integrations;` into `compat.rs`) and in the
 //! `test/integrations.rs` harness through a `#[path]` include.
 //!
-//! Project scope only: any resolved global skill scope is refused with
-//! `unsupported_global_scope` before mutation, and an omitted scope is
-//! project. Project sets install the router skill whenever the profile has at
-//! least one workflow (I15-D-02; zero-workflow profiles install no skills).
+//! Supports project and machine-wide global skill scope (I17): global scope
+//! installs into the canonical `~/.agents/skills` tree plus each tool's global
+//! directory, while project sets install the router skill in `.agents/skills`
+//! whenever the profile has at least one workflow (I15-D-02; zero-workflow
+//! profiles install no skills).
 #![allow(dead_code)]
 #![allow(clippy::collapsible_if)]
 #![allow(clippy::collapsible_match)]
@@ -31,6 +32,7 @@ pub mod catalog;
 pub mod cli;
 pub mod detect;
 pub mod glob;
+pub mod global_skills;
 pub mod init;
 pub mod legacy;
 pub mod plan;
@@ -83,8 +85,16 @@ pub struct HostEnv {
     pub userprofile: Option<PathBuf>,
     pub xdg_config_home: Option<PathBuf>,
     pub xdg_data_home: Option<PathBuf>,
+    pub xdg_state_home: Option<PathBuf>,
     pub app_data: Option<PathBuf>,
     pub local_app_data: Option<PathBuf>,
+    pub codex_home: Option<PathBuf>,
+    pub claude_config_dir: Option<PathBuf>,
+    pub autohand_home: Option<PathBuf>,
+    pub grok_home: Option<PathBuf>,
+    pub hermes_home: Option<PathBuf>,
+    pub vibe_home: Option<PathBuf>,
+    pub reasonix_home: Option<PathBuf>,
     pub platform: Platform,
     pub ci: bool,
     pub interactive: Option<String>,
@@ -98,8 +108,16 @@ impl Default for HostEnv {
             userprofile: None,
             xdg_config_home: None,
             xdg_data_home: None,
+            xdg_state_home: None,
             app_data: None,
             local_app_data: None,
+            codex_home: None,
+            claude_config_dir: None,
+            autohand_home: None,
+            grok_home: None,
+            hermes_home: None,
+            vibe_home: None,
+            reasonix_home: None,
             platform: Platform::host(),
             ci: false,
             interactive: None,
@@ -116,8 +134,16 @@ impl HostEnv {
             userprofile: var_path("USERPROFILE"),
             xdg_config_home: var_path("XDG_CONFIG_HOME"),
             xdg_data_home: var_path("XDG_DATA_HOME"),
+            xdg_state_home: var_path("XDG_STATE_HOME"),
             app_data: var_path("APPDATA"),
             local_app_data: var_path("LOCALAPPDATA"),
+            codex_home: trimmed_var_path("CODEX_HOME"),
+            claude_config_dir: trimmed_var_path("CLAUDE_CONFIG_DIR"),
+            autohand_home: trimmed_var_path("AUTOHAND_HOME"),
+            grok_home: trimmed_var_path("GROK_HOME"),
+            hermes_home: trimmed_var_path("HERMES_HOME"),
+            vibe_home: trimmed_var_path("VIBE_HOME"),
+            reasonix_home: trimmed_var_path("REASONIX_HOME"),
             platform: Platform::host(),
             ci: env::var_os("CI").is_some(),
             interactive: env::var("OPEN_SPEC_INTERACTIVE").ok(),
@@ -203,6 +229,12 @@ fn var_path(key: &str) -> Option<PathBuf> {
         .map(PathBuf::from)
 }
 
+fn trimmed_var_path(key: &str) -> Option<PathBuf> {
+    let value = env::var(key).ok()?;
+    let trimmed = value.trim();
+    (!trimmed.is_empty()).then(|| PathBuf::from(trimmed))
+}
+
 fn is_stdin_tty() -> bool {
     #[cfg(unix)]
     unsafe {
@@ -259,13 +291,31 @@ impl fmt::Display for IntegrationError {
 
 impl std::error::Error for IntegrationError {}
 
-/// Convert a path to POSIX separators (deterministic output on every host).
 /// Read a managed file only when it is a regular file (never a FIFO/device).
 pub fn read_regular_text(path: &Path) -> Option<String> {
     fs::metadata(path)
         .ok()
         .filter(|metadata| metadata.is_file())
         .and_then(|_| fs::read_to_string(path).ok())
+}
+
+/// Pinned `isGlobalConfigUnreadable`: an existing global config that cannot
+/// be read, parsed, or whose JSON root is not an object (array/scalar/null)
+/// must never be overwritten by the profile migration or another save.
+pub fn global_config_is_unreadable(env: &HostEnv) -> bool {
+    let Some(path) = env.global_config_path() else {
+        return false;
+    };
+    if !path.exists() {
+        return false;
+    }
+    let Some(text) = read_regular_text(&path) else {
+        return true;
+    };
+    match serde_json::from_str::<serde_json::Value>(&text) {
+        Ok(value) => !value.is_object(),
+        Err(_) => true,
+    }
 }
 
 /// Convert a path to POSIX separators (deterministic output on every host).
@@ -304,6 +354,117 @@ pub fn normalize(path: &Path) -> PathBuf {
             .map(|cwd| cwd.join(path))
             .unwrap_or_else(|_| path.to_path_buf())
     }
+}
+
+fn lexical_resolve(path: &Path) -> PathBuf {
+    use std::path::Component;
+    let mut out = PathBuf::new();
+    for component in path.components() {
+        match component {
+            Component::CurDir => {}
+            Component::ParentDir => {
+                if !out.pop() {
+                    out.push(component.as_os_str());
+                }
+            }
+            other => out.push(other.as_os_str()),
+        }
+    }
+    out
+}
+
+fn canonicalize_potential(path: &Path) -> Result<PathBuf, String> {
+    let mut existing = path.to_path_buf();
+    let mut missing: Vec<std::ffi::OsString> = Vec::new();
+    loop {
+        match fs::symlink_metadata(&existing) {
+            Ok(metadata) => {
+                if metadata.file_type().is_symlink() {
+                    let canonical = fs::canonicalize(&existing).map_err(|_| {
+                        format!(
+                            "Cannot verify dangling symbolic link: {}",
+                            existing.display()
+                        )
+                    })?;
+                    let mut out = canonical;
+                    for segment in missing.iter().rev() {
+                        out.push(segment);
+                    }
+                    return Ok(out);
+                }
+                let canonical = fs::canonicalize(&existing).unwrap_or(existing.clone());
+                let mut out = canonical;
+                for segment in missing.iter().rev() {
+                    out.push(segment);
+                }
+                return Ok(out);
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                let Some(parent) = existing.parent() else {
+                    return Err(format!(
+                        "Cannot resolve an existing parent for {}",
+                        path.display()
+                    ));
+                };
+                if parent == existing {
+                    return Err(format!(
+                        "Cannot resolve an existing parent for {}",
+                        path.display()
+                    ));
+                }
+                if let Some(name) = existing.file_name() {
+                    missing.push(name.to_os_string());
+                }
+                existing = parent.to_path_buf();
+            }
+            Err(error) => return Err(error.to_string()),
+        }
+    }
+}
+
+fn path_is_within(base: &Path, target: &Path) -> bool {
+    target.strip_prefix(base).is_ok()
+}
+
+/// Whether every existing path component from `root` to `target` is reached
+/// without a symbolic link. Lexical containment is required first.
+pub(crate) fn reaches_without_link_path(root: &Path, target: &Path) -> bool {
+    let Ok(relative) = target.strip_prefix(root) else {
+        return false;
+    };
+    let mut current = root.to_path_buf();
+    for component in relative.components() {
+        current.push(component.as_os_str());
+        if fs::symlink_metadata(&current)
+            .map(|metadata| metadata.file_type().is_symlink())
+            .unwrap_or(false)
+        {
+            return false;
+        }
+    }
+    true
+}
+
+/// Pinned `assertPathWithin`: refuse a path that resolves outside the allowed
+/// directory, including through an existing symlink in the target or any parent.
+pub fn assert_path_within(allowed_directory: &Path, target_path: &Path) -> Result<(), String> {
+    let resolved_directory = lexical_resolve(&normalize(allowed_directory));
+    let resolved_target = lexical_resolve(&normalize(target_path));
+    if !path_is_within(&resolved_directory, &resolved_target) {
+        return Err(format!(
+            "Path is outside the allowed directory: {}",
+            target_path.display()
+        ));
+    }
+    let canonical_directory = canonicalize_potential(&resolved_directory)?;
+    let canonical_target = canonicalize_potential(&resolved_target)?;
+    if !path_is_within(&canonical_directory, &canonical_target) {
+        return Err(format!(
+            "Path is outside the allowed directory: {}",
+            target_path.display()
+        ));
+    }
+    Ok(())
 }
 
 /// The engine comparator (I5-D-09): case-insensitive code-point primary, then

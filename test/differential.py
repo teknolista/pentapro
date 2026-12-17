@@ -71,6 +71,8 @@ try:
                             XDG_CONFIG_HOME=str(Path(identity_home) / "config"),
                             XDG_DATA_HOME=str(Path(identity_home) / "data"),
                             GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+        for key in ("OPENSPEC_SKILLS_SCOPE", "SARVAM_HOME", "FLATPAK_XDG_CONFIG_HOME"):
+            identity_env.pop(key, None)
         engine, upstream, node = preflight(sys.argv, identity_env)
 except (ValueError, OSError, subprocess.SubprocessError) as exc:
     print(f"oracle identity preflight failed: {exc}", file=sys.stderr)
@@ -89,10 +91,33 @@ with tempfile.TemporaryDirectory(prefix="pentapro-diff-") as tmp:
         sides.append((base, project, home))
 
     def env_for(home):
-        return dict(os.environ, HOME=str(home), XDG_CONFIG_HOME=str(home / "config"),
-                    XDG_DATA_HOME=str(home / "data"), XDG_CACHE_HOME=str(home / "cache"),
-                    DO_NOT_TRACK="1", OPENSPEC_TELEMETRY="0", OPENSPEC_NO_UPDATE_CHECK="1",
-                    NO_COLOR="1", CI="1", TERM="dumb")
+        environment = dict(
+            os.environ,
+            HOME=str(home),
+            USERPROFILE=str(home),
+            XDG_CONFIG_HOME=str(home / "config"),
+            XDG_DATA_HOME=str(home / "data"),
+            XDG_CACHE_HOME=str(home / "cache"),
+            XDG_STATE_HOME=str(home / "state"),
+            CODEX_HOME=str(home / ".codex"),
+            CLAUDE_CONFIG_DIR=str(home / ".claude"),
+            AUTOHAND_HOME=str(home / ".autohand"),
+            GROK_HOME=str(home / ".grok"),
+            HERMES_HOME=str(home / ".hermes"),
+            VIBE_HOME=str(home / ".vibe"),
+            REASONIX_HOME=str(home / ".reasonix"),
+            APPDATA=str(home / "AppData/Roaming"),
+            LOCALAPPDATA=str(home / "AppData/Local"),
+            DO_NOT_TRACK="1",
+            OPENSPEC_TELEMETRY="0",
+            OPENSPEC_NO_UPDATE_CHECK="1",
+            NO_COLOR="1",
+            CI="1",
+            TERM="dumb",
+        )
+        for key in ("OPENSPEC_SKILLS_SCOPE", "SARVAM_HOME", "FLATPAK_XDG_CONFIG_HOME"):
+            environment.pop(key, None)
+        return environment
 
     def snapshot(base):
         # Include file bytes and link targets, but do not follow directory links.
@@ -452,9 +477,20 @@ with tempfile.TemporaryDirectory(prefix="pentapro-diff-") as tmp:
         environment = dict(
             os.environ,
             HOME=str(home),
+            USERPROFILE=str(home),
             XDG_CONFIG_HOME=str(home / "config"),
             XDG_DATA_HOME=str(home / "data"),
             XDG_CACHE_HOME=str(home / "cache"),
+            XDG_STATE_HOME=str(home / "state"),
+            CODEX_HOME=str(home / ".codex"),
+            CLAUDE_CONFIG_DIR=str(home / ".claude"),
+            AUTOHAND_HOME=str(home / ".autohand"),
+            GROK_HOME=str(home / ".grok"),
+            HERMES_HOME=str(home / ".hermes"),
+            VIBE_HOME=str(home / ".vibe"),
+            REASONIX_HOME=str(home / ".reasonix"),
+            APPDATA=str(home / "AppData/Roaming"),
+            LOCALAPPDATA=str(home / "AppData/Local"),
             DO_NOT_TRACK="1",
             OPENSPEC_TELEMETRY="0",
             OPENSPEC_NO_UPDATE_CHECK="1",
@@ -466,6 +502,11 @@ with tempfile.TemporaryDirectory(prefix="pentapro-diff-") as tmp:
             GIT_CONFIG_NOSYSTEM="1",
             GIT_CONFIG_GLOBAL=os.devnull,
         )
+        # Global scope and home overrides are isolated explicitly; no caller
+        # OPENSPEC_SKILLS_SCOPE/SARVAM_HOME/FLATPAK_XDG_CONFIG_HOME leaks
+        # between fixtures or into global flows.
+        for key in ("OPENSPEC_SKILLS_SCOPE", "SARVAM_HOME", "FLATPAK_XDG_CONFIG_HOME"):
+            environment.pop(key, None)
         for name in unset:
             environment.pop(name, None)
         if extra:
@@ -2314,14 +2355,15 @@ with tempfile.TemporaryDirectory(prefix="pentapro-diff-") as tmp:
         return data.replace(b'(source)', b'(standalone)')
 
     def i5_norm_plan(idx, data):
+        normalized = i4_norm(idx, data)
         try:
-            payload = json.loads(data)
+            payload = json.loads(normalized)
         except ValueError:
-            return i4_norm(idx, data)
-        # I15 supersedes the I5-D-03 router omission and the partial I14 asks
-        # truth table: router entries and `asks` compare exactly. Only the
-        # residual global-skills plan field remains outside the option-A scope.
-        payload.pop("globalSkills", None)
+            return normalized
+        # I15 made router entries and `asks` exact; I17 makes the optional
+        # `globalSkills` plan exact as well. No plan field is dropped here.
+        # The only remaining normalization is the temporary-fixture root and
+        # the plan formatter's deterministic spacing (identical in both).
         return json.dumps(payload, indent=2).encode() + b"\n"
 
     def i5_compare(label, args, norm=None):
@@ -2364,7 +2406,7 @@ with tempfile.TemporaryDirectory(prefix="pentapro-diff-") as tmp:
     i4_reset()
     for idx in range(2):
         i5_update_fixture(idx)
-    print("NORMALIZE I15: update plan compares router entries and asks exactly; only residual globalSkills is omitted")
+    print("NORMALIZE I17: update plan compares router entries, asks and globalSkills exactly; fixture roots are the only normalized bytes")
     i5_compare("update/dry-run-json", ["update", "--dry-run", "--json"], i5_norm_plan)
     # Human plan is covered by test/i15.rs and test/integrations.rs (router refresh and asks behavior).
 

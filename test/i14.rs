@@ -44,6 +44,7 @@ impl Temp {
         command
             .current_dir(directory)
             .env("HOME", self.home())
+            .env("OPENSPEC_SKILLS_SCOPE", "project")
             .env_remove("XDG_CONFIG_HOME")
             .env_remove("XDG_DATA_HOME")
             .args(args);

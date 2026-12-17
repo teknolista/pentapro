@@ -1,0 +1,16 @@
+# I17 specification review i17-spec-01
+
+- Invocation: `i17-spec-01`, run `engine-i17-global-skills`, snapshot `442cc3ff36cf0532219af1cc3a2d7979f25a7ab49c5a78d7f998aca14cf2ac09`, record_version 2.
+- Verdict: **FAIL** — 9 blocking findings, 12 non-blocking findings, coverage gaps noted (no implementation/tests/oracle execution in read-only review).
+- Blocking findings:
+  1. B1 `needed`/personal-file classification misstated: extra files emit delete changes but do not set `needed`; lone `notes.md` survives no-op and `init --force`, removed only on refresh/`update --force`.
+  2. B2 force semantics: `init --force` overwrite only; `update --force` overwrite + `rewriteCurrent`; dry-run previews only non-force offers (no `globalSkills` for `update --force --dry-run --json` switch); removed-skills note omitted when approval needed.
+  3. B3 iteration order: fixed skill-template order, not workflow order; observable change order vs non-byte-claimed lock property order.
+  4. B4 incomplete/incorrect global agent/env mapping: 79-agent table, 24 universal (`skillsDir == .agents/skills`), configHome applies to amp/devin/goose/opencode/replit/universal, crush/kimchi fixed home-relative, universal removal dirs include dedicated cursor/deepagents/droid/firebender/gemini-cli/github-copilot/kilo/opencode, windsurf scan-only, sarvam_home unused.
+  5. B5 init resolution/unsupported/selection formulas: `--tools all` exemption, unsupported-only failure condition, conditional selection, `--tools none` precedence, pre-install prechecks vs post-install forget/cloud failure points.
+  6. B6 update combined project/global failure model: define Engine representation preserving project-only behavior and exact combined error/channel/exit.
+  7. B7 edited global prompt literal `Kept <n> prompt file/files ... differs/differ`, follow-up line and reporting triggers (force update start always, deferred cleanup only after removal, never init/nonforce/plain decline, once per run).
+  8. B8 lock-write failure provenance: OpenSpec record write raw fs error, not `skills` package `SKILLS_LOCK_WRITE_FAILED`.
+  9. B9 parity supersession exact targets/count: supersede `PAR-INIT-09`, `I14-PAR-UPD-03`, `I15-PAR-UPD-01` once each; retain `PAR-CONFIG-02`, `I14-DIV-LEGACY`; deterministic 470 rows/376 matrix rows and strict validation/negative controls.
+- Non-blocking findings recorded and incorporated where in scope: legacy upgrade output conditions/newly-configured-only/empty Skip; codex installed workflow scan listed shared + `.codex/skills`; mixed released project + home prompts auto-clean/Left notice; removal remaining-use strict lock per-skill failure/final left-check target set; strict vs fresh lock reader divergence; displayPath Windows, timestamp ms Z, openclaw order, pid-write lock residue, existsSync semantics; movedTools/migration/init selection/--tools none precedence/forget divergence; update offer raw env formulas/unsupported switch preview/globalWorkflows; human format blank lines/no-changes suppression; proof scenario gaps; process T6/T10 ownership + counts; HostEnv app_data existing/sarvam_home unused/prompt machine detection residual.
+- Resolution: contract correction batch applied on 2026-12-17 to all seven active contract files; re-review dispatched as `i17-spec-02`.

@@ -169,6 +169,54 @@ pub fn format_target_list(tools: &[&Tool]) -> String {
     rows.into_iter().map(|row| format!("{row}\n")).collect()
 }
 
+fn former_own_skills_root(project: &Path, tool: &Tool) -> Option<PathBuf> {
+    let skills_dir = tool.skills_dir.as_deref()?;
+    if skills_dir == ".agents" {
+        return None;
+    }
+    Some(project.join(skills_dir).join("skills"))
+}
+
+fn tool_legacy_skills_roots(project: &Path, tool: &Tool) -> Vec<PathBuf> {
+    tool.legacy_skills_dirs
+        .iter()
+        .map(|root| project.join(root).join("skills"))
+        .collect()
+}
+
+pub(crate) fn add_cleanup_root(project: &Path, root: PathBuf, roots: &mut Vec<PathBuf>) {
+    if super::assert_path_within(project, &root).is_err() {
+        return;
+    }
+    if !super::reaches_without_link_path(project, &root) {
+        return;
+    }
+    if !roots.iter().any(|existing| existing == &root) {
+        roots.push(root);
+    }
+}
+
+fn add_legacy_cleanup_root(project: &Path, shared: &Path, root: PathBuf, roots: &mut Vec<PathBuf>) {
+    if root == shared {
+        return;
+    }
+    if super::assert_path_within(project, &root).is_err() {
+        return;
+    }
+    if !super::reaches_without_link_path(project, &root) {
+        return;
+    }
+    if let (Ok(root_real), Ok(shared_real)) =
+        (std::fs::canonicalize(&root), std::fs::canonicalize(shared))
+        && root_real == shared_real
+    {
+        return;
+    }
+    if !roots.iter().any(|existing| existing == &root) {
+        roots.push(root);
+    }
+}
+
 fn shared_skill_dir(project: &Path, skill: &str) -> PathBuf {
     shared_skills_dir(project).join(skill)
 }
@@ -315,24 +363,105 @@ pub fn install_shared_skills(
     }
     let skill_dirs = project_skill_dirs(workflows);
     let shared = shared_skills_dir(project);
+    super::assert_path_within(project, &shared)
+        .map_err(|message| IntegrationError::new("skill_install_failed", message))?;
+
+    // Pinned `installSharedSkills` validates each tool's link/former skill
+    // folders before any write or removal, collecting per-tool failures.
+    let mut failed_tools: Vec<String> = Vec::new();
+    for tool in tools {
+        if tool.skills_dir.is_none() || tool.global_skills_dir.is_some() {
+            continue;
+        }
+        let mut failure: Option<String> = None;
+        if tool.linked {
+            let target = project.join(&tool.project_skills_dir);
+            if let Err(message) = super::assert_path_within(project, &target) {
+                failure = Some(message);
+            }
+        }
+        if failure.is_none()
+            && let Some(skills_dir) = &tool.skills_dir
+            && skills_dir != ".agents"
+        {
+            let former = project.join(skills_dir).join("skills");
+            if super::assert_path_within(project, &former).is_err() {
+                // Pinned asserts former skill folders inside its legacy-handling
+                // try/catch: an escaping folder only skips that legacy handling
+                // and never fails the tool's shared install.
+                continue;
+            }
+        }
+        if let Some(error) = failure {
+            if let Some(existing) = result
+                .failures
+                .iter_mut()
+                .find(|entry| entry.tool == tool.value)
+            {
+                existing.error = error;
+            } else {
+                result.failures.push(ToolFailure {
+                    tool: tool.value.clone(),
+                    error,
+                });
+            }
+            if !failed_tools.iter().any(|id| id == &tool.value) {
+                failed_tools.push(tool.value.clone());
+            }
+        }
+    }
+
+    // Pinned `installSharedSkills` adds each tool's former-own folder to its
+    // legacy cleanup set for every workflow set; legacy `skillsDirs` roots are
+    // included only when the profile installs no skills.
+    let mut legacy_roots: Vec<PathBuf> = Vec::new();
+    for tool in tools {
+        if tool.skills_dir.is_none() || tool.global_skills_dir.is_some() {
+            continue;
+        }
+        if failed_tools.iter().any(|id| id == &tool.value) {
+            continue;
+        }
+        let target = tool.linked.then(|| project.join(&tool.project_skills_dir));
+        let mut old_folders: Vec<PathBuf> = Vec::new();
+        if let Some(former) = former_own_skills_root(project, tool) {
+            old_folders.push(former);
+        }
+        if skill_dirs.is_empty() {
+            old_folders.extend(tool_legacy_skills_roots(project, tool));
+        }
+        for old in old_folders {
+            if target.as_ref().is_some_and(|target| target == &old) || old == shared {
+                continue;
+            }
+            add_legacy_cleanup_root(project, &shared, old, &mut legacy_roots);
+        }
+    }
 
     if skill_dirs.is_empty() {
         // A profile with no workflows installs nothing (and gets no router).
-        for name in catalog::skill_names() {
-            let dir = shared.join(name);
-            if ops.exists(&dir) {
-                ops.remove_dir(&dir, "openspec")
-                    .map_err(|error| IntegrationError::io("skill_remove_failed", &dir, &error))?;
-                result.removed += 1;
+        // Remove OpenSpec skill folders from the shared target, linked tool
+        // targets, former-own folders and pinned legacy roots, never other
+        // files inside those roots, then prune empty roots.
+        let mut roots: Vec<PathBuf> = Vec::new();
+        add_cleanup_root(project, shared.clone(), &mut roots);
+        for tool in tools {
+            if tool.skills_dir.is_none() || tool.global_skills_dir.is_some() {
+                continue;
             }
-            for tool in tools {
-                if !tool.linked {
-                    continue;
-                }
-                let own = link_skill_dir(project, tool, name);
-                if ops.exists(&own) || ops.link_target(&own).is_some() {
-                    ops.remove_skill(&own, &tool.value).map_err(|error| {
-                        IntegrationError::io("skill_remove_failed", &own, &error)
+            if failed_tools.iter().any(|id| id == &tool.value) {
+                continue;
+            }
+            if tool.linked {
+                add_cleanup_root(project, project.join(&tool.project_skills_dir), &mut roots);
+            }
+        }
+        for root in roots.iter().chain(legacy_roots.iter()) {
+            for name in catalog::skill_names() {
+                let spot = root.join(name);
+                if ops.exists(&spot) || ops.link_target(&spot).is_some() {
+                    ops.remove_skill(&spot, "openspec").map_err(|error| {
+                        IntegrationError::io("skill_remove_failed", &spot, &error)
                     })?;
                     result.removed += 1;
                 }
@@ -343,6 +472,9 @@ pub fn install_shared_skills(
             ops.remove_file(&marker, "openspec").map_err(|error| {
                 IntegrationError::io("target_list_remove_failed", &marker, &error)
             })?;
+        }
+        for root in roots.iter().chain(legacy_roots.iter()) {
+            ops.prune_empty_dir(root);
         }
         return Ok(result);
     }
@@ -402,7 +534,7 @@ pub fn install_shared_skills(
     }
 
     for tool in tools {
-        if !tool.linked {
+        if !tool.linked || failed_tools.iter().any(|id| id == &tool.value) {
             continue;
         }
         for skill in &skill_dirs {
@@ -441,11 +573,48 @@ pub fn install_shared_skills(
         }
     }
 
+    // Former-own legacy folders clean only OpenSpec skill folders for normal
+    // project installs too, preserving user files and selected symlinks.
+    for root in &legacy_roots {
+        for name in catalog::skill_names() {
+            let spot = root.join(name);
+            if !(ops.exists(&spot) || ops.link_target(&spot).is_some()) {
+                continue;
+            }
+            if skill_dirs.iter().any(|skill| skill == name) && ops.link_target(&spot).is_some() {
+                continue;
+            }
+            ops.remove_skill(&spot, "openspec")
+                .map_err(|error| IntegrationError::io("skill_remove_failed", &spot, &error))?;
+        }
+    }
+
     let marker = target_list_path(project);
     let list = format_target_list(tools);
     if ops.read(&marker).ok().as_deref() != Some(list.as_str()) {
         ops.write_file(&marker, &list, "openspec")
             .map_err(|error| IntegrationError::io("target_list_write_failed", &marker, &error))?;
+    }
+
+    let mut prune_roots: Vec<PathBuf> = Vec::new();
+    add_cleanup_root(project, shared.clone(), &mut prune_roots);
+    for tool in tools {
+        if !tool.linked || failed_tools.iter().any(|id| id == &tool.value) {
+            continue;
+        }
+        add_cleanup_root(
+            project,
+            project.join(&tool.project_skills_dir),
+            &mut prune_roots,
+        );
+    }
+    for root in legacy_roots {
+        if !prune_roots.iter().any(|existing| existing == &root) {
+            prune_roots.push(root);
+        }
+    }
+    for root in &prune_roots {
+        ops.prune_empty_dir(root);
     }
 
     result.written = skill_dirs.len();
@@ -511,6 +680,62 @@ pub fn skill_files_drift(project: &Path, tool: &Tool, workflows: &[String], ops:
         }
     }
     false
+}
+
+/// Installed workflow ids across available tools, including former own and
+/// pinned legacy skill roots plus current/former command files (profile
+/// migration scan parity).
+pub fn scan_installed_workflows_for_migration(
+    project: &Path,
+    tools: &[&Tool],
+    ops: &dyn Ops,
+) -> Vec<String> {
+    let mut installed = Vec::new();
+    for workflow in ALL_WORKFLOWS {
+        let workflow: &str = workflow;
+        let dir = catalog::skill_dir_for_workflow(workflow).unwrap_or_default();
+        let present = tools.iter().any(|tool| {
+            if tool.skills_dir.is_none() && tool.global_skills_dir.is_none() {
+                return false;
+            }
+            let mut dirs: Vec<PathBuf> = Vec::new();
+            if tool.global_skills_dir.is_none() {
+                if super::detect::is_tool_listed(project, &tool.value, ops) {
+                    dirs.push(shared_skills_dir(project));
+                }
+                if let Some(former) = former_own_skills_root(project, tool)
+                    && !dirs.contains(&former)
+                {
+                    dirs.push(former);
+                }
+                for legacy in tool_legacy_skills_roots(project, tool) {
+                    if !dirs.contains(&legacy) {
+                        dirs.push(legacy);
+                    }
+                }
+            }
+            if dirs
+                .iter()
+                .any(|base| ops.exists(&base.join(dir).join("SKILL.md")))
+            {
+                return true;
+            }
+            if !super::adapters::is_adapter_backed(&tool.value) {
+                return false;
+            }
+            super::adapters::command_paths_including_former_roots(&tool.value)
+                .into_iter()
+                .any(|(candidate_workflow, path)| {
+                    candidate_workflow == workflow
+                        && ops
+                            .exists(&project.join(path.replace('/', std::path::MAIN_SEPARATOR_STR)))
+                })
+        });
+        if present {
+            installed.push(workflow.to_owned());
+        }
+    }
+    installed
 }
 
 /// Installed workflow ids across the given tools (for profile notes).

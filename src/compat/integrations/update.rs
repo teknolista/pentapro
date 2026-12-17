@@ -15,9 +15,11 @@ use serde::Serialize;
 use super::{
     HostEnv, IntegrationError, OPENSPEC_DIR_NAME, adapters, assets,
     catalog::{self, Tool},
-    detect, legacy,
-    plan::{self, Ops, Plan, PlanFailure, PlanNote, RealOps, Recorder},
-    scope_config,
+    detect, global_skills, init as init_flow, legacy,
+    plan::{
+        self, GlobalSkillsPlan, GlobalWrite, Ops, Plan, PlanFailure, PlanNote, RealOps, Recorder,
+    },
+    prompt, scope_config,
     skills::{self, Profile},
 };
 
@@ -87,44 +89,190 @@ pub fn run(env: &HostEnv, options: &UpdateOptions) -> Result<UpdateOutcome, Inte
         ));
     }
     let target = options.path.clone().unwrap_or_else(cwd);
-    if !target.exists() {
-        return Err(IntegrationError::new(
-            "no_project",
-            "No OpenSpec directory found. Run 'openspec init' first.".to_owned(),
-        ));
+    let global_snapshot = global_skills::read_global_skills(env);
+    let has_global = !global_snapshot.skills.is_empty();
+    if !has_global {
+        if !target.exists() {
+            return Err(IntegrationError::new(
+                "no_project",
+                "No OpenSpec directory found. Run 'openspec init' first.".to_owned(),
+            ));
+        }
+        if !target.is_dir() {
+            return Err(IntegrationError::new(
+                "path_is_file",
+                format!("Target path is not a directory: {}", target.display()),
+            ));
+        }
     }
-    if !target.is_dir() {
-        return Err(IntegrationError::new(
-            "path_is_file",
-            format!("Target path is not a directory: {}", target.display()),
-        ));
-    }
-    let project = fs::canonicalize(&target).unwrap_or(target);
-    let openspec = project.join(OPENSPEC_DIR_NAME);
-
-    // `rememberProject` runs before the project check, but a dry run performs
-    // no global write and does not remember the project.
+    let project = if target.exists() {
+        fs::canonicalize(&target).unwrap_or_else(|_| global_skills::normalize_components(&target))
+    } else {
+        global_skills::normalize_components(&target)
+    };
     if !options.dry_run {
         super::remember_project(env, &project);
     }
+    let is_home = global_skills::is_home_folder(env, &project);
+    let has_project = project.join(OPENSPEC_DIR_NAME).is_dir() && !(has_global && is_home);
+    let detection_ops = RealOps::at(project.clone());
+    let project_has_own_skills =
+        has_project && global_skills::project_has_own_skills(env, &project, &detection_ops);
+    let saved_project_scope = has_project && scope_config::saved_project_scope(&project);
+    let keeps_own_skills = has_project
+        && (project_has_own_skills
+            || saved_project_scope
+            || legacy::has_legacy_renamed_roots(&project, &detection_ops));
+    let offers_switch = project_has_own_skills && !saved_project_scope;
+    let offers_setup = has_project
+        && !keeps_own_skills
+        && !has_global
+        && env.skills_scope.as_deref() != Some("project");
+    let mut preface_lines: Vec<String> = Vec::new();
 
-    if !openspec.is_dir() {
-        return Err(IntegrationError::new(
-            "no_project",
-            "No OpenSpec directory found. Run 'openspec init' first.".to_owned(),
-        ));
+    if !options.force && !options.dry_run && env.interactive() {
+        if offers_switch {
+            match prompt::select_scope()? {
+                prompt::ScopeChoice::Project => {
+                    match scope_config::remember_project_skills(&project) {
+                        Ok(Some(relative)) => {
+                            preface_lines.push(scope_config::message_for_saved_path(&relative));
+                        }
+                        Ok(None) => {}
+                        Err(failure) => preface_lines.extend(failure.guidance_lines()),
+                    }
+                }
+                prompt::ScopeChoice::Global => {
+                    let cloud =
+                        init_flow::read_copilot_cloud_opt_in(&project).unwrap_or_else(|| {
+                            init_flow::has_existing_managed_cloud_files(&project, &detection_ops)
+                        });
+                    let proceed = if !cloud {
+                        true
+                    } else {
+                        prompt::confirm(
+                            "Turn off hosted Copilot for this repo to switch to global skills? [y/N] ",
+                            false,
+                        )
+                    };
+                    if proceed {
+                        let init_options = init_flow::InitOptions {
+                            path: Some(project.clone()),
+                            scope: Some("global".to_owned()),
+                            copilot_cloud: if cloud { Some(false) } else { None },
+                            ..init_flow::InitOptions::default()
+                        };
+                        let outcome = init_flow::run(env, &init_options)?;
+                        let mut lines = preface_lines;
+                        lines.extend(outcome.lines);
+                        return Ok(UpdateOutcome {
+                            lines,
+                            plan: None,
+                            exit_code: if outcome.failed > 0 { 1 } else { 0 },
+                        });
+                    }
+                }
+            }
+        } else if offers_setup {
+            if prompt::confirm(
+                "Set up OpenSpec skills for your coding tools on this machine? [y/N] ",
+                false,
+            ) {
+                let init_options = init_flow::InitOptions {
+                    path: Some(project.clone()),
+                    scope: Some("global".to_owned()),
+                    ..init_flow::InitOptions::default()
+                };
+                let outcome = init_flow::run(env, &init_options)?;
+                let mut lines = preface_lines;
+                lines.extend(outcome.lines);
+                return Ok(UpdateOutcome {
+                    lines,
+                    plan: None,
+                    exit_code: if outcome.failed > 0 { 1 } else { 0 },
+                });
+            }
+        }
     }
 
+    if keeps_own_skills || !has_global {
+        if !has_project {
+            return Err(IntegrationError::new(
+                "no_project",
+                "No OpenSpec directory found. Run 'openspec init' first.".to_owned(),
+            ));
+        }
+        if options.dry_run {
+            let mut recorder =
+                Recorder::new(project.clone(), env.home_dir().map(Path::to_path_buf));
+            let mut data = run_with(env, &project, options, &mut recorder, has_global)?;
+            if !options.force && (offers_switch || offers_setup) {
+                let preview = if offers_setup { "setup" } else { "switch" };
+                add_global_preview(env, &project, &mut data, preview, options.force)?;
+            }
+            let plan = finish_dry_run_plan(&recorder, data, options, offers_switch || offers_setup);
+            return Ok(UpdateOutcome {
+                lines: plan::format_human(&plan)
+                    .lines()
+                    .map(str::to_owned)
+                    .collect(),
+                plan: Some(plan),
+                exit_code: 0,
+            });
+        }
+        let mut ops = RealOps::at(project.clone());
+        let mut data = run_with(env, &project, options, &mut ops, has_global)?;
+        if !preface_lines.is_empty() {
+            let mut lines = preface_lines;
+            lines.append(&mut data.lines);
+            data.lines = lines;
+        }
+        if keeps_own_skills
+            && has_global
+            && global_snapshot
+                .agents
+                .iter()
+                .any(|agent| agent == "universal")
+        {
+            let workflows = global_workflows_for(env, &data);
+            let input = global_skills::GlobalInstallInput {
+                tool_ids: None,
+                workflows,
+                version: super::OPENSPEC_TARGET_VERSION.to_owned(),
+                dry_run: true,
+                overwrite_edits: false,
+                rewrite_current: false,
+                interactive: false,
+                moves_project: false,
+            };
+            if let Ok(result) = global_skills::install_global_skills(env, &input)
+                && !result.unchanged
+            {
+                data.lines.push(
+                    "Global skills are out of date. Run openspec update outside this project to update them."
+                        .to_owned(),
+                );
+            }
+        }
+        let exit_code = if data.failures.is_empty() { 0 } else { 1 };
+        return Ok(UpdateOutcome {
+            lines: data.lines,
+            plan: None,
+            exit_code,
+        });
+    }
+
+    // Global mode: project state is optional.
     if options.dry_run {
         let mut recorder = Recorder::new(project.clone(), env.home_dir().map(Path::to_path_buf));
-        let data = run_with(env, &project, options, &mut recorder)?;
-        let mut plan = recorder.get_plan();
-        plan.notes = dedupe_notes(data.notes);
-        plan.failures = data.failures;
-        let scope_due = data.scope_prompt_due;
-        let devin_due = data.devin_prompt_due;
-        let legacy_due = data.legacy_consent_due;
-        plan.asks = !options.force && (scope_due || devin_due || legacy_due);
+        let mut data = if has_project {
+            run_with(env, &project, options, &mut recorder, true)?
+        } else {
+            RunData::default()
+        };
+        let workflows = global_workflows_for(env, &data);
+        add_global_direct_dry(env, &project, &mut data, workflows, options.force);
+        let plan = finish_dry_run_plan(&recorder, data, options, false);
         return Ok(UpdateOutcome {
             lines: plan::format_human(&plan)
                 .lines()
@@ -134,15 +282,62 @@ pub fn run(env: &HostEnv, options: &UpdateOptions) -> Result<UpdateOutcome, Inte
             exit_code: 0,
         });
     }
-
     let mut ops = RealOps::at(project.clone());
-    let data = run_with(env, &project, options, &mut ops)?;
-    let exit_code = if data.failures.is_empty() { 0 } else { 1 };
-    Ok(UpdateOutcome {
-        lines: data.lines,
-        plan: None,
-        exit_code,
-    })
+    let project_result = if has_project {
+        run_with(env, &project, options, &mut ops, true)
+    } else {
+        Ok(RunData::default())
+    };
+    match project_result {
+        Ok(mut data) => {
+            if !preface_lines.is_empty() {
+                let mut lines = preface_lines;
+                lines.append(&mut data.lines);
+                data.lines = lines;
+            }
+            let project_failed = !data.failures.is_empty();
+            let workflows = global_workflows_for(env, &data);
+            let refresh = refresh_global_real(env, &project, &mut data, workflows, options);
+            match refresh {
+                Ok(()) => {
+                    let exit_code = if data.failures.is_empty() { 0 } else { 1 };
+                    Ok(UpdateOutcome {
+                        lines: data.lines,
+                        plan: None,
+                        exit_code,
+                    })
+                }
+                Err(global_error) => {
+                    if project_failed {
+                        let names = failed_project_tool_names(&data);
+                        return Err(IntegrationError::new(
+                            "update_failed",
+                            format!(
+                                "OpenSpec update failed for: {}\n{}",
+                                names.join(", "),
+                                global_error.message
+                            ),
+                        ));
+                    }
+                    Err(global_error)
+                }
+            }
+        }
+        Err(project_error) => {
+            let mut data = RunData::default();
+            if !preface_lines.is_empty() {
+                data.lines = preface_lines;
+            }
+            let workflows = global_workflows_for(env, &data);
+            match refresh_global_real(env, &project, &mut data, workflows, options) {
+                Ok(()) => Err(project_error),
+                Err(global_error) => Err(IntegrationError::new(
+                    "update_failed",
+                    format!("{}\n{}", project_error.message, global_error.message),
+                )),
+            }
+        }
+    }
 }
 
 fn dedupe_notes(notes: Vec<PlanNote>) -> Vec<PlanNote> {
@@ -153,6 +348,712 @@ fn dedupe_notes(notes: Vec<PlanNote>) -> Vec<PlanNote> {
         .collect()
 }
 
+fn finish_dry_run_plan(
+    recorder: &Recorder,
+    data: RunData,
+    options: &UpdateOptions,
+    offers_prompt: bool,
+) -> Plan {
+    let mut plan = recorder.get_plan();
+    plan.notes = dedupe_notes(data.notes);
+    plan.failures = data.failures;
+    plan.asks = !options.force
+        && (offers_prompt
+            || data.devin_prompt_due
+            || data.legacy_consent_due
+            || data.global_approval_due);
+    plan.global_skills = data.global_plan;
+    plan
+}
+
+fn saved_global_workflows(env: &HostEnv) -> Vec<String> {
+    let value = env
+        .global_config_path()
+        .and_then(|path| super::read_regular_text(&path))
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok());
+    let (profile, custom) = match &value {
+        Some(value) => {
+            let profile = match value.get("profile").and_then(serde_json::Value::as_str) {
+                Some("custom") => Profile::Custom,
+                _ => Profile::Core,
+            };
+            let custom = value
+                .get("workflows")
+                .and_then(serde_json::Value::as_array)
+                .map(|items| {
+                    items
+                        .iter()
+                        .filter_map(serde_json::Value::as_str)
+                        .map(str::to_owned)
+                        .collect::<Vec<_>>()
+                });
+            (profile, custom)
+        }
+        None => (Profile::Core, None),
+    };
+    global_skills::skill_workflows(&skills::profile_workflows(profile, custom.as_deref()))
+}
+
+fn global_workflows_for(env: &HostEnv, data: &RunData) -> Vec<String> {
+    if let Some(workflows) = &data.settled_workflows {
+        return workflows.clone();
+    }
+    saved_global_workflows(env)
+}
+
+fn add_global_preview(
+    env: &HostEnv,
+    plan_root: &Path,
+    data: &mut RunData,
+    preview: &str,
+    force: bool,
+) -> Result<(), IntegrationError> {
+    let switch_tools = if preview == "switch" {
+        let ops = RealOps::at(plan_root.to_path_buf());
+        Some(detect::configured_tool_ids(plan_root, &ops))
+    } else {
+        None
+    };
+    if let Some(ids) = &switch_tools
+        && ids
+            .iter()
+            .any(|id| !global_skills::supports_global_skills(id))
+    {
+        return Ok(());
+    }
+    let migration_workflows = if switch_tools.as_ref().is_some_and(|ids| !ids.is_empty()) {
+        let ops = RealOps::at(plan_root.to_path_buf());
+        compute_profile_migration(env, plan_root, &ops)?.map(|(_, workflows)| workflows)
+    } else {
+        None
+    };
+    let workflows = migration_workflows.unwrap_or_else(|| global_workflows_for(env, data));
+    let input = global_skills::GlobalInstallInput {
+        tool_ids: switch_tools,
+        workflows,
+        version: super::OPENSPEC_TARGET_VERSION.to_owned(),
+        dry_run: true,
+        overwrite_edits: force,
+        rewrite_current: force,
+        interactive: false,
+        moves_project: preview == "switch",
+    };
+    match global_skills::install_global_skills(env, &input) {
+        Ok(result) => {
+            if result.unchanged {
+                return Ok(());
+            }
+            data.global_plan = Some(GlobalSkillsPlan {
+                write: GlobalWrite::Possible,
+                changes: result.changes,
+                tool_selection_pending: (preview == "setup").then_some(true),
+            });
+            Ok(())
+        }
+        Err(error) => {
+            data.failures.push(PlanFailure {
+                tool: "global-skills".to_owned(),
+                error: format!(
+                    "Could not update the skills for this machine: {}",
+                    error.message
+                ),
+            });
+            Ok(())
+        }
+    }
+}
+
+fn add_global_direct_dry(
+    env: &HostEnv,
+    plan_root: &Path,
+    data: &mut RunData,
+    workflows: Vec<String>,
+    force: bool,
+) {
+    let input = global_skills::GlobalInstallInput {
+        tool_ids: None,
+        workflows,
+        version: super::OPENSPEC_TARGET_VERSION.to_owned(),
+        dry_run: true,
+        overwrite_edits: force,
+        rewrite_current: force,
+        interactive: false,
+        moves_project: false,
+    };
+    let _ = plan_root;
+    match global_skills::install_global_skills(env, &input) {
+        Ok(result) => {
+            if result.unchanged {
+                return;
+            }
+            let needs_approval = !force
+                && result
+                    .changes
+                    .iter()
+                    .any(|change| change.edit != global_skills::GlobalEdit::Clean);
+            data.global_plan = Some(GlobalSkillsPlan {
+                write: if needs_approval {
+                    GlobalWrite::Possible
+                } else {
+                    GlobalWrite::Definite
+                },
+                changes: result.changes,
+                tool_selection_pending: None,
+            });
+            if needs_approval {
+                data.global_approval_due = true;
+            }
+            data.notes.push(PlanNote {
+                code: "global-skills".to_owned(),
+                message: if needs_approval {
+                    "These global changes need your approval in a terminal:".to_owned()
+                } else {
+                    "Update will refresh these global skills:".to_owned()
+                },
+            });
+            if !needs_approval
+                && let Some(removed) =
+                    global_skills::describe_removed_skills(&result.removed_skills, false)
+            {
+                data.notes.push(PlanNote {
+                    code: "removed-skills".to_owned(),
+                    message: removed,
+                });
+            }
+        }
+        Err(error) => {
+            data.failures.push(PlanFailure {
+                tool: "global-skills".to_owned(),
+                error: format!(
+                    "Could not update the skills for this machine: {}",
+                    error.message
+                ),
+            });
+        }
+    }
+}
+
+fn refresh_global_real(
+    env: &HostEnv,
+    plan_root: &Path,
+    data: &mut RunData,
+    workflows: Vec<String>,
+    options: &UpdateOptions,
+) -> Result<(), IntegrationError> {
+    let input = global_skills::GlobalInstallInput {
+        tool_ids: None,
+        workflows,
+        version: super::OPENSPEC_TARGET_VERSION.to_owned(),
+        dry_run: false,
+        overwrite_edits: options.force,
+        rewrite_current: options.force,
+        interactive: env.interactive(),
+        moves_project: false,
+    };
+    let _ = plan_root;
+    let result = global_skills::install_global_skills(env, &input).map_err(|error| {
+        IntegrationError::new(
+            error.code,
+            format!(
+                "Could not update the skills for this machine: {}",
+                error.message
+            ),
+        )
+    })?;
+    let version = super::OPENSPEC_TARGET_VERSION;
+    if result.unchanged {
+        data.lines.push(format!(
+            "✓ The {} skills for this machine are up to date (v{version})",
+            result.skills.len()
+        ));
+    } else if !result.skills.is_empty() {
+        data.lines.push(format!(
+            "✓ Updated the {} skills for this machine in ~/.agents/skills (v{version})",
+            result.skills.len()
+        ));
+    } else {
+        data.lines
+            .push("Removed the skills for this machine: your profile has no workflows.".to_owned());
+    }
+    if !result.skills.is_empty()
+        && let Some(removed) = global_skills::describe_removed_skills(&result.removed_skills, true)
+    {
+        data.lines.push(removed);
+    }
+    Ok(())
+}
+
+fn failed_project_tool_names(data: &RunData) -> Vec<String> {
+    let mut names: Vec<String> = data
+        .failed_tools
+        .iter()
+        .map(|id| {
+            catalog::tool(id)
+                .map(|tool| tool.name.clone())
+                .unwrap_or_else(|| id.clone())
+        })
+        .collect();
+    if names.is_empty() {
+        for failure in &data.failures {
+            if failure.tool != "openspec" && failure.tool != "global-skills" {
+                let name = catalog::tool(&failure.tool)
+                    .map(|tool| tool.name.clone())
+                    .unwrap_or_else(|| failure.tool.clone());
+                if !names.contains(&name) {
+                    names.push(name);
+                }
+            }
+        }
+    }
+    names
+}
+
+/// Display `name (error)` entries for failures in an Engine Ok outcome.
+fn failed_tool_entries(data: &RunData) -> Vec<String> {
+    let mut entries: Vec<String> = Vec::new();
+    for failure in &data.failures {
+        let name = catalog::tool(&failure.tool)
+            .map(|tool| tool.name.clone())
+            .unwrap_or_else(|| failure.tool.clone());
+        let entry = format!("{name} ({})", failure.error);
+        if !entries.iter().any(|existing| existing == &entry) {
+            entries.push(entry);
+        }
+    }
+    for id in &data.failed_tools {
+        if data.failures.iter().any(|failure| failure.tool == *id) {
+            continue;
+        }
+        let name = catalog::tool(id)
+            .map(|tool| tool.name.clone())
+            .unwrap_or_else(|| id.clone());
+        if !entries.iter().any(|existing| existing == &name) {
+            entries.push(name);
+        }
+    }
+    entries
+}
+
+#[derive(Default)]
+struct LegacyUpgradeOutcome {
+    newly_configured: Vec<String>,
+    workflow_overrides: Vec<(String, Vec<String>)>,
+    failed_tools: Vec<String>,
+}
+
+fn after_generation_tool_ids(updated_ids: &[String]) -> Vec<String> {
+    catalog::tools()
+        .iter()
+        .filter(|tool| !updated_ids.iter().any(|id| id == &tool.value))
+        .filter(|tool| {
+            legacy::legacy_roots_for_tool(&tool.value)
+                .iter()
+                .any(|root| root.timing == legacy::MigrationTiming::AfterGeneration)
+        })
+        .map(|tool| tool.value.clone())
+        .collect()
+}
+
+fn run_after_generation_migrations(
+    project: &Path,
+    tool_ids: &[String],
+    ops: &mut dyn Ops,
+    data: &mut RunData,
+    options: &UpdateOptions,
+    removed_old: bool,
+    report_kept: bool,
+) {
+    if tool_ids.is_empty() {
+        return;
+    }
+    // Dry runs plan the same moves/deletions through the recorder's view;
+    // real runs perform them now that replacement skills exist.
+    match legacy::migrate_legacy_roots_timed(
+        project,
+        ops,
+        legacy::MigrationTiming::AfterGeneration,
+        Some(tool_ids),
+        true,
+        options.dry_run,
+    ) {
+        Ok(migrations) => {
+            if !options.dry_run {
+                for migration in &migrations {
+                    let line = if removed_old {
+                        legacy::migration_removed_old_line(migration)
+                    } else {
+                        legacy::migration_moved_line(migration)
+                    };
+                    if let Some(line) = line {
+                        data.lines.push(line);
+                    }
+                    if report_kept && let Some(line) = legacy::kept_in_place_notice(migration) {
+                        data.lines.push(line);
+                    }
+                }
+            }
+        }
+        Err(error) => data.failures.push(PlanFailure {
+            tool: "openspec".to_owned(),
+            error: error.message,
+        }),
+    }
+}
+
+fn report_edited_global_prompts(env: &HostEnv, data: &mut RunData) {
+    if data.edited_global_prompts_reported {
+        return;
+    }
+    data.edited_global_prompts_reported = true;
+    let edited = legacy::find_edited_global_prompts(env);
+    if edited.is_empty() {
+        return;
+    }
+    data.lines
+        .extend(legacy::format_edited_global_prompts(&edited));
+}
+
+fn union_workflows_for_tools(
+    tools: &[String],
+    desired: &[String],
+    overrides: &[(String, Vec<String>)],
+) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for tool in tools {
+        let effective = overrides
+            .iter()
+            .find(|(id, _)| id == tool)
+            .map(|(_, workflows)| workflows.as_slice())
+            .unwrap_or(desired);
+        for workflow in effective {
+            if !out.iter().any(|existing| existing == workflow) {
+                out.push(workflow.clone());
+            }
+        }
+    }
+    if out.is_empty() {
+        out = desired.to_vec();
+    }
+    out
+}
+
+fn effective_workflows_for_tool(
+    tool_id: &str,
+    desired: &[String],
+    overrides: &[(String, Vec<String>)],
+) -> Vec<String> {
+    overrides
+        .iter()
+        .find(|(id, _)| id == tool_id)
+        .map(|(_, workflows)| workflows.clone())
+        .unwrap_or_else(|| desired.to_vec())
+}
+
+fn upgrade_legacy_tools(
+    project: &Path,
+    options: &UpdateOptions,
+    ops: &mut dyn Ops,
+    data: &mut RunData,
+    detection: &legacy::LegacyDetection,
+    can_prompt: bool,
+    desired_workflows: &[String],
+) -> Result<LegacyUpgradeOutcome, IntegrationError> {
+    let legacy_tools = legacy::get_tools_from_legacy(detection);
+    if legacy_tools.is_empty() {
+        return Ok(LegacyUpgradeOutcome::default());
+    }
+    let configured_tools = detect::configured_tool_ids(project, ops);
+    let unconfigured: Vec<String> = legacy_tools
+        .iter()
+        .filter(|tool| {
+            !configured_tools
+                .iter()
+                .any(|configured| configured == *tool)
+        })
+        .filter(|tool| catalog::tool(tool).is_some())
+        .cloned()
+        .collect();
+    if unconfigured.is_empty() {
+        return Ok(LegacyUpgradeOutcome::default());
+    }
+    if !options.dry_run {
+        data.lines
+            .push("Tools detected from legacy artifacts:".to_owned());
+        for tool_id in &unconfigured {
+            let name = catalog::tool(tool_id)
+                .map(|tool| tool.name.clone())
+                .unwrap_or_else(|| tool_id.clone());
+            data.lines.push(format!("  • {name}"));
+        }
+        data.lines.push(String::new());
+    }
+    let selected: Vec<String> = if options.force || !can_prompt {
+        if !options.dry_run {
+            data.lines.push(format!(
+                "Setting up skills for: {}",
+                unconfigured.join(", ")
+            ));
+        }
+        unconfigured.clone()
+    } else {
+        let candidates: Vec<&'static Tool> = unconfigured
+            .iter()
+            .filter_map(|id| catalog::tool(id))
+            .collect();
+        let selected = super::prompt::select_legacy_tools(&candidates)?;
+        if selected.is_empty() {
+            if !options.dry_run {
+                data.lines.push("Skipping tool setup.".to_owned());
+                data.lines.push(String::new());
+            }
+            return Ok(LegacyUpgradeOutcome::default());
+        }
+        selected
+    };
+    let codex_prompt_workflows = legacy::get_legacy_workflow_ids_for_tool(detection, "codex");
+    let inferred_codex: Vec<String> = if codex_prompt_workflows.is_empty() {
+        Vec::new()
+    } else {
+        let base = skills::profile_workflows(Profile::Custom, Some(&codex_prompt_workflows));
+        global_skills::skill_workflows(&base)
+    };
+    // The shared install gives Codex its inferred workflows when it is part
+    // of the upgraded set, but the override is recorded only when Codex was
+    // actually selected (pinned `upgradeLegacyTools`).
+    let mut install_overrides: Vec<(String, Vec<String>)> = Vec::new();
+    if !inferred_codex.is_empty() {
+        install_overrides.push(("codex".to_owned(), inferred_codex.clone()));
+    }
+    let mut all_tools = configured_tools.clone();
+    for id in &selected {
+        if !all_tools.iter().any(|existing| existing == id) {
+            all_tools.push(id.clone());
+        }
+    }
+    let union_workflows =
+        union_workflows_for_tools(&all_tools, desired_workflows, &install_overrides);
+    let tool_refs: Vec<&'static Tool> = all_tools
+        .iter()
+        .filter_map(|id| catalog::tool(id))
+        .collect();
+    let mut outcome = LegacyUpgradeOutcome::default();
+    match skills::install_shared_skills(project, &tool_refs, &union_workflows, ops) {
+        Ok(install) => {
+            for tool_id in &selected {
+                let failure = install
+                    .failures
+                    .iter()
+                    .find(|failure| failure.tool == *tool_id);
+                if let Some(failure) = failure {
+                    data.failures.push(PlanFailure {
+                        tool: tool_id.clone(),
+                        error: failure.error.clone(),
+                    });
+                    data.failed_tools.insert(tool_id.clone());
+                    outcome.failed_tools.push(tool_id.clone());
+                } else {
+                    // Pinned `upgradeLegacyTools` records every successfully set
+                    // up legacy tool, whether or not this run could prompt.
+                    outcome.newly_configured.push(tool_id.clone());
+                    if tool_id == "codex" && !inferred_codex.is_empty() {
+                        outcome
+                            .workflow_overrides
+                            .push(("codex".to_owned(), inferred_codex.clone()));
+                    }
+                }
+            }
+        }
+        Err(error) => {
+            let message = format!(
+                "the shared skills in .agents/skills could not be written: {}",
+                error.message
+            );
+            for tool_id in &selected {
+                data.failures.push(PlanFailure {
+                    tool: tool_id.clone(),
+                    error: message.clone(),
+                });
+                data.failed_tools.insert(tool_id.clone());
+                outcome.failed_tools.push(tool_id.clone());
+            }
+        }
+    }
+    let successful: Vec<String> = selected
+        .iter()
+        .filter(|tool_id| !outcome.failed_tools.iter().any(|failed| failed == *tool_id))
+        .cloned()
+        .collect();
+    for tool_id in successful {
+        run_after_generation_migrations(project, &[tool_id], ops, data, options, false, true);
+    }
+    Ok(outcome)
+}
+
+fn perform_immediate_legacy_cleanup(
+    project: &Path,
+    detection: &legacy::LegacyDetection,
+    failed_tools: &[String],
+    ops: &mut dyn Ops,
+    data: &mut RunData,
+    options: &UpdateOptions,
+) -> Result<(), IntegrationError> {
+    let immediate =
+        legacy::omit_tool_legacy_artifacts(&legacy::omit_global_prompts(detection), failed_tools);
+    if !immediate.has_artifacts() {
+        return Ok(());
+    }
+    match legacy::cleanup_detected(project, &immediate, ops) {
+        Ok(report) => {
+            let summary = legacy::format_cleanup_summary(&report);
+            if !summary.is_empty() && !options.dry_run {
+                data.lines.push(String::new());
+                data.lines.extend(summary.lines().map(str::to_owned));
+                data.lines.push(String::new());
+            }
+        }
+        Err(error) => data.failures.push(PlanFailure {
+            tool: "openspec".to_owned(),
+            error: error.message,
+        }),
+    }
+    Ok(())
+}
+
+fn perform_deferred_global_prompt_cleanup(
+    env: &HostEnv,
+    project: &Path,
+    prompts: &[legacy::GlobalPromptMatch],
+    ops: &mut dyn Ops,
+    data: &mut RunData,
+    options: &UpdateOptions,
+) -> Result<(), IntegrationError> {
+    if prompts.is_empty() {
+        return Ok(());
+    }
+    let available = legacy::scan_installed_workflows_for_codex(project, ops);
+    let removable: Vec<legacy::GlobalPromptMatch> = prompts
+        .iter()
+        .filter(|prompt| {
+            prompt
+                .workflow_ids
+                .iter()
+                .all(|workflow| available.iter().any(|item| item == workflow))
+        })
+        .cloned()
+        .collect();
+    let blocked: Vec<legacy::GlobalPromptMatch> = prompts
+        .iter()
+        .filter(|prompt| !removable.iter().any(|item| item.path == prompt.path))
+        .cloned()
+        .collect();
+    if !removable.is_empty() {
+        let detection = legacy::LegacyDetection {
+            global_prompts: removable,
+            ..legacy::LegacyDetection::default()
+        };
+        match legacy::cleanup_detected(project, &detection, ops) {
+            Ok(report) => {
+                let summary = legacy::format_cleanup_summary(&report);
+                if !summary.is_empty() && !options.dry_run {
+                    data.lines.push(String::new());
+                    data.lines.extend(summary.lines().map(str::to_owned));
+                    data.lines.push(String::new());
+                }
+            }
+            Err(error) => data.failures.push(PlanFailure {
+                tool: "openspec".to_owned(),
+                error: error.message,
+            }),
+        }
+        if !options.dry_run {
+            report_edited_global_prompts(env, data);
+        }
+    }
+    if !blocked.is_empty() && !options.dry_run {
+        data.lines
+            .push("Preserved deferred global prompts without replacement skills:".to_owned());
+        for prompt in blocked {
+            data.lines
+                .push(format!("  - {}: {}", prompt.tool_id, prompt.path));
+        }
+        data.lines.push(String::new());
+    }
+    Ok(())
+}
+
+fn onboarding_lines(
+    newly_configured: &[String],
+    desired_workflows: &[String],
+    overrides: &[(String, Vec<String>)],
+) -> Vec<String> {
+    if newly_configured.is_empty() {
+        return Vec::new();
+    }
+    let mut installed: Vec<String> = Vec::new();
+    for tool in newly_configured {
+        for workflow in effective_workflows_for_tool(tool, desired_workflows, overrides) {
+            if !installed.iter().any(|item| item == &workflow) {
+                installed.push(workflow);
+            }
+        }
+    }
+    let entries: [(&str, &str, &str); 4] = [
+        ("propose", "openspec-propose", "Start a change"),
+        ("new", "openspec-new-change", "Scaffold a change"),
+        ("continue", "openspec-continue-change", "Next artifact"),
+        ("apply", "openspec-apply-change", "Implement tasks"),
+    ];
+    let mut rendered: Vec<(String, String)> = Vec::new();
+    for (workflow, skill_name, description) in entries {
+        if !installed.iter().any(|item| item == workflow) {
+            continue;
+        }
+        let mut forms: Vec<String> = Vec::new();
+        for tool_id in newly_configured {
+            let base = catalog::tool(tool_id)
+                .map(|tool| tool.value.as_str())
+                .unwrap_or(tool_id.as_str());
+            let form = if base == "codex" {
+                format!("${skill_name}")
+            } else if base == "kimi" {
+                format!("/skill:{skill_name}")
+            } else if matches!(base, "gsd" | "rovodev" | "codeassistant") {
+                format!("the {skill_name} skill")
+            } else if matches!(base, "kimi-code") {
+                format!("/skill:{skill_name}")
+            } else {
+                format!("/{skill_name}")
+            };
+            if !forms.iter().any(|existing| existing == &form) {
+                forms.push(form);
+            }
+        }
+        let reference = if forms.len() == 1 {
+            forms.remove(0)
+        } else {
+            format!("the {skill_name} skill")
+        };
+        rendered.push((reference, description.to_owned()));
+    }
+    let mut lines = Vec::new();
+    lines.push(String::new());
+    if !rendered.is_empty() {
+        let width = rendered
+            .iter()
+            .map(|(reference, _)| reference.len())
+            .max()
+            .unwrap_or(0);
+        lines.push("Getting started:".to_owned());
+        for (reference, description) in rendered {
+            lines.push(format!("  {reference:<width$}  {description}"));
+        }
+        lines.push(String::new());
+    }
+    lines.push("Learn more: https://github.com/Fission-AI/OpenSpec".to_owned());
+    lines
+}
+
+#[derive(Default)]
 struct RunData {
     lines: Vec<String>,
     notes: Vec<PlanNote>,
@@ -170,6 +1071,12 @@ struct RunData {
     scope_prompt_due: bool,
     devin_prompt_due: bool,
     legacy_consent_due: bool,
+    settled_workflows: Option<Vec<String>>,
+    global_plan: Option<GlobalSkillsPlan>,
+    global_approval_due: bool,
+    newly_configured_tools: Vec<String>,
+    workflow_overrides: Vec<(String, Vec<String>)>,
+    edited_global_prompts_reported: bool,
 }
 
 fn run_with(
@@ -177,25 +1084,10 @@ fn run_with(
     project: &Path,
     options: &UpdateOptions,
     ops: &mut dyn Ops,
+    has_global_skills: bool,
 ) -> Result<RunData, IntegrationError> {
-    let mut data = RunData {
-        lines: Vec::new(),
-        notes: Vec::new(),
-        failures: Vec::new(),
-        updated: Vec::new(),
-        tools: Vec::new(),
-        removed_commands: 0,
-        kept_commands: Vec::new(),
-        removed_skills: 0,
-        removed_deselected: 0,
-        migration_line: None,
-        failed_tools: std::collections::BTreeSet::new(),
-        drifted_tools: Vec::new(),
-        edited_shared: Vec::new(),
-        scope_prompt_due: false,
-        devin_prompt_due: false,
-        legacy_consent_due: false,
-    };
+    let mut data = RunData::default();
+    let _ = has_global_skills;
 
     let has_project = project.join(OPENSPEC_DIR_NAME).is_dir();
     let configured_for_scope = detect::configured_tools(project, ops);
@@ -207,22 +1099,6 @@ fn run_with(
     data.devin_prompt_due = catalog::skill_names()
         .iter()
         .any(|skill| ops.is_dir(&project.join(".windsurf/skills").join(skill)));
-
-    // A dry run records prompts in asks and carries on; real interactive runs
-    // ask the project-only keep confirmation first, before other prompts.
-    if !options.force && !options.dry_run && data.scope_prompt_due && env.interactive() {
-        let answer = prompt_line("Keep OpenSpec skills in this project? [Y/n] ");
-        if confirm_default_yes(answer.as_deref()) {
-            match scope_config::remember_project_skills(project) {
-                Ok(Some(relative)) => {
-                    data.lines
-                        .push(scope_config::message_for_saved_path(&relative));
-                }
-                Ok(None) => {}
-                Err(failure) => data.lines.extend(failure.guidance_lines()),
-            }
-        }
-    }
 
     // Former-root migration before generation. The `.windsurf → .devin` move
     // asks at a terminal; declining leaves the files and reports no migration
@@ -246,8 +1122,15 @@ fn run_with(
             }
         }
     }
-    let migrated = match legacy::migrate_legacy_roots_allowed(project, ops, devin_allowed) {
-        Ok(migrated) => migrated,
+    let migrated = match legacy::migrate_legacy_roots_timed(
+        project,
+        ops,
+        legacy::MigrationTiming::BeforeGeneration,
+        None,
+        devin_allowed,
+        options.dry_run,
+    ) {
+        Ok(migrations) => migrations,
         Err(error) => {
             data.failures.push(PlanFailure {
                 tool: "openspec".to_owned(),
@@ -256,7 +1139,16 @@ fn run_with(
             Vec::new()
         }
     };
-    if !migrated.is_empty() {
+    if !options.dry_run {
+        for migration in &migrated {
+            if let Some(line) = legacy::migration_moved_line(migration) {
+                data.lines.push(line);
+            }
+            if let Some(line) = legacy::kept_in_place_notice(migration) {
+                data.lines.push(line);
+            }
+        }
+    } else if migrated.iter().any(|migration| migration.needs_consent) {
         data.notes.push(PlanNote {
             code: "legacy-tool-directories".to_owned(),
             message: "Moves out of a renamed tool directory are listed as a non-interactive update makes them. At a terminal, update asks first, and declining leaves those files where they are.".to_owned(),
@@ -266,6 +1158,7 @@ fn run_with(
     // One-time profile migration (global config only, extend-mode update).
     let migration = compute_profile_migration(env, project, ops)?;
     let workflows = resolve_workflows(env, project, migration.as_ref())?;
+    data.settled_workflows = Some(global_skills::skill_workflows(&workflows));
     if let Some((profile, installed)) = &migration {
         let path = env
             .global_config_path()
@@ -285,60 +1178,133 @@ fn run_with(
         }
     }
 
-    // Legacy artifacts gate (all-or-nothing consent on update).
-    let legacy_detection = legacy::detect_legacy(project, ops);
-    data.legacy_consent_due = legacy_detection.consent_due(options.force);
+    // Legacy artifacts + global Codex prompts gate (all-or-nothing consent).
+    let legacy_detection = legacy::detect_legacy_with_global(project, env, ops);
+    let has_global_prompts = legacy_detection.has_global_prompts();
+    let has_project_removals = legacy_detection.has_removals();
+    let project_files_unedited = legacy_detection.project_files_unedited(options.force);
+    data.legacy_consent_due = !options.force
+        && legacy_detection.has_artifacts()
+        && (has_global_prompts || !project_files_unedited);
+    let mut deferred_global_prompts: Vec<legacy::GlobalPromptMatch> = Vec::new();
     let mut skip_legacy_sweep = false;
-    if data.legacy_consent_due {
-        if options.dry_run {
+    if options.force && !options.dry_run {
+        report_edited_global_prompts(env, &mut data);
+    }
+    if legacy_detection.has_artifacts() && !options.dry_run {
+        let immediate_summary =
+            legacy::format_detection_summary(&legacy::omit_global_prompts(&legacy_detection));
+        let deferred_summary =
+            legacy::format_deferred_global_prompt_summary(&legacy_detection.global_prompts);
+        if !immediate_summary.is_empty() || !deferred_summary.is_empty() {
+            data.lines.push(String::new());
+            if !immediate_summary.is_empty() {
+                data.lines
+                    .extend(immediate_summary.lines().map(str::to_owned));
+                data.lines.push(String::new());
+            }
+            if !deferred_summary.is_empty() {
+                data.lines
+                    .extend(deferred_summary.lines().map(str::to_owned));
+                data.lines.push(String::new());
+            }
+        }
+    }
+    let should_prompt_now = !options.force && !options.dry_run && env.interactive();
+    let prompt_condition = has_global_prompts || !project_files_unedited;
+    let prompt_for_cleanup = prompt_condition && should_prompt_now;
+    let remove_without_prompt = project_files_unedited && !prompt_for_cleanup;
+    let desired_skill_workflows = data
+        .settled_workflows
+        .clone()
+        .unwrap_or_else(|| global_skills::skill_workflows(&workflows));
+    let mut legacy_upgrade = LegacyUpgradeOutcome::default();
+    if legacy_detection.has_artifacts() {
+        if options.force || remove_without_prompt {
+            let upgrade_detection = if remove_without_prompt && !options.force {
+                legacy::omit_global_prompts(&legacy_detection)
+            } else {
+                legacy_detection.clone()
+            };
+            legacy_upgrade = upgrade_legacy_tools(
+                project,
+                options,
+                ops,
+                &mut data,
+                &upgrade_detection,
+                false,
+                &desired_skill_workflows,
+            )?;
+            if remove_without_prompt && !legacy_upgrade.failed_tools.is_empty() {
+                skip_legacy_sweep = has_project_removals;
+                if !options.dry_run {
+                    data.lines.push("⚠ Kept the earlier release files because a tool failed to set up. Fix it and run update again.".to_owned());
+                }
+            } else {
+                if remove_without_prompt && !options.dry_run {
+                    data.lines.push("These are unchanged files from an earlier OpenSpec release, so update removes them.".to_owned());
+                    data.lines.push(String::new());
+                }
+                perform_immediate_legacy_cleanup(
+                    project,
+                    &legacy_detection,
+                    &legacy_upgrade.failed_tools,
+                    ops,
+                    &mut data,
+                    options,
+                )?;
+                if remove_without_prompt && has_global_prompts {
+                    if !options.dry_run {
+                        data.lines.push(format!(
+                        "Left {} OpenSpec prompt file(s) in your home folder: other projects may still use them. Run \"openspec update --force\" to remove them.",
+                        legacy_detection.global_prompts.len()
+                    ));
+                    }
+                } else {
+                    deferred_global_prompts = legacy_detection.global_prompts.clone();
+                }
+            }
+        } else if !prompt_for_cleanup {
+            skip_legacy_sweep = has_project_removals;
+            if !options.dry_run {
+                data.lines.push(LEGACY_CONSENT_WARNING.to_owned());
+                data.lines.push(String::new());
+            }
             data.notes.push(PlanNote {
                 code: "legacy-artifacts".to_owned(),
                 message: LEGACY_CONSENT_NOTE.to_owned(),
             });
-            skip_legacy_sweep = legacy_detection.has_removals();
-        } else if env.interactive() {
-            let answer = prompt_line(LEGACY_PROMPT);
-            if confirm_default_yes(answer.as_deref()) {
-                match legacy::cleanup_detected(project, &legacy_detection, ops) {
-                    Ok(report) => {
-                        if !report.modified.is_empty() || !report.deleted.is_empty() {
-                            data.notes.push(PlanNote {
-                                code: "legacy-artifacts".to_owned(),
-                                message: "Legacy OpenSpec command files and marker blocks are removed; edited files are kept.".to_owned(),
-                            });
-                        }
-                    }
-                    Err(error) => data.failures.push(PlanFailure {
-                        tool: "openspec".to_owned(),
-                        error: error.message,
-                    }),
-                }
-            } else {
-                println!("{LEGACY_DECLINE}");
-                skip_legacy_sweep = legacy_detection.has_removals();
-            }
         } else {
-            data.lines.push(LEGACY_CONSENT_WARNING.to_owned());
-            skip_legacy_sweep = legacy_detection.has_removals();
-        }
-    } else if legacy_detection.auto_clean_due()
-        || (options.force && legacy_detection.has_removals())
-    {
-        match legacy::cleanup_detected(project, &legacy_detection, ops) {
-            Ok(report) => {
-                if !report.modified.is_empty() || !report.deleted.is_empty() {
-                    data.notes.push(PlanNote {
-                        code: "legacy-artifacts".to_owned(),
-                        message: "Legacy OpenSpec command files and marker blocks are removed; edited files are kept.".to_owned(),
-                    });
+            if super::prompt::confirm(LEGACY_PROMPT, true) {
+                legacy_upgrade = upgrade_legacy_tools(
+                    project,
+                    options,
+                    ops,
+                    &mut data,
+                    &legacy_detection,
+                    true,
+                    &desired_skill_workflows,
+                )?;
+                perform_immediate_legacy_cleanup(
+                    project,
+                    &legacy_detection,
+                    &legacy_upgrade.failed_tools,
+                    ops,
+                    &mut data,
+                    options,
+                )?;
+                deferred_global_prompts = legacy_detection.global_prompts.clone();
+            } else {
+                skip_legacy_sweep = has_project_removals;
+                if !options.dry_run {
+                    data.lines.push(LEGACY_DECLINE.to_owned());
+                    data.lines.push(String::new());
                 }
             }
-            Err(error) => data.failures.push(PlanFailure {
-                tool: "openspec".to_owned(),
-                error: error.message,
-            }),
         }
     }
+    data.newly_configured_tools = legacy_upgrade.newly_configured.clone();
+    data.workflow_overrides = legacy_upgrade.workflow_overrides.clone();
     if !options.dry_run && legacy_detection.project_md {
         data.lines.extend(legacy::project_md_hint());
     }
@@ -366,7 +1332,24 @@ fn run_with(
     data.tools = configured.iter().map(|tool| tool.value.clone()).collect();
 
     if configured.is_empty() {
-        if !options.dry_run {
+        if !data.failures.is_empty() || !data.failed_tools.is_empty() {
+            if !options.dry_run {
+                let entries = failed_tool_entries(&data);
+                data.lines.push(format!("✗ Failed: {}", entries.join(", ")));
+            }
+            return Ok(data);
+        }
+        if !deferred_global_prompts.is_empty() {
+            perform_deferred_global_prompt_cleanup(
+                env,
+                project,
+                &deferred_global_prompts,
+                ops,
+                &mut data,
+                options,
+            )?;
+        }
+        if !options.dry_run && !has_global_skills {
             data.lines.push("No configured tools found.".to_owned());
             data.lines
                 .push("Run \"openspec init\" to set up tools.".to_owned());
@@ -378,16 +1361,22 @@ fn run_with(
     let target_stale =
         ops.read(&detect::target_list_path(project)).ok() != Some(target_list.clone());
 
+    let workflow_overrides = data.workflow_overrides.clone();
     let mut tools_to_update: Vec<String> = if options.force {
         configured.iter().map(|tool| tool.value.clone()).collect()
     } else {
         configured
             .iter()
             .filter(|tool| {
+                let effective = effective_workflows_for_tool(
+                    &tool.value,
+                    &desired_skill_workflows,
+                    &workflow_overrides,
+                );
                 target_stale
-                    || skills::skill_files_drift(project, tool, &workflows, ops)
-                    || missing_link(project, tool, &workflows, ops)
-                    || extra_skills(project, tool, &workflows, ops)
+                    || skills::skill_files_drift(project, tool, &effective, ops)
+                    || missing_link(project, tool, &effective, ops)
+                    || extra_skills(project, tool, &effective, ops)
                     || !adapters::classify_command_files(project, &tool.value, ops)
                         .removed
                         .is_empty()
@@ -398,7 +1387,28 @@ fn run_with(
     tools_to_update.sort();
     tools_to_update.dedup();
 
-    if !options.force && tools_to_update.is_empty() {
+    if !options.force && tools_to_update.is_empty() && data.newly_configured_tools.is_empty() {
+        if !data.failures.is_empty() || !data.failed_tools.is_empty() {
+            // A failed legacy upgrade must not look like an up-to-date run:
+            // report the failed tool/error and leave stale cleanup/sweep alone.
+            if !options.dry_run {
+                let entries = failed_tool_entries(&data);
+                data.lines.push(format!("✗ Failed: {}", entries.join(", ")));
+            }
+            return Ok(data);
+        }
+        if !deferred_global_prompts.is_empty() {
+            perform_deferred_global_prompt_cleanup(
+                env,
+                project,
+                &deferred_global_prompts,
+                ops,
+                &mut data,
+                options,
+            )?;
+        }
+        let stragglers = after_generation_tool_ids(&[]);
+        run_after_generation_migrations(project, &stragglers, ops, &mut data, options, true, false);
         let leftovers = if skip_legacy_sweep {
             Vec::new()
         } else {
@@ -434,12 +1444,26 @@ fn run_with(
         return Ok(data);
     }
 
+    if !options.force
+        && tools_to_update.is_empty()
+        && !data.newly_configured_tools.is_empty()
+        && !options.dry_run
+    {
+        data.lines
+            .push("No additional refresh needed after legacy migration.".to_owned());
+    }
+
     // Drift reasons for the per-tool plan line (I5-UPD-09/DRIFT-01).
     data.drifted_tools = tools_to_update
         .iter()
         .filter(|tool_id| {
+            let effective = effective_workflows_for_tool(
+                tool_id,
+                &desired_skill_workflows,
+                &workflow_overrides,
+            );
             catalog::tool(tool_id)
-                .map(|tool| skills::skill_files_drift(project, tool, &workflows, ops))
+                .map(|tool| skills::skill_files_drift(project, tool, &effective, ops))
                 .unwrap_or(false)
         })
         .cloned()
@@ -447,7 +1471,14 @@ fn run_with(
 
     // Refresh the shared copy, links and `.openspec-target` for every set-up
     // tool, then reconcile generated command files for the tools being updated.
-    let install = match skills::install_shared_skills(project, &configured, &workflows, ops) {
+    let configured_ids: Vec<String> = configured.iter().map(|tool| tool.value.clone()).collect();
+    let shared_workflows = union_workflows_for_tools(
+        &configured_ids,
+        &desired_skill_workflows,
+        &workflow_overrides,
+    );
+    let install = match skills::install_shared_skills(project, &configured, &shared_workflows, ops)
+    {
         Ok(install) => install,
         Err(error) => {
             data.failures.push(PlanFailure {
@@ -515,6 +1546,33 @@ fn run_with(
         }
     }
 
+    let updated_successfully: Vec<String> = tools_to_update
+        .iter()
+        .filter(|tool_id| {
+            !data.failed_tools.contains(*tool_id)
+                && !data
+                    .failures
+                    .iter()
+                    .any(|failure| failure.tool == **tool_id)
+        })
+        .cloned()
+        .collect();
+    for tool_id in &updated_successfully {
+        run_after_generation_migrations(
+            project,
+            std::slice::from_ref(tool_id),
+            ops,
+            &mut data,
+            options,
+            false,
+            true,
+        );
+    }
+    if data.failed_tools.is_empty() && data.failures.is_empty() {
+        let stragglers = after_generation_tool_ids(&updated_successfully);
+        run_after_generation_migrations(project, &stragglers, ops, &mut data, options, true, true);
+    }
+
     let leftovers = if skip_legacy_sweep {
         Vec::new()
     } else {
@@ -540,6 +1598,17 @@ fn run_with(
 
     // Copilot cloud files.
     sync_copilot(env, project, &configured, ops)?;
+
+    if !deferred_global_prompts.is_empty() {
+        perform_deferred_global_prompt_cleanup(
+            env,
+            project,
+            &deferred_global_prompts,
+            ops,
+            &mut data,
+            options,
+        )?;
+    }
 
     data.updated = tools_to_update
         .iter()
@@ -616,8 +1685,26 @@ fn run_with(
         if !data.updated.is_empty() {
             data.lines.push(format!("Tools: {}", data.tools.join(", ")));
         }
+        if !data.newly_configured_tools.is_empty() {
+            let onboarding = onboarding_lines(
+                &data.newly_configured_tools,
+                &desired_skill_workflows,
+                &data.workflow_overrides,
+            );
+            data.lines.extend(onboarding);
+        }
         push_profile_notes(&mut data, project, &configured, &workflows, env)?;
-        if configured.iter().any(|tool| tool.requires_ide_restart) {
+        let affected_ids: Vec<&str> = data
+            .newly_configured_tools
+            .iter()
+            .map(String::as_str)
+            .chain(updated_successfully.iter().map(String::as_str))
+            .collect();
+        if affected_ids
+            .iter()
+            .filter_map(|id| catalog::tool(id))
+            .any(|tool| tool.requires_ide_restart)
+        {
             data.lines.push(String::new());
             data.lines
                 .push("Restart your IDE to refresh skills.".to_owned());
@@ -693,25 +1780,34 @@ fn compute_profile_migration(
     project: &Path,
     ops: &dyn Ops,
 ) -> Result<Option<(Profile, Vec<String>)>, IntegrationError> {
+    if super::global_config_is_unreadable(env) {
+        return Ok(None);
+    }
     let Some(path) = env.global_config_path() else {
         return Ok(None);
     };
-    let text = super::read_regular_text(&path).unwrap_or_else(|| "{}".to_owned());
-    let Ok(value) = serde_json::from_str::<serde_json::Value>(&text) else {
-        return Ok(None);
+    let value = if path.exists() {
+        match super::read_regular_text(&path)
+            .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
+        {
+            Some(value) if value.is_object() => value,
+            _ => return Ok(None),
+        }
+    } else {
+        serde_json::json!({})
     };
     if value.get("profile").is_some() {
         return Ok(None);
     }
-    let tools = detect::configured_tools(project, ops);
-    let installed = skills::scan_installed_workflows(project, &tools, ops);
+    let tools = detect::available_tools(project, ops);
+    let installed = skills::scan_installed_workflows_for_migration(project, &tools, ops);
     if installed.is_empty() {
         return Ok(None);
     }
-    let is_core = !installed.is_empty()
-        && installed
+    let is_core = installed.len() == skills::CORE_WORKFLOWS.len()
+        && skills::CORE_WORKFLOWS
             .iter()
-            .all(|workflow| skills::CORE_WORKFLOWS.iter().any(|core| core == workflow));
+            .all(|core| installed.iter().any(|workflow| workflow == core));
     Ok(Some((
         if is_core {
             Profile::Core
@@ -986,10 +2082,9 @@ fn current_generatable_paths() -> std::collections::BTreeSet<String> {
 }
 
 fn former_roots(tool: &Tool) -> Vec<String> {
-    let mut roots: Vec<String> = legacy::LEGACY_ROOTS
-        .iter()
-        .filter(|(tool_id, _, _)| tool_id == &tool.value)
-        .map(|(_, from, _)| (*from).to_owned())
+    let mut roots: Vec<String> = legacy::legacy_roots_for_tool(&tool.value)
+        .into_iter()
+        .map(|root| root.from.to_owned())
         .collect();
     roots.extend(tool.legacy_skills_dirs.iter().cloned());
     roots.sort();
@@ -1022,10 +2117,10 @@ fn folder_owners() -> std::collections::BTreeMap<String, std::collections::BTree
 }
 
 fn migration_managed_paths(tool: &Tool, root: &str) -> Vec<(String, String)> {
-    let Some(target) = legacy::LEGACY_ROOTS
-        .iter()
-        .find(|(tool_id, from, _)| tool_id == &tool.value && from == &root)
-        .map(|(_, _, to)| (*to).to_owned())
+    let Some(target) = legacy::legacy_roots_for_tool(&tool.value)
+        .into_iter()
+        .find(|legacy| legacy.from == root)
+        .map(|legacy| legacy.to.to_owned())
     else {
         return Vec::new();
     };
@@ -1233,6 +2328,26 @@ mod tests {
         };
         let error = run(&env, &options).unwrap_err();
         assert_eq!(error.message, JSON_REQUIRES_DRY_RUN);
+    }
+
+    #[test]
+    fn failed_project_tool_names_maps_display_names() {
+        let mut data = RunData::default();
+        data.failed_tools.insert("claude".to_owned());
+        data.failed_tools.insert("codex".to_owned());
+        assert_eq!(
+            failed_project_tool_names(&data),
+            vec!["Claude Code".to_owned(), "Codex".to_owned()]
+        );
+        data.failed_tools.clear();
+        data.failures.push(PlanFailure {
+            tool: "claude".to_owned(),
+            error: "boom".to_owned(),
+        });
+        assert_eq!(
+            failed_project_tool_names(&data),
+            vec!["Claude Code".to_owned()]
+        );
     }
 }
 

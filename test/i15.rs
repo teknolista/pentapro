@@ -43,6 +43,7 @@ mod compat_helpers {
             command
                 .current_dir(cwd)
                 .env("HOME", self.home())
+                .env("OPENSPEC_SKILLS_SCOPE", "project")
                 .env_remove("XDG_CONFIG_HOME")
                 .env_remove("XDG_DATA_HOME")
                 .env_remove("CI")
@@ -1028,7 +1029,15 @@ fn update_interactive_scope_prompt_accepts_declines_and_reports_save_failure() {
     );
     let output = support::normalize_pty(&out.stdout);
     assert!(
-        output.contains("Keep OpenSpec skills in this project?"),
+        output.contains("Where should OpenSpec keep this project\u{2019}s skills?"),
+        "{output}"
+    );
+    assert!(
+        output.contains("1. Keep in this project   Keep the skills in this repo."),
+        "{output}"
+    );
+    assert!(
+        output.contains("2. Switch to global       Install the skills globally, for every project on this machine."),
         "{output}"
     );
     assert!(output.contains(
@@ -1043,9 +1052,17 @@ fn update_interactive_scope_prompt_accepts_declines_and_reports_save_failure() {
     let decline = temp();
     decline.run(&["compat", "openspec", "init", "--tools", "claude"]);
     let before = std::fs::read_to_string(decline.project().join("openspec/config.yaml")).unwrap();
-    let out = pty_update(&decline, "n\n");
-    assert!(out.status.success());
+    let out = pty_update(&decline, "");
+    assert!(!out.status.success());
     assert!(!support::normalize_pty(&out.stdout).contains("Saved \"skillsScope: project\""));
+    assert!(
+        format!(
+            "{}{}",
+            support::normalize_pty(&out.stdout),
+            support::normalize_pty(&out.stderr)
+        )
+        .contains("Closed stdin")
+    );
     assert_eq!(
         std::fs::read_to_string(decline.project().join("openspec/config.yaml")).unwrap(),
         before
@@ -1128,7 +1145,7 @@ fn update_interactive_scope_save_refuses_symlinked_managed_paths() {
     );
     let output = support::normalize_pty(&out.stdout);
     assert!(
-        output.contains("Keep OpenSpec skills in this project?"),
+        output.contains("Where should OpenSpec keep this project\u{2019}s skills?"),
         "{output}"
     );
     guidance(&output);
@@ -1154,7 +1171,7 @@ fn update_interactive_scope_save_refuses_symlinked_managed_paths() {
     );
     let output = support::normalize_pty(&out.stdout);
     assert!(
-        output.contains("Keep OpenSpec skills in this project?"),
+        output.contains("Where should OpenSpec keep this project\u{2019}s skills?"),
         "{output}"
     );
     guidance(&output);
@@ -2471,7 +2488,7 @@ fn update_legacy_interactive_confirm_decline_and_eof() {
 
     let accept = temp();
     let file = seed(&accept);
-    let out = pty_update(&accept, "\n");
+    let out = pty_update(&accept, "\n\n");
     assert!(
         out.status.success(),
         "{}",

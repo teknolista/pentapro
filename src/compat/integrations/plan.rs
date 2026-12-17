@@ -12,7 +12,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use super::{compare_strings, display_path, to_posix};
+use super::{compare_strings, display_path, global_skills::GlobalSkillChange, to_posix};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -51,12 +51,49 @@ pub struct PlanFailure {
     pub error: String,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum GlobalWrite {
+    Definite,
+    Possible,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GlobalSkillsPlan {
+    pub write: GlobalWrite,
+    pub changes: Vec<GlobalSkillChange>,
+    pub tool_selection_pending: Option<bool>,
+}
+
+impl Serialize for GlobalSkillsPlan {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeStruct;
+        let field_count = if self.tool_selection_pending.is_some() {
+            3
+        } else {
+            2
+        };
+        let mut state = serializer.serialize_struct("GlobalSkillsPlan", field_count)?;
+        state.serialize_field("write", &self.write)?;
+        state.serialize_field("changes", &self.changes)?;
+        if let Some(value) = &self.tool_selection_pending {
+            if *value {
+                state.serialize_field("toolSelectionPending", &true)?;
+            } else {
+                state.serialize_field("toolSelectionPending", value)?;
+            }
+        }
+        state.end()
+    }
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Plan {
     pub changes: Vec<PlanChange>,
     pub notes: Vec<PlanNote>,
     pub failures: Vec<PlanFailure>,
     pub asks: bool,
+    pub global_skills: Option<GlobalSkillsPlan>,
 }
 
 impl Plan {
@@ -71,6 +108,7 @@ impl Plan {
             notes: &self.notes,
             failures: &self.failures,
             asks: self.asks,
+            global_skills: self.global_skills.as_ref(),
         }
     }
 }
@@ -81,18 +119,28 @@ pub struct PlanDocument<'a> {
     pub notes: &'a [PlanNote],
     pub failures: &'a [PlanFailure],
     pub asks: bool,
+    #[serde(rename = "globalSkills", skip_serializing_if = "Option::is_none")]
+    pub global_skills: Option<&'a GlobalSkillsPlan>,
 }
 
 /// The write seam every integration mutation goes through.
 pub trait Ops {
     fn write_file(&mut self, path: &Path, content: &str, tool: &str) -> io::Result<()>;
     fn remove_file(&mut self, path: &Path, tool: &str) -> io::Result<()>;
+    /// Remove a file that legitimately lives outside the project root (a home
+    /// global prompt). The default stages through `remove_file` for planners.
+    fn remove_global_file(&mut self, path: &Path, tool: &str) -> io::Result<()> {
+        self.remove_file(path, tool)
+    }
     fn remove_dir(&mut self, path: &Path, tool: &str) -> io::Result<()>;
     /// Remove a tool-owned skill directory or a tool-owned link itself without
     /// following links (used when a profile's workflows become empty).
     fn remove_skill(&mut self, path: &Path, tool: &str) -> io::Result<()>;
     fn link_skill(&mut self, link: &Path, target: &Path, tool: &str) -> io::Result<()>;
     fn move_file(&mut self, from: &Path, to: &Path, tool: &str) -> io::Result<()>;
+    /// Remove now-empty parent directories up to the real run's project root.
+    /// Dry-run recorders are a no-op.
+    fn prune_empty_dir(&mut self, _path: &Path) {}
     fn read(&self, path: &Path) -> io::Result<String>;
     fn exists(&self, path: &Path) -> bool;
     fn is_dir(&self, path: &Path) -> bool;
@@ -212,6 +260,14 @@ impl Ops for RealOps {
         }
     }
 
+    fn remove_global_file(&mut self, path: &Path, _tool: &str) -> io::Result<()> {
+        match fs::remove_file(path) {
+            Ok(()) => Ok(()),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
+            Err(error) => Err(error),
+        }
+    }
+
     fn remove_dir(&mut self, path: &Path, _tool: &str) -> io::Result<()> {
         self.guard_file(path)?;
         match fs::remove_dir_all(path) {
@@ -248,6 +304,31 @@ impl Ops for RealOps {
     fn link_skill(&mut self, link: &Path, target: &Path, _tool: &str) -> io::Result<()> {
         self.guard_parents(link)?;
         create_skill_link(link, target)
+    }
+
+    fn prune_empty_dir(&mut self, path: &Path) {
+        let Some(root) = &self.root else {
+            return;
+        };
+        let mut current = path.to_path_buf();
+        while current != *root && current.starts_with(root) {
+            if !super::reaches_without_link_path(root, &current) {
+                break;
+            }
+            if fs::symlink_metadata(&current)
+                .map(|meta| meta.file_type().is_symlink())
+                .unwrap_or(false)
+            {
+                break;
+            }
+            if fs::remove_dir(&current).is_err() {
+                break;
+            }
+            match current.parent() {
+                Some(parent) if parent != current => current = parent.to_path_buf(),
+                _ => break,
+            }
+        }
     }
 
     fn move_file(&mut self, from: &Path, to: &Path, _tool: &str) -> io::Result<()> {
@@ -397,7 +478,7 @@ pub struct Recorder {
     staged: HashMap<PathBuf, Stage>,
     links: HashMap<PathBuf, PathBuf>,
     touched: BTreeMap<PathBuf, String>,
-    notes: BTreeMap<String, PlanNote>,
+    notes: Vec<PlanNote>,
     failures: Vec<PlanFailure>,
 }
 
@@ -409,18 +490,19 @@ impl Recorder {
             staged: HashMap::new(),
             links: HashMap::new(),
             touched: BTreeMap::new(),
-            notes: BTreeMap::new(),
+            notes: Vec::new(),
             failures: Vec::new(),
         }
     }
 
     pub fn add_note(&mut self, code: &str, message: impl Into<String>) {
-        self.notes
-            .entry(code.to_owned())
-            .or_insert_with(|| PlanNote {
-                code: code.to_owned(),
-                message: message.into(),
-            });
+        if self.notes.iter().any(|note| note.code == code) {
+            return;
+        }
+        self.notes.push(PlanNote {
+            code: code.to_owned(),
+            message: message.into(),
+        });
     }
 
     pub fn add_failure(&mut self, tool: &str, error: impl Into<String>) {
@@ -558,17 +640,12 @@ impl Recorder {
         }
         let mut changes: Vec<PlanChange> = by_path.into_values().collect();
         changes.sort_by(|left, right| compare_strings(&left.path, &right.path));
-        let mut notes: Vec<PlanNote> = self.notes.values().cloned().collect();
-        notes.sort_by(|left, right| compare_strings(&left.code, &right.code));
         Plan {
             changes,
-            notes,
-            failures: {
-                let mut failures = self.failures.clone();
-                failures.sort_by(|left, right| compare_strings(&left.tool, &right.tool));
-                failures
-            },
+            notes: self.notes.clone(),
+            failures: self.failures.clone(),
             asks: false,
+            global_skills: None,
         }
     }
 }
@@ -836,11 +913,14 @@ fn original_entry(path: &Path) -> Option<String> {
     fs::read_to_string(path).ok()
 }
 
-/// The pinned human rendering of a plan (I5-PLAN-04).
+/// The pinned human rendering of a plan (I5-PLAN-04 + I17 global plan).
 pub fn format_human(plan: &Plan) -> String {
     let mut lines: Vec<String> = Vec::new();
+    let global_note = plan.notes.iter().find(|note| note.code == "global-skills");
     if plan.changes.is_empty() {
-        lines.push("No changes: skills are up to date.".to_owned());
+        if plan.global_skills.is_none() && global_note.is_none() {
+            lines.push("No changes: skills are up to date.".to_owned());
+        }
     } else {
         lines.push(format!("{} file(s) would change:", plan.changes.len()));
         let width = plan
@@ -859,8 +939,40 @@ pub fn format_human(plan: &Plan) -> String {
             ));
         }
     }
+    if let Some(global) = &plan.global_skills {
+        if !lines.is_empty() {
+            lines.push(String::new());
+        }
+        if global.tool_selection_pending == Some(true) {
+            lines.push("If you set up global skills:".to_owned());
+            lines.push(
+                "Only shared files are shown. Setup checks tool folders for edits after you choose your tools."
+                    .to_owned(),
+            );
+        } else {
+            lines.push(
+                global_note
+                    .map(|note| note.message.clone())
+                    .unwrap_or_else(|| "If you switch to global skills:".to_owned()),
+            );
+        }
+        for change in &global.changes {
+            let action = format!("{:<6}", change.action.as_str());
+            let edit = if change.edit.as_str() == "clean" {
+                String::new()
+            } else {
+                format!(" ({})", change.edit.as_str())
+            };
+            lines.push(format!("  {action}  {}{edit}", change.path));
+        }
+    }
     for note in &plan.notes {
-        lines.push(String::new());
+        if plan.global_skills.is_some() && note.code == "global-skills" {
+            continue;
+        }
+        if !lines.is_empty() {
+            lines.push(String::new());
+        }
         lines.push(format!("Note: {}", note.message));
     }
     for failure in &plan.failures {
@@ -927,6 +1039,7 @@ mod tests {
             }],
             failures: vec![],
             asks: false,
+            global_skills: None,
         };
         let text = format_human(&plan);
         assert!(text.starts_with("2 file(s) would change:\n"));

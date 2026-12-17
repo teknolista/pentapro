@@ -28,7 +28,7 @@ fn print_init_help() {
     println!("  --no-animation             Show a static welcome screen");
     println!("  --copilot-cloud            Generate GitHub Copilot cloud files");
     println!("  --no-copilot-cloud         Skip GitHub Copilot cloud files");
-    println!("  --scope <project>          Where the skills go (project only in this engine)");
+    println!("  --scope <project|global>   Where the skills go: this project or this machine");
     println!("  -h, --help                 Show this help");
 }
 
