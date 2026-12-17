@@ -141,7 +141,7 @@ pub fn cli_schemas(args: &[String]) -> i32 {
         }
     };
     root::emit_banner(&resolved, json);
-    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd, json) {
         if json {
             println!(
                 "{}",
@@ -963,7 +963,7 @@ fn project_root(json: bool) -> Result<PathBuf, i32> {
     match root::resolve(&selector, &cwd, true, &context) {
         Ok(resolved) => {
             root::emit_banner(&resolved, json);
-            if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+            if let Err(error) = presets::prepare_for_root(&resolved, &cwd, json) {
                 eprintln!("Error: {}", error.message);
                 if let Some(fix) = &error.fix {
                     eprintln!("Fix: {fix}");

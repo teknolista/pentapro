@@ -39,6 +39,27 @@ class ParityMergeTests(unittest.TestCase):
         self.assertEqual(merged["upstream"]["version"], "2.4.1")
         self.assertEqual([row["id"] for row in merged["rows"]], ["I9-1", "I15-1"])
 
+    def test_same_version_241_i16_overlay_merge_is_supported(self):
+        base = ledger("2.4.1", [{"id": "I15-1", "surface_key": "alpha"}])
+        overlay = ledger("2.4.1", [{"id": "I16-1", "surface_key": "beta"}])
+        merged = merge_parity_overlay.merge(base, overlay)
+        self.assertEqual(merged["upstream"]["version"], "2.4.1")
+        self.assertEqual([row["id"] for row in merged["rows"]], ["I15-1", "I16-1"])
+        self.assertEqual(len(merged["rows"]), 2)
+
+    def test_i16_overlay_rejects_duplicate_and_wrong_version(self):
+        base = ledger("2.4.1", [{"id": "I15-1", "surface_key": "alpha"}])
+        overlay = ledger("2.4.1", [
+            {"id": "I16-1", "surface_key": "beta"},
+            {"id": "I16-2", "surface_key": "beta"},
+        ])
+        with self.assertRaises(SystemExit):
+            merge_parity_overlay.merge(base, overlay)
+        wrong = ledger("2.4.1", [{"id": "I16-1", "surface_key": "gamma"}])
+        wrong["upstream"]["version"] = "2.5.0"
+        with self.assertRaises(SystemExit):
+            merge_parity_overlay.merge(base, wrong)
+
     def test_same_version_wrong_direction_is_rejected(self):
         base = ledger("2.4.1", [{"id": "I9-1", "surface_key": "alpha"}])
         overlay = ledger("2.3.0", [{"id": "I15-1", "surface_key": "beta"}])

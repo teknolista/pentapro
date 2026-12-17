@@ -139,7 +139,7 @@ fn list(kind: &str, args: &[String]) -> i32 {
         Err(error) => return root_failure(json, &error),
     };
     root::emit_banner(&resolved, json);
-    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd, json) {
         return preset_failure(json, &error);
     }
     if kind == "change" {
@@ -271,7 +271,7 @@ fn validate(kind: &str, args: &[String]) -> i32 {
         Err(error) => return root_failure(json, &error),
     };
     root::emit_banner(&resolved, json);
-    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd, json) {
         return preset_failure(json, &error);
     }
     if kind == "change" {
@@ -428,7 +428,7 @@ fn show(kind: &str, args: &[String]) -> i32 {
         Err(error) => return root_failure(json, &error),
     };
     root::emit_banner(&resolved, json);
-    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd, json) {
         return preset_failure(json, &error);
     }
     if kind == "change" {

@@ -112,7 +112,7 @@ pub fn cli(args: &[String]) -> i32 {
         }
     };
     root::emit_banner(&resolved, options.json);
-    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd, options.json) {
         return error_out_preset(options.json, &error);
     }
     let Some(item) = options.item.as_deref() else {

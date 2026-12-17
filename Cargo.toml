@@ -123,3 +123,7 @@ path = "test/i14.rs"
 [[test]]
 name = "i15"
 path = "test/i15.rs"
+
+[[test]]
+name = "i16"
+path = "test/i16.rs"

@@ -1,23 +1,26 @@
-//! `openspec preset add|update|extract` (I14-R4..R6).
+//! `openspec preset add|update|extract` (I14-R4..R6, extended for I16-R1..R4).
 //!
-//! Local-only and offline: no network, clone, fetch or Git subprocess is
-//! started by these commands. Repository links parse but are refused.
+//! Preset add/update/extract resolve roots without implicit preset preparation;
+//! add/update download repository collections through the pinned user-Git
+//! profile when needed, while extract keeps default preparation for existing
+//! repo links but its target remains a local folder.
 
 use crate::compat::{
-    preset_edit,
+    preset_download, preset_edit,
     presets::{
         self, PresetCollection, PresetError, PresetLink, folder_link_path, is_kebab_id,
-        is_same_folder, repo_url_problem, resolve_from_cwd,
+        is_same_folder, is_same_repo, repo_url_problem, resolve_from_cwd,
     },
     project_config, root,
 };
 use std::{
+    collections::BTreeSet,
     fs,
     io::Write,
     path::{Path, PathBuf},
     sync::{
         Arc,
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicU64, Ordering},
     },
 };
 
@@ -50,7 +53,7 @@ fn resolve_project(prepare_presets: bool) -> Result<root::ResolvedRoot, PresetEr
     })?;
     root::emit_banner(&resolved, false);
     if prepare_presets {
-        presets::prepare_linked_presets(&resolved.path)?;
+        presets::prepare_for_root(&resolved, &cwd, false)?;
     }
     Ok(resolved)
 }
@@ -135,24 +138,6 @@ impl PresetError {
     }
 }
 
-fn is_same_repo(left: &str, right: &str) -> bool {
-    let normalize = |url: &str| {
-        url.trim()
-            .trim_end_matches('/')
-            .strip_suffix(".git")
-            .unwrap_or(url.trim().trim_end_matches('/'))
-            .to_owned()
-    };
-    normalize(left) == normalize(right)
-}
-
-fn is_from(link: &PresetLink, source_dir: &Path) -> bool {
-    match link {
-        PresetLink::Folder { path, .. } => is_same_folder(Path::new(path), source_dir),
-        PresetLink::Repo { .. } => false,
-    }
-}
-
 pub fn cli(args: &[String]) -> i32 {
     let Some(command) = args.first().map(String::as_str) else {
         return print_help_error();
@@ -184,14 +169,211 @@ fn print_help() {
     println!("Manage preset collections linked to this project");
     println!();
     println!("Commands:");
-    println!("  add <preset...> <folder>   Link presets from a local folder");
-    println!("  update [repo]              Update linked repository presets (offline refusal)");
-    println!("  extract <preset> <folder>  Move the project's setup into a local preset");
+    println!("  add <preset...> <repo-or-path>  Link presets from a repo or a local folder");
+    println!(
+        "  update [repo]                   Move linked presets to the latest commit of their repos"
+    );
+    println!("  extract <preset> <folder>       Move the project's setup into a local preset");
+}
+
+enum AddSource {
+    Folder { resolved: PathBuf },
+    Repo { repo: String },
+}
+
+struct UpdatedPresets {
+    repo: String,
+    from: String,
+    to: String,
+    presets: Vec<String>,
+    changes: UpdateChanges,
+}
+
+enum UpdateChanges {
+    Diff { diff: String, changed: Vec<String> },
+    Unknown(String),
+}
+
+fn source_is_repo(source: &AddSource) -> bool {
+    matches!(source, AddSource::Repo { .. })
+}
+
+fn is_from_source(link: &PresetLink, source: &AddSource) -> bool {
+    match (link, source) {
+        (PresetLink::Folder { path, .. }, AddSource::Folder { resolved }) => {
+            is_same_folder(Path::new(path), resolved)
+        }
+        (PresetLink::Repo { repo, .. }, AddSource::Repo { repo: other }) => {
+            is_same_repo(repo, other)
+        }
+        _ => false,
+    }
+}
+
+fn already_linked_error(
+    name: &str,
+    link: &PresetLink,
+    source: &AddSource,
+    config_path: &Path,
+) -> PresetError {
+    PresetError::new(
+        "preset_name_conflict",
+        Some("preset"),
+        format!(
+            "'{name}' is already linked from {}.",
+            link.collection_name()
+        ),
+        Some(if source_is_repo(source) {
+            format!(
+                "To use this one instead, remove '{name}' from presets in {} first.",
+                config_path.display()
+            )
+        } else {
+            format!(
+                "To use the local folder instead, edit {} by hand.",
+                config_path.display()
+            )
+        }),
+    )
+}
+
+fn write_config_text(config_path: &Path, text: &str) -> Result<(), PresetError> {
+    if let Some(parent) = config_path.parent()
+        && let Err(error) = fs::create_dir_all(parent)
+    {
+        return Err(PresetError::new(
+            "preset_edit_failed",
+            None,
+            format!("Couldn't edit {} automatically.", config_path.display()),
+            Some(format!("Could not create {}: {error}", parent.display())),
+        ));
+    }
+    fs::write(config_path, text.as_bytes()).map_err(|error| {
+        PresetError::new(
+            "preset_edit_failed",
+            None,
+            format!("Couldn't edit {} automatically.", config_path.display()),
+            Some(error.to_string()),
+        )
+    })
+}
+
+struct AddNamePlan {
+    added: Vec<String>,
+    already_linked: Vec<String>,
+    replacing: Vec<(usize, Vec<String>)>,
+    replaced: Vec<(String, String)>,
+    existing_index: Option<usize>,
+}
+
+fn plan_add_names(
+    links: &[PresetLink],
+    names: &[String],
+    source: &AddSource,
+    config_path: &Path,
+) -> Result<AddNamePlan, PresetError> {
+    let existing_index = links.iter().position(|link| is_from_source(link, source));
+    let mut added = Vec::new();
+    let mut already_linked = Vec::new();
+    let mut replacing: Vec<(usize, Vec<String>)> = Vec::new();
+    let mut replaced = Vec::new();
+    for name in names {
+        let found = links
+            .iter()
+            .enumerate()
+            .find(|(_, link)| link.names().iter().any(|entry| entry == name));
+        if let Some((index, link)) = found {
+            if is_from_source(link, source) {
+                already_linked.push(name.clone());
+                continue;
+            }
+            if link.is_repo() || !source_is_repo(source) {
+                return Err(already_linked_error(name, link, source, config_path));
+            }
+            if let PresetLink::Folder { path, .. } = link {
+                replaced.push((name.clone(), path.clone()));
+            }
+            if let Some((_, list)) = replacing.iter_mut().find(|(entry, _)| *entry == index) {
+                list.push(name.clone());
+            } else {
+                replacing.push((index, vec![name.clone()]));
+            }
+            added.push(name.clone());
+            continue;
+        }
+        added.push(name.clone());
+    }
+    Ok(AddNamePlan {
+        added,
+        already_linked,
+        replacing,
+        replaced,
+        existing_index,
+    })
+}
+
+fn link_identity(link: &PresetLink) -> (String, String) {
+    match link {
+        PresetLink::Repo { repo, sha, .. } => (format!("repo:{repo}"), sha.clone()),
+        PresetLink::Folder { path, .. } => (format!("folder:{path}"), String::new()),
+    }
+}
+
+fn add_plan_still_matches(
+    initial_links: &[PresetLink],
+    initial: &AddNamePlan,
+    current_links: &[PresetLink],
+    current: &AddNamePlan,
+) -> bool {
+    if current.added != initial.added || current.already_linked != initial.already_linked {
+        return false;
+    }
+    if current.replaced != initial.replaced {
+        return false;
+    }
+    let identity_at = |links: &[PresetLink], index: Option<usize>| {
+        index.and_then(|index| links.get(index).map(link_identity))
+    };
+    if identity_at(initial_links, initial.existing_index)
+        != identity_at(current_links, current.existing_index)
+    {
+        return false;
+    }
+    let normalized_replacing = |links: &[PresetLink], replacing: &[(usize, Vec<String>)]| {
+        let mut list: Vec<((String, String), Vec<String>)> = replacing
+            .iter()
+            .filter_map(|(index, names)| {
+                links
+                    .get(*index)
+                    .map(|link| (link_identity(link), names.clone()))
+            })
+            .collect();
+        list.sort();
+        list
+    };
+    normalized_replacing(initial_links, &initial.replacing)
+        == normalized_replacing(current_links, &current.replacing)
+}
+
+fn add_config_changed_error(config_path: &Path) -> PresetError {
+    PresetError::new(
+        "preset_config_changed",
+        Some("config.presets"),
+        format!(
+            "{} changed while OpenSpec was adding its presets.",
+            config_path.display()
+        ),
+        Some("Run the command again.".to_owned()),
+    )
+}
+
+fn say_downloading(repo: &str) {
+    eprintln!("Downloading the preset collection {repo}...");
 }
 
 fn add(args: &[String]) -> i32 {
     if args.len() == 1 && matches!(args[0].as_str(), "--help" | "-h") {
-        println!("Usage: openspec preset add <preset...> <folder>");
+        println!("Usage: openspec preset add <preset...> <repo-or-path>");
         return 0;
     }
     if args.is_empty() || args.len() < 2 {
@@ -220,9 +402,10 @@ fn add(args: &[String]) -> i32 {
         }
     }
     let folder_path = resolve_from_cwd(source_arg);
-    let is_folder = folder_path.is_dir();
-    let source_dir = if is_folder {
-        folder_path
+    let source = if folder_path.is_dir() {
+        AddSource::Folder {
+            resolved: folder_path,
+        }
     } else {
         if repo_url_problem(source_arg).is_some() {
             return emit_error(&PresetError::new(
@@ -235,103 +418,200 @@ fn add(args: &[String]) -> i32 {
                 ),
             ));
         }
-        // A well-formed repository URL: refused before any write/network.
-        return emit_error(&PresetError::new(
-            "preset_download_disabled",
-            Some("preset"),
-            "This build is offline and cannot download or update preset collections from Git repositories.",
-            Some("Link a local folder instead: openspec preset add <preset> <folder>.".to_owned()),
-        ));
+        AddSource::Repo {
+            repo: source_arg.clone(),
+        }
     };
+
     let config_path = config_path_for(&resolved.path);
-    let source = match read_config_source(&resolved.path, &config_path) {
-        Ok(source) => source,
-        Err(error) => return emit_error(&error),
-    };
+    if let Err(error) = read_config_source(&resolved.path, &config_path) {
+        return emit_error(&error);
+    }
     let links = match presets::read_preset_links(&resolved.path) {
         Ok(links) => links,
         Err(error) => return emit_error(&error),
     };
-    let existing_link = links.iter().find(|link| is_from(link, &source_dir));
-    let existing_index = links.iter().position(|link| is_from(link, &source_dir));
-    let mut added: Vec<String> = Vec::new();
-    let mut already_linked: Vec<String> = Vec::new();
-    for name in &names {
-        if let Some(link) = links
-            .iter()
-            .find(|link| link.names().iter().any(|entry| entry == name))
-        {
-            if is_from(link, &source_dir) {
-                already_linked.push(name.clone());
-                continue;
-            }
-            return emit_error(&PresetError::new(
-                "preset_name_conflict",
-                Some("preset"),
-                format!(
-                    "'{name}' is already linked from {}.",
-                    link.collection_name()
-                ),
-                Some(format!(
-                    "To use the local folder instead, edit {} by hand.",
-                    config_path.display()
-                )),
-            ));
+    let initial_plan = match plan_add_names(&links, &names, &source, &config_path) {
+        Ok(plan) => plan,
+        Err(error) => return emit_error(&error),
+    };
+    let existing_index = initial_plan.existing_index;
+    let added = initial_plan.added.clone();
+    let already_linked = initial_plan.already_linked.clone();
+    let replaced = initial_plan.replaced.clone();
+
+    let (from, sha) = match &source {
+        AddSource::Folder { resolved } => {
+            let existing = existing_index.and_then(|index| links.get(index));
+            let from = existing
+                .map(|link| link.collection_name().to_owned())
+                .unwrap_or_else(|| resolved.display().to_string());
+            (from, None)
         }
-        added.push(name.clone());
-    }
-    let from = existing_link
-        .map(|link| link.collection_name().to_owned())
-        .unwrap_or_else(|| source_dir.display().to_string());
+        AddSource::Repo { repo } => {
+            if let Some(link) = existing_index.and_then(|index| links.get(index))
+                && let PresetLink::Repo {
+                    repo: existing_repo,
+                    sha,
+                    ..
+                } = link
+            {
+                (existing_repo.clone(), Some(sha.clone()))
+            } else {
+                match preset_download::get_latest_commit(repo) {
+                    Ok(sha) => (repo.clone(), Some(sha)),
+                    Err(error) => return emit_error(&error),
+                }
+            }
+        }
+    };
+
     if added.is_empty() {
-        println!("Already linked from {from}: {}.", already_linked.join(", "));
+        let from_text = match &sha {
+            Some(sha) => format!("{from} at {sha}"),
+            None => from,
+        };
+        println!(
+            "Already linked from {from_text}: {}.",
+            already_linked.join(", ")
+        );
         return 0;
     }
+
+    let collection_dir = match &source {
+        AddSource::Folder { resolved } => existing_index
+            .and_then(|index| links.get(index))
+            .and_then(|link| match link {
+                PresetLink::Folder { path, .. } => Some(PathBuf::from(path)),
+                PresetLink::Repo { .. } => None,
+            })
+            .unwrap_or_else(|| resolved.clone()),
+        AddSource::Repo { repo } => {
+            let effective_repo = existing_index
+                .and_then(|index| links.get(index))
+                .and_then(|link| match link {
+                    PresetLink::Repo { repo, .. } => Some(repo.clone()),
+                    PresetLink::Folder { .. } => None,
+                })
+                .unwrap_or_else(|| repo.clone());
+            match sha.as_deref() {
+                Some(sha) => match preset_download::get_preset_collection(
+                    &effective_repo,
+                    sha,
+                    &mut say_downloading,
+                ) {
+                    Ok(dir) => dir,
+                    Err(error) => return emit_error(&error),
+                },
+                None => {
+                    return emit_error(&PresetError::new(
+                        "preset_error",
+                        None,
+                        "Could not determine the repository commit to download.",
+                        None,
+                    ));
+                }
+            }
+        }
+    };
     let collection = PresetCollection {
         name: from.clone(),
-        dir: source_dir.clone(),
-        downloaded: false,
+        dir: collection_dir,
+        downloaded: source_is_repo(&source),
     };
     for name in &added {
         if let Err(error) = presets::check_preset(name, &collection, &resolved.path) {
+            if let Some(PresetLink::Repo {
+                repo: existing_repo,
+                ..
+            }) = existing_index.and_then(|index| links.get(index))
+                && error.code == "preset_not_found"
+            {
+                return emit_error(&PresetError::new(
+                    "preset_not_found",
+                    Some("preset"),
+                    format!(
+                        "There's no preset named '{name}' in {existing_repo} at the commit this project links."
+                    ),
+                    Some(
+                        "If the preset is newer than that commit, run \"openspec preset update\", then this command again. Otherwise, check the name."
+                            .to_owned(),
+                    ),
+                ));
+            }
             return emit_error(&error);
         }
     }
-    let written_path = folder_link_path(&config_path, source_arg);
-    let edited = match preset_edit::edit_add_presets(
-        &config_path,
-        &source,
-        &written_path,
-        &added,
-        existing_index,
-        links.len(),
-    ) {
+
+    // Re-read immediately before editing so unrelated concurrent config edits
+    // made during ls-remote/download are preserved instead of overwritten.
+    let current_source = match read_config_source(&resolved.path, &config_path) {
+        Ok(source) => source,
+        Err(error) => return emit_error(&error),
+    };
+    let current_links = match presets::parse_preset_links_source(&config_path, &current_source) {
+        Ok(links) => links,
+        Err(error) => return emit_error(&error),
+    };
+    let current_plan = match plan_add_names(&current_links, &names, &source, &config_path) {
+        Ok(plan) => plan,
+        Err(error) => return emit_error(&error),
+    };
+    if !add_plan_still_matches(&links, &initial_plan, &current_links, &current_plan) {
+        return emit_error(&add_config_changed_error(&config_path));
+    }
+    let current_existing_index = current_plan.existing_index;
+    let current_replacing = current_plan.replacing;
+    let default_name = current_links
+        .first()
+        .and_then(|link| link.names().first())
+        .map(String::as_str);
+    let written_folder = folder_link_path(&config_path, source_arg);
+    let target = match &source {
+        AddSource::Folder { .. } => preset_edit::PresetAddTarget::Folder {
+            path: &written_folder,
+        },
+        AddSource::Repo { repo } => preset_edit::PresetAddTarget::Repo {
+            repo: current_existing_index
+                .and_then(|index| current_links.get(index))
+                .and_then(|link| match link {
+                    PresetLink::Repo { repo, .. } => Some(repo.as_str()),
+                    PresetLink::Folder { .. } => None,
+                })
+                .unwrap_or(repo.as_str()),
+            sha: sha.as_deref().unwrap_or(""),
+        },
+    };
+    let edit = preset_edit::PresetAddEdit {
+        target,
+        names: &added,
+        existing_index: current_existing_index,
+        replacing: &current_replacing,
+        default_name,
+    };
+    let edited = match preset_edit::edit_add_presets(&config_path, &current_source, &edit) {
         Ok(text) => text,
         Err(error) => return emit_error(&error),
     };
-    if let Some(parent) = config_path.parent()
-        && let Err(error) = fs::create_dir_all(parent)
-    {
-        return emit_error(&PresetError::new(
-            "preset_edit_failed",
-            None,
-            format!("Couldn't edit {} automatically.", config_path.display()),
-            Some(format!("Could not create {}: {error}", parent.display())),
-        ));
+    if let Err(error) = write_config_text(&config_path, &edited) {
+        return emit_error(&error);
     }
-    if let Err(error) = fs::write(&config_path, edited.as_bytes()) {
-        return emit_error(&PresetError::new(
-            "preset_edit_failed",
-            None,
-            format!("Couldn't edit {} automatically.", config_path.display()),
-            Some(error.to_string()),
-        ));
-    }
-    println!("Linked {} from {from}.", added.join(", "));
+
+    let from_text = match &sha {
+        Some(sha) => format!("{from} at {sha}"),
+        None => from,
+    };
+    println!("Linked {} from {from_text}.", added.join(", "));
     if !already_linked.is_empty() {
-        println!("Already linked from {from}: {}.", already_linked.join(", "));
+        println!(
+            "Already linked from {from_text}: {}.",
+            already_linked.join(", ")
+        );
     }
-    if links.is_empty() {
+    for (name, path) in &replaced {
+        println!("Replaced the link to {name} in {path}.");
+    }
+    if current_links.is_empty() {
         let schema = project_config::read_config(&resolved.path)
             .config
             .schema
@@ -369,57 +649,425 @@ fn update(args: &[String]) -> i32 {
         Ok(links) => links,
         Err(error) => return emit_error(&error),
     };
-    let repo_links: Vec<&PresetLink> = links.iter().filter(|link| link.is_repo()).collect();
-    if let Some(repo) = repo_arg {
-        let matching = repo_links.iter().find(|link| match link {
-            PresetLink::Repo { repo: linked, .. } => is_same_repo(linked, &repo),
-            _ => false,
-        });
-        match matching {
-            Some(_) => emit_error(&PresetError::new(
-                "preset_download_disabled",
-                Some("preset"),
-                "This build is offline and cannot download or update preset collections from Git repositories.",
-                Some(
-                    "Local-folder presets are read live; no update is needed for a path link."
-                        .to_owned(),
-                ),
-            )),
-            None => {
-                let fix = if repo_links.is_empty() {
-                    "It doesn't link any repos. Link one with: openspec preset add <preset> <repo>"
-                        .to_owned()
-                } else {
+    let repo_links: Vec<(usize, &PresetLink)> = links
+        .iter()
+        .enumerate()
+        .filter(|(_, link)| link.is_repo())
+        .collect();
+    let chosen: Vec<(usize, &PresetLink)> = match &repo_arg {
+        Some(repo) => repo_links
+            .iter()
+            .filter(|(_, link)| match link {
+                PresetLink::Repo { repo: linked, .. } => is_same_repo(linked, repo),
+                PresetLink::Folder { .. } => false,
+            })
+            .copied()
+            .collect(),
+        None => repo_links.clone(),
+    };
+    if let Some(_) = &repo_arg
+        && chosen.is_empty()
+    {
+        let fix = if repo_links.is_empty() {
+            "It doesn't link any repos. Link one with: openspec preset add <preset> <repo>"
+                .to_owned()
+        } else {
+            format!(
+                "Use one of the repos it links: {}",
+                repo_links
+                    .iter()
+                    .map(|(_, link)| match link {
+                        PresetLink::Repo { repo, .. } => repo.clone(),
+                        PresetLink::Folder { path, .. } => path.clone(),
+                    })
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            )
+        };
+        return emit_error(&PresetError::new(
+            "preset_not_linked",
+            Some("preset"),
+            "This project doesn't link that repo.",
+            Some(fix),
+        ));
+    }
+    if repo_arg.is_none() && repo_links.is_empty() {
+        println!("There's nothing to update. This project doesn't link any presets from a repo.");
+        return 0;
+    }
+
+    let mut planned: Vec<(usize, UpdatedPresets)> = Vec::new();
+    for (index, link) in &chosen {
+        match plan_update(link, &resolved.path) {
+            Ok(update) => planned.push((*index, update)),
+            Err(error) => return emit_error(&error),
+        }
+    }
+
+    let updates: Vec<(usize, String)> = planned
+        .iter()
+        .filter(|(_, update)| update.from != update.to)
+        .map(|(index, update)| (*index, update.to.clone()))
+        .collect();
+    if !updates.is_empty() {
+        let config_path = config_path_for(&resolved.path);
+        let source = match read_config_source(&resolved.path, &config_path) {
+            Ok(source) => source,
+            Err(error) => return emit_error(&error),
+        };
+        let verify = |current_source: &str| -> Result<(), PresetError> {
+            let current = presets::parse_preset_links_source(&config_path, current_source)?;
+            if current != links {
+                return Err(PresetError::new(
+                    "preset_config_changed",
+                    None,
                     format!(
-                        "Use one of the repos it links: {}",
-                        repo_links
-                            .iter()
-                            .map(|link| link.collection_name().to_owned())
-                            .collect::<Vec<_>>()
-                            .join(", ")
-                    )
-                };
-                emit_error(&PresetError::new(
-                    "preset_not_linked",
-                    Some("preset"),
-                    "This project doesn't link that repo.",
-                    Some(fix),
-                ))
+                        "{} changed while OpenSpec was updating its presets.",
+                        config_path.display()
+                    ),
+                    Some("Run the command again.".to_owned()),
+                ));
+            }
+            Ok(())
+        };
+        let edited = match preset_edit::edit_update_preset_shas(
+            &config_path,
+            &source,
+            links.len(),
+            &updates,
+            &verify,
+        ) {
+            Ok(text) => text,
+            Err(error) => return emit_error(&error),
+        };
+        if let Err(error) = write_config_text(&config_path, &edited) {
+            return emit_error(&error);
+        }
+    }
+
+    let updates: Vec<&UpdatedPresets> = planned.iter().map(|(_, update)| update).collect();
+    println!(
+        "{}",
+        updates
+            .iter()
+            .map(|update| describe_update(update))
+            .collect::<Vec<_>>()
+            .join("\n\n")
+    );
+    0
+}
+
+fn cannot_update(
+    repo: &str,
+    from: &str,
+    latest: &str,
+    error: &PresetError,
+    project_root: &Path,
+) -> PresetError {
+    PresetError::new(
+        error.code,
+        Some("preset"),
+        format!(
+            "Couldn't update {repo} from {from} to {latest}: {}",
+            error.message
+        ),
+        Some(if error.code == "preset_lifecycle_conflict" {
+            error.fix.clone().unwrap_or_else(|| {
+                format!(
+                    "Fix the preset in that repo, or remove it from presets in {}.",
+                    config_path_for(project_root).display()
+                )
+            })
+        } else {
+            format!(
+                "Fix the preset in that repo, or remove it from presets in {}.",
+                config_path_for(project_root).display()
+            )
+        }),
+    )
+}
+
+fn plan_update(link: &PresetLink, project_root: &Path) -> Result<UpdatedPresets, PresetError> {
+    let PresetLink::Repo {
+        repo,
+        sha: from,
+        use_: presets_list,
+    } = link
+    else {
+        return Err(PresetError::new(
+            "preset_error",
+            None,
+            "Update only applies to repository preset links.",
+            None,
+        ));
+    };
+    let to = preset_download::get_latest_commit(repo)?;
+    if from == &to {
+        return Ok(UpdatedPresets {
+            repo: repo.clone(),
+            from: from.clone(),
+            to,
+            presets: presets_list.clone(),
+            changes: UpdateChanges::Diff {
+                diff: String::new(),
+                changed: Vec::new(),
+            },
+        });
+    }
+    let new_dir = preset_download::get_preset_collection(repo, &to, &mut say_downloading)?;
+    let new_collection = PresetCollection {
+        name: repo.clone(),
+        dir: new_dir.clone(),
+        downloaded: true,
+    };
+    for name in presets_list {
+        if let Err(error) = presets::check_preset(name, &new_collection, project_root) {
+            return Err(cannot_update(repo, from, &to, &error, project_root));
+        }
+    }
+    let changes = match (|| -> Result<UpdateChanges, PresetError> {
+        let old_dir = preset_download::get_preset_collection(repo, from, &mut say_downloading)?;
+        show_changes(&old_dir, &new_dir, repo, presets_list)
+    })() {
+        Ok(changes) => changes,
+        Err(error) => UpdateChanges::Unknown(error.message),
+    };
+    Ok(UpdatedPresets {
+        repo: repo.clone(),
+        from: from.clone(),
+        to,
+        presets: presets_list.clone(),
+        changes,
+    })
+}
+
+static PRESET_DIFF_COUNTER: AtomicU64 = AtomicU64::new(0);
+
+fn copy_tree_preserving_links(from: &Path, to: &Path) -> Result<(), String> {
+    let metadata = fs::symlink_metadata(from).map_err(|error| error.to_string())?;
+    if metadata.file_type().is_symlink() {
+        let target = fs::read_link(from).map_err(|error| error.to_string())?;
+        if let Some(parent) = to.parent() {
+            fs::create_dir_all(parent).map_err(|error| error.to_string())?;
+        }
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink(&target, to).map_err(|error| error.to_string())?;
+        }
+        #[cfg(windows)]
+        {
+            let is_dir = fs::metadata(from).map(|m| m.is_dir()).unwrap_or(false);
+            if is_dir {
+                std::os::windows::fs::symlink_dir(&target, to)
+                    .map_err(|error| error.to_string())?;
+            } else {
+                std::os::windows::fs::symlink_file(&target, to)
+                    .map_err(|error| error.to_string())?;
             }
         }
-    } else if repo_links.is_empty() {
-        println!("There's nothing to update. This project doesn't link any presets from a repo.");
-        0
-    } else {
-        emit_error(&PresetError::new(
-            "preset_download_disabled",
-            Some("preset"),
-            "This build is offline and cannot download or update preset collections from Git repositories.",
-            Some(
-                "Local-folder presets are read live; no update is needed for a path link."
-                    .to_owned(),
-            ),
-        ))
+        return Ok(());
+    }
+    if metadata.is_dir() {
+        fs::create_dir_all(to).map_err(|error| error.to_string())?;
+        let entries = fs::read_dir(from).map_err(|error| error.to_string())?;
+        for entry in entries {
+            let entry = entry.map_err(|error| error.to_string())?;
+            copy_tree_preserving_links(&entry.path(), &to.join(entry.file_name()))?;
+        }
+        let _ = fs::set_permissions(to, metadata.permissions());
+        return Ok(());
+    }
+    if let Some(parent) = to.parent() {
+        fs::create_dir_all(parent).map_err(|error| error.to_string())?;
+    }
+    fs::copy(from, to).map_err(|error| error.to_string())?;
+    let _ = fs::set_permissions(to, metadata.permissions());
+    Ok(())
+}
+
+fn entries_same(left: &Path, right: &Path) -> bool {
+    let first = fs::symlink_metadata(left).ok();
+    let second = fs::symlink_metadata(right).ok();
+    if first.is_none() || second.is_none() {
+        return first.is_none() && second.is_none();
+    }
+    let (first, second) = (first.unwrap(), second.unwrap());
+    if first.is_dir() || second.is_dir() {
+        if !first.is_dir() || !second.is_dir() {
+            return false;
+        }
+        let mut names = BTreeSet::new();
+        if let Ok(entries) = fs::read_dir(left) {
+            for entry in entries.flatten() {
+                names.insert(entry.file_name());
+            }
+        }
+        if let Ok(entries) = fs::read_dir(right) {
+            for entry in entries.flatten() {
+                names.insert(entry.file_name());
+            }
+        }
+        return names
+            .into_iter()
+            .all(|name| entries_same(&left.join(&name), &right.join(&name)));
+    }
+    if first.file_type().is_symlink() || second.file_type().is_symlink() {
+        return first.file_type().is_symlink()
+            && second.file_type().is_symlink()
+            && fs::read_link(left).ok() == fs::read_link(right).ok();
+    }
+    fs::read(left).ok() == fs::read(right).ok()
+}
+
+fn remove_temp_tree(path: &Path) {
+    for attempt in 1..=5 {
+        match fs::remove_dir_all(path) {
+            Ok(()) => return,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return,
+            Err(_) if attempt < 5 => std::thread::sleep(std::time::Duration::from_millis(100)),
+            Err(_) => return,
+        }
+    }
+}
+
+fn show_changes(
+    old_dir: &Path,
+    new_dir: &Path,
+    repo: &str,
+    presets_list: &[String],
+) -> Result<UpdateChanges, PresetError> {
+    let mut files: BTreeSet<PathBuf> = BTreeSet::new();
+    let mut files_of: Vec<(String, BTreeSet<PathBuf>)> = Vec::new();
+    for name in presets_list {
+        let mut own: BTreeSet<PathBuf> = BTreeSet::new();
+        own.insert(Path::new("presets").join(format!("{name}.yaml")));
+        for dir in [old_dir, new_dir] {
+            let collection = PresetCollection {
+                name: repo.to_owned(),
+                dir: dir.to_path_buf(),
+                downloaded: true,
+            };
+            if let Ok(preset) = presets::read_preset(name, &collection)
+                && let Ok(schema_dir) = preset.schema.dir.strip_prefix(dir)
+                && !schema_dir.as_os_str().is_empty()
+            {
+                own.insert(schema_dir.to_path_buf());
+            }
+        }
+        for file in &own {
+            files.insert(file.clone());
+        }
+        files_of.push((name.clone(), own));
+    }
+
+    let temp = {
+        let mut created = None;
+        for _ in 0..16 {
+            let counter = PRESET_DIFF_COUNTER.fetch_add(1, Ordering::Relaxed);
+            let candidate = std::env::temp_dir().join(format!(
+                "openspec-preset-{}-{}",
+                std::process::id(),
+                counter
+            ));
+            match fs::create_dir(&candidate) {
+                Ok(()) => {
+                    #[cfg(unix)]
+                    {
+                        use std::os::unix::fs::PermissionsExt;
+                        let _ = fs::set_permissions(&candidate, fs::Permissions::from_mode(0o700));
+                    }
+                    created = Some(candidate);
+                    break;
+                }
+                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                Err(error) => {
+                    return Err(PresetError::new(
+                        "preset_error",
+                        None,
+                        error.to_string(),
+                        None,
+                    ));
+                }
+            }
+        }
+        created.ok_or_else(|| {
+            PresetError::new(
+                "preset_error",
+                None,
+                "Could not create a temporary directory.",
+                None,
+            )
+        })?
+    };
+    let result = (|| -> Result<UpdateChanges, PresetError> {
+        for (label, dir) in [("old", old_dir), ("new", new_dir)] {
+            let target_root = temp.join(label);
+            fs::create_dir_all(&target_root)
+                .map_err(|error| PresetError::new("preset_error", None, error.to_string(), None))?;
+            for file in &files {
+                let source = dir.join(file);
+                if source.exists() {
+                    copy_tree_preserving_links(&source, &target_root.join(file))
+                        .map_err(|error| PresetError::new("preset_error", None, error, None))?;
+                }
+            }
+        }
+        let raw = preset_download::diff_folders(&temp, "old", "new")
+            .map_err(|error| PresetError::new("preset_error", None, error.message, None))?;
+        let diff = preset_download::readable_diff(&raw);
+        let changed: Vec<String> = files_of
+            .iter()
+            .filter(|(_, own)| {
+                own.iter().any(|file| {
+                    !entries_same(&temp.join("old").join(file), &temp.join("new").join(file))
+                })
+            })
+            .map(|(name, _)| name.clone())
+            .collect();
+        Ok(UpdateChanges::Diff { diff, changed })
+    })();
+    remove_temp_tree(&temp);
+    result
+}
+
+fn describe_update(update: &UpdatedPresets) -> String {
+    if update.from == update.to {
+        return format!("{} is already up to date.", update.repo);
+    }
+    let moved = format!(
+        "Updated {}\nfrom {}\nto {}",
+        update.repo, update.from, update.to
+    );
+    let names = update.presets.join(", ");
+    match &update.changes {
+        UpdateChanges::Unknown(reason) => {
+            format!("{moved}\n\nCan't show what changed in {names}. {reason}")
+        }
+        UpdateChanges::Diff { diff, changed } if diff.is_empty() => {
+            format!("{moved}\n\nNo changes to {names}.")
+        }
+        UpdateChanges::Diff { diff, changed } => {
+            let mut longest = 2usize;
+            let mut current = 0usize;
+            for ch in diff.chars() {
+                if ch == '`' {
+                    current += 1;
+                    longest = longest.max(current);
+                } else {
+                    current = 0;
+                }
+            }
+            let fence = "`".repeat(longest + 1);
+            let changed = if changed.is_empty() {
+                names
+            } else {
+                changed.join(", ")
+            };
+            format!(
+                "{moved}\n\nChanges to {changed}:\n\n{fence}diff\n{}\n{fence}",
+                diff.trim_end()
+            )
+        }
     }
 }
 

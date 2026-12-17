@@ -1174,18 +1174,341 @@ fn build_presets_text(block_lines: &[String]) -> String {
     text
 }
 
-/// Adds a link (or extends an existing same-folder link) in the `presets`
+#[derive(Debug, Clone, Copy)]
+pub enum PresetAddTarget<'a> {
+    Folder { path: &'a str },
+    Repo { repo: &'a str, sha: &'a str },
+}
+
+pub struct PresetAddEdit<'a> {
+    pub target: PresetAddTarget<'a>,
+    pub names: &'a [String],
+    pub existing_index: Option<usize>,
+    /// Original entry index and the names removed from it (local replacement).
+    pub replacing: &'a [(usize, Vec<String>)],
+    pub default_name: Option<&'a str>,
+}
+
+fn item_ranges_owned(lines: &[String]) -> Vec<(usize, usize)> {
+    let key_indent = indent_width(lines.first().map(String::as_str).unwrap_or(""));
+    let item_indent = lines
+        .iter()
+        .skip(1)
+        .filter(|line| {
+            let trimmed = trim_yaml_start(line).trim_end();
+            trimmed.starts_with('-') && indent_width(line) >= key_indent
+        })
+        .map(|line| indent_width(line))
+        .min();
+    let Some(item_indent) = item_indent else {
+        return Vec::new();
+    };
+    let mut starts = Vec::new();
+    for (index, line) in lines.iter().enumerate().skip(1) {
+        let trimmed = trim_yaml_start(line).trim_end();
+        if indent_width(line) == item_indent && (trimmed == "-" || trimmed.starts_with("- ")) {
+            starts.push(index);
+        }
+    }
+    let mut ranges = Vec::new();
+    for (position, start) in starts.iter().enumerate() {
+        let end = starts.get(position + 1).copied().unwrap_or(lines.len());
+        ranges.push((*start, end));
+    }
+    ranges
+}
+
+fn split_flow_tokens(inside: &str) -> Vec<String> {
+    let mut tokens = Vec::new();
+    let mut current = String::new();
+    let mut quote: Option<char> = None;
+    let mut escape = false;
+    for ch in inside.chars() {
+        if let Some(active) = quote {
+            current.push(ch);
+            if escape {
+                escape = false;
+            } else if ch == '\\' && active == '"' {
+                escape = true;
+            } else if ch == active {
+                quote = None;
+            }
+            continue;
+        }
+        match ch {
+            '"' | '\'' => {
+                quote = Some(ch);
+                current.push(ch);
+            }
+            ',' => {
+                if !current.trim().is_empty() {
+                    tokens.push(current.trim().to_owned());
+                }
+                current.clear();
+            }
+            _ => current.push(ch),
+        }
+    }
+    if !current.trim().is_empty() {
+        tokens.push(current.trim().to_owned());
+    }
+    tokens
+}
+
+fn scalar_token_value(token: &str) -> String {
+    let trimmed = token.trim();
+    if let Ok(Some(document)) = yaml::load_optional_document(&format!("v: {trimmed}\n"))
+        && let Some(mapping) = yaml::mapping_node(document.root())
+        && let Some((_, value)) = mapping.iter().next()
+        && let Some(text) = yaml::scalar_str(value)
+    {
+        return text.to_owned();
+    }
+    trimmed
+        .trim_matches(|ch| ch == '\'' || ch == '"')
+        .to_owned()
+}
+
+fn find_use_line(lines: &[String], range: (usize, usize)) -> Option<usize> {
+    (range.0..range.1).find(|index| yaml_key_name(&lines[*index]).as_deref() == Some("use"))
+}
+
+fn line_ending(line: &str) -> &'static str {
+    if line.ends_with("\r\n") {
+        "\r\n"
+    } else if line.ends_with('\n') {
+        "\n"
+    } else {
+        ""
+    }
+}
+
+/// Removes and/or appends names in an entry's `use` list. Returns true when
+/// the list has no remaining items.
+fn edit_use_names(
+    lines: &mut Vec<String>,
+    range: (usize, usize),
+    remove: &[String],
+    append: &[String],
+    newline: &str,
+    file_path: &Path,
+) -> Result<bool, PresetError> {
+    let Some(use_index) = find_use_line(lines, range) else {
+        if remove.is_empty() {
+            let entry_indent = indent_width(&lines[range.0]);
+            let indent = " ".repeat(entry_indent + 2);
+            lines.insert(
+                range.1,
+                format!("{indent}use: [{}]{newline}", append.join(", ")),
+            );
+            return Ok(append.is_empty());
+        }
+        return Ok(false);
+    };
+    let line = lines[use_index].clone();
+    let colon = find_colon(&line).ok_or_else(|| cannot_edit(file_path))?;
+    let after_colon = &line[colon + 1..];
+    let value_trimmed = after_colon.trim_start();
+    if value_trimmed.starts_with('*') {
+        return Err(cannot_edit(file_path));
+    }
+    if value_trimmed.starts_with('[') {
+        let open = colon + 1 + after_colon.find('[').unwrap_or(0);
+        let Some(close_rel) = line[open..].find(']') else {
+            return Err(cannot_edit(file_path));
+        };
+        let close = open + close_rel;
+        let inside = &line[open + 1..close];
+        let mut tokens = split_flow_tokens(inside);
+        if !remove.is_empty() {
+            tokens.retain(|token| !remove.iter().any(|name| scalar_token_value(token) == *name));
+        }
+        for name in append {
+            if !tokens
+                .iter()
+                .any(|token| scalar_token_value(token) == *name)
+            {
+                tokens.push(name.clone());
+            }
+        }
+        let suffix = &line[close + 1..];
+        lines[use_index] = format!("{}[{}]{suffix}", &line[..open], tokens.join(", "));
+        return Ok(tokens.is_empty());
+    }
+    if value_trimmed.starts_with('{') {
+        return Err(cannot_edit(file_path));
+    }
+    let value_after_comment = value_trimmed.split('#').next().unwrap_or("").trim();
+    if !value_after_comment.is_empty() {
+        return Err(cannot_edit(file_path));
+    }
+    let use_indent = mapping_key_indent(&line, colon);
+    let mut child_lines: Vec<usize> = Vec::new();
+    let mut child_indent = use_indent + 2;
+    let mut index = use_index + 1;
+    let mut insert_at = use_index + 1;
+    while index < range.1 {
+        let trimmed = trim_yaml_start(&lines[index]);
+        if trimmed.trim_end().is_empty()
+            || trimmed.starts_with('#') && indent_width(&lines[index]) <= use_indent
+        {
+            index += 1;
+            continue;
+        }
+        let indent = indent_width(&lines[index]);
+        let starts_dash = trimmed.starts_with('-');
+        if indent < use_indent || (indent == use_indent && !starts_dash) {
+            break;
+        }
+        if starts_dash {
+            child_indent = indent;
+            child_lines.push(index);
+        }
+        insert_at = index + 1;
+        index += 1;
+    }
+    let mut removed_count = 0usize;
+    if !remove.is_empty() {
+        let mut to_remove = Vec::new();
+        for index in child_lines.iter().copied() {
+            let trimmed = trim_yaml_start(&lines[index]);
+            let rest = trimmed
+                .strip_prefix("- ")
+                .or_else(|| trimmed.strip_prefix('-'))
+                .unwrap_or("");
+            let token = rest.split('#').next().unwrap_or("").trim();
+            if remove.iter().any(|name| scalar_token_value(token) == *name) {
+                to_remove.push(index);
+            }
+        }
+        removed_count = to_remove.len();
+        for index in to_remove.into_iter().rev() {
+            lines.remove(index);
+            if index < insert_at {
+                insert_at -= 1;
+            }
+        }
+    }
+    let prefix = " ".repeat(child_indent);
+    for (position, name) in append.iter().enumerate() {
+        lines.insert(insert_at + position, format!("{prefix}- {name}{newline}"));
+    }
+    let remaining = child_lines.len().saturating_sub(removed_count) + append.len();
+    Ok(remaining == 0)
+}
+
+fn new_presets_setting(newline: &str, target: PresetAddTarget<'_>, names: &[String]) -> String {
+    match target {
+        PresetAddTarget::Folder { path } => format!(
+            "presets:{newline}  - path: {path}{newline}    use: [{use_}]{newline}",
+            path = yaml::quote_scalar(path),
+            use_ = names.join(", "),
+        ),
+        PresetAddTarget::Repo { repo, sha } => format!(
+            "presets:{newline}  - repo: {repo}{newline}    sha: {sha}{newline}    use: [{use_}]{newline}",
+            repo = yaml::quote_scalar(repo),
+            sha = yaml::quote_scalar(sha),
+            use_ = names.join(", "),
+        ),
+    }
+}
+
+fn new_entry_lines(
+    indent: usize,
+    newline: &str,
+    target: PresetAddTarget<'_>,
+    names: &[String],
+) -> Vec<String> {
+    let pad = " ".repeat(indent);
+    let pad2 = " ".repeat(indent + 2);
+    match target {
+        PresetAddTarget::Folder { path } => vec![
+            format!("{pad}- path: {}{newline}", yaml::quote_scalar(path)),
+            format!("{pad2}use: [{}]{newline}", names.join(", ")),
+        ],
+        PresetAddTarget::Repo { repo, sha } => vec![
+            format!("{pad}- repo: {}{newline}", yaml::quote_scalar(repo)),
+            format!("{pad2}sha: {}{newline}", yaml::quote_scalar(sha)),
+            format!("{pad2}use: [{}]{newline}", names.join(", ")),
+        ],
+    }
+}
+
+fn move_use_name_first(
+    lines: &mut Vec<String>,
+    range: (usize, usize),
+    name: &str,
+    newline: &str,
+    file_path: &Path,
+) -> Result<(), PresetError> {
+    let Some(use_index) = find_use_line(lines, range) else {
+        return Err(cannot_edit(file_path));
+    };
+    let line = lines[use_index].clone();
+    let colon = find_colon(&line).ok_or_else(|| cannot_edit(file_path))?;
+    let after_colon = &line[colon + 1..];
+    let value_trimmed = after_colon.trim_start();
+    if value_trimmed.starts_with('[') {
+        let open = colon + 1 + after_colon.find('[').unwrap_or(0);
+        let Some(close_rel) = line[open..].find(']') else {
+            return Err(cannot_edit(file_path));
+        };
+        let close = open + close_rel;
+        let mut tokens = split_flow_tokens(&line[open + 1..close]);
+        if let Some(position) = tokens
+            .iter()
+            .position(|token| scalar_token_value(token) == name)
+        {
+            let token = tokens.remove(position);
+            tokens.insert(0, token);
+        }
+        let suffix = &line[close + 1..];
+        lines[use_index] = format!("{}[{}]{suffix}", &line[..open], tokens.join(", "));
+        return Ok(());
+    }
+    let use_indent = mapping_key_indent(&line, colon);
+    let mut child_lines = Vec::new();
+    let mut index = use_index + 1;
+    while index < range.1 {
+        let trimmed = trim_yaml_start(&lines[index]);
+        if trimmed.trim_end().is_empty() || trimmed.starts_with('#') {
+            index += 1;
+            continue;
+        }
+        let indent = indent_width(&lines[index]);
+        let starts_dash = trimmed.starts_with('-');
+        if indent < use_indent || (indent == use_indent && !starts_dash) {
+            break;
+        }
+        if starts_dash {
+            child_lines.push(index);
+        }
+        index += 1;
+    }
+    let found = child_lines.iter().copied().find(|index| {
+        let trimmed = trim_yaml_start(&lines[*index]);
+        let rest = trimmed
+            .strip_prefix("- ")
+            .or_else(|| trimmed.strip_prefix('-'))
+            .unwrap_or("");
+        scalar_token_value(rest.split('#').next().unwrap_or("").trim()) == name
+    });
+    if let Some(position_index) = found {
+        let moved = lines.remove(position_index);
+        let target = child_lines[0];
+        lines.insert(target, moved);
+        // Re-number is unnecessary; the line count is unchanged.
+        let _ = newline;
+    }
+    Ok(())
+}
+
+/// Adds a link (or extends an existing same-source link) in the `presets`
 /// top-level setting, preserving comments and unrelated bytes.
-///
-/// `links_count` is the number of existing links from the parsed config;
-/// `existing_index` is the index of a same-folder link to extend, if any.
 pub fn edit_add_presets(
     config_path: &Path,
     source: &str,
-    written_folder: &str,
-    names: &[String],
-    existing_index: Option<usize>,
-    links_count: usize,
+    edit: &PresetAddEdit<'_>,
 ) -> Result<String, PresetError> {
     validate_editable(config_path, source)?;
     let newline = if source.contains("\r\n") {
@@ -1193,88 +1516,365 @@ pub fn edit_add_presets(
     } else {
         "\n"
     };
+    let mut names = edit.names.to_vec();
+    let default_replaced = edit.default_name.is_some_and(|default_name| {
+        edit.replacing
+            .iter()
+            .any(|(_, removed)| removed.iter().any(|name| name == default_name))
+    });
+    if default_replaced
+        && let Some(default_name) = edit.default_name
+        && let Some(position) = names.iter().position(|name| name == default_name)
+    {
+        let value = names.remove(position);
+        names.insert(0, value);
+    }
     let Some(block) = presets_block(source, config_path)? else {
-        let new_setting = format!(
-            "presets:{newline}  - path: {path}{newline}    use: [{use_}]{newline}",
-            path = yaml::quote_scalar(written_folder),
-            use_ = names.join(", "),
-        );
+        let new_setting = new_presets_setting(newline, edit.target, &names);
         return change_settings(config_path, source, &[("presets", Some(new_setting))]);
     };
-    let _ = links_count;
-    let ranges = block_item_ranges(&block);
-    let lines: Vec<String>;
-    if let Some(index) = existing_index
-        && let Some(range) = ranges.get(index)
-    {
-        lines = append_to_use(&block, *range, names, config_path)?;
-    } else {
-        // Replace empty/flow placeholder with a block list if necessary.
-        let first = block.lines[0];
-        let colon = find_colon(first).unwrap_or(0);
-        let after = first[colon + 1..].trim();
-        let value = after.split('#').next().unwrap_or("").trim();
-        let next_line_placeholder = if value.is_empty() && ranges.is_empty() {
-            next_line_null_placeholder(&block.lines)
-        } else {
-            None
-        };
-        let mut lines: Vec<String> = block.lines.iter().map(|line| (*line).to_owned()).collect();
-        let header_comment = if empty_presets_value(value) || value.is_empty() {
-            reset_presets_header(&mut lines, first, newline)
-        } else {
-            None
-        };
-        let placeholder_comment = next_line_placeholder
-            .as_ref()
-            .and_then(|(_, comment)| comment.clone());
-        if let Some((index, _)) = next_line_placeholder
-            && index < lines.len()
+    if edit.replacing.is_empty() {
+        // Existing behavior for ordinary add/extend without local replacement.
+        let ranges = block_item_ranges(&block);
+        let lines: Vec<String>;
+        if let Some(index) = edit.existing_index
+            && let Some(range) = ranges.get(index)
         {
-            lines.remove(index);
-        }
-        let _ = colon;
-        let key_indent = indent_width(block.lines[0]);
-        let item_indent = ranges
-            .first()
-            .map(|(start, _)| indent_width(block.lines[*start]))
-            .unwrap_or(key_indent + 2);
-        let insert_at = ranges.last().map(|(_, end)| *end).unwrap_or_else(|| {
-            // After the header and any leading comments before entries.
-            let mut at = 1;
-            while at < lines.len() && is_blank_or_comment(trim_yaml_start(&lines[at])) {
-                at += 1;
+            lines = append_to_use(&block, *range, &names, config_path)?;
+        } else {
+            let first = block.lines[0];
+            let colon = find_colon(first).unwrap_or(0);
+            let after = first[colon + 1..].trim();
+            let value = after.split('#').next().unwrap_or("").trim();
+            let next_line_placeholder = if value.is_empty() && ranges.is_empty() {
+                next_line_null_placeholder(&block.lines)
+            } else {
+                None
+            };
+            let mut lines: Vec<String> =
+                block.lines.iter().map(|line| (*line).to_owned()).collect();
+            let header_comment = if empty_presets_value(value) || value.is_empty() {
+                reset_presets_header(&mut lines, first, newline)
+            } else {
+                None
+            };
+            let placeholder_comment = next_line_placeholder
+                .as_ref()
+                .and_then(|(_, comment)| comment.clone());
+            if let Some((index, _)) = next_line_placeholder
+                && index < lines.len()
+            {
+                lines.remove(index);
             }
-            at
-        });
-        let mut entry = format!(
-            "{indent}- path: {path}{newline}{indent2}use: [{use_}]{newline}",
-            indent = " ".repeat(item_indent),
-            indent2 = " ".repeat(item_indent + 2),
-            path = yaml::quote_scalar(written_folder),
-            use_ = names.join(", "),
-        );
-        if let Some(ref comment) = header_comment {
-            entry.push_str(&format!("{}{comment}{newline}", " ".repeat(item_indent)));
+            let key_indent = indent_width(block.lines[0]);
+            let item_indent = ranges
+                .first()
+                .map(|(start, _)| indent_width(block.lines[*start]))
+                .unwrap_or(key_indent + 2);
+            let insert_at = ranges.last().map(|(_, end)| *end).unwrap_or_else(|| {
+                let mut at = 1;
+                while at < lines.len() && is_blank_or_comment(trim_yaml_start(&lines[at])) {
+                    at += 1;
+                }
+                at
+            });
+            let mut entry_lines = new_entry_lines(item_indent, newline, edit.target, &names);
+            if let Some(ref comment) = header_comment {
+                entry_lines.push(format!("{}{comment}{newline}", " ".repeat(item_indent)));
+            }
+            if let Some(comment) = placeholder_comment
+                && header_comment.as_deref() != Some(comment.as_str())
+            {
+                entry_lines.push(format!("{}{comment}{newline}", " ".repeat(item_indent)));
+            }
+            let entry = entry_lines.concat();
+            let mut position = insert_at;
+            while position > 1
+                && is_blank_or_comment(trim_yaml_start(&lines[position - 1]))
+                && indent_width(&lines[position - 1]) <= key_indent
+            {
+                position -= 1;
+            }
+            let before: String = lines[..position].concat();
+            let after: String = lines[position..].concat();
+            let combined = format!("{before}{entry}{after}");
+            return change_settings(config_path, source, &[("presets", Some(combined))]);
         }
-        if let Some(comment) = placeholder_comment
-            && header_comment.as_deref() != Some(comment.as_str())
-        {
-            entry.push_str(&format!("{}{comment}{newline}", " ".repeat(item_indent)));
+        let text = build_presets_text(&lines);
+        return change_settings(config_path, source, &[("presets", Some(text))]);
+    }
+
+    // Local replacement path: remove replaced names, possibly extend an
+    // existing link, insert/remove entries and transfer preceding comments.
+    let mut lines: Vec<String> = block.lines.iter().map(|line| (*line).to_owned()).collect();
+    let mut emptied: Vec<usize> = Vec::new();
+    for (index, remove) in edit.replacing {
+        let ranges = item_ranges_owned(&lines);
+        let Some(range) = ranges.get(*index).copied() else {
+            return Err(cannot_edit(config_path));
+        };
+        let empty = edit_use_names(&mut lines, range, remove, &[], block.newline, config_path)?;
+        if empty {
+            emptied.push(*index);
         }
-        // Insert before trailing comments/blank lines that belong after the
-        // list, preserving them in place.
-        let mut position = insert_at;
-        while position > 1
-            && is_blank_or_comment(trim_yaml_start(&lines[position - 1]))
-            && indent_width(&lines[position - 1]) <= key_indent
-        {
-            position -= 1;
+    }
+    if let Some(index) = edit.existing_index {
+        let ranges = item_ranges_owned(&lines);
+        let Some(range) = ranges.get(index).copied() else {
+            return Err(cannot_edit(config_path));
+        };
+        let _ = edit_use_names(&mut lines, range, &[], &names, block.newline, config_path)?;
+    }
+    let ranges = item_ranges_owned(&lines);
+    if ranges.is_empty() {
+        return Err(cannot_edit(config_path));
+    }
+    let item_indent = indent_width(&lines[ranges[0].0]);
+    let first_replaced = edit.replacing.first().map(|(index, _)| *index);
+
+    // Pull contiguous comment lines immediately before each item into its
+    // commentBefore bucket, excluding the presets key line itself.
+    let first_start = ranges[0].0;
+    let mut item_ranges = ranges.clone();
+    let mut comments_before: Vec<Vec<String>> = vec![Vec::new(); item_ranges.len()];
+    let mut consumed = vec![false; lines.len()];
+    for (position, range) in item_ranges.iter().enumerate() {
+        let mut start = range.0;
+        while start > 1 {
+            let previous = start - 1;
+            if lines[previous].trim_start().starts_with('#')
+                && indent_width(&lines[previous]) <= item_indent
+            {
+                start = previous;
+            } else {
+                break;
+            }
         }
-        let before: String = lines[..position].concat();
-        let after: String = lines[position..].concat();
-        let combined = format!("{before}{entry}{after}");
-        return change_settings(config_path, source, &[("presets", Some(combined))]);
+        if start < range.0 {
+            comments_before[position] = lines[start..range.0].to_vec();
+            for entry in consumed.iter_mut().take(range.0).skip(start) {
+                *entry = true;
+            }
+        }
+    }
+    if first_start > lines.len() {
+        return Err(cannot_edit(config_path));
+    }
+    let header: Vec<String> = lines[..first_start]
+        .iter()
+        .enumerate()
+        .filter(|(index, _)| !consumed[*index])
+        .map(|(_, line)| line.clone())
+        .collect();
+    let mut items: Vec<(usize, Vec<String>, Vec<String>)> = Vec::new();
+    for (position, range) in item_ranges.drain(..).enumerate() {
+        let body: Vec<String> = lines[range.0..range.1]
+            .iter()
+            .enumerate()
+            .filter(|(offset, _)| !consumed[range.0 + offset])
+            .map(|(_, line)| line.clone())
+            .collect();
+        items.push((position, body, comments_before[position].clone()));
+    }
+
+    let new_item = if edit.existing_index.is_none() {
+        Some(new_entry_lines(item_indent, newline, edit.target, &names))
+    } else {
+        None
+    };
+    let target_orig = edit.existing_index.or(if edit.existing_index.is_none() {
+        first_replaced
+    } else {
+        None
+    });
+    let new_target = edit.existing_index.is_none();
+    let mut target_comment: Option<Vec<String>> = target_orig.and_then(|index| {
+        if new_target {
+            Some(Vec::new())
+        } else {
+            items
+                .iter()
+                .find(|(position, _, _)| *position == index)
+                .map(|(_, _, comments)| comments.clone())
+        }
+    });
+    let mut removed_comments: Vec<(usize, Vec<String>)> = Vec::new();
+    for index in &emptied {
+        if let Some((_, _, comments)) = items.iter().find(|(position, _, _)| position == index) {
+            removed_comments.push((*index, comments.clone()));
+        }
+    }
+    for (_, comments) in removed_comments {
+        if comments.is_empty() {
+            continue;
+        }
+        if target_comment.as_ref().is_some_and(Vec::is_empty) {
+            target_comment = Some(comments);
+        }
+    }
+
+    let mut result_items: Vec<(Option<usize>, Vec<String>, Vec<String>)> = Vec::new();
+    let mut inserted_new = false;
+    for (original, body, comments) in items {
+        let removed = emptied.contains(&original);
+        if !removed {
+            let comments = if Some(original) == target_orig && !new_target {
+                target_comment.clone().unwrap_or(comments)
+            } else {
+                comments
+            };
+            result_items.push((Some(original), body, comments));
+        }
+        if !inserted_new && edit.existing_index.is_none() && Some(original) == first_replaced {
+            let comments = target_comment.clone().unwrap_or_default();
+            result_items.push((None, new_item.clone().unwrap_or_default(), comments));
+            inserted_new = true;
+        }
+    }
+
+    // Apply default reorder: target entry goes to the front and its preset
+    // goes first in `use`.
+    if default_replaced && let Some(default_name) = edit.default_name {
+        let target_position = if new_target {
+            result_items
+                .iter()
+                .position(|(original, _, _)| original.is_none())
+        } else {
+            result_items
+                .iter()
+                .position(|(original, _, _)| *original == target_orig)
+        };
+        if let Some(position) = target_position {
+            let mut target = result_items.remove(position);
+            let target_len = target.1.len();
+            move_use_name_first(
+                &mut target.1,
+                (0, target_len),
+                default_name,
+                newline,
+                config_path,
+            )?;
+            result_items.insert(0, target);
+        }
+    } else if new_target
+        && let Some(position) = result_items
+            .iter()
+            .position(|(original, _, _)| original.is_none())
+    {
+        // Ensure default name ordering for a new entry already done in `names`.
+        let _ = position;
+    }
+
+    let mut rebuilt = header;
+    for (_, body, comments) in result_items {
+        rebuilt.extend(comments);
+        rebuilt.extend(body);
+    }
+    let text = build_presets_text(&rebuilt);
+    change_settings(config_path, source, &[("presets", Some(text))])
+}
+
+fn replace_sha_scalar_line(line: &str, sha: &str, file_path: &Path) -> Result<String, PresetError> {
+    let colon = find_colon(line).ok_or_else(|| cannot_edit(file_path))?;
+    let ending = line_ending(line);
+    let body = line.trim_end_matches(['\r', '\n']);
+    let after_colon = &body[colon + 1..];
+    let value_lead = after_colon
+        .char_indices()
+        .take_while(|(_, ch)| *ch == ' ' || *ch == '\t')
+        .count();
+    let value_start = colon + 1 + value_lead;
+    let value_text = &body[value_start..];
+    if setting_has_yaml_annotations(&format!("sha: {value_text}\n")) {
+        return Err(cannot_edit(file_path));
+    }
+    // Find the end of the scalar before an optional comment.
+    let mut quote: Option<char> = None;
+    let mut escape = false;
+    let mut value_end = body.len();
+    for (rel, ch) in value_text.char_indices() {
+        if let Some(active) = quote {
+            if escape {
+                escape = false;
+            } else if ch == '\\' && active == '"' {
+                escape = true;
+            } else if ch == active {
+                quote = None;
+            }
+            continue;
+        }
+        match ch {
+            '"' | '\'' => quote = Some(ch),
+            '#' if rel == 0
+                || value_text[..rel]
+                    .chars()
+                    .next_back()
+                    .is_some_and(char::is_whitespace) =>
+            {
+                value_end = value_start + rel;
+                break;
+            }
+            _ => {}
+        }
+    }
+    while value_end > value_start && body.as_bytes()[value_end - 1].is_ascii_whitespace() {
+        value_end -= 1;
+    }
+    let old_value = &body[value_start..value_end];
+    let replacement = if old_value.starts_with('"') && old_value.ends_with('"') {
+        format!("\"{sha}\"")
+    } else if old_value.starts_with('\'') && old_value.ends_with('\'') {
+        format!("'{sha}'")
+    } else {
+        yaml::quote_scalar(sha).into_owned()
+    };
+    let suffix = &body[value_end..];
+    Ok(format!(
+        "{}{}{}{ending}",
+        &line[..value_start],
+        replacement,
+        suffix
+    ))
+}
+
+/// Updates only the `sha` scalars of the selected link entries.
+///
+/// `verify_current` runs after the file parses as editable YAML and before any
+/// line edit; it implements the link-state concurrency check.
+pub fn edit_update_preset_shas(
+    config_path: &Path,
+    source: &str,
+    links_count: usize,
+    updates: &[(usize, String)],
+    verify_current: &dyn Fn(&str) -> Result<(), PresetError>,
+) -> Result<String, PresetError> {
+    validate_editable(config_path, source)?;
+    // Semantic link-state concurrency must win over structural editability
+    // checks for parseable configs (for example a concurrent entry add/remove
+    // or removal of the whole `presets` key). Malformed YAML still fails in
+    // `validate_editable` above with its parse/edit diagnostic.
+    verify_current(source)?;
+    let Some(block) = presets_block(source, config_path)? else {
+        return Err(cannot_edit(config_path));
+    };
+    let ranges = block_item_ranges(&block);
+    if ranges.len() != links_count {
+        return Err(cannot_edit(config_path));
+    }
+    let mut lines: Vec<String> = block.lines.iter().map(|line| (*line).to_owned()).collect();
+    let mut edits: Vec<(usize, String)> = Vec::new();
+    for (index, new_sha) in updates {
+        let Some(range) = ranges.get(*index).copied() else {
+            return Err(cannot_edit(config_path));
+        };
+        let sha_line = (range.0..range.1)
+            .find(|line| yaml_key_name(&lines[*line]).as_deref() == Some("sha"))
+            .ok_or_else(|| cannot_edit(config_path))?;
+        let replaced = replace_sha_scalar_line(&lines[sha_line], new_sha, config_path)?;
+        edits.push((sha_line, replaced));
+    }
+    for (index, line) in edits {
+        lines[index] = line;
     }
     let text = build_presets_text(&lines);
     change_settings(config_path, source, &[("presets", Some(text))])

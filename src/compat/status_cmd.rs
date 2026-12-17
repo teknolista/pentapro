@@ -186,7 +186,7 @@ pub fn cli(args: &[String]) -> i32 {
         Err(error) => return root_failure(&options, &error),
     };
     root::emit_banner(&resolved, options.json);
-    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd, options.json) {
         return preset_failure(&options, &resolved, &error);
     }
     let available = available_changes(&resolved.path);

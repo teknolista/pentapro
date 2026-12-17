@@ -216,7 +216,7 @@ pub fn cli(args: &[String]) -> i32 {
         }
     };
     root::emit_banner(&resolved, options.json);
-    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd, options.json) {
         if options.json {
             if let Some(at) = options.at.as_deref() {
                 println!(

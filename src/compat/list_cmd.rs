@@ -199,7 +199,7 @@ pub fn cli_list(args: &[String]) -> i32 {
         }
     };
     root::emit_banner(&resolved, json);
-    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd, json) {
         if json {
             println!(
                 "{}",

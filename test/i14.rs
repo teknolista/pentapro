@@ -244,15 +244,15 @@ fn preset_add_errors_repo_refusal_and_unsafe_edit() {
         "preset",
         "add",
         "one",
-        "https://github.com/acme/presets",
+        "https://127.0.0.1:1/acme/presets",
     ]);
     assert_eq!(out.status.code(), Some(1));
     let err = stderr(&out);
-    assert!(err.contains("This build is offline"), "{err}");
     assert!(
-        err.contains("Link a local folder instead: openspec preset add <preset> <folder>."),
+        err.contains("Couldn't download the preset collection https://127.0.0.1:1/acme/presets"),
         "{err}"
     );
+    assert!(!err.contains("This build is offline"), "{err}");
     assert_eq!(
         fs::read_to_string(t.project().join("openspec/config.yaml")).unwrap(),
         "schema: spec-driven\n"
@@ -319,7 +319,7 @@ fn preset_add_rejects_unsafe_flow_config_without_write() {
 }
 
 #[test]
-fn preset_update_is_offline_and_local_only() {
+fn preset_update_local_only_and_repo_errors() {
     let t = Temp::new();
     t.config("schema: spec-driven\npresets:\n  - path: ./collections/base\n    use: [one]\n");
     let collection = t.collection("base");
@@ -343,12 +343,19 @@ fn preset_update_is_offline_and_local_only() {
 
     let before = fs::read(t.project().join("openspec/config.yaml")).unwrap();
     t.config(
-        "schema: spec-driven\npresets:\n  - repo: https://github.com/acme/presets.git\n    sha: 0123456789abcdef0123456789abcdef01234567\n    use: [one]\n",
+        "schema: spec-driven\npresets:\n  - repo: https://127.0.0.1:1/acme/presets.git\n    sha: 0123456789abcdef0123456789abcdef01234567\n    use: [one]\n",
     );
     let before_repo = fs::read(t.project().join("openspec/config.yaml")).unwrap();
     let out = t.run(&["compat", "openspec", "preset", "update"]);
     assert_eq!(out.status.code(), Some(1));
-    assert!(stderr(&out).contains("This build is offline"));
+    let err = stderr(&out);
+    assert!(
+        err.contains(
+            "Couldn't download the preset collection https://127.0.0.1:1/acme/presets.git"
+        ),
+        "{err}"
+    );
+    assert!(!err.contains("This build is offline"), "{err}");
     assert_eq!(
         before_repo,
         fs::read(t.project().join("openspec/config.yaml")).unwrap()
@@ -359,10 +366,17 @@ fn preset_update_is_offline_and_local_only() {
         "openspec",
         "preset",
         "update",
-        "https://github.com/acme/presets",
+        "https://127.0.0.1:1/acme/presets",
     ]);
     assert_eq!(out.status.code(), Some(1));
-    assert!(stderr(&out).contains("This build is offline"));
+    let err = stderr(&out);
+    assert!(
+        err.contains(
+            "Couldn't download the preset collection https://127.0.0.1:1/acme/presets.git"
+        ),
+        "{err}"
+    );
+    assert!(!err.contains("This build is offline"), "{err}");
     let out = t.run(&[
         "compat",
         "openspec",
@@ -372,7 +386,8 @@ fn preset_update_is_offline_and_local_only() {
     ]);
     assert_eq!(out.status.code(), Some(1));
     assert!(
-        stderr(&out).contains("Use one of the repos it links: https://github.com/acme/presets.git")
+        stderr(&out)
+            .contains("Use one of the repos it links: https://127.0.0.1:1/acme/presets.git")
     );
     let _ = before;
 }
@@ -1402,10 +1417,10 @@ fn update_dry_run_asks_partial_truth_table() {
 }
 
 #[test]
-fn preset_offline_policy_is_command_scoped() {
+fn preset_preparation_is_command_scoped() {
     let t = Temp::new();
     t.config(
-        "schema: spec-driven\npresets:\n  - repo: https://github.com/acme/presets.git\n    sha: 0123456789abcdef0123456789abcdef01234567\n    use: [one]\n",
+        "schema: spec-driven\npresets:\n  - repo: https://127.0.0.1:1/acme/presets.git\n    sha: 0123456789abcdef0123456789abcdef01234567\n    use: [one]\n",
     );
     let before = fs::read(t.project().join("openspec/config.yaml")).unwrap();
     for args in [
@@ -1421,11 +1436,25 @@ fn preset_offline_policy_is_command_scoped() {
         let stdout = text(&out);
         let stderr_text = stderr(&out);
         let combined = format!("{stdout}{stderr_text}");
-        assert!(combined.contains("This build is offline and cannot download or update preset collections from Git repositories."), "{args:?}: {combined}");
         assert!(
-            combined.contains("preset_download_disabled") || stderr_text.contains("Error:"),
+            combined.contains(
+                "Couldn't download the preset collection https://127.0.0.1:1/acme/presets.git"
+            ),
             "{args:?}: {combined}"
         );
+        assert!(
+            !combined.contains("This build is offline"),
+            "{args:?}: {combined}"
+        );
+        if args.contains(&"--json") {
+            let value = json(&out);
+            assert_eq!(
+                value["status"][0]["code"], "preset_download_failed",
+                "{args:?}: {value}"
+            );
+        } else {
+            assert!(stderr_text.contains("Error:"), "{args:?}: {combined}");
+        }
     }
     assert_eq!(
         before,
@@ -2089,13 +2118,21 @@ fn repo_url_grammar_rejects_invalid_ssh_and_scheme_forms() {
         t.config(&format!(
             "schema: spec-driven\npresets:\n  - repo: {url}\n    sha: {sha}\n    use: [one]\n"
         ));
-        let out = t.run(&["compat", "openspec", "list", "--json"]);
+        // preset update parses links without preparing/downloading them.
+        let out = t.run(&[
+            "compat",
+            "openspec",
+            "preset",
+            "update",
+            "https://github.com/other/repo",
+        ]);
         assert_eq!(out.status.code(), Some(1), "{url}");
-        assert_eq!(
-            json(&out)["status"][0]["code"],
-            "preset_download_disabled",
-            "{url}"
+        let err = stderr(&out);
+        assert!(
+            err.contains("This project doesn't link that repo."),
+            "{url}: {err}"
         );
+        assert!(!err.contains("needs an HTTPS or SSH URL"), "{url}: {err}");
     }
     t.config("schema: spec-driven\n");
     let out = t.run(&[
@@ -2798,7 +2835,7 @@ fn archived_list_uses_preset_schema_task_progress() {
 fn schema_and_templates_commands_prepare_presets() {
     let t = Temp::new();
     t.config(
-        "schema: spec-driven\npresets:\n  - repo: https://github.com/acme/presets.git\n    sha: 0123456789abcdef0123456789abcdef01234567\n    use: [one]\n",
+        "schema: spec-driven\npresets:\n  - repo: https://127.0.0.1:1/acme/presets.git\n    sha: 0123456789abcdef0123456789abcdef01234567\n    use: [one]\n",
     );
     for args in [
         vec!["compat", "openspec", "templates"],
@@ -2812,11 +2849,14 @@ fn schema_and_templates_commands_prepare_presets() {
             text(&out),
             stderr(&out)
         );
+        let err = stderr(&out);
         assert!(
-            stderr(&out).contains("This build is offline"),
-            "{args:?}: {}",
-            stderr(&out)
+            err.contains(
+                "Couldn't download the preset collection https://127.0.0.1:1/acme/presets.git"
+            ),
+            "{args:?}: {err}"
         );
+        assert!(!err.contains("This build is offline"), "{args:?}: {err}");
     }
 }
 
@@ -5331,4 +5371,40 @@ fn preset_extract_cleans_readonly_schema_copies_on_failure() {
     assert!(!err.contains("preset_extract_incomplete"), "{err}");
     assert!(!folder.exists());
     assert_eq!(before, tree_bytes(&t.project()));
+}
+
+#[test]
+fn file_origin_store_hint_matches_registered_store() {
+    let t = Temp::new();
+    let store = make_checkout(&t, "stores/team", "team");
+    t.registry_one("team", &store);
+    let repo = t.project();
+    for args in [
+        vec!["init", "-q"],
+        vec!["remote", "add", "origin", "file:///srv/git/team.git"],
+    ] {
+        let out = Command::new("git")
+            .current_dir(&repo)
+            .args(&args)
+            .output()
+            .unwrap();
+        assert!(
+            out.status.success(),
+            "git {:?}: {}{}",
+            args,
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+    let out = t.run(&["compat", "openspec", "list", "--json"]);
+    assert_eq!(out.status.code(), Some(1));
+    let value = json(&out);
+    assert_eq!(value["status"][0]["code"], "no_root_with_registered_stores");
+    let message = value["status"][0]["message"].as_str().unwrap();
+    assert!(
+        message.contains("This repo's origin name matches the registered store \"team\""),
+        "{value}"
+    );
+    let fix = value["status"][0]["fix"].as_str().unwrap();
+    assert!(fix.contains("--store team"), "{value}");
 }

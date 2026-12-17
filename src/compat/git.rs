@@ -421,34 +421,25 @@ pub fn top_level(root: &Path) -> Option<String> {
 /// The last path segment of an origin URL, without host or `.git` suffix.
 pub fn repo_name_from_git_url(url: &str) -> Option<String> {
     let trimmed = url.trim();
-    let without_suffix = trimmed
-        .strip_suffix(".git")
-        .or_else(|| trimmed.strip_suffix(".git/"))
-        .unwrap_or(trimmed);
-    let cleaned = without_suffix.trim_end_matches('/');
-
-    let path = if let Some((scheme, rest)) = cleaned.split_once("://") {
-        let scheme_valid = scheme
-            .chars()
-            .next()
-            .is_some_and(|first| first.is_ascii_alphabetic())
-            && scheme.chars().all(|character| {
-                character.is_ascii_alphanumeric() || matches!(character, '+' | '-' | '.')
-            });
-        if !scheme_valid {
-            return None;
-        }
-        rest.split_once('/').map(|(_, path)| path)?
+    let lower = trimmed.to_ascii_lowercase();
+    let without_suffix = if lower.ends_with(".git/") {
+        &trimmed[..trimmed.len() - 5]
+    } else if lower.ends_with(".git") {
+        &trimmed[..trimmed.len() - 4]
     } else {
-        let (host, path) = cleaned.split_once(':')?;
-        let host_valid = !host.is_empty()
-            && host.chars().all(|character| {
-                character.is_ascii_alphanumeric() || matches!(character, '@' | '.' | '_' | '-')
-            });
-        if !host_valid {
-            return None;
-        }
-        path
+        trimmed
+    };
+
+    let url_like = regex::Regex::new(r"(?i)^[a-z][a-z0-9+.-]*://[^/]+(?:/(.*))?$")
+        .expect("url-like regex")
+        .captures(without_suffix);
+    let path = if let Some(captures) = url_like {
+        captures.get(1).map(|capture| capture.as_str().to_owned())?
+    } else {
+        let scp_like = regex::Regex::new(r"^(?:[A-Za-z0-9_.-]+@)?[A-Za-z0-9_.-]+:(.+)$")
+            .expect("scp-like regex")
+            .captures(without_suffix)?;
+        scp_like[1].to_owned()
     };
 
     let last = path.rsplit('/').find(|segment| !segment.is_empty())?;
@@ -521,6 +512,13 @@ mod tests {
             ("https://github.com/user/repo", Some("repo")),
             ("https://github.com/user/repo/", Some("repo")),
             ("git@github.com:user/MyRepo.git", Some("MyRepo")),
+            ("https://github.com/user/PRESETS.GIT", Some("PRESETS")),
+            ("https://github.com/user/PRESETS.GIT/", Some("PRESETS")),
+            ("git@github.com:user/café.git", Some("café")),
+            ("file:///srv/git/team.git", Some("team")),
+            ("file:///srv/git/team", Some("team")),
+            ("file:/srv/git/team.git", Some("team")),
+            ("git@café.com:user/repo.git", None),
             ("no-url", None),
             ("https://github.com/", None),
         ];

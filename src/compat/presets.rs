@@ -1,10 +1,11 @@
-//! OpenSpec 2.4.1 local preset collections and change preset loading.
+//! OpenSpec 2.4.1 preset collections and change preset loading.
 //!
-//! Repository-backed preset links are parsed and validated but refused at use
-//! by the Engine's accepted offline policy (I14-D-02). Local collections are
-//! read fresh on every command; no cache, network or Git process is involved.
+//! Local collections are read fresh on every command. Repository-backed links
+//! resolve to downloaded commit directories under the global data directory;
+//! implicit preparation downloads missing commits through the user's Git.
 
 use crate::compat::{
+    preset_download,
     project_config::{
         self, LifecycleConfig, LifecycleRead, MAX_CONTEXT_SIZE, OperationsConfig, ProjectConfig,
     },
@@ -545,10 +546,17 @@ pub fn read_preset_links(root: &Path) -> Result<Vec<PresetLink>, PresetError> {
         Ok(content) => content,
         Err(_) => return Ok(Vec::new()),
     };
-    let document = match parse_yaml_for_presets(&content) {
+    parse_preset_links_source(&file_path, &content)
+}
+
+pub fn parse_preset_links_source(
+    file_path: &Path,
+    content: &str,
+) -> Result<Vec<PresetLink>, PresetError> {
+    let document = match parse_yaml_for_presets(content) {
         Ok(document) => document,
         Err(error) => {
-            if !top_level_presets_key(&content) {
+            if !top_level_presets_key(content) {
                 return Ok(Vec::new());
             }
             let reason = error.detail().lines().next().unwrap_or(error.detail());
@@ -572,15 +580,15 @@ pub fn read_preset_links(root: &Path) -> Result<Vec<PresetLink>, PresetError> {
     let Some(raw) = yaml::get(mapping, "presets") else {
         return Ok(Vec::new());
     };
-    if presets_value_is_null(raw, &content) {
+    if presets_value_is_null(raw, content) {
         return Ok(Vec::new());
     }
-    let parsed = parse_preset_links_node(raw, &file_path)?;
+    let parsed = parse_preset_links_node(raw, file_path)?;
     Ok(parsed
         .into_iter()
         .map(|link| match link {
             PresetLink::Folder { path, use_ } => PresetLink::Folder {
-                path: resolve_config_relative(&file_path, &path)
+                path: resolve_config_relative(file_path, &path)
                     .to_string_lossy()
                     .into_owned(),
                 use_,
@@ -823,16 +831,38 @@ fn list_names(dir: &Path) -> Vec<String> {
         .unwrap_or_default()
 }
 
-fn shown_path(file: &Path, collection: &PresetCollection) -> String {
+fn shown_path_in(file: &Path, collection: &PresetCollection, repo: &str) -> String {
     if collection.downloaded {
         let relative = file
             .strip_prefix(&collection.dir)
             .unwrap_or(file)
             .to_string_lossy()
             .replace('\\', "/");
-        format!("{relative} in {}", collection.name)
+        format!("{relative} in {repo}")
     } else {
         file.display().to_string()
+    }
+}
+
+fn shown_path(file: &Path, collection: &PresetCollection) -> String {
+    shown_path_in(file, collection, &collection.name)
+}
+
+pub fn with_update_step(fix: String, collection: &PresetCollection) -> String {
+    if collection.downloaded {
+        format!("{fix} If you've already linked the preset, then run: openspec preset update")
+    } else {
+        fix
+    }
+}
+
+fn reason(error: &str, collection: &PresetCollection) -> String {
+    let line = error.lines().next().unwrap_or(error);
+    if collection.downloaded {
+        let prefix = format!("{}{}", collection.dir.display(), std::path::MAIN_SEPARATOR);
+        line.replace(&prefix, "")
+    } else {
+        line.to_owned()
     }
 }
 
@@ -1061,13 +1091,13 @@ pub fn read_preset(name: &str, collection: &PresetCollection) -> Result<Preset, 
         ));
     }
     let file_path = presets_dir.join(&file_name);
-    let file_to_fix = shown_path(&file_path, collection);
+    let file_to_fix = shown_path_in(&file_path, collection, "that repo");
     let invalid = |problem: String, fix: String| -> PresetError {
         PresetError::new(
             "preset_invalid",
             Some("preset"),
             format!("Preset '{}' from {} {}", name, collection.name, problem),
-            Some(fix),
+            Some(with_update_step(fix, collection)),
         )
     };
     let content = match (|| -> Result<String, String> {
@@ -1076,7 +1106,7 @@ pub fn read_preset(name: &str, collection: &PresetCollection) -> Result<Preset, 
     })() {
         Ok(content) => content,
         Err(error) => {
-            let reason = error.lines().next().unwrap_or(&error);
+            let reason = reason(&error, collection);
             return Err(invalid(
                 format!("can't be read: {reason}"),
                 format!("Fix {file_to_fix}."),
@@ -1086,7 +1116,7 @@ pub fn read_preset(name: &str, collection: &PresetCollection) -> Result<Preset, 
     let document = match parse_yaml_for_presets(&content) {
         Ok(document) => document,
         Err(error) => {
-            let reason = error.detail().lines().next().unwrap_or(error.detail());
+            let reason = reason(error.detail(), collection);
             return Err(invalid(
                 format!("can't be read: {reason}"),
                 format!("Fix {file_to_fix}."),
@@ -1157,7 +1187,7 @@ fn find_schema_dir(
     }
     let schemas_dir = collection.dir.join("schemas");
     let dir = schemas_dir.join(name);
-    let to_fix = |file: &Path| shown_path(file, collection);
+    let to_fix = |file: &Path| shown_path_in(file, collection, "that repo");
     let mut schema_dir: Option<PathBuf> = None;
     if list_names(&schemas_dir).iter().any(|entry| entry == name) {
         let containment = assert_path_within(&collection.dir, &dir)
@@ -1189,7 +1219,7 @@ fn find_schema_dir(
         ));
     };
     if let Err(error) = view::load_schema_from_dir(&schema_dir) {
-        let reason = error.lines().next().unwrap_or(&error);
+        let reason = reason(&error, collection);
         return Err(invalid(
             format!("uses the schema '{name}', which isn't valid: {reason}"),
             format!("Fix {}.", to_fix(&schema_dir.join("schema.yaml"))),
@@ -1200,15 +1230,22 @@ fn find_schema_dir(
 
 pub fn find_preset_collection(link: &PresetLink) -> Result<PresetCollection, PresetError> {
     match link {
-        PresetLink::Repo { .. } => Err(PresetError::new(
-            "preset_download_disabled",
-            Some("config.presets"),
-            "This build is offline and cannot download or update preset collections from Git repositories.",
-            Some(
-                "Link a preset collection from a local folder instead: openspec preset add <preset> <folder>."
-                    .to_owned(),
-            ),
-        )),
+        PresetLink::Repo { repo, sha, .. } => {
+            let dir = preset_download::preset_collection_dir(repo, sha)?;
+            if !is_directory(&dir) {
+                return Err(PresetError::new(
+                    "preset_collection_missing",
+                    Some("config.presets"),
+                    format!("The preset collection {repo} isn't downloaded yet."),
+                    Some("Download it with: openspec list".to_owned()),
+                ));
+            }
+            Ok(PresetCollection {
+                name: repo.clone(),
+                dir,
+                downloaded: true,
+            })
+        }
         PresetLink::Folder { path, use_, .. } => {
             let resolved = PathBuf::from(path);
             if !resolved.is_absolute() || !resolved.is_dir() {
@@ -1237,9 +1274,11 @@ pub fn check_preset(
     project_root: &Path,
 ) -> Result<Preset, PresetError> {
     let preset = read_preset(name, collection)?;
-    let lifecycle = read_preset_lifecycle_raw(&preset);
+    let lifecycle = read_preset_lifecycle(&preset);
     if let LifecycleRead::Invalid {
-        issues, file_path, ..
+        issues,
+        file_path,
+        fix,
     } = &lifecycle
     {
         return Err(PresetError::new(
@@ -1250,7 +1289,10 @@ pub fn check_preset(
                 collection.name,
                 issues.join(" ")
             ),
-            Some(format!("Fix lifecycle in {}.", file_path.display())),
+            Some(
+                fix.clone()
+                    .unwrap_or_else(|| format!("Fix lifecycle in {}.", file_path.display())),
+            ),
         ));
     }
     let project = project_config::read_lifecycle(project_root);
@@ -1277,18 +1319,13 @@ pub fn linked_preset_names(root: &Path) -> Result<Vec<String>, PresetError> {
         .collect())
 }
 
-pub fn prepare_linked_presets(root: &Path) -> Result<(), PresetError> {
+pub fn prepare_linked_presets(
+    root: &Path,
+    on_download: &mut dyn FnMut(&str),
+) -> Result<(), PresetError> {
     for link in read_preset_links(root)? {
-        if link.is_repo() {
-            return Err(PresetError::new(
-                "preset_download_disabled",
-                Some("config.presets"),
-                "This build is offline and cannot download or update preset collections from Git repositories.",
-                Some(
-                    "Link a preset collection from a local folder instead: openspec preset add <preset> <folder>."
-                        .to_owned(),
-                ),
-            ));
+        if let PresetLink::Repo { repo, sha, .. } = &link {
+            preset_download::get_preset_collection(repo, sha, on_download)?;
         }
         let collection = find_preset_collection(&link)?;
         for name in link.names() {
@@ -1521,11 +1558,31 @@ pub fn combine_settings(preset: Option<&Preset>, config: &ProjectConfig) -> Proj
 }
 
 pub fn read_preset_lifecycle(preset: &Preset) -> LifecycleRead {
-    read_preset_lifecycle_raw(preset)
+    let read = read_preset_lifecycle_raw(preset);
+    let collection = &preset.collection;
+    if matches!(read, LifecycleRead::Unconfigured) || !collection.downloaded {
+        return read;
+    }
+    let file_path = shown_path(&preset.file_path, collection);
+    match read {
+        LifecycleRead::Ok { config, .. } => LifecycleRead::Ok {
+            config,
+            file_path: PathBuf::from(file_path),
+        },
+        LifecycleRead::Invalid { issues, fix, .. } => LifecycleRead::Invalid {
+            issues,
+            file_path: PathBuf::from(&file_path),
+            fix: Some(with_update_step(
+                fix.unwrap_or_else(|| format!("Fix lifecycle in {file_path}.")),
+                collection,
+            )),
+        },
+        LifecycleRead::Unconfigured => LifecycleRead::Unconfigured,
+    }
 }
 
 pub fn combine_lifecycle_configs(
-    _preset: &Preset,
+    preset: &Preset,
     preset_read: &LifecycleRead,
     project: &LifecycleRead,
 ) -> LifecycleRead {
@@ -1564,6 +1621,11 @@ pub fn combine_lifecycle_configs(
             .map(|id| format!("'{id}'"))
             .collect::<Vec<_>>()
             .join(", ");
+        let suffix = if preset.collection.downloaded {
+            " If you change the preset and it's already linked, then run: openspec preset update"
+        } else {
+            ""
+        };
         return LifecycleRead::Invalid {
             issues: shared
                 .iter()
@@ -1577,7 +1639,7 @@ pub fn combine_lifecycle_configs(
                 .collect(),
             file_path: project_file.clone(),
             fix: Some(format!(
-                "Rename or remove {names} in one of these files: {}, {}.",
+                "Rename or remove {names} in one of these files: {}, {}.{suffix}",
                 preset_file.display(),
                 project_file.display()
             )),
@@ -1707,19 +1769,39 @@ pub fn project_default_schema(
     }
 }
 
+pub fn is_same_repo(left: &str, right: &str) -> bool {
+    let normalize = |url: &str| {
+        let trimmed = url.trim().trim_end_matches('/');
+        trimmed.strip_suffix(".git").unwrap_or(trimmed).to_owned()
+    };
+    normalize(left) == normalize(right)
+}
+
+pub fn is_directory(dir: &Path) -> bool {
+    fs::metadata(dir).is_ok_and(|metadata| metadata.is_dir())
+}
+
 pub fn is_same_folder(left: &Path, right: &Path) -> bool {
     let canonical = |path: &Path| fs::canonicalize(path).unwrap_or_else(|_| lexical_absolute(path));
     canonical(left) == canonical(right)
 }
 
 /// Command-scoped preset preparation: rejects a pointer-only repository that
-/// also declares presets, then reads/validates every linked local preset.
-/// Repository-backed links fail `preset_download_disabled` before any work.
-pub fn prepare_for_root(resolved: &ResolvedRoot, cwd: &Path) -> Result<(), PresetError> {
+/// also declares presets, then downloads missing repository commits and reads
+/// every linked preset (schema/settings/containment, not lifecycle checks).
+pub fn prepare_for_root(
+    resolved: &ResolvedRoot,
+    cwd: &Path,
+    json: bool,
+) -> Result<(), PresetError> {
     if let Some(store_id) = &resolved.store_id
         && let Some(pointer_root) = root::find_declaring_project_root(store_id, cwd)
     {
         assert_pointer_links_no_presets(&pointer_root, store_id)?;
     }
-    prepare_linked_presets(&resolved.path)
+    prepare_linked_presets(&resolved.path, &mut |repo| {
+        if !json {
+            eprintln!("Downloading the preset collection {repo}...");
+        }
+    })
 }

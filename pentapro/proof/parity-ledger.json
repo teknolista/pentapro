@@ -7262,6 +7262,186 @@
       "owner": "I15",
       "decision": null,
       "supersedes": null
+    },
+    {
+      "id": "I16-PAR-PRESET-01",
+      "surface_key": "presets#effect:repo-download-cache",
+      "kind": "effect",
+      "matrix": "I16-PRESET-01",
+      "disposition": "implemented-pass",
+      "requirement": "I16-R1",
+      "source": "OpenSpec 2.4.1 oracle behavior (I16-PRESET-01): Cache path/name/hash; completed cache reuse; update/new-repo add ls-remote; temp layout; detached checkout; SHA-1/SHA-256; no tags/submodules; .git removal; current-temp cleanup; leftover .tmp ignored; concurrent placement and retry; deterministic LF/long paths; POSIX temp mode.",
+      "evidence": "test/i16.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Evidence: test/i16.rs and src/compat/preset_download.rs cover cache path/name/hash, download, reuse, concurrency, SHA-256, temp cleanup and line-ending/long-path behavior."
+      },
+      "owner": "I16",
+      "decision": null,
+      "supersedes": "I14-PAR-PRESET-02"
+    },
+    {
+      "id": "I16-PAR-PRESET-02",
+      "surface_key": "presets#effect:repo-git-profile",
+      "kind": "effect",
+      "matrix": "I16-PRESET-02",
+      "disposition": "implemented-pass",
+      "requirement": "I16-R1",
+      "source": "OpenSpec 2.4.1 oracle behavior (I16-PRESET-02): Exact configuredGit profile: repo-location env cleanup, prompt/protocol/LFS/locale, SSH command resolution/quoting/plink/BatchMode, ordered -c safety config, hooksPath, timeout/output cap; fallback fetch argv; cat-file error; diffFolders profile; URL secret sanitization; 2.4.1 trust qualification.",
+      "evidence": "test/i16.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Evidence: test/i16.rs and src/compat/preset_download.rs cover Git profile argv/env/SSH/fallback/timeout/diff/error classification and redaction."
+      },
+      "owner": "I16",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I16-PAR-PRESET-03",
+      "surface_key": "presets#effect:repo-error-classification",
+      "kind": "effect",
+      "matrix": "I16-PRESET-03",
+      "disposition": "implemented-pass",
+      "requirement": "I16-R1",
+      "source": "OpenSpec 2.4.1 oracle behavior (I16-PRESET-03): Error classification precedence/regexes/reason-line/300-char cap; exact download/latest codes/messages/fixes/targets, known-vs-unknown SHA fixes, missing commit/Git/timeout/offline/denied/default-branch/other/IO permission/data-dir/generic Try again; no URL secret; raw non-Git OS path limit.",
+      "evidence": "test/i16.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Evidence: test/i16.rs and src/compat/preset_download.rs cover error classification precedence, redaction, known/unknown SHA fixes, missing Git, timeout, offline/denied/other and data-dir write errors."
+      },
+      "owner": "I16",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I16-PAR-PRESET-04",
+      "surface_key": "presets#effect:repo-add-links",
+      "kind": "effect",
+      "matrix": "I16-PRESET-04",
+      "disposition": "implemented-pass",
+      "requirement": "I16-R2",
+      "source": "OpenSpec 2.4.1 oracle behavior (I16-PRESET-04): Add repo success: latest HEAD lookup/parse/empty head; link names at commit; output Linked/Already/mixed; existing same-repo keeps SHA/no ls-remote/use style; new-default only initial list empty with schema fallback; config block bytes/comments; shape-valid broken unrelated link unaffected.",
+      "evidence": "test/i16.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Evidence: test/i16.rs covers repository add latest HEAD, existing same-repo reuse, mixed output, new-default schema fallback, config bytes and broken unrelated links."
+      },
+      "owner": "I16",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I16-PAR-PRESET-05",
+      "surface_key": "presets#effect:repo-add-edit",
+      "kind": "effect",
+      "matrix": "I16-PRESET-05",
+      "disposition": "implemented-pass",
+      "requirement": "I16-R2",
+      "source": "OpenSpec 2.4.1 oracle behavior (I16-PRESET-05): Add validation/conflicts/replacement/edit safety: invalid folder/URL no secret; conflict message/source-dependent fix; new-repo and existing-link missing-preset guidance; only newly added names validated; local replacement removal/commentBefore/insertion/default reorder/absolute path; alias fail closed; downloaded path labels and update suffixes; help/usage.",
+      "evidence": "test/i16.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Evidence: test/i16.rs covers add validation, conflicts, replacement/order/comments, malformed aliases, downloaded labels/suffixes and help/usage."
+      },
+      "owner": "I16",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I16-PAR-PRESET-06",
+      "surface_key": "presets#effect:repo-update-select",
+      "kind": "effect",
+      "matrix": "I16-PRESET-06",
+      "disposition": "implemented-pass",
+      "requirement": "I16-R3",
+      "source": "OpenSpec 2.4.1 oracle behavior (I16-PRESET-06): Update selection/no-op: one/all, normalized duplicates, unlinked/none errors, stored repo/sha output, up-to-date early return even invalid preset with ls-remote, local links untouched, SHA-only bytes/comments, openspec update no-op.",
+      "evidence": "test/i16.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Evidence: test/i16.rs covers update selection, normalized duplicate match, early no-op, local links, SHA-only byte preservation and non-interaction with openspec update."
+      },
+      "owner": "I16",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I16-PAR-PRESET-07",
+      "surface_key": "presets#effect:repo-update-guard",
+      "kind": "effect",
+      "matrix": "I16-PRESET-07",
+      "disposition": "implemented-pass",
+      "requirement": "I16-R3",
+      "source": "OpenSpec 2.4.1 oracle behavior (I16-PRESET-07): Update error categories/concurrency: direct latest/new download errors, wrapped checkPreset failures, downloaded lifecycle-conflict fix, old-commit diff unknown with SHA update, all planned before write, link-state preset_config_changed, unrelated concurrent edit preserved, malformed concurrent parse/edit, no partial updates.",
+      "evidence": "test/i16.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Evidence: test/i16.rs covers update error wrapping/fixes, old-commit diff fallback, all-or-nothing planning, link-state concurrency checks and unrelated concurrent edit preservation."
+      },
+      "owner": "I16",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I16-PAR-PRESET-08",
+      "surface_key": "presets#effect:repo-update-diff",
+      "kind": "effect",
+      "matrix": "I16-PRESET-08",
+      "disposition": "implemented-pass",
+      "requirement": "I16-R3",
+      "source": "OpenSpec 2.4.1 oracle behavior (I16-PRESET-08): Update diff/output: linked-only workspace including old-invalid preset and referenced schemas, symlink targets preserved, equality ignores modes, sections joined blank lines, fence >=3/longer runs, trimEnd, changed-empty fallback, CRLF->LF and Cc/Cf->?, no cache paths/control chars.",
+      "evidence": "test/i16.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Evidence: test/i16.rs covers update diff workspace construction, fence/trim, mode fallback, control normalization, old-invalid schema union, symlink targets and unknown-old fallback."
+      },
+      "owner": "I16",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I16-PAR-PRESET-09",
+      "surface_key": "presets#effect:repo-prepare-extract",
+      "kind": "effect",
+      "matrix": "I16-PRESET-09",
+      "disposition": "implemented-pass",
+      "requirement": "I16-R4",
+      "source": "OpenSpec 2.4.1 oracle behavior (I16-PRESET-09): Preparation/consumers/extract: root-preparing commands and schema/template subcommands download missing commits; human-only notice vs JSON silence; readPreset-only and pointer guard; cached offline/no-Git; error shapes/tree unchanged; extract default preparation but local-only target; non-preparing commands zero downloads; collection-missing branch.",
+      "evidence": "test/i16.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Evidence: test/i16.rs covers preparing commands, JSON notice suppression, cached offline/no-Git, readPreset-only lifecycle, extract preparation/target, non-preparing commands and collection-missing handling."
+      },
+      "owner": "I16",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I16-PAR-PRESET-10",
+      "surface_key": "presets#effect:repo-parity-boundaries",
+      "kind": "effect",
+      "matrix": "I16-PRESET-10",
+      "disposition": "implemented-pass",
+      "requirement": "I16-R4",
+      "source": "OpenSpec 2.4.1 oracle behavior (I16-PRESET-10): Boundaries/parity bookkeeping: no new runtime crate; only preset Git subprocess; active I16 overlay over 449-row base covering 10 matrix/4 requirements with unique ids/keys, existing human_review locators and supersedes I14-PAR-PRESET-02; parity tooling family/column-3/same-version merge/negative controls; post-merge I15+I16 zero open/unresolved and intact snapshots; docs/platform verification scope.",
+      "evidence": "test/parity.rs; test/i16.rs; scripts/tests/test_capability_matrix.py",
+      "probe": null,
+      "human_review": {
+        "reviewer": "factory-implementer",
+        "reason": "Evidence: test/parity.rs, test/i16.rs and scripts/tests/test_capability_matrix.py cover overlay validation, matrix/requirement/surface mapping, merge negative controls, boundaries and dependency inventory."
+      },
+      "owner": "I16",
+      "decision": null,
+      "supersedes": null
     }
   ]
 }

@@ -27,6 +27,7 @@ pub mod new_cmd;
 pub mod openers;
 pub mod ordered_json;
 pub mod preset_cmd;
+pub mod preset_download;
 pub mod preset_edit;
 pub mod presets;
 pub mod project_config;
@@ -357,7 +358,7 @@ pub fn run_view(
         }
     };
     root::emit_banner(&resolved, json);
-    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd, json) {
         let status = Status {
             severity: "error",
             code: error.code,

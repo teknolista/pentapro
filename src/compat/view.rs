@@ -266,7 +266,7 @@ fn run(options: ViewOptions) -> i32 {
         }
     };
     root::emit_banner(&resolved, false);
-    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd, false) {
         eprintln!("✖ Error: {}", error.message);
         if let Some(fix) = &error.fix {
             eprintln!("Fix: {fix}");

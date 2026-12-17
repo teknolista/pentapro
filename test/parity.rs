@@ -25,11 +25,13 @@ const SNAPSHOT_230_REL: &str = "pentapro/proof/parity-registry-2.3.0.json";
 const CONSOLIDATED_LEDGER_REL: &str = "pentapro/proof/parity-ledger.json";
 const OVERLAY_LEDGER_REL: &str = "pentapro/changes/openspec-presets-store/parity-ledger-i14.json";
 const OVERLAY_I15_REL: &str = "pentapro/changes/openspec-replacement/parity-ledger-i15.json";
+const OVERLAY_I16_REL: &str = "pentapro/changes/openspec-repo-presets/parity-ledger-i16.json";
 const PROBES_REL: &str = "pentapro/proof/parity-probes.json";
 const I9_DIR_REL: &str = "pentapro/changes/archive/2026-12-10_engine-full-parity";
 const I13_NAME: &str = "openspec-parity-refresh";
 const I14_NAME: &str = "openspec-presets-store";
 const I15_NAME: &str = "openspec-replacement";
+const I16_NAME: &str = "openspec-repo-presets";
 
 const SNAPSHOT_SHA: &str = "c58d3c5e64085879cb62bee85f4338882fd90892a8c8e075f255cad5cc691810";
 const SNAPSHOT_230_SHA: &str = "ae3d32b8cb4b37ecd0f6e5fafcda7ca3b23f0649784a0594c1b7442836899ec2";
@@ -144,7 +146,7 @@ fn strict() -> bool {
 }
 
 fn matrix_ids(text: &str, family: &str) -> BTreeSet<String> {
-    let pattern = Regex::new(r"(?m)^\|\s*((?:I9|I13|I14|I15)-[A-Z]+-\d+)\s*\|").unwrap();
+    let pattern = Regex::new(r"(?m)^\|\s*((?:I9|I13|I14|I15|I16)-[A-Z]+-\d+)\s*\|").unwrap();
     pattern
         .captures_iter(text)
         .map(|capture| capture[1].to_owned())
@@ -181,6 +183,14 @@ fn i14_requirement_ids(text: &str) -> BTreeSet<String> {
 
 fn i15_requirement_ids(text: &str) -> BTreeSet<String> {
     let pattern = Regex::new(r"(?m)^\|\s*(I15-R\d+)\s*\|").unwrap();
+    pattern
+        .captures_iter(text)
+        .map(|capture| capture[1].to_owned())
+        .collect()
+}
+
+fn i16_requirement_ids(text: &str) -> BTreeSet<String> {
+    let pattern = Regex::new(r"(?m)^\|\s*(I16-R\d+)\s*\|").unwrap();
     pattern
         .captures_iter(text)
         .map(|capture| capture[1].to_owned())
@@ -233,6 +243,8 @@ fn family_prefix(value: &str) -> Option<&'static str> {
         Some("I14")
     } else if value.starts_with("I15-") {
         Some("I15")
+    } else if value.starts_with("I16-") {
+        Some("I16")
     } else {
         None
     }
@@ -244,6 +256,7 @@ fn family_rank(family: &str) -> u8 {
         "I13" => 1,
         "I14" => 2,
         "I15" => 3,
+        "I16" => 4,
         other => panic!("unknown family {other}"),
     }
 }
@@ -498,6 +511,317 @@ fn validate_i15_overlay(base: &Ledger, overlay: &Ledger) -> Result<(), String> {
     Ok(())
 }
 
+fn matrix_requirements(text: &str, family: &str) -> Result<BTreeMap<String, String>, String> {
+    let pattern = Regex::new(r"^\|\s*([A-Z0-9]+-[A-Z]+-\d+)\s*\|\s*([A-Z0-9]+-R\d+)\s*\|").unwrap();
+    let prefix = format!("{family}-");
+    let mut map = BTreeMap::new();
+    for line in text.lines() {
+        let Some(captures) = pattern.captures(line) else {
+            continue;
+        };
+        let id = captures[1].to_owned();
+        if !id.starts_with(&prefix) {
+            continue;
+        }
+        let requirement = captures[2].to_owned();
+        if map.insert(id.clone(), requirement).is_some() {
+            return Err(format!("duplicate matrix row {id}"));
+        }
+    }
+    Ok(map)
+}
+
+fn expected_i16_surface(matrix: &str) -> Option<&'static str> {
+    match matrix {
+        "I16-PRESET-01" => Some("repo-download-cache"),
+        "I16-PRESET-02" => Some("repo-git-profile"),
+        "I16-PRESET-03" => Some("repo-error-classification"),
+        "I16-PRESET-04" => Some("repo-add-links"),
+        "I16-PRESET-05" => Some("repo-add-edit"),
+        "I16-PRESET-06" => Some("repo-update-select"),
+        "I16-PRESET-07" => Some("repo-update-guard"),
+        "I16-PRESET-08" => Some("repo-update-diff"),
+        "I16-PRESET-09" => Some("repo-prepare-extract"),
+        "I16-PRESET-10" => Some("repo-parity-boundaries"),
+        _ => None,
+    }
+}
+
+fn contains_existing_locator(root: &Path, text: &str) -> bool {
+    text.split_whitespace().any(|token| {
+        let token = token.trim_matches(|ch: char| {
+            matches!(ch, '`' | '"' | '\'' | '(' | ')' | ',' | ';' | '.' | ':')
+        });
+        !token.contains("://")
+            && token.contains('/')
+            && !token.starts_with('/')
+            && root.join(token).exists()
+    })
+}
+
+fn validate_i16_overlay(base: &Ledger, overlay: &Ledger) -> Result<(), String> {
+    if base.upstream.version != "2.4.1" || overlay.upstream.version != "2.4.1" {
+        return Err(format!(
+            "I16 overlay requires same-version 2.4.1 base and overlay, got {} and {}",
+            base.upstream.version, overlay.upstream.version
+        ));
+    }
+    if overlay.upstream.commit != NEW_COMMIT || overlay.upstream.name != "openspec" {
+        return Err("I16 overlay upstream identity mismatch".to_owned());
+    }
+    if overlay.upstream.registry_sha256 != base.upstream.registry_sha256 {
+        return Err("I16 overlay registry hash disagrees with the base ledger".to_owned());
+    }
+    if overlay.rows.len() != 10 {
+        return Err(format!(
+            "I16 overlay must contain 10 matrix rows, got {}",
+            overlay.rows.len()
+        ));
+    }
+    let root = root();
+    let contract = contract_dir(&root, I16_NAME);
+    let matrix_text = fs::read_to_string(contract.join("oracle-matrix.md"))
+        .map_err(|error| format!("cannot read I16 matrix: {error}"))?;
+    let matrix_requirements = matrix_requirements(&matrix_text, "I16")?;
+    if matrix_requirements.len() != 10 {
+        return Err(format!(
+            "I16 oracle matrix must contain 10 requirement rows, got {}",
+            matrix_requirements.len()
+        ));
+    }
+    let product_text = fs::read_to_string(contract.join("product.md"))
+        .map_err(|error| format!("cannot read I16 product requirements: {error}"))?;
+    let product_requirements = i16_requirement_ids(&product_text);
+    if product_requirements.len() != 4 {
+        return Err(format!(
+            "I16 product must declare 4 requirements, got {}",
+            product_requirements.len()
+        ));
+    }
+    let mut ids: BTreeSet<String> = base.rows.iter().map(|row| row.id.clone()).collect();
+    let mut keys: BTreeSet<String> = base
+        .rows
+        .iter()
+        .map(|row| row.surface_key.clone())
+        .collect();
+    let mut seen_matrix = BTreeSet::new();
+    let mut covered_requirements = BTreeSet::new();
+    let mut supersede_count = 0usize;
+    for row in &overlay.rows {
+        if row.owner != "I16" {
+            return Err(format!("overlay row {} is not owned by I16", row.id));
+        }
+        if !ids.insert(row.id.clone()) {
+            return Err(format!("duplicate overlay row id {}", row.id));
+        }
+        if !keys.insert(row.surface_key.clone()) {
+            return Err(format!("duplicate overlay surface_key {}", row.surface_key));
+        }
+        if row_family(row)? != "I16" {
+            return Err(format!("overlay row {} is not in I16 family", row.id));
+        }
+        let Some(expected_surface) = expected_i16_surface(&row.matrix) else {
+            return Err(format!(
+                "overlay row {} references unmapped I16 matrix {}",
+                row.id, row.matrix
+            ));
+        };
+        let expected_key = format!("presets#effect:{expected_surface}");
+        if row.surface_key != expected_key {
+            return Err(format!(
+                "overlay row {} surface_key {} does not match expected {} for {}",
+                row.id, row.surface_key, expected_key, row.matrix
+            ));
+        }
+        let Some(expected_requirement) = matrix_requirements.get(&row.matrix) else {
+            return Err(format!(
+                "overlay row {} references unknown I16 matrix {}",
+                row.id, row.matrix
+            ));
+        };
+        if &row.requirement != expected_requirement {
+            return Err(format!(
+                "overlay row {} requirement {} does not match matrix {} requirement {}",
+                row.id, row.requirement, row.matrix, expected_requirement
+            ));
+        }
+        if !seen_matrix.insert(row.matrix.clone()) {
+            return Err(format!(
+                "overlay row {} duplicates matrix mapping {}",
+                row.id, row.matrix
+            ));
+        }
+        covered_requirements.insert(row.requirement.clone());
+        if !contains_existing_locator(&root, &row.evidence) {
+            return Err(format!(
+                "overlay row {} evidence must name an existing repository-relative path: {:?}",
+                row.id, row.evidence
+            ));
+        }
+        let review = row
+            .human_review
+            .as_ref()
+            .ok_or_else(|| format!("overlay row {} needs human_review", row.id))?;
+        if !contains_existing_locator(&root, &review.reason) {
+            return Err(format!(
+                "overlay row {} human_review reason must name an existing repository-relative path: {:?}",
+                row.id, review.reason
+            ));
+        }
+        if let Some(target) = &row.supersedes {
+            if target != "I14-PAR-PRESET-02" {
+                return Err(format!(
+                    "I16 overlay row {} may only supersede I14-PAR-PRESET-02, got {target}",
+                    row.id
+                ));
+            }
+            supersede_count += 1;
+        }
+    }
+    let matrix_keys: BTreeSet<String> = matrix_requirements.keys().cloned().collect();
+    if seen_matrix != matrix_keys {
+        return Err(format!(
+            "I16 overlay matrix rows must cover exactly {:?}, got {:?}",
+            matrix_keys, seen_matrix
+        ));
+    }
+    if covered_requirements != product_requirements {
+        return Err(format!(
+            "I16 overlay requirements must cover exactly {:?}, got {:?}",
+            product_requirements, covered_requirements
+        ));
+    }
+    if supersede_count != 1 {
+        return Err(format!(
+            "I16 overlay must supersede I14-PAR-PRESET-02 exactly once, got {supersede_count}"
+        ));
+    }
+    Ok(())
+}
+
+#[test]
+fn i16_overlay_same_version_validation_and_negative_controls() {
+    let root = root();
+    let overlay_path = root.join(OVERLAY_I16_REL);
+    if !overlay_path.exists() {
+        return;
+    }
+    let base: Ledger = serde_json::from_str(&read(&root.join(CONSOLIDATED_LEDGER_REL))).unwrap();
+    let overlay: Ledger = serde_json::from_str(&read(&overlay_path)).unwrap();
+    validate_i16_overlay(&base, &overlay).expect("I16 overlay validates");
+    assert_eq!(base.upstream.version, "2.4.1");
+    assert_eq!(base.rows.len(), 449, "I16 base row count changed");
+    let mut wrong_version = overlay.clone();
+    wrong_version.upstream.version = "2.4.0".to_owned();
+    assert!(validate_i16_overlay(&base, &wrong_version).is_err());
+    let mut wrong_owner = overlay.clone();
+    wrong_owner.rows[0].owner = "I14".to_owned();
+    assert!(validate_i16_overlay(&base, &wrong_owner).is_err());
+    let mut duplicate_key = overlay.clone();
+    duplicate_key.rows[1].surface_key = base.rows[0].surface_key.clone();
+    assert!(validate_i16_overlay(&base, &duplicate_key).is_err());
+    let mut duplicate_id = overlay.clone();
+    duplicate_id.rows[1].id = base.rows[0].id.clone();
+    assert!(validate_i16_overlay(&base, &duplicate_id).is_err());
+    let mut duplicate_overlay_key = overlay.clone();
+    duplicate_overlay_key.rows[1].surface_key = duplicate_overlay_key.rows[0].surface_key.clone();
+    assert!(validate_i16_overlay(&base, &duplicate_overlay_key).is_err());
+    let mut wrong_family = overlay.clone();
+    wrong_family.rows[0].matrix = "I14-PRESET-01".to_owned();
+    assert!(validate_i16_overlay(&base, &wrong_family).is_err());
+    let mut wrong_supersedes = overlay.clone();
+    wrong_supersedes.rows[0].supersedes = Some("I15-PAR-SHIM-01".to_owned());
+    assert!(validate_i16_overlay(&base, &wrong_supersedes).is_err());
+    let mut missing_supersedes = overlay.clone();
+    missing_supersedes.rows[0].supersedes = None;
+    let supersede_count = overlay
+        .rows
+        .iter()
+        .filter(|row| row.supersedes.as_deref() == Some("I14-PAR-PRESET-02"))
+        .count();
+    assert_eq!(
+        supersede_count, 1,
+        "I16 must supersede I14-PAR-PRESET-02 once"
+    );
+    assert!(validate_i16_overlay(&base, &missing_supersedes).is_err());
+    let mut wrong_requirement = overlay.clone();
+    wrong_requirement.rows[0].requirement = "I16-R2".to_owned();
+    assert!(validate_i16_overlay(&base, &wrong_requirement).is_err());
+    let mut wrong_surface = overlay.clone();
+    let swapped_surface = wrong_surface.rows[3].surface_key.clone();
+    wrong_surface.rows[3].surface_key = wrong_surface.rows[4].surface_key.clone();
+    wrong_surface.rows[4].surface_key = swapped_surface;
+    assert!(validate_i16_overlay(&base, &wrong_surface).is_err());
+    let mut wrong_evidence = overlay.clone();
+    wrong_evidence.rows[0].evidence = "test/missing-i16-evidence.rs".to_owned();
+    assert!(validate_i16_overlay(&base, &wrong_evidence).is_err());
+
+    let contract = contract_dir(&root, I16_NAME);
+    let matrix_text = read(&contract.join("oracle-matrix.md"));
+    let matrix = matrix_ids(&matrix_text, "I16");
+    let matrix_reqs = matrix_requirements(&matrix_text, "I16").expect("I16 requirement column");
+    let requirements = i16_requirement_ids(&read(&contract.join("product.md")));
+    assert_eq!(matrix.len(), 10, "I16 matrix row count changed");
+    assert_eq!(
+        matrix_reqs.len(),
+        10,
+        "I16 requirement column count changed"
+    );
+    assert_eq!(requirements.len(), 4, "I16 requirement count changed");
+    let overlay_matrix: BTreeSet<String> = overlay.rows.iter().map(|r| r.matrix.clone()).collect();
+    let overlay_requirements: BTreeSet<String> =
+        overlay.rows.iter().map(|r| r.requirement.clone()).collect();
+    assert_eq!(overlay_matrix, matrix, "I16 overlay matrix coverage");
+    assert_eq!(
+        overlay_requirements, requirements,
+        "I16 overlay requirement coverage"
+    );
+    for row in &overlay.rows {
+        assert_eq!(
+            matrix_reqs.get(&row.matrix).map(String::as_str),
+            Some(row.requirement.as_str()),
+            "row {} matrix requirement mapping",
+            row.id
+        );
+        assert_eq!(
+            row.surface_key,
+            format!(
+                "presets#effect:{}",
+                expected_i16_surface(&row.matrix).expect("expected surface")
+            ),
+            "row {} surface mapping",
+            row.id
+        );
+    }
+    for row in &overlay.rows {
+        assert_eq!(row.kind, "effect", "row {}", row.id);
+        assert!(row.probe.is_none(), "row {} probe", row.id);
+        let review = row
+            .human_review
+            .as_ref()
+            .unwrap_or_else(|| panic!("row {} needs human_review", row.id));
+        assert!(
+            review.reason.contains("test/i16.rs"),
+            "row {} locator",
+            row.id
+        );
+        assert!(root.join("test/i16.rs").is_file());
+    }
+    let mut merged = base.clone();
+    merged.rows.extend(overlay.rows.clone());
+    let mut ids = BTreeSet::new();
+    let mut keys = BTreeSet::new();
+    for row in &merged.rows {
+        assert!(ids.insert(row.id.clone()), "duplicate merged id {}", row.id);
+        assert!(
+            keys.insert(row.surface_key.clone()),
+            "duplicate merged key {}",
+            row.surface_key
+        );
+    }
+    assert_eq!(merged.rows.len(), 459);
+}
+
 #[test]
 fn i15_overlay_same_version_validation_and_negative_controls() {
     let root = root();
@@ -549,9 +873,21 @@ fn parity_ledger_matches_the_pinned_inventory() {
     } else {
         None
     };
+    let i16_overlay_path = root.join(OVERLAY_I16_REL);
+    let i16_overlay: Option<Ledger> = if i16_overlay_path.exists() {
+        Some(
+            serde_json::from_str(&read(&i16_overlay_path))
+                .expect("I16 overlay has the strict schema"),
+        )
+    } else {
+        None
+    };
     let i15_dir = contract_dir(&root, I15_NAME);
     let i15_matrix = matrix_ids(&read(&i15_dir.join("oracle-matrix.md")), "I15");
     let i15_requirements = i15_requirement_ids(&read(&i15_dir.join("product.md")));
+    let i16_dir = contract_dir(&root, I16_NAME);
+    let i16_matrix = matrix_ids(&read(&i16_dir.join("oracle-matrix.md")), "I16");
+    let i16_requirements = i16_requirement_ids(&read(&i16_dir.join("product.md")));
 
     let registry_text = read(&root.join(REGISTRY_REL));
     let registry = registry_keys(&registry_text);
@@ -631,6 +967,25 @@ fn parity_ledger_matches_the_pinned_inventory() {
         assert_eq!(overlay15.schema_version, 1, "I15 overlay schema_version");
         validate_i15_overlay(&base, &overlay15).unwrap_or_else(|error| panic!("{error}"));
         rows.extend(overlay15.rows);
+    } else if let Some(overlay16) = i16_overlay {
+        assert_eq!(
+            base.upstream.version, "2.4.1",
+            "I16 overlay requires 2.4.1 base"
+        );
+        assert_eq!(base.upstream.commit, NEW_COMMIT, "base commit");
+        assert_eq!(
+            base.upstream.registry_sha256, digest,
+            "base registry hash must equal the current 2.4.1 registry"
+        );
+        assert_eq!(base_row_count, 449, "2.4.1 base row count changed");
+        assert!(
+            base.rows.iter().any(|row| row.owner == "I15"),
+            "2.4.1 base requires merged I15 rows"
+        );
+        assert!(i15_overlay.is_none(), "I15 overlay is already merged");
+        assert_eq!(overlay16.schema_version, 1, "I16 overlay schema_version");
+        validate_i16_overlay(&base, &overlay16).unwrap_or_else(|error| panic!("{error}"));
+        rows.extend(overlay16.rows);
     } else {
         match base.upstream.version.as_str() {
             "2.4.1" => {
@@ -642,6 +997,10 @@ fn parity_ledger_matches_the_pinned_inventory() {
                 assert!(
                     base.rows.iter().any(|row| row.owner == "I15"),
                     "2.4.1 base requires merged I15 rows or the I15 overlay"
+                );
+                assert!(
+                    base.rows.iter().any(|row| row.owner == "I16"),
+                    "2.4.1 base requires merged I16 rows or the I16 overlay"
                 );
             }
             "2.3.0" => panic!("2.4.1 base requires the merged I14 rows; I14 overlay is missing"),
@@ -725,6 +1084,7 @@ fn parity_ledger_matches_the_pinned_inventory() {
             "I13" => &i13_matrix,
             "I14" => &i14_matrix,
             "I15" => &i15_matrix,
+            "I16" => &i16_matrix,
             other => panic!("unknown family {other}"),
         };
         let requirements = match family {
@@ -732,6 +1092,7 @@ fn parity_ledger_matches_the_pinned_inventory() {
             "I13" => &i13_requirements,
             "I14" => &i14_requirements,
             "I15" => &i15_requirements,
+            "I16" => &i16_requirements,
             other => panic!("unknown family {other}"),
         };
         assert!(
@@ -826,8 +1187,8 @@ fn parity_ledger_matches_the_pinned_inventory() {
             continue;
         };
         assert!(
-            matches!(row.owner.as_str(), "I13" | "I14" | "I15"),
-            "only I13/I14/I15 rows may supersede"
+            matches!(row.owner.as_str(), "I13" | "I14" | "I15" | "I16"),
+            "only I13/I14/I15/I16 rows may supersede"
         );
         let target_row = rows
             .iter()
@@ -863,12 +1224,13 @@ fn parity_ledger_matches_the_pinned_inventory() {
     }
 
     let missing_registry = missing_surfaces(&covered_registry, &registry);
-    for family in ["I9", "I13", "I14", "I15"] {
+    for family in ["I9", "I13", "I14", "I15", "I16"] {
         let matrix = match family {
             "I9" => &i9_matrix,
             "I13" => &i13_matrix,
             "I14" => &i14_matrix,
             "I15" => &i15_matrix,
+            "I16" => &i16_matrix,
             _ => unreachable!(),
         };
         let covered = covered_matrix.get(family).cloned().unwrap_or_default();
@@ -883,6 +1245,7 @@ fn parity_ledger_matches_the_pinned_inventory() {
         ("I13", &i13_requirements),
         ("I14", &i14_requirements),
         ("I15", &i15_requirements),
+        ("I16", &i16_requirements),
     ] {
         let covered = covered_requirements
             .get(family)
@@ -910,6 +1273,8 @@ fn parity_ledger_matches_the_pinned_inventory() {
     assert_eq!(i14_requirements.len(), 15, "I14 requirement count changed");
     assert_eq!(i15_matrix.len(), 11, "I15 matrix row count changed");
     assert_eq!(i15_requirements.len(), 9, "I15 requirement count changed");
+    assert_eq!(i16_matrix.len(), 10, "I16 matrix row count changed");
+    assert_eq!(i16_requirements.len(), 4, "I16 requirement count changed");
     for key in &baseline_keys {
         assert!(
             registry.contains_key(key),
@@ -961,14 +1326,15 @@ fn parity_ledger_matches_the_pinned_inventory() {
         );
     } else {
         eprintln!(
-            "parity coverage: {} ledger rows, {} registry surfaces, {} missing ({} baseline); I13 matrix {} rows; I14 matrix {} rows; I15 matrix {} rows",
+            "parity coverage: {} ledger rows, {} registry surfaces, {} missing ({} baseline); I13 matrix {} rows; I14 matrix {} rows; I15 matrix {} rows; I16 matrix {} rows",
             rows.len(),
             registry.len(),
             missing_registry.len(),
             baseline_keys.len(),
             i13_matrix.len(),
             i14_matrix.len(),
-            i15_matrix.len()
+            i15_matrix.len(),
+            i16_matrix.len()
         );
         if !missing_registry.is_empty() {
             let extra: Vec<&String> = missing_registry
@@ -1080,6 +1446,7 @@ fn wrong_family_row_is_rejected() {
         row_family(&mixed).is_err(),
         "mixed matrix/requirement must fail"
     );
+    let from_row = row.clone();
     let mut i15 = row;
     i15.id = "I15-TEST".to_owned();
     i15.matrix = "I15-DOC-01".to_owned();
@@ -1088,6 +1455,16 @@ fn wrong_family_row_is_rejected() {
     assert_eq!(row_family(&i15).unwrap(), "I15");
     i15.matrix = "I14-UPD-01".to_owned();
     assert!(row_family(&i15).is_err());
+    let mut i16 = Row {
+        id: "I16-TEST".to_owned(),
+        matrix: "I16-PRESET-01".to_owned(),
+        requirement: "I16-R1".to_owned(),
+        owner: "I16".to_owned(),
+        ..from_row.clone()
+    };
+    assert_eq!(row_family(&i16).unwrap(), "I16");
+    i16.requirement = "I15-R1".to_owned();
+    assert!(row_family(&i16).is_err());
 }
 
 #[test]

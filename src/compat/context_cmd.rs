@@ -207,7 +207,7 @@ pub fn cli_context(args: &[String]) -> i32 {
         }
     };
     root::emit_banner(&resolved, common.json);
-    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd, common.json) {
         if common.json {
             println!(
                 "{}",

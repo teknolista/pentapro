@@ -59,6 +59,12 @@ MATRIX_I15 = """
 | I15-D-01 | — | A decision row. | [process.md](process.md) | test | T |
 """
 
+MATRIX_I16 = """
+| I16-PRESET-01 | I16-R1 | Repository preset cache criterion. | [product.md](product.md) | test | T |
+| I16-PRESET-10 | I16-R4 | Repository preset parity criterion. | [product.md](product.md) | test | T |
+| I16-D-01 | — | A decision row. | [process.md](process.md) | test | T |
+"""
+
 
 class CapabilityMatrixTests(unittest.TestCase):
     def test_matrix_rows_excludes_decisions_and_reads_per_family_columns(self):
@@ -81,6 +87,12 @@ class CapabilityMatrixTests(unittest.TestCase):
         self.assertEqual([row[0] for row in i15], ["I15-SHIM-01", "I15-DOC-01"])
         self.assertEqual(i15[0][1], "Shim forwarding criterion.")
         self.assertNotIn("I15-R1", i15[0][1])
+
+    def test_i16_matrix_uses_third_statement_column(self):
+        i16 = capability_matrix.matrix_rows(MATRIX_I16)
+        self.assertEqual([row[0] for row in i16], ["I16-PRESET-01", "I16-PRESET-10"])
+        self.assertEqual(i16[0][1], "Repository preset cache criterion.")
+        self.assertNotIn("I16-R1", i16[0][1])
 
     def test_missing_i14_family_is_visible(self):
         matrix = capability_matrix.matrix_rows(MATRIX_I9) + capability_matrix.matrix_rows(
@@ -187,6 +199,140 @@ class CapabilityMatrixTests(unittest.TestCase):
             summary["missing_refs"],
         )
 
+    def test_i16_overlay_covers_matrix_and_requirements(self):
+        base = ROOT / "pentapro/proof/parity-ledger.json"
+        overlay = ROOT / "pentapro/changes/openspec-repo-presets/parity-ledger-i16.json"
+        if not overlay.is_file():
+            self.skipTest("I16 overlay is already merged")
+        merged = capability_matrix.merge_ledgers([base, overlay])
+        self.assertEqual(len(merged["rows"]), 459)
+        i16_matrix_path = (
+            ROOT / "pentapro/changes/openspec-repo-presets/oracle-matrix.md"
+        )
+        matrices = [
+            ROOT / "pentapro/changes/archive/2026-12-10_engine-full-parity/oracle-matrix.md",
+            self.current_contracts("openspec-parity-refresh") / "oracle-matrix.md",
+            self.current_contracts("openspec-presets-store") / "oracle-matrix.md",
+            self.current_contracts("openspec-replacement") / "oracle-matrix.md",
+            i16_matrix_path,
+        ]
+        matrix = []
+        for path in matrices:
+            matrix.extend(capability_matrix.matrix_rows(path.read_text()))
+        summary = capability_matrix.summarize(merged, matrix)
+        self.assertEqual(summary["open_ids"], [])
+        self.assertEqual(summary["missing_refs"], [])
+        i16_rows = [
+            row for row in merged["rows"] if row["matrix"].startswith("I16-")
+        ]
+        self.assertEqual(len(i16_rows), 10)
+        self.assertEqual(
+            {row["requirement"] for row in i16_rows},
+            {"I16-R1", "I16-R2", "I16-R3", "I16-R4"},
+        )
+        # Negative controls: omitting the I16 matrix exposes all I16 rows.
+        without_i16 = capability_matrix.matrix_rows(
+            matrices[0].read_text()
+        ) + capability_matrix.matrix_rows(matrices[1].read_text())
+        summary_missing = capability_matrix.summarize(merged, without_i16)
+        self.assertTrue(
+            any(identifier.startswith("I16-") for identifier in summary_missing["missing_refs"]),
+            summary_missing["missing_refs"],
+        )
+
+    def test_i16_overlay_rows_match_matrix_requirements_and_surfaces(self):
+        overlay = ROOT / "pentapro/changes/openspec-repo-presets/parity-ledger-i16.json"
+        matrix_path = ROOT / "pentapro/changes/openspec-repo-presets/oracle-matrix.md"
+        if not overlay.is_file():
+            self.skipTest("I16 overlay is already merged")
+        requirements = {}
+        row_pattern = re.compile(
+            r"^\|\s*(I16-[A-Z]+-\d+)\s*\|\s*(I16-R\d+)\s*\|"
+        )
+        for line in matrix_path.read_text().splitlines():
+            match = row_pattern.match(line)
+            if match:
+                requirements[match.group(1)] = match.group(2)
+        self.assertEqual(len(requirements), 10)
+        expected_surfaces = {
+            "I16-PRESET-01": "repo-download-cache",
+            "I16-PRESET-02": "repo-git-profile",
+            "I16-PRESET-03": "repo-error-classification",
+            "I16-PRESET-04": "repo-add-links",
+            "I16-PRESET-05": "repo-add-edit",
+            "I16-PRESET-06": "repo-update-select",
+            "I16-PRESET-07": "repo-update-guard",
+            "I16-PRESET-08": "repo-update-diff",
+            "I16-PRESET-09": "repo-prepare-extract",
+            "I16-PRESET-10": "repo-parity-boundaries",
+        }
+        rows = json.loads(overlay.read_text())["rows"]
+        self.assertEqual(len(rows), 10)
+
+        def validate(rows):
+            seen = {}
+            keys = set()
+            ids = set()
+            for row in rows:
+                if row["id"] in ids:
+                    raise AssertionError("duplicate id")
+                ids.add(row["id"])
+                if row["surface_key"] in keys:
+                    raise AssertionError("duplicate surface")
+                keys.add(row["surface_key"])
+                if row["matrix"] not in requirements:
+                    raise AssertionError("unknown matrix")
+                if row["requirement"] != requirements[row["matrix"]]:
+                    raise AssertionError("requirement mismatch")
+                expected = expected_surfaces[row["matrix"]]
+                if row["surface_key"] != f"presets#effect:{expected}":
+                    raise AssertionError("surface mismatch")
+                evidence = row["evidence"].replace(";", " ")
+                if not any(
+                    "/" in token
+                    and not token.startswith("/")
+                    and "://" not in token
+                    and (ROOT / token.rstrip(".,:;")).exists()
+                    for token in evidence.split()
+                ):
+                    raise AssertionError("evidence locator missing")
+                if row["matrix"] in seen:
+                    raise AssertionError("duplicate matrix")
+                seen[row["matrix"]] = row
+            if set(seen) != set(requirements):
+                raise AssertionError("matrix coverage mismatch")
+            if {row["requirement"] for row in rows} != {
+                "I16-R1",
+                "I16-R2",
+                "I16-R3",
+                "I16-R4",
+            }:
+                raise AssertionError("requirement coverage mismatch")
+            supersedes = [
+                row["id"]
+                for row in rows
+                if row.get("supersedes") == "I14-PAR-PRESET-02"
+            ]
+            if len(supersedes) != 1:
+                raise AssertionError("supersede count mismatch")
+
+        validate(rows)
+        mutated = json.loads(json.dumps(rows))
+        mutated[0]["requirement"] = "I16-R2"
+        with self.assertRaises(AssertionError):
+            validate(mutated)
+        mutated_surface = json.loads(json.dumps(rows))
+        mutated_surface[3]["surface_key"], mutated_surface[4]["surface_key"] = (
+            mutated_surface[4]["surface_key"],
+            mutated_surface[3]["surface_key"],
+        )
+        with self.assertRaises(AssertionError):
+            validate(mutated_surface)
+        mutated_evidence = json.loads(json.dumps(rows))
+        mutated_evidence[0]["evidence"] = "test/missing-i16-evidence.rs"
+        with self.assertRaises(AssertionError):
+            validate(mutated_evidence)
+
     def test_missing_overlay_ledger_is_refused(self):
         base = json.loads(json.dumps(LEDGER))
         with tempfile.TemporaryDirectory() as directory:
@@ -201,6 +347,7 @@ class CapabilityMatrixTests(unittest.TestCase):
         root = ROOT
         base = root / "pentapro/proof/parity-ledger.json"
         overlay = root / "pentapro/changes/openspec-presets-store/parity-ledger-i14.json"
+        i16_overlay = root / "pentapro/changes/openspec-repo-presets/parity-ledger-i16.json"
         i9_matrix = root / "pentapro/changes/archive/2026-12-10_engine-full-parity/oracle-matrix.md"
         i13_dir = self.current_contracts()
         i13_matrix = i13_dir / "oracle-matrix.md"
@@ -208,15 +355,29 @@ class CapabilityMatrixTests(unittest.TestCase):
         i14_matrix = i14_dir / "oracle-matrix.md"
         i15_dir = self.current_contracts("openspec-replacement")
         i15_matrix = i15_dir / "oracle-matrix.md"
+        i16_dir = self.current_contracts("openspec-repo-presets")
+        i16_matrix = i16_dir / "oracle-matrix.md"
         version = re.search(
             r'^version = "([^"]+)"', (root / "Cargo.toml").read_text(), re.M
         ).group(1)
         base_rows = len(json.loads(base.read_text())["rows"])
-        overlay_exists = overlay.is_file()
-        overlay_rows = len(json.loads(overlay.read_text())["rows"]) if overlay_exists else 0
+        overlay_exists = overlay.is_file() or i16_overlay.is_file()
+        overlay_rows = 0
+        ledgers = [str(base)]
+        if overlay.is_file():
+            overlay_rows += len(json.loads(overlay.read_text())["rows"])
+            ledgers.append(str(overlay))
+        if i16_overlay.is_file():
+            overlay_rows += len(json.loads(i16_overlay.read_text())["rows"])
+            ledgers.append(str(i16_overlay))
         current_rows = base_rows + overlay_rows
-        ledgers = [str(base)] + ([str(overlay)] if overlay_exists else [])
-        matrices = [str(i9_matrix), str(i13_matrix), str(i14_matrix), str(i15_matrix)]
+        matrices = [
+            str(i9_matrix),
+            str(i13_matrix),
+            str(i14_matrix),
+            str(i15_matrix),
+            str(i16_matrix),
+        ]
         checked = 0
         for generated_path in sorted((root / "docs/agents/runs").glob("*/capability-matrix.md")):
             generated = generated_path.read_text()

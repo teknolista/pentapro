@@ -1409,6 +1409,37 @@ mod tests {
     }
 
     #[test]
+    fn registered_store_hint_matches_file_origin_url() {
+        let temp = Temp::new();
+        let repo = temp.0.join("repo-file");
+        fs::create_dir_all(&repo).expect("repo");
+        let status = std::process::Command::new("git")
+            .arg("-C")
+            .arg(&repo)
+            .args(["init", "-q"])
+            .status()
+            .expect("git init");
+        assert!(status.success());
+        let status = std::process::Command::new("git")
+            .arg("-C")
+            .arg(&repo)
+            .args(["remote", "add", "origin", "file:///srv/git/team.git"])
+            .status()
+            .expect("git remote");
+        assert!(status.success());
+        let store = temp.store("team", "schema: spec-driven\n");
+        temp.registry(&registry_one("team", &store));
+        let error = resolve(&Selector::default(), &repo, false, &temp.context()).expect_err("hint");
+        assert_eq!(error.code, "no_root_with_registered_stores");
+        assert!(
+            error.message.contains("registered store \"team\""),
+            "{}",
+            error.message
+        );
+        assert!(error.fix.contains("--store team"), "{}", error.fix);
+    }
+
+    #[test]
     fn registered_store_hint_without_origin_lists_ids() {
         let temp = Temp::new();
         let store = temp.store("team", "schema: spec-driven\n");

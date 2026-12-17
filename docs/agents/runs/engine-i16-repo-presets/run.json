@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-i16-repo-presets",
+  "record_version": 4,
+  "objective": "Implement I16 repository-backed OpenSpec preset collections with Git download/cache, preset add/update, command-scoped preparation and parity ledger updates.",
+  "contracts": [
+    "pentapro/changes/archive/2026-12-17_openspec-repo-presets/change.md",
+    "pentapro/changes/archive/2026-12-17_openspec-repo-presets/product.md",
+    "pentapro/changes/archive/2026-12-17_openspec-repo-presets/project.md",
+    "pentapro/changes/archive/2026-12-17_openspec-repo-presets/production.md",
+    "pentapro/changes/archive/2026-12-17_openspec-repo-presets/proof.md",
+    "pentapro/changes/archive/2026-12-17_openspec-repo-presets/process.md",
+    "pentapro/changes/archive/2026-12-17_openspec-repo-presets/oracle-matrix.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "48e7bfb13cd22698f22f94ff57fffdd084ee577a"
+  },
+  "orchestrator": "main-session",
+  "state": "RECORDS",
+  "snapshot": {
+    "fingerprint": "5fd242c81fdf728a1614d9520f7587102e09163c4e713338d67676622aada6c0",
+    "head": "48e7bfb13cd22698f22f94ff57fffdd084ee577a"
+  },
+  "gates": [
+    {
+      "id": "i16-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidence": "docs/agents/runs/engine-i16-repo-presets/spec-review-i16-03.md",
+      "reason": "Round-3 PASS WITH NOTES (i16-spec-03), 0 blocking; contract accepted and archived 2026-12-17; active-change scope empty after archive; subsequent edits were non-normative status/proof/process/archive bookkeeping."
+    },
+    {
+      "id": "i16-implementation",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "352d402d1f352d8314810580ff13aec5c451432db53de91a251a4d2d0541b560",
+      "evidence": "pentapro/changes/archive/2026-12-17_openspec-repo-presets/proof.md",
+      "reason": "Implemented I16 source/tests/parity overlay/tooling and accepted docs/baseline/ledger reconciliation; Cargo.lock unchanged, Cargo.toml only i16 test; full gates and verify.sh exit 0 on final source including user-authorized P3 ASCII regex fix."
+    },
+    {
+      "id": "i16-verify",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "352d402d1f352d8314810580ff13aec5c451432db53de91a251a4d2d0541b560",
+      "evidence": "docs/agents/runs/engine-i16-repo-presets/verify-i16-03.md",
+      "reason": "Independent re-verification PASS WITH NOTES (0 blocking) on snapshot 87bb5ad1...; after user-authorized P3 ASCII regex fix + test (git.rs) and acceptance docs/ledger merge, orchestrator reran full gates (fmt, i16 20, i14 73, parity 7, full test 242+all, Linux/Windows clippy/check-tests, verify.sh) exit 0; developer explicitly accepted the corrected set."
+    },
+    {
+      "id": "i16-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "352d402d1f352d8314810580ff13aec5c451432db53de91a251a4d2d0541b560",
+      "evidence": "docs/agents/runs/engine-i16-repo-presets/review-i16-03.md",
+      "reason": "Independent re-review PASS WITH NOTES (0 blocking, only non-blocking I16-REV3-01) on snapshot 87bb5ad1...; user-authorized consolidated batch fixed I16-REV3-01 regex ASCII edge and matrix header; orchestrator reran full gates; developer accepted the corrected set 2026-12-17."
+    },
+    {
+      "id": "i16-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "5fd242c81fdf728a1614d9520f7587102e09163c4e713338d67676622aada6c0",
+      "evidence": "Developer message 2026-12-17: \"Ok, autorizo o lote consolidado de correções... Em seguida, considere aprovado todo o conjunto que você implementou e arquive a change. Ao término, acione o factory-shipper para publicarmos no repositório.\"",
+      "reason": "Explicit developer result acceptance after review of five external audit responses, authorized consolidated correction batch, archive and publication via factory-shipper; baseline docs/ledger reconciled and change archived 2026-12-17. No tag/release/deploy/merge authorized."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "i16-t1-contract",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/openspec-repo-presets/change.md and five pillars/oracle-matrix.md"
+    },
+    {
+      "id": "i16-t2-spec",
+      "owner": "orchestrator/factory-spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i16-repo-presets/spec-review-i16-03.md"
+    },
+    {
+      "id": "i16-t3-download",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "src/compat/preset_download.rs, src/compat/git.rs, src/compat/root.rs, test/i16.rs"
+    },
+    {
+      "id": "i16-t4-add-update-prepare",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "src/compat/preset_cmd.rs, preset_edit.rs, presets.rs, JSON prepare call sites, test/i16.rs/test/i14.rs"
+    },
+    {
+      "id": "i16-t5-tests-parity",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "test/i16.rs, pentapro/changes/openspec-repo-presets/parity-ledger-i16.json, test/parity.rs, scripts/engine/*, scripts/tests/*"
+    },
+    {
+      "id": "i16-t6-checks",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/openspec-repo-presets/proof.md; verify-i16-03.md"
+    },
+    {
+      "id": "i16-t7-verify-review",
+      "owner": "orchestrator/factory-verifier/factory-reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i16-repo-presets/verify-i16-03.md, review-i16-03.md (earlier rounds corrected)"
+    },
+    {
+      "id": "i16-t8-accept",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "Developer acceptance 2026-12-17; change archived at pentapro/changes/archive/2026-12-17_openspec-repo-presets/; baseline docs/ledger/lessons reconciled; proof.md acceptance section."
+    },
+    {
+      "id": "i16-t9-ship",
+      "owner": "orchestrator/factory-shipper",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "operations": [
+    {
+      "id": "i16-commit",
+      "kind": "commit",
+      "authorization": "Developer 2026-12-17 acceptance and explicit instruction to invoke factory-shipper to publish: commit and normal push; no tag/release/deploy/merge.",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "i16-push",
+      "kind": "push",
+      "authorization": "Developer 2026-12-17 instruction \"acerte o factory-shipper para publicarmos no repositório\"; normal push to origin/main only.",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Dispatch factory-shipper to review, commit and push the accepted I16 change; then record primary/receipt publication evidence and proceed to the next Option B proposition.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "c8151259a6369ae6329155d52fb8b20b0031c17d80d517541d87d250e4879bdb"
+    },
+    {
+      "record_version": 2,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "ce5054fbd24d18608c8597f2e99c29eab116a42d355d28cbf4e0bfe5aec73ac2"
+    },
+    {
+      "record_version": 3,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "fb3e3c5d048b1211c3f00bb2c118f9ad2cd3d09c97a7eb886397540eb5429b04"
+    },
+    {
+      "record_version": 4,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "5fd242c81fdf728a1614d9520f7587102e09163c4e713338d67676622aada6c0"
+    }
+  ]
+}

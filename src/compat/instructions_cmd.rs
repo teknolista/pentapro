@@ -271,7 +271,7 @@ pub fn cli(args: &[String]) -> i32 {
         }
     };
     root::emit_banner(&resolved, options.json);
-    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd, options.json) {
         if create_operation {
             return fail_preset_with_root(&options, &error, &resolved);
         }

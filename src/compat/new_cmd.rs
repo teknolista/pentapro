@@ -84,7 +84,7 @@ pub fn cli(args: &[String]) -> i32 {
         Err(failure) => return error_root(&options, &failure),
     };
     root::emit_banner(&resolved, options.json);
-    if let Err(error) = presets::prepare_for_root(&resolved, &cwd) {
+    if let Err(error) = presets::prepare_for_root(&resolved, &cwd, options.json) {
         return error_preset(&options, &error);
     }
     if let Err(message) = validate_name(&options.name) {
