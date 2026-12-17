@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-i17-global-skills",
-  "record_version": 18,
+  "record_version": 19,
   "objective": "Implement I17 OpenSpec 2.4.1 global skill scope: machine-wide skill install/refresh/removal, init scope resolution and project move, update global branches/prompts/globalSkills plan, global Codex prompt cleanup, update legacy-tool upgrade, parity and baseline reconciliation.",
   "contracts": [
     "pentapro/changes/archive/2026-12-17_openspec-global-skills/change.md",
@@ -18,10 +18,10 @@
     "base_commit": "f183ff079e4d118dff48157f36f070af9a13d6e7"
   },
   "orchestrator": "main-session",
-  "state": "RECORDS",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "931fdabd543c988cacc80c9edf236ea4db7c22c7bf79c7f48fc96c7e56e94678",
-    "head": "f183ff079e4d118dff48157f36f070af9a13d6e7"
+    "head": "a47150b21998fe2e064b939c4a7fc317cbed9001"
   },
   "gates": [
     {
@@ -133,13 +133,30 @@
     {
       "id": "i17-t10-ship",
       "owner": "orchestrator/factory-shipper",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "factory-shipper i17-ship-01: commit a47150b21998fe2e064b939c4a7fc317cbed9001 pushed to origin/main; remote SHA verified; all local checks exit 0; CI runs 50155010033 (in_progress) and 50155009957 (queued) observed."
     }
   ],
-  "operations": [],
+  "operations": [
+    {
+      "id": "i17-commit",
+      "kind": "commit",
+      "authorization": "Developer 2026-12-17 acceptance and explicit instruction to invoke factory-shipper to publish: commit and normal push; no tag/release/deploy/merge.",
+      "status": "confirmed",
+      "expected_revision": "a47150b21998fe2e064b939c4a7fc317cbed9001",
+      "observation": "Primary commit a47150b21998fe2e064b939c4a7fc317cbed9001 on main (79 files, +18211/-523) by factory-shipper i17-ship-01; staged only intended I17 artifacts; run.json/events.jsonl preserved byte-identically; Cargo.lock unchanged/Cargo.toml only i17 test; no tag/release/deploy/merge."
+    },
+    {
+      "id": "i17-push",
+      "kind": "push",
+      "authorization": "Developer 2026-12-17 instruction \"acione o factory-shipper para publicarmos no repositório\"; normal push to origin/main only.",
+      "status": "confirmed",
+      "expected_revision": "a47150b21998fe2e064b939c4a7fc317cbed9001",
+      "observation": "Shipper pushed explicit refspec a47150b21998fe2e064b939c4a7fc317cbed9001:refs/heads/main with --no-follow-tags; post-push git ls-remote --heads origin refs/heads/main returned exact same SHA; CI Validate skill collection 50155010033 in_progress and Validate Rust engine 50155009957 queued at observation; working tree clean before receipt-only closeout."
+    }
+  ],
   "blockers": [],
-  "next_action": "Dispatch factory-shipper to review, commit and push the accepted I17 change; then record primary/receipt publication evidence and proceed to the next Option B proposition.",
+  "next_action": "I17 delivered and published; prepare the next Option B proposition/change separately (B3 network admin/telemetry) under new authority.",
   "history": [
     {
       "record_version": 1,
@@ -246,6 +263,12 @@
     {
       "record_version": 18,
       "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "931fdabd543c988cacc80c9edf236ea4db7c22c7bf79c7f48fc96c7e56e94678"
+    },
+    {
+      "record_version": 19,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "931fdabd543c988cacc80c9edf236ea4db7c22c7bf79c7f48fc96c7e56e94678"
     }
