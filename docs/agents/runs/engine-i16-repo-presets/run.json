@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-i16-repo-presets",
-  "record_version": 4,
+  "record_version": 5,
   "objective": "Implement I16 repository-backed OpenSpec preset collections with Git download/cache, preset add/update, command-scoped preparation and parity ledger updates.",
   "contracts": [
     "pentapro/changes/archive/2026-12-17_openspec-repo-presets/change.md",
@@ -18,10 +18,10 @@
     "base_commit": "48e7bfb13cd22698f22f94ff57fffdd084ee577a"
   },
   "orchestrator": "main-session",
-  "state": "RECORDS",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "5fd242c81fdf728a1614d9520f7587102e09163c4e713338d67676622aada6c0",
-    "head": "48e7bfb13cd22698f22f94ff57fffdd084ee577a"
+    "head": "79041a95046dc302e209c3321ff5fbc598772f5d"
   },
   "gates": [
     {
@@ -127,8 +127,8 @@
     {
       "id": "i16-t9-ship",
       "owner": "orchestrator/factory-shipper",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "factory-shipper i16-ship-01: commit 79041a95046dc302e209c3321ff5fbc598772f5d pushed to origin/main; remote SHA verified; all local checks exit 0; CI runs 50030985891/50030985886 queued at observation."
     }
   ],
   "operations": [
@@ -136,21 +136,21 @@
       "id": "i16-commit",
       "kind": "commit",
       "authorization": "Developer 2026-12-17 acceptance and explicit instruction to invoke factory-shipper to publish: commit and normal push; no tag/release/deploy/merge.",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "79041a95046dc302e209c3321ff5fbc598772f5d",
+      "observation": "Primary commit 79041a95046dc302e209c3321ff5fbc598772f5d on main (57 files, +8489/-368) by factory-shipper i16-ship-01; staged only intended I16 artifacts; Cargo.lock unchanged/Cargo.toml only i16 test; no tag/release/deploy/merge."
     },
     {
       "id": "i16-push",
       "kind": "push",
-      "authorization": "Developer 2026-12-17 instruction \"acerte o factory-shipper para publicarmos no repositório\"; normal push to origin/main only.",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "authorization": "Developer 2026-12-17 instruction \"acione o factory-shipper para publicarmos no repositório\"; normal push to origin/main only.",
+      "status": "confirmed",
+      "expected_revision": "79041a95046dc302e209c3321ff5fbc598772f5d",
+      "observation": "Shipper pushed explicit refspec 79041a95046dc302e209c3321ff5fbc598772f5d:refs/heads/main with --no-follow-tags; post-push git ls-remote returned exact same SHA; CI Validate skill collection 50030985891 and Validate Rust engine 50030985886 queued at observation; working tree clean before receipt-only closeout."
     }
   ],
   "blockers": [],
-  "next_action": "Dispatch factory-shipper to review, commit and push the accepted I16 change; then record primary/receipt publication evidence and proceed to the next Option B proposition.",
+  "next_action": "I16 delivered and published; prepare the next Option B proposition/change separately (B2 global skill scope) under new authority.",
   "history": [
     {
       "record_version": 1,
@@ -173,6 +173,12 @@
     {
       "record_version": 4,
       "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "5fd242c81fdf728a1614d9520f7587102e09163c4e713338d67676622aada6c0"
+    },
+    {
+      "record_version": 5,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "5fd242c81fdf728a1614d9520f7587102e09163c4e713338d67676622aada6c0"
     }
