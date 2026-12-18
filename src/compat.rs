@@ -9,6 +9,7 @@ use std::{
 pub mod archive_cmd;
 pub mod completion;
 pub mod config_cmd;
+pub mod config_edit;
 pub mod context_cmd;
 pub mod delta;
 pub mod diagnostic;

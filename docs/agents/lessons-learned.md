@@ -517,3 +517,55 @@ Dated persistence/publication notes below describe each entry's original observa
 - Proposed prevention and applicability limits: never approximate command grammar in a second hook parser—expose parser-success hooks or share the grammar and test rejected/accepted forms plus option values equal to flag names; compute safety paths with the exact host installer join and OS symlink/`..` resolution, fail-closed on ambiguous platform shapes, and test path-like/symlink aliases; use platform-derived executable names, localhost-only fixtures and hard-link/retry for copied executables under parallel tests; validate reserved key prefixes/container objects and forbid lossy decoding before rewrites; check deny-list path tokens for every token before existential allow-list matching. Applies to local deterministic compat/CLI and filesystem safety work; native Windows/macOS runtime, hosted CI, live network behavior and full differential still require separate evidence.
 - Status: proposed
 - Next verification or supersession reference: carry parser-boundary hook, host-join/symlink-aware safety-path, fail-closed platform shape, cross-platform executable fixture isolation and prefix/deny-list validation checks into editor/B4 or the next network/telemetry surface, and confirm Windows-native junction/drive-relative behavior in native CI.
+
+## LL-043 — Run non-host target compile/clippy early for cfg-gated platform code
+
+- ID and date: LL-043, 2026-12-18.
+- Source role and task: orchestrator with factory-implementer, `engine-i19-config-editor` I19 source implementation `i19-impl-01` and verification `i19-verify-02`.
+- Project, environment and snapshot: PentaPRO Engine I19, Linux host; source `25abe34e…` and final reviewed source `bd2f70f2…`.
+- Trigger and observation: Linux-target clippy passed, but Windows-target clippy reported dead code for Unix-only signal mapping variant/helpers gated with `not(unix)`; the Unix host lint could not see the non-Unix cfg branch.
+- Evidence reference and gaps: [impl-01](runs/engine-i19-config-editor/impl-01.md), [impl-03](runs/engine-i19-config-editor/impl-03.md), [verify-i19-02](runs/engine-i19-config-editor/verify-i19-02.md); Linux and Windows-target compile/clippy/check-tests run locally; no native Windows runtime.
+- Cause and confidence (confirmed or hypothesis): confirmed; host-only lint compilation does not analyze cfg-disabled platform branches. High confidence from the Windows-target clippy failure and green dual-target reruns.
+- Correction and observed result: scoped/annotated the Unix-only signal variant/helper for non-Unix dead-code linting and kept dual-target fmt/clippy/check-tests in T4/T5; final source passed both Linux and Windows-target clippy/check-tests and independent verification.
+- Proposed prevention and applicability limits: run the non-host target `cargo clippy`/`cargo check --tests` early when adding platform-gated code instead of waiting for final gates, or explicitly cfg-scope/allow non-applicable-platform variants with a reason. Applies to cross-platform Rust crates; target compilation is not native runtime evidence.
+- Status: proposed
+- Next verification or supersession reference: apply early dual-target lint in the next Rust compat/CLI change and confirm native Windows behavior in native CI/runtime when claimed.
+
+## LL-044 — Probe JavaScript special keys, numeric ordering and parser Unicode edges in Rust compat validation
+
+- ID and date: LL-044, 2026-12-18.
+- Source role and task: orchestrator with factory-reviewer/factory-verifier and factory-implementer, `engine-i19-config-editor` I19 review-01 finding B1, correction `i19-impl-03`, and final gates `i19-verify-02`/`i19-review-02`.
+- Project, environment and snapshot: PentaPRO Engine I19, Linux host; initial reviewed source `8497f13e…`, corrected final source `bd2f70f2…`.
+- Trigger and observation: ordinary schema validation tables passed, but independent review found `featureFlags` record validation diverged from Zod 4.6.7 on literal key `__proto__` (`{"featureFlags":{"__proto__":1}}` should be accepted silently while Engine rejected it), along with numeric-key ordering and strict-parser escaped lone-surrogate behavior that needed explicit residual treatment.
+- Evidence reference and gaps: [review-01](runs/engine-i19-config-editor/review-i19-01.md), [impl-03](runs/engine-i19-config-editor/impl-03.md), [verify-i19-02](runs/engine-i19-config-editor/verify-i19-02.md), [review-i19-02](runs/engine-i19-config-editor/review-i19-02.md); identity-verified OpenSpec 2.4.1/Zod 4.6.7 probes, Linux local tests; no native Windows/macOS or live editor/network.
+- Cause and confidence (confirmed or hypothesis): confirmed; hand-written Rust validation of JS objects omitted JavaScript record-key semantics (`__proto__` skip, own-property numeric ordering) and the initial oracle table used only ordinary keys. High confidence from direct context-specific reproductions and corrected probes.
+- Correction and observed result: shared validator now skips literal `__proto__` in the `featureFlags` record branch like Zod while still validating `constructor`/`prototype` in JS numeric/insertion order; duplicate-key and escaped lone-surrogate strict-parser differences are declared I19-D-03 residuals; unit/integration tests and final 35-case/252-case independent probes matched oracle behavior for corrected cases and declared limits.
+- Proposed prevention and applicability limits: when emulating JavaScript/Zod container/schema validation in Rust, include adversarial special property keys (`__proto__`, `constructor`, `prototype`), canonical numeric-index ordering boundaries, and strict-parser Unicode escape edges in oracle probe matrices, and test shared validation callers. Applies to deterministic local compat validation; native platform and live-editor behavior remain separate evidence.
+- Status: validated in context
+- Next verification or supersession reference: reuse these adversarial cases in the next schema-validator/parser emulation change and recheck if the pinned Zod/OpenSpec target changes.
+
+## LL-045 — Run signal/PTY test suites with default signal dispositions, not inherited background SIG_IGN
+
+- ID and date: LL-045, 2026-12-18.
+- Source role and task: orchestrator with factory-verifier, `engine-i19-config-editor` I19 cycle-1 `i19-verify-01` and cycle-2 `i19-verify-02` (also matches inherited I18 observation).
+- Project, environment and snapshot: PentaPRO Engine I19, Linux host; cycle-1 source `8497f13e…`, cycle-2 source `bd2f70f2…`.
+- Trigger and observation: a backgrounded non-interactive `cargo test --locked` failed `test/i17.rs:4898` (`update_switch_hosted_copilot_confirmation_paths` Ctrl-C path), while the isolated test passed 3/3 and a foreground rerun with default signal dispositions passed all groups; background jobs inherited ignored SIGINT/SIGQUIT.
+- Evidence reference and gaps: [verify-i19-01](runs/engine-i19-config-editor/verify-i19-01.md), [verify-i19-02](runs/engine-i19-config-editor/verify-i19-02.md), and inherited I18 verification note `docs/agents/runs/engine-i18-network-telemetry/verify-i18-02.md`; local Linux PTY/signal behavior; native Windows/macOS signal behavior separate.
+- Cause and confidence (confirmed or hypothesis): confirmed; backgrounded non-interactive shells can inherit ignored SIGINT/SIGQUIT dispositions, changing PTY signal-test outcomes. High confidence from reproduced background-vs-foreground comparison and unchanged I17 test.
+- Correction and observed result: reran the affected test in isolation (3/3) and the full suite in foreground/default dispositions (1127 passed/30 groups on cycle 1; 1131 passed/30 groups on final verify-02); no source change was needed and no derived source correction was applied for the flake.
+- Proposed prevention and applicability limits: run signal/PTY suites in foreground or reset SIGINT/SIGQUIT dispositions before spawning the harness, and classify suspected inherited-disposition flakes with isolated plus background-vs-foreground evidence rather than masking deterministic failures. Applies to signal/PTY tests and factory test invocation; it does not replace source diagnosis or native-platform coverage.
+- Status: proposed
+- Next verification or supersession reference: run the next signal-sensitive suite with default dispositions and record native platform signal tests separately.
+
+## LL-046 — Do not run dependent implementation corrections concurrently with the delta spec review that defines them
+
+- ID and date: LL-046, 2026-12-18.
+- Source role and task: orchestrator with factory-spec `i19-spec-04` and factory-implementer `i19-impl-03`, `engine-i19-config-editor` correction cycle.
+- Project, environment and snapshot: PentaPRO Engine I19, record_version 8; input full `c092b37e…`, source `8497f13e…`, change snapshot `c43f71dd…`; concurrent `i19-impl-03` advanced source to `bd2f70f2…`.
+- Trigger and observation: `i19-spec-04` and `i19-impl-03` were dispatched in parallel; during the delta review the implementation writes changed the working tree, so the supplied source/full snapshot became stale and `run_state.py check` reported a snapshot mismatch while the active change hash remained `c43f71dd…`.
+- Evidence reference and gaps: [spec-review-i19-04](runs/engine-i19-config-editor/spec-review-i19-04.md), `docs/agents/runs/engine-i19-config-editor/events.jsonl` and run record versions 8–9; local factory record checks.
+- Cause and confidence (confirmed or hypothesis): confirmed; the orchestrator overlapped an implementation batch with the delta specification review that was still establishing its updated acceptance criteria, without freezing the reviewed source/full snapshot first. High confidence from timestamps, mtimes and scope hashes.
+- Correction and observed result: the change-scoped delta review remained valid because the change hash stayed `c43f71dd…`; the orchestrator reconciled and refroze `run.json` to the corrected source `bd2f70f2…` and ran fresh `i19-verify-02`/`i19-review-02` on that fixed snapshot (both PASS WITH NOTES, 0 blocking), without reusing stale source evidence.
+- Proposed prevention and applicability limits: gate dependent implementation corrections on completion of the delta spec review, or explicitly freeze/bind the reviewed change scope and plan an immediate record refreeze before source-scoped verification if concurrency is truly required. Applies to factory run-record snapshot identity and review sequencing; change-scoped reviews with unchanged change hash remain valid, but source-scoped evidence must be rebound to the corrected source.
+- Status: proposed
+- Next verification or supersession reference: verify on the next delta-change cycle that spec review and dependent implementation are sequential or that the record refreeze boundary is declared and checked.

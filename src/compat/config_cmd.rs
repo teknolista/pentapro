@@ -3,9 +3,11 @@
 //! Pinned semantics for the global `config.json`: defaults and deep-merged
 //! `featureFlags`, insertion-order JSON, type coercion, known-key policy,
 //! profile derivation and the retired `delivery` field. Writes are atomic and
-//! created 0600 (I5-D-13). `config edit` refuses (I5-D-06).
+//! created 0600 (I5-D-13). `config edit` launches `$EDITOR`/`$VISUAL` directly
+//! (I19), initializes a missing default and validates the edited JSON.
 
 use crate::compat::{
+    config_edit,
     env::{self, Env, Platform},
     global_config,
     ordered_json::Json,
@@ -15,7 +17,7 @@ use serde_json::Number;
 use std::{
     fs,
     io::{self, IsTerminal, Write},
-    path::PathBuf,
+    path::{Path, PathBuf},
 };
 
 const CORE_WORKFLOWS: [&str; 6] = ["propose", "explore", "apply", "update", "sync", "archive"];
@@ -304,84 +306,143 @@ fn json_type(value: &Json) -> &'static str {
     }
 }
 
+fn js_array_index(key: &str) -> Option<u32> {
+    if key.is_empty() || !key.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    if key.len() > 1 && key.starts_with('0') {
+        return None;
+    }
+    let value: u64 = key.parse().ok()?;
+    (value <= 4_294_967_294).then_some(value as u32)
+}
+
+/// JavaScript own-property order: canonical array-index keys ascending, then
+/// remaining keys in first-insertion order.
+fn js_own_property_order(entries: &[(String, Json)]) -> Vec<(&str, &Json)> {
+    let mut indexed: Vec<(u32, &str, &Json)> = Vec::new();
+    let mut named: Vec<(&str, &Json)> = Vec::new();
+    for (key, value) in entries {
+        match js_array_index(key) {
+            Some(index) => indexed.push((index, key, value)),
+            None => named.push((key, value)),
+        }
+    }
+    indexed.sort_by_key(|(index, _, _)| *index);
+    indexed
+        .into_iter()
+        .map(|(_, key, value)| (key, value))
+        .chain(named)
+        .collect()
+}
+
 fn validate(config: &Json) -> Result<(), String> {
     let Some(entries) = config.as_object() else {
-        return Err("root: Expected object".to_owned());
+        return Err(format!(
+            ": Invalid input: expected object, received {}",
+            json_type(config)
+        ));
+    };
+    let field = |key: &str| {
+        entries
+            .iter()
+            .find(|(name, _)| name == key)
+            .map(|(_, value)| value)
     };
     let mut errors = Vec::new();
-    for (key, value) in entries {
-        match key.as_str() {
-            "featureFlags" => match value {
-                Json::Object(flags) => {
-                    for (name, flag) in flags {
-                        if !matches!(flag, Json::Bool(_)) {
-                            errors.push(format!(
-                                "featureFlags.{name}: Invalid input: expected boolean, received {}",
-                                json_type(flag)
-                            ));
-                        }
+    if let Some(value) = field("featureFlags") {
+        match value {
+            Json::Object(flags) => {
+                for (name, flag) in js_own_property_order(flags) {
+                    if name == "__proto__" {
+                        continue;
                     }
-                }
-                _ => errors.push("featureFlags: Expected object".to_owned()),
-            },
-            "profile" => {
-                if !matches!(value.as_str(), Some("core" | "custom")) {
-                    errors
-                        .push("profile: Invalid enum value. Expected 'core' | 'custom'".to_owned());
-                }
-            }
-            "delivery" => {
-                if !matches!(value.as_str(), Some("both" | "skills" | "commands")) {
-                    errors.push(
-                        "delivery: Invalid enum value. Expected 'both' | 'skills' | 'commands'"
-                            .to_owned(),
-                    );
-                }
-            }
-            "workflows" => match value {
-                Json::Array(workflows) => {
-                    if workflows.iter().any(|workflow| workflow.as_str().is_none()) {
-                        errors.push("workflows: Expected string array".to_owned());
-                    }
-                }
-                _ => errors.push("workflows: Expected array".to_owned()),
-            },
-            "defaultStore" => {
-                if value.as_str().is_none() {
-                    errors.push("defaultStore: Expected string".to_owned());
-                }
-            }
-            "telemetry" => match value {
-                Json::Object(entries) => {
-                    if let Some(enabled) = entries
-                        .iter()
-                        .find(|(name, _)| name == "enabled")
-                        .map(|(_, value)| value)
-                        && !matches!(enabled, Json::Bool(_))
-                    {
+                    if !matches!(flag, Json::Bool(_)) {
                         errors.push(format!(
-                            "telemetry.enabled: Invalid input: expected boolean, received {}",
-                            json_type(enabled)
+                            "featureFlags.{name}: Invalid input: expected boolean, received {}",
+                            json_type(flag)
                         ));
                     }
                 }
-                _ => errors.push("telemetry: Expected object".to_owned()),
-            },
-            "completionTipSeen" | "standaloneTipSeen" => {
-                if !matches!(value, Json::Bool(_)) {
+            }
+            _ => errors.push(format!(
+                "featureFlags: Invalid input: expected record, received {}",
+                json_type(value)
+            )),
+        }
+    }
+    if let Some(value) = field("profile")
+        && !matches!(value.as_str(), Some("core" | "custom"))
+    {
+        errors.push("profile: Invalid option: expected one of \"core\"|\"custom\"".to_owned());
+    }
+    if let Some(value) = field("delivery")
+        && !matches!(value.as_str(), Some("both" | "skills" | "commands"))
+    {
+        errors.push(
+            "delivery: Invalid option: expected one of \"both\"|\"skills\"|\"commands\"".to_owned(),
+        );
+    }
+    if let Some(value) = field("workflows") {
+        match value {
+            Json::Array(workflows) => {
+                for (index, workflow) in workflows.iter().enumerate() {
+                    if workflow.as_str().is_none() {
+                        errors.push(format!(
+                            "workflows.{index}: Invalid input: expected string, received {}",
+                            json_type(workflow)
+                        ));
+                    }
+                }
+            }
+            _ => errors.push(format!(
+                "workflows: Invalid input: expected array, received {}",
+                json_type(value)
+            )),
+        }
+    }
+    if let Some(value) = field("defaultStore")
+        && value.as_str().is_none()
+    {
+        errors.push(format!(
+            "defaultStore: Invalid input: expected string, received {}",
+            json_type(value)
+        ));
+    }
+    if let Some(value) = field("telemetry") {
+        match value {
+            Json::Object(telemetry_entries) => {
+                if let Some((_, enabled)) =
+                    telemetry_entries.iter().find(|(name, _)| name == "enabled")
+                    && !matches!(enabled, Json::Bool(_))
+                {
                     errors.push(format!(
-                        "{key}: Invalid input: expected boolean, received {}",
-                        json_type(value)
+                        "telemetry.enabled: Invalid input: expected boolean, received {}",
+                        json_type(enabled)
                     ));
                 }
             }
-            "skillsScope" if !matches!(value.as_str(), Some("global" | "project")) => {
-                errors.push(
-                    "skillsScope: Invalid enum value. Expected 'global' | 'project'".to_owned(),
-                );
-            }
-            _ => {}
+            _ => errors.push(format!(
+                "telemetry: Invalid input: expected object, received {}",
+                json_type(value)
+            )),
         }
+    }
+    for key in ["completionTipSeen", "standaloneTipSeen"] {
+        if let Some(value) = field(key)
+            && !matches!(value, Json::Bool(_))
+        {
+            errors.push(format!(
+                "{key}: Invalid input: expected boolean, received {}",
+                json_type(value)
+            ));
+        }
+    }
+    if let Some(value) = field("skillsScope")
+        && !matches!(value.as_str(), Some("global" | "project"))
+    {
+        errors
+            .push("skillsScope: Invalid option: expected one of \"global\"|\"project\"".to_owned());
     }
     if errors.is_empty() {
         Ok(())
@@ -783,20 +844,192 @@ fn run_reset(args: &[String]) -> i32 {
     0
 }
 
-fn run_edit(args: &[String]) -> i32 {
-    if let Some(argument) = args.first() {
-        match argument.as_str() {
-            "-h" | "--help" => {
-                println!("Usage: pentapro compat openspec config edit");
-                return 0;
+const DEFAULT_EDIT_CONFIG_TEXT: &str = "{\n  \"featureFlags\": {},\n  \"profile\": \"core\"\n}\n";
+
+#[derive(Debug, PartialEq, Eq)]
+enum EditParseOutcome {
+    Help,
+    MissingScopeValue,
+    UnknownOption(String),
+    TooManyArguments(usize),
+    ProjectScopeNotImplemented,
+    Run,
+}
+
+fn parse_edit_args(args: &[String], leading_scope: Option<String>) -> EditParseOutcome {
+    let mut scope = leading_scope;
+    let mut help = false;
+    let mut missing_scope_value = false;
+    let mut unknown: Option<&str> = None;
+    let mut positionals = 0usize;
+    let mut options_ended = false;
+    let mut index = 0usize;
+
+    while index < args.len() {
+        let token = args[index].as_str();
+        if options_ended {
+            positionals += 1;
+            index += 1;
+            continue;
+        }
+        match token {
+            "--" => {
+                options_ended = true;
+                index += 1;
             }
-            other => return usage_error(&format!("unknown option '{other}'")),
+            "--scope" => {
+                if index + 1 < args.len() {
+                    scope = Some(args[index + 1].clone());
+                    index += 2;
+                } else {
+                    missing_scope_value = true;
+                    index += 1;
+                }
+            }
+            "-h" | "--help" => {
+                help = true;
+                index += 1;
+            }
+            _ if token.starts_with("--scope=") => {
+                scope = Some(token["--scope=".len()..].to_owned());
+                index += 1;
+            }
+            "-" => {
+                positionals += 1;
+                index += 1;
+            }
+            _ if token.starts_with('-') => {
+                if unknown.is_none() {
+                    unknown = Some(token);
+                }
+                index += 1;
+            }
+            _ => {
+                positionals += 1;
+                index += 1;
+            }
         }
     }
-    telemetry::begin_action("config:edit", false);
-    eprintln!("Error: Launching an editor is not supported in this engine build.");
-    eprintln!("Fix: Edit the file printed by 'pentapro compat openspec config path'.");
-    1
+
+    if missing_scope_value {
+        return EditParseOutcome::MissingScopeValue;
+    }
+    if help {
+        return EditParseOutcome::Help;
+    }
+    if let Some(token) = unknown {
+        return EditParseOutcome::UnknownOption(token.to_owned());
+    }
+    if positionals > 0 {
+        return EditParseOutcome::TooManyArguments(positionals);
+    }
+    if let Some(scope) = scope
+        && !scope.is_empty()
+        && scope != "global"
+    {
+        return EditParseOutcome::ProjectScopeNotImplemented;
+    }
+    EditParseOutcome::Run
+}
+
+fn print_edit_help() {
+    println!("Usage: pentapro compat openspec config edit [options]");
+    println!();
+    println!("Open config in $EDITOR");
+    println!();
+    println!("Options:");
+    println!("  -h, --help  display help for command");
+}
+
+fn create_default_config(path: &Path) -> Result<(), String> {
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)
+            .map_err(|error| format!("Could not create {} ({}).", parent.display(), error))?;
+    }
+    global_config::atomic_write_private(path, DEFAULT_EDIT_CONFIG_TEXT)
+        .map_err(|error| format!("Could not write {} ({}).", path.display(), error))
+}
+
+fn run_edit_action() -> i32 {
+    let Some(editor) = config_edit::selected_editor() else {
+        eprintln!("Error: No editor configured");
+        eprintln!("Set the EDITOR or VISUAL environment variable to your preferred editor");
+        eprintln!("Example: export EDITOR=vim");
+        return 1;
+    };
+    let path = match config_path() {
+        Ok(path) => path,
+        Err(message) => {
+            eprintln!("Error: {message}");
+            return 1;
+        }
+    };
+    if !config_edit::path_exists(&path)
+        && let Err(message) = create_default_config(&path)
+    {
+        eprintln!("Error: {message}");
+        return 1;
+    }
+    match config_edit::run_editor(&editor, &path, Platform::host()) {
+        config_edit::EditorOutcome::Exited { code: 0 } => {}
+        outcome => {
+            config_edit::report_editor_failure(&editor, &outcome);
+            return 1;
+        }
+    }
+    match config_edit::read_edited_config(&path) {
+        config_edit::ConfigReadOutcome::Parsed(config) => {
+            if let Err(reason) = validate(&config) {
+                eprintln!("Error: Invalid configuration - {reason}");
+                return 1;
+            }
+            0
+        }
+        config_edit::ConfigReadOutcome::Missing => {
+            eprintln!("Error: Config file not found at {}", path.display());
+            1
+        }
+        config_edit::ConfigReadOutcome::NonRegular => {
+            eprintln!(
+                "Error: Unable to validate configuration - {} is not a regular file",
+                path.display()
+            );
+            1
+        }
+        config_edit::ConfigReadOutcome::ReadError(detail) => {
+            eprintln!("Error: Unable to validate configuration - {detail}");
+            1
+        }
+        config_edit::ConfigReadOutcome::InvalidJson(detail) => {
+            eprintln!("Error: Invalid JSON in {}", path.display());
+            eprintln!("{detail}");
+            1
+        }
+    }
+}
+
+fn run_edit(args: &[String], leading_scope: Option<String>) -> i32 {
+    match parse_edit_args(args, leading_scope) {
+        EditParseOutcome::Help => {
+            print_edit_help();
+            0
+        }
+        EditParseOutcome::MissingScopeValue => {
+            usage_error("option '--scope <scope>' argument missing")
+        }
+        EditParseOutcome::UnknownOption(token) => usage_error(&format!("unknown option '{token}'")),
+        EditParseOutcome::TooManyArguments(count) => usage_error(&format!(
+            "too many arguments for 'edit'. Expected 0 arguments but got {count}."
+        )),
+        EditParseOutcome::ProjectScopeNotImplemented => {
+            eprintln!("Error: Project-local config is not yet implemented");
+            1
+        }
+        EditParseOutcome::Run => {
+            telemetry::begin_action("config:edit", false);
+            run_edit_action()
+        }
+    }
 }
 
 fn run_profile(args: &[String]) -> i32 {
@@ -992,7 +1225,7 @@ fn print_group_help() {
     println!("  unset <key>      Remove a key (revert to default)");
     println!("  reset --all      Reset configuration to defaults");
     println!("  profile [name]   Configure workflow profile (interactive picker, or by name)");
-    println!("  edit             Open the config in an editor (refused)");
+    println!("  edit             Open config in $EDITOR");
     println!();
     println!("Options:");
     println!("  --scope <scope>  Config scope (only \"global\" supported currently)");
@@ -1018,13 +1251,16 @@ pub fn cli(args: &[String]) -> i32 {
             _ => break,
         }
     }
+    let rest = &args[index..];
+    if rest.first().map(String::as_str) == Some("edit") {
+        return run_edit(&rest[1..], scope);
+    }
     if let Some(scope) = scope
         && scope != "global"
     {
         eprintln!("Error: Project-local config is not yet implemented");
         return 1;
     }
-    let rest = &args[index..];
     let Some(command) = rest.first() else {
         print_group_help();
         return 1;
@@ -1037,7 +1273,6 @@ pub fn cli(args: &[String]) -> i32 {
         "set" => run_set(options),
         "unset" => run_unset(options),
         "reset" => run_reset(options),
-        "edit" => run_edit(options),
         "profile" => run_profile(options),
         "-h" | "--help" => {
             print_group_help();
@@ -1145,5 +1380,248 @@ mod tests {
             format_yaml(&value, 0),
             "a: 1\nb:\n  c: true\nd:\n  - 1\n  - 2"
         );
+    }
+
+    fn parse_edit(tokens: &[&str], leading_scope: Option<&str>) -> EditParseOutcome {
+        let args: Vec<String> = tokens.iter().map(|token| (*token).to_owned()).collect();
+        parse_edit_args(&args, leading_scope.map(str::to_owned))
+    }
+
+    #[test]
+    fn edit_parser_precedence_and_scope_matrix() {
+        use EditParseOutcome::*;
+
+        assert_eq!(parse_edit(&[], None), Run);
+        assert_eq!(parse_edit(&["--"], None), Run);
+
+        for tokens in [
+            &["--help"][..],
+            &["-h"][..],
+            &["--bogus", "--help"][..],
+            &["--help", "--bogus"][..],
+            &["extra", "--help"][..],
+            &["--scope", "project", "--help"][..],
+            &["--help", "--scope", "project"][..],
+            &["--scope", "--", "--help"][..],
+            &["--scope=project", "--help"][..],
+        ] {
+            assert_eq!(parse_edit(tokens, None), Help, "{tokens:?}");
+        }
+        assert_eq!(parse_edit(&["--help"], Some("project")), Help);
+
+        for tokens in [
+            &["--scope"][..],
+            &["--help", "--scope"][..],
+            &["--bogus", "--scope"][..],
+            &["extra", "--scope"][..],
+            &["--scope", "global", "--scope"][..],
+            &["--scope=global", "--help", "--scope"][..],
+        ] {
+            assert_eq!(parse_edit(tokens, None), MissingScopeValue, "{tokens:?}");
+        }
+
+        for (tokens, expected) in [
+            (&["--hel"][..], "--hel"),
+            (&["--scop"][..], "--scop"),
+            (&["--help="][..], "--help="),
+            (&["-hx"][..], "-hx"),
+            (&["--help=foo"][..], "--help=foo"),
+            (&["--version"][..], "--version"),
+            (&["-V"][..], "-V"),
+            (&["--no-color"][..], "--no-color"),
+            (&["extra", "--bogus"][..], "--bogus"),
+            (&["--bogus", "extra"][..], "--bogus"),
+            (&["--scope=global", "--bogus"][..], "--bogus"),
+            (&["--scope", "--", "--bogus"][..], "--bogus"),
+            (&["-x", "--bogus"][..], "-x"),
+        ] {
+            assert_eq!(
+                parse_edit(tokens, None),
+                UnknownOption(expected.to_owned()),
+                "{tokens:?}"
+            );
+        }
+
+        for (tokens, count) in [
+            (&["-"][..], 1),
+            (&["-", "x"][..], 2),
+            (&["extra"][..], 1),
+            (&["a", "b"][..], 2),
+            (&["--", "a", "b"][..], 2),
+            (&["--", "--help"][..], 1),
+            (&["--", "--scope"][..], 1),
+            (&["extra", "--scope", "project"][..], 1),
+            (&["--scope", "project", "extra"][..], 1),
+            (&["--scope", "--scope", "global"][..], 1),
+        ] {
+            assert_eq!(
+                parse_edit(tokens, None),
+                TooManyArguments(count),
+                "{tokens:?}"
+            );
+        }
+
+        for tokens in [
+            &["--scope", "project"][..],
+            &["--scope=project"][..],
+            &["--scope", "--"][..],
+            &["--scope", "--help"][..],
+            &["--scope", "global", "--scope", "project"][..],
+        ] {
+            assert_eq!(
+                parse_edit(tokens, None),
+                ProjectScopeNotImplemented,
+                "{tokens:?}"
+            );
+        }
+        assert_eq!(parse_edit(&[], Some("project")), ProjectScopeNotImplemented);
+        assert_eq!(
+            parse_edit(&["--scope", "project"], Some("global")),
+            ProjectScopeNotImplemented
+        );
+        assert_eq!(parse_edit(&["--scope", "global"], Some("project")), Run);
+        assert_eq!(parse_edit(&[], Some("")), Run);
+        assert_eq!(parse_edit(&["--scope="], None), Run);
+        assert_eq!(parse_edit(&["--scope", ""], None), Run);
+        assert_eq!(parse_edit(&["--scope", "global"], None), Run);
+        assert_eq!(parse_edit(&["--scope=global"], None), Run);
+    }
+
+    #[test]
+    fn javascript_array_index_detection_matches_property_order_rules() {
+        assert_eq!(js_array_index("0"), Some(0));
+        assert_eq!(js_array_index("1"), Some(1));
+        assert_eq!(js_array_index("4294967294"), Some(4_294_967_294));
+        assert_eq!(js_array_index("4294967295"), None);
+        assert_eq!(js_array_index("00"), None);
+        assert_eq!(js_array_index("01"), None);
+        assert_eq!(js_array_index(""), None);
+        assert_eq!(js_array_index("-1"), None);
+        assert_eq!(js_array_index("1.0"), None);
+        assert_eq!(js_array_index("a"), None);
+    }
+
+    fn validate_text(source: &str) -> Result<(), String> {
+        validate(&Json::parse(source).expect("valid json"))
+    }
+
+    #[test]
+    fn validation_messages_match_zod_wording_and_order() {
+        assert_eq!(
+            validate_text("null").unwrap_err(),
+            ": Invalid input: expected object, received null"
+        );
+        assert_eq!(
+            validate_text("[]").unwrap_err(),
+            ": Invalid input: expected object, received array"
+        );
+        assert_eq!(
+            validate_text(r#""text""#).unwrap_err(),
+            ": Invalid input: expected object, received string"
+        );
+        assert_eq!(
+            validate_text(r#"{"featureFlags":null}"#).unwrap_err(),
+            "featureFlags: Invalid input: expected record, received null"
+        );
+        assert_eq!(
+            validate_text(r#"{"featureFlags":[]}"#).unwrap_err(),
+            "featureFlags: Invalid input: expected record, received array"
+        );
+        assert_eq!(
+            validate_text(r#"{"featureFlags":{"b":1,"2":2,"a":3,"1":4}}"#).unwrap_err(),
+            "featureFlags.1: Invalid input: expected boolean, received number; \
+             featureFlags.2: Invalid input: expected boolean, received number; \
+             featureFlags.b: Invalid input: expected boolean, received number; \
+             featureFlags.a: Invalid input: expected boolean, received number"
+        );
+        assert_eq!(
+            validate_text(r#"{"profile":null,"delivery":null,"skillsScope":null}"#).unwrap_err(),
+            "profile: Invalid option: expected one of \"core\"|\"custom\"; \
+             delivery: Invalid option: expected one of \"both\"|\"skills\"|\"commands\"; \
+             skillsScope: Invalid option: expected one of \"global\"|\"project\""
+        );
+        assert_eq!(
+            validate_text(r#"{"workflows":"x"}"#).unwrap_err(),
+            "workflows: Invalid input: expected array, received string"
+        );
+        assert_eq!(
+            validate_text(r#"{"workflows":["ok",1,null]}"#).unwrap_err(),
+            "workflows.1: Invalid input: expected string, received number; \
+             workflows.2: Invalid input: expected string, received null"
+        );
+        assert_eq!(
+            validate_text(r#"{"defaultStore":false}"#).unwrap_err(),
+            "defaultStore: Invalid input: expected string, received boolean"
+        );
+        assert_eq!(
+            validate_text(r#"{"telemetry":[]}"#).unwrap_err(),
+            "telemetry: Invalid input: expected object, received array"
+        );
+        assert_eq!(
+            validate_text(r#"{"telemetry":{"enabled":null,"x":1}}"#).unwrap_err(),
+            "telemetry.enabled: Invalid input: expected boolean, received null"
+        );
+        assert_eq!(
+            validate_text(
+                r#"{"skillsScope":"x","standaloneTipSeen":1,"completionTipSeen":1,"telemetry":1,"defaultStore":1,"workflows":1,"featureFlags":false,"delivery":true,"profile":1}"#
+            )
+            .unwrap_err(),
+            "featureFlags: Invalid input: expected record, received boolean; \
+             profile: Invalid option: expected one of \"core\"|\"custom\"; \
+             delivery: Invalid option: expected one of \"both\"|\"skills\"|\"commands\"; \
+             workflows: Invalid input: expected array, received number; \
+             defaultStore: Invalid input: expected string, received number; \
+             telemetry: Invalid input: expected object, received number; \
+             completionTipSeen: Invalid input: expected boolean, received number; \
+             standaloneTipSeen: Invalid input: expected boolean, received number; \
+             skillsScope: Invalid option: expected one of \"global\"|\"project\""
+        );
+    }
+
+    #[test]
+    fn feature_flags_record_skips_literal_proto_key_like_zod() {
+        assert!(validate_text(r#"{"featureFlags":{"__proto__":1}}"#).is_ok());
+        assert_eq!(
+            validate_text(r#"{"featureFlags":{"__proto__":null,"a":1}}"#).unwrap_err(),
+            "featureFlags.a: Invalid input: expected boolean, received number"
+        );
+        assert_eq!(
+            validate_text(r#"{"featureFlags":{"__proto__":1,"constructor":2,"prototype":3}}"#)
+                .unwrap_err(),
+            "featureFlags.constructor: Invalid input: expected boolean, received number; \
+             featureFlags.prototype: Invalid input: expected boolean, received number"
+        );
+        assert_eq!(
+            validate_text(r#"{"featureFlags":{"__proto__":1,"b":2,"1":3}}"#).unwrap_err(),
+            "featureFlags.1: Invalid input: expected boolean, received number; \
+             featureFlags.b: Invalid input: expected boolean, received number"
+        );
+        assert!(validate_text(r#"{"featureFlags":{"__proto__":1,"a":true}}"#).is_ok());
+        assert_eq!(
+            validate_text(r#"{"featureFlags":{"constructor":1}}"#).unwrap_err(),
+            "featureFlags.constructor: Invalid input: expected boolean, received number"
+        );
+    }
+
+    #[test]
+    fn validation_accepts_missing_unknown_and_passthrough_fields() {
+        assert!(validate_text("{}").is_ok());
+        assert!(validate_text(r#"{"future":{"nested":true}}"#).is_ok());
+        assert!(
+            validate_text(
+                r#"{"featureFlags":{"a":true},"profile":"custom","delivery":"both","workflows":["x"],"defaultStore":"s","telemetry":{"enabled":false,"unknown":[1],"anonymousId":3},"completionTipSeen":true,"standaloneTipSeen":false,"skillsScope":"project"}"#
+            )
+            .is_ok()
+        );
+        assert!(validate_text(r#"{"profile":"nope"}"#).is_err());
+        assert!(validate_text(r#"{"featureFlags":{"x":1}}"#).is_err());
+        assert!(validate_text(r#"{"telemetry":{"enabled":"yes"}}"#).is_err());
+        assert!(validate_text(r#"{"completionTipSeen":"yes"}"#).is_err());
+        assert!(validate_text(r#"{"standaloneTipSeen":1}"#).is_err());
+    }
+
+    #[test]
+    fn duplicate_key_json_is_rejected_by_the_existing_strict_parser() {
+        assert!(Json::parse(r#"{"profile":"core","profile":"custom"}"#).is_err());
     }
 }

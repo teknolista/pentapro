@@ -3,7 +3,7 @@
 
 The deterministic acceptance transition supports the I14 transition from the
 2.3.0 base to 2.4.1 and the same-version 2.4.1 base+overlay merges (I15, I16,
-I17, I18).
+I17, I18, I19).
 It never deletes the overlay; the orchestrator removes it explicitly after
 review. The 2.2.0 and 2.3.0 registry snapshots are not touched.
 """

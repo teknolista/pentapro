@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-i19-config-editor",
+  "record_version": 11,
+  "objective": "Implement OpenSpec 2.4.1 editor launch and config edit in the compat facade, with exact parser/editor/schema validation behavior, tests, parity overlay/tooling and acceptance reconciliation.",
+  "contracts": [
+    "pentapro/changes/openspec-config-editor/change.md",
+    "pentapro/changes/openspec-config-editor/product.md",
+    "pentapro/changes/openspec-config-editor/project.md",
+    "pentapro/changes/openspec-config-editor/production.md",
+    "pentapro/changes/openspec-config-editor/proof.md",
+    "pentapro/changes/openspec-config-editor/process.md",
+    "pentapro/changes/openspec-config-editor/oracle-matrix.md",
+    "pentapro/changes/openspec-config-editor/parity-ledger-i19.json"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "48af3469b0d0d8b3fea7a09f39a4e035c163d9b4"
+  },
+  "orchestrator": "main-session",
+  "state": "RECORDS",
+  "snapshot": {
+    "fingerprint": "5f9b8ebd5bd5462b6a3965a8fe7a5421a7e3f95ed55fc188a2527cdb09926bf4",
+    "head": "48af3469b0d0d8b3fea7a09f39a4e035c163d9b4"
+  },
+  "gates": [
+    {
+      "id": "i19-spec",
+      "kind": "spec-review",
+      "required": true,
+      "basis": "change",
+      "status": "passed",
+      "snapshot": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidence": "docs/agents/runs/engine-i19-config-editor/spec-review-i19-04.md",
+      "reason": "i19-spec rounds 1-3 plus delta i19-spec-04 PASS WITH NOTES (0 blocking; editorial notes applied); reviewed contract snapshots include 476778fb, c43f71dd and later proof/process status bookkeeping only. Active change archived 2026-12-18, so change scope is empty."
+    },
+    {
+      "id": "i19-implementation",
+      "kind": "check",
+      "required": true,
+      "basis": "source",
+      "status": "passed",
+      "snapshot": "736115c90625867bef26b9f01d46aa9a2b94098b15c0538869c921bc5aef4f10",
+      "evidence": "pentapro/changes/archive/2026-12-18_openspec-config-editor/proof.md",
+      "reason": "Implementation i19-impl-01..03 accepted; reviewed code/test/tooling source snapshot bd2f70f2 passed final verify-02/review-02 PASS WITH NOTES 0 blocking. Final source 736115c9 differs only by acceptance README/baseline docs/skill/parity-reference/parity-ledger/lesson bookkeeping (no code/test/tooling changes; Cargo.lock unchanged; Cargo.toml only [[test]] i19)."
+    },
+    {
+      "id": "i19-verify",
+      "kind": "check",
+      "required": true,
+      "basis": "source",
+      "status": "passed",
+      "snapshot": "736115c90625867bef26b9f01d46aa9a2b94098b15c0538869c921bc5aef4f10",
+      "evidence": "docs/agents/runs/engine-i19-config-editor/verify-i19-02.md",
+      "reason": "i19-verify-02 PASS WITH NOTES (0 blocking) on reviewed source bd2f70f2: 252/252 independent probes, foreground 1131 tests/30 groups, strict parity 10, scripts 265 OK/10 skipped, verify.sh exit0, Windows-target clippy/check, differential observed 322 PASS/25 NORMALIZE/0 FAIL. Final source 736115c9 differs only acceptance docs/ledger/skill bookkeeping; consolidated rechecks passed 1131/30, strict parity 10, scripts 265 OK/14 skipped, verify.sh exit0."
+    },
+    {
+      "id": "i19-review",
+      "kind": "review",
+      "required": true,
+      "basis": "source",
+      "status": "passed",
+      "snapshot": "736115c90625867bef26b9f01d46aa9a2b94098b15c0538869c921bc5aef4f10",
+      "evidence": "docs/agents/runs/engine-i19-config-editor/review-i19-02.md",
+      "reason": "i19-review-02 PASS WITH NOTES (0 blocking) on reviewed source bd2f70f2: review-01 B1 literal __proto__ Zod skip and N1-N3 corrections confirmed resolved; 35 schema cases 0 mismatches, 21 parser/scope, 6 split/argv, 18 i19 tests; no regressions. Final source 736115c9 differs only acceptance docs/ledger/skill bookkeeping."
+    },
+    {
+      "id": "i19-accept",
+      "kind": "review",
+      "required": true,
+      "basis": "all",
+      "status": "passed",
+      "snapshot": "5f9b8ebd5bd5462b6a3965a8fe7a5421a7e3f95ed55fc188a2527cdb09926bf4",
+      "evidence": "Developer message 2026-12-18 after evaluating five external model responses (docs/agents/runs/engine-i19-config-editor/external-review-evaluation-i19.md): \"Ok, autorizo o lote consolidado de correções das pendências e conclusão do que falta para a implementação I19. Mas antes quero que vocẽ também avalie as respostas, no arquivo em anexo, de outros cinco modelos que verificaram a implementação de I19 e constataram algumas pendências. Quero que você verifique todas as observações dessas respostas e avalie se fazem sentido, ou se na sua opinião não procedem. Verifique o que foi reportado nas cinco respostas em anexo, avalie e compare com o trabalho que você fez e me diga se há algo realmente pendente, conforme dizem as cinco respostas, para concluírmos I19 e passarmos para a próxima proposição. Caso esteja de acordo com algo a ser corrigido, resolva agora então. Em seguida, considere aprovado todo o conjunto que você implementou e arquive a change. Ao término, acione o factory-shipper para publicarmos no repositório.\"",
+      "reason": "Explicit developer result acceptance after evaluation of five external model responses (all converged with no blocking code findings; pending items were consolidation/archive/publication and baseline/ledger reconciliation, now completed; P3/declared residuals recorded); authorized consolidation, archive, commit and normal push via factory-shipper; overlay merged 489 rows/395 matrix rows; change archived 2026-12-18; lessons LL-043..046 persisted; no tag/release/deploy/merge authorized."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "i19-t1-contract",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/openspec-config-editor/{change,product,project,production,proof,process,oracle-matrix}.md and parity-ledger-i19.json authored; run record initialized; installed project collection synchronized from source (27 skills, plugin files, 18/18 profiles current)"
+    },
+    {
+      "id": "i19-t2-spec",
+      "owner": "orchestrator/factory-spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i19-config-editor/spec-review-i19-01..04.md; i19-spec-03/04 PASS WITH NOTES (0 blocking; editorial notes applied)."
+    },
+    {
+      "id": "i19-t3-source",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i19-config-editor/impl-01.md, impl-03.md; config_edit.rs new, config_cmd.rs parser/validator/orchestration (incl Zod literal __proto__ skip correction), compat.rs; source bd2f70f2."
+    },
+    {
+      "id": "i19-t4-tests-tooling",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i19-config-editor/impl-02.md, impl-03.md; test/i19.rs 18 tests incl __proto__/editor-written invalid JSON+UTF8/stdin, config_profile update, parity overlay validator/negative controls 489/395, scripts/tooling tests; source bd2f70f2."
+    },
+    {
+      "id": "i19-t5-checks-probes",
+      "owner": "orchestrator/factory-verifier",
+      "status": "done",
+      "evidence": "T5 gates and final differential on source bd2f70f2: fmt/Linux+Windows-target clippy/check, full cargo test 1131 passed/30 groups, strict parity 10, scripts 265 OK/10 skipped, verify.sh exit0, diff/Cargo.lock clean, oracle probes; differential 322 PASS/25 NORMALIZE/0 FAIL exit0 (log /tmp/opencode/i19-differential-final.log)."
+    },
+    {
+      "id": "i19-t6-verify-review",
+      "owner": "orchestrator/factory-verifier/factory-reviewer",
+      "status": "done",
+      "evidence": "verify-i19-01 PASS WITH NOTES/review-i19-01 changes requested B1+N1-N3; impl-03 + delta spec-04 corrections; verify-i19-02/review-i19-02 PASS WITH NOTES 0 blocking on final source bd2f70f2 (252/252 + 35 schema/21 parser/6 split probes, no regressions)."
+    },
+    {
+      "id": "i19-t7-accept",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "Developer explicit result acceptance 2026-12-18 after evaluation of five external model responses; gate i19-accept passed; lessons LL-043..046 persisted; five responses converged with no blocking code findings."
+    },
+    {
+      "id": "i19-t8-consolidate",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "Baseline README/roadmap/index/features/architecture/operations/verification/skill/reference docs reconciled; overlay merged to 489 rows/395 matrix rows/0 open/0 unresolved preserving 2.2.0/2.3.0; archived at pentapro/changes/archive/2026-12-18_openspec-config-editor; capability matrix/release notes generated; local .agents/skills synced; consolidated checks passed (cargo test 1131/30, strict parity 10, scripts 265 OK/14 skipped, verify.sh exit0)."
+    },
+    {
+      "id": "i19-t9-ship",
+      "owner": "orchestrator/factory-shipper",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "operations": [
+    {
+      "id": "i19-commit",
+      "kind": "commit",
+      "authorization": "Developer acceptance and explicit instruction 2026-12-18 to evaluate five external responses, correct valid pending issues, archive the change and invoke factory-shipper to publish normally; commit and normal push to origin/main only; no tag/release/deploy/merge.",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "i19-push",
+      "kind": "push",
+      "authorization": "Developer acceptance and explicit instruction 2026-12-18 to evaluate five external responses, correct valid pending issues, archive the change and invoke factory-shipper to publish normally; commit and normal push to origin/main only; no tag/release/deploy/merge.",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Dispatch factory-shipper to review, commit and push the accepted I19 change; then record primary/receipt publication evidence and perform one bounded receipt-only closeout (no recursive shipper; no tag/release/deploy/merge).",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "68ac3277b3617a961d7eae49f7607b7fb1c3a38916c01a0625e11f29227dc22f"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "68ac3277b3617a961d7eae49f7607b7fb1c3a38916c01a0625e11f29227dc22f"
+    },
+    {
+      "record_version": 3,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "e5c2201f22f89af06d7c233038021747a48ded9141b9b3cebf347fec17c57f8b"
+    },
+    {
+      "record_version": 4,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "8c820dbeeb7c97757704b175cfd99c3baaa90da8418dbd6fe0d710c154104be9"
+    },
+    {
+      "record_version": 5,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "2de489f72c511fe8f3d69c1bb20efa3a2434b95357672b2fb696bef81d3634f9"
+    },
+    {
+      "record_version": 6,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "58a87c7f9d5e9c10ce376a7060e9d4d6258073d4576fb0baf04d417809e276d9"
+    },
+    {
+      "record_version": 7,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "7e0ee92f9c5b155fb02120b780065ee1f84da3dd8e35de964b3178feffe93eb2"
+    },
+    {
+      "record_version": 8,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "c092b37eb6692b94ec12d829d0d7b4db007f064d493064752ea1214405333e21"
+    },
+    {
+      "record_version": 9,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "e43acad21d861d71cf683262701c64f5fe41fb5efd65caebcf9a814431688da9"
+    },
+    {
+      "record_version": 10,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "cacd7288a8c84266b923b86328f414850e6e62b4006b1f3066e20e426bd1cafa"
+    },
+    {
+      "record_version": 11,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "5f9b8ebd5bd5462b6a3965a8fe7a5421a7e3f95ed55fc188a2527cdb09926bf4"
+    }
+  ]
+}

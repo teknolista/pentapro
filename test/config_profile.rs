@@ -49,6 +49,10 @@ impl Temp {
             .env("OPENSPEC_TELEMETRY", "0")
             .env("OPENSPEC_NO_UPDATE_CHECK", "1")
             .env("OPENSPEC_NO_COMPLETIONS", "1")
+            .env_remove("CI")
+            .env_remove("DO_NOT_TRACK")
+            .env_remove("EDITOR")
+            .env_remove("VISUAL")
             .env_remove("USERPROFILE")
             .env_remove("XDG_CONFIG_HOME")
             .env_remove("XDG_DATA_HOME");
@@ -269,12 +273,12 @@ fn edit_scope_and_unknown_commands() {
     let t = Temp::new();
     let edit = t.run(&["compat", "openspec", "config", "edit"]);
     assert_eq!(edit.status.code(), Some(1));
-    let stderr = String::from_utf8_lossy(&edit.stderr);
-    assert!(
-        stderr.contains("Launching an editor is not supported"),
-        "{stderr}"
+    assert!(edit.stdout.is_empty());
+    assert_eq!(
+        String::from_utf8_lossy(&edit.stderr),
+        "Error: No editor configured\nSet the EDITOR or VISUAL environment variable to your preferred editor\nExample: export EDITOR=vim\n"
     );
-    assert!(stderr.contains("config path"), "{stderr}");
+    assert!(!t.config().exists());
 
     let scope = t.run(&["compat", "openspec", "config", "--scope", "project", "list"]);
     assert_eq!(scope.status.code(), Some(1));

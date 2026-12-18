@@ -7849,6 +7849,132 @@
       },
       "owner": "I18",
       "decision": null
+    },
+    {
+      "id": "I19-PAR-CMD-01",
+      "surface_key": "config-editor#effect:config-edit-command",
+      "kind": "effect",
+      "matrix": "I19-CMD-01",
+      "disposition": "implemented-divergence",
+      "requirement": "I19-R1",
+      "source": "OpenSpec 2.4.1 config edit CLI/parser/help/parent scope/editor env/action hooks + I19-D-04",
+      "evidence": "test/i19.rs; test/config_profile.rs; test/parity.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-i19-config-editor orchestrator",
+        "reason": "Evidence: test/i19.rs and test/config_profile.rs cover parser/help/scope/--scope+-- precedence, stale refusal/group-help/source-comment removal, EDITOR/VISUAL selection/no-editor error, config path resolution, parser-boundary config:edit action hooks and accepted hook side effects under explicit hook-suppressed versus hook-enabled fixtures; facade usage/suggestion/root-flag omissions follow I19-D-04/D-02."
+      },
+      "owner": "I19",
+      "decision": "I19-D-04",
+      "supersedes": "MX-EXIST-04"
+    },
+    {
+      "id": "I19-PAR-SPLIT-01",
+      "surface_key": "config-editor#effect:editor-command-split",
+      "kind": "effect",
+      "matrix": "I19-SPLIT-01",
+      "disposition": "implemented-divergence",
+      "requirement": "I19-R2",
+      "source": "OpenSpec 2.4.1 splitEditorCommand/absolute-existing selection + I19-D-02",
+      "evidence": "test/i19.rs; src/compat/config_edit.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-i19-config-editor orchestrator",
+        "reason": "Evidence: src/compat/config_edit.rs unit matrices and test/i19.rs cover POSIX/win32 quote/backslash/ECMAScript-whitespace splitting, unterminated/blank errors, Node-compatible absolute path semantics, absolute-existing single-program rule, lossy non-UTF-8 env decoding and literal shell metacharacters declared in I19-D-02."
+      },
+      "owner": "I19",
+      "decision": "I19-D-02",
+      "supersedes": null
+    },
+    {
+      "id": "I19-PAR-LAUNCH-01",
+      "surface_key": "config-editor#effect:editor-launch",
+      "kind": "effect",
+      "matrix": "I19-LAUNCH-01",
+      "disposition": "implemented-divergence",
+      "requirement": "I19-R2",
+      "source": "OpenSpec 2.4.1 spawnEditor/runEditor/reportEditorFailure + I19-D-02",
+      "evidence": "test/i19.rs; src/compat/config_edit.rs; docs/agents/runs/engine-i19-config-editor/run.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-i19-config-editor orchestrator",
+        "reason": "Evidence: test/i19.rs and src/compat/config_edit.rs cover appending config path last (including spaces), inherited stdio/env/cwd, direct argv no shell, terminal handoff, missing-program hint vs EACCES/directory/empty-program/split no hint, lossy non-UTF8 attempt, non-zero exit and signal messages, no validation after failure and absent cross-spawn Windows .cmd handling declared in I19-D-02."
+      },
+      "owner": "I19",
+      "decision": "I19-D-02",
+      "supersedes": null
+    },
+    {
+      "id": "I19-PAR-INIT-01",
+      "surface_key": "config-editor#effect:config-edit-initialization",
+      "kind": "effect",
+      "matrix": "I19-INIT-01",
+      "disposition": "implemented-divergence",
+      "requirement": "I19-R3",
+      "source": "OpenSpec 2.4.1 configEditCommand ensure-default/read errors + I19-D-03",
+      "evidence": "test/i19.rs; src/compat/config_cmd.rs; test/config_profile.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-i19-config-editor orchestrator",
+        "reason": "Evidence: test/i19.rs and src/compat/config_cmd.rs cover hook-isolated no-editor/help/parse no-creation, exact default bytes without delivery, atomic 0600 creation and Engine create/write errors before spawn, broken-symlink replacement preserving target, preservation of existing valid/invalid/non-object/directory files, and post-edit missing/non-regular/dir/FIFO/read/invalid-JSON/strict-UTF8/success-byte behavior with I19-D-03 adaptations and qualified hook side effects."
+      },
+      "owner": "I19",
+      "decision": "I19-D-03",
+      "supersedes": null
+    },
+    {
+      "id": "I19-PAR-VALIDATE-01",
+      "surface_key": "config-editor#effect:config-edit-validation",
+      "kind": "effect",
+      "matrix": "I19-VALIDATE-01",
+      "disposition": "implemented-divergence",
+      "requirement": "I19-R3",
+      "source": "OpenSpec 2.4.1 GlobalConfigSchema/validateConfig messages and order + I19-D-03",
+      "evidence": "test/i19.rs; src/compat/config_cmd.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-i19-config-editor orchestrator",
+        "reason": "Evidence: test/i19.rs and src/compat/config_cmd.rs cover exact Zod 4.6.7 messages/order for root/enum/record/array/string/boolean/telemetry passthrough/unknown/missing/null, JavaScript numeric-key featureFlags enumeration over unique keys including __proto__ skip and constructor/prototype validation, duplicate-key JSON and escaped lone-surrogate strict-parser rejection (declared residuals, ordered_json unchanged), shared config set validator behavior, and declared serde_json/strict-UTF8/number residual/Engine detail-line adaptation in I19-D-03."
+      },
+      "owner": "I19",
+      "decision": "I19-D-03",
+      "supersedes": null
+    },
+    {
+      "id": "I19-PAR-BOUND-01",
+      "surface_key": "config-editor#effect:config-edit-boundaries",
+      "kind": "effect",
+      "matrix": "I19-BOUND-01",
+      "disposition": "implemented-pass",
+      "requirement": "I19-R4",
+      "source": "I19 boundaries, process surface, regression, test isolation and platform contract",
+      "evidence": "test/i19.rs; test/parity.rs; docs/agents/runs/engine-i19-config-editor/run.json",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-i19-config-editor orchestrator",
+        "reason": "Evidence: test/i19.rs, test/config_profile.rs, Cargo diff, full suites and parity cover no new dependency/i19 test target only, argv-only editor process surface, read-only/non-regular-safe validation, isolated HOME/XDG fake fixtures with hook side effects scoped, updated stale source comment, preserved existing behavior and Windows-target compile/unit checks with declared platform limits."
+      },
+      "owner": "I19",
+      "decision": null,
+      "supersedes": null
+    },
+    {
+      "id": "I19-PAR-DOC-01",
+      "surface_key": "config-editor#effect:config-edit-parity-docs",
+      "kind": "effect",
+      "matrix": "I19-DOC-01",
+      "disposition": "implemented-pass",
+      "requirement": "I19-R5",
+      "source": "I19 parity overlay, validator, tooling, oracle probes and documentation contract",
+      "evidence": "pentapro/proof/verification.md; docs/agents/runs/engine-i19-config-editor/run.json; test/parity.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-i19-config-editor orchestrator",
+        "reason": "Evidence: test/parity.rs, scripts/tests/test_capability_matrix.py, scripts/tests/test_parity_merge.py, pentapro/proof/verification.md and run record cover overlay 7 rows/5 requirements over 482-row base, exact slugs/decisions/supersedes, negative controls, 489/395 merge simulation and baseline reconciliation."
+      },
+      "owner": "I19",
+      "decision": null,
+      "supersedes": null
     }
   ]
 }

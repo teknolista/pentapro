@@ -1,0 +1,10 @@
+# I19 specification review i19-spec-03
+
+- Invocation: `i19-spec-03`, run `engine-i19-config-editor`, record_version 4, input snapshot `8c820dbeeb7c97757704b175cfd99c3baaa90da8418dbd6fe0d710c154104be9`, change snapshot `b9496f1b34dff0212cb8c8501647f06630a207fe8f4047e88f478994fadeb691`, baseline `48af3469b0d0d8b3fea7a09f39a4e035c163d9b4`.
+- Verdict: **PASS WITH NOTES** — no blocking findings; one editorial note (N1) applied after review.
+- Findings status: round-2 B1 resolved (duplicate-key last-wins removed; existing strict parser rejection declared I19-D-03 residual; `ordered_json.rs`/other readers unchanged; duplicate-key rejection test and JS unique-key featureFlags numeric enumeration retained). Round-2 N1–N3 resolved (oracle vs Engine root-flag expectations separated; `DO_NOT_TRACK` isolation named; proof snapshot wording updated).
+- Non-blocking note:
+  - **N1** Clarify `product.md:27` residual wording: replace “number-range/precision edges remain part of I19-D-03 unless pinned tests cover simple values” with “number-range/precision parser edges remain declared residual in I19-D-03; simple values are covered by the validation matrix.” No behavioral change or additional review needed.
+- Verification performed: reread all eight active files; confirmed counts (base 482 rows/388 matrix rows; overlay 7 rows/7 matrix/5 requirements; every matrix maps to `I19-R1`–`I19-R5`; exact slugs/dispositions/decisions; single `supersedes: MX-EXIST-04`; merged 489/395; snapshot hashes preserved; registry hash `17eabe33…`); run record v4 check passed; oracle HEAD/bin identity unchanged; static/read-only checks only, no implementation/tests/differential/native runtime/CI/live editor/network. No files edited by reviewer.
+- Snapshot/limits: tested snapshot `8c820dbe…` unchanged; orchestrator applied N1 wording and recorded process history/gate after review.
+- PDSA: plan verify corrected five pillars/oracle scope/overlay; do reread/search/check counts/record identity; study all findings resolved with no new contradiction; act pass gate with one editorial note recorded. No new lesson identified beyond round-2 parser/scope lesson candidate.
