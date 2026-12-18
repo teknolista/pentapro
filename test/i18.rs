@@ -3739,6 +3739,14 @@ fn missing_gh(temp: &Temp, args: &[&str]) -> Output {
     temp.run_env(&all, &[("PATH", temp.empty_bin.to_str().unwrap())], &[])
 }
 
+fn feedback_platform() -> &'static str {
+    match std::env::consts::OS {
+        "macos" => "darwin",
+        "windows" => "win32",
+        other => other,
+    }
+}
+
 fn title_for(temp: &Temp, message: &str) -> String {
     let out = missing_gh(temp, &[message]);
     assert!(out.status.success(), "{}", stderr(&out));
@@ -3835,10 +3843,12 @@ fn feedback_body_metadata_details_and_empty_body_are_exact() {
     let rest = &body[prefix.len()..];
     let (prompt, metadata) = rest.split_once("\n\n").unwrap();
     assert_eq!(prompt, REPRO_PROMPT);
-    let expected_meta_prefix =
-        "---\nSubmitted via OpenSpec CLI\n- Version: 2.4.1\n- Platform: linux\n- Timestamp: ";
-    assert!(metadata.starts_with(expected_meta_prefix), "{metadata:?}");
-    let timestamp = metadata.strip_prefix(expected_meta_prefix).unwrap();
+    let expected_meta_prefix = format!(
+        "---\nSubmitted via OpenSpec CLI\n- Version: 2.4.1\n- Platform: {}\n- Timestamp: ",
+        feedback_platform()
+    );
+    assert!(metadata.starts_with(&expected_meta_prefix), "{metadata:?}");
+    let timestamp = metadata.strip_prefix(&expected_meta_prefix).unwrap();
     assert!(iso_timestamp(timestamp), "{timestamp}");
     assert_eq!(
         text,
@@ -3899,9 +3909,15 @@ fn feedback_manual_url_query_order_and_urlsearchparams_encoding() {
     let t = Temp::new();
     let out = missing_gh(&t, &["A b\nc ~*", "--body", "D e"]);
     let (_, _, url, _) = extract_feedback_parts(&stdout(&out));
+    let environment = format!(
+        "environment={}%2C+PentaPRO+Engine+1.0.0",
+        feedback_platform()
+    );
     assert_eq!(
         url,
-        "https://github.com/Fission-AI/OpenSpec/issues/new?template=bug_report.yml&title=Feedback%3A+A+b+c+%7E*&what_happened=A+b%0Ac+%7E*%0A%0AD+e&version=2.4.1&environment=linux%2C+PentaPRO+Engine+1.0.0"
+        format!(
+            "https://github.com/Fission-AI/OpenSpec/issues/new?template=bug_report.yml&title=Feedback%3A+A+b+c+%7E*&what_happened=A+b%0Ac+%7E*%0A%0AD+e&version=2.4.1&{environment}"
+        )
     );
     let query = url.split_once('?').unwrap().1;
     let keys: Vec<&str> = query
@@ -3921,7 +3937,7 @@ fn feedback_manual_url_query_order_and_urlsearchparams_encoding() {
     let no_body = missing_gh(&t, &["Only message"]);
     let (_, _, no_body_url, _) = extract_feedback_parts(&stdout(&no_body));
     assert!(no_body_url.contains("what_happened=Only+message&version=2.4.1"));
-    assert!(no_body_url.contains("environment=linux%2C+PentaPRO+Engine+1.0.0"));
+    assert!(no_body_url.contains(&environment));
 }
 
 #[test]

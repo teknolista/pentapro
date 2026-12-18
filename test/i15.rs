@@ -1750,7 +1750,10 @@ fn doctor_reports_reference_health_registry_and_top_level_diagnostics() {
     assert!(out.status.success(), "{} {}", text(&out), stderr(&out));
     let value = json(&out);
     assert_eq!(value["root"]["source"], "declared");
-    assert_eq!(value["root"]["path"], store.display().to_string());
+    assert_eq!(
+        value["root"]["path"],
+        std::fs::canonicalize(&store).unwrap().display().to_string()
+    );
     assert_eq!(value["status"][0]["code"], "pointer_declarations_inert");
     assert!(
         value["status"][0]["message"]
