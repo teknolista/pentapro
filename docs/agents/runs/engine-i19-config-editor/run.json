@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-i19-config-editor",
-  "record_version": 11,
+  "record_version": 12,
   "objective": "Implement OpenSpec 2.4.1 editor launch and config edit in the compat facade, with exact parser/editor/schema validation behavior, tests, parity overlay/tooling and acceptance reconciliation.",
   "contracts": [
     "pentapro/changes/openspec-config-editor/change.md",
@@ -19,10 +19,10 @@
     "base_commit": "48af3469b0d0d8b3fea7a09f39a4e035c163d9b4"
   },
   "orchestrator": "main-session",
-  "state": "RECORDS",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "5f9b8ebd5bd5462b6a3965a8fe7a5421a7e3f95ed55fc188a2527cdb09926bf4",
-    "head": "48af3469b0d0d8b3fea7a09f39a4e035c163d9b4"
+    "head": "02ad0bf2ab32b2a2ee471372bbdd67af19cac5c6"
   },
   "gates": [
     {
@@ -128,8 +128,8 @@
     {
       "id": "i19-t9-ship",
       "owner": "orchestrator/factory-shipper",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "factory-shipper i19-ship-01: primary commit 02ad0bf2ab32b2a2ee471372bbdd67af19cac5c6 pushed normally to origin/main; remote SHA verified; CI runs 50363355830 (Rust engine queued)/50363355837 (skill collection in_progress) observed; receipt-only closeout recorded separately."
     }
   ],
   "operations": [
@@ -137,21 +137,21 @@
       "id": "i19-commit",
       "kind": "commit",
       "authorization": "Developer acceptance and explicit instruction 2026-12-18 to evaluate five external responses, correct valid pending issues, archive the change and invoke factory-shipper to publish normally; commit and normal push to origin/main only; no tag/release/deploy/merge.",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "02ad0bf2ab32b2a2ee471372bbdd67af19cac5c6",
+      "observation": "Primary commit 02ad0bf2ab32b2a2ee471372bbdd67af19cac5c6 on main (45 files changed, 25 added/20 modified, +5318/-105) by factory-shipper i19-ship-01; staged only intended I19 source/tests/tooling/docs/ledger/archive/lesson/run artifacts; Cargo.lock unchanged; no tag/release/deploy/merge."
     },
     {
       "id": "i19-push",
       "kind": "push",
       "authorization": "Developer acceptance and explicit instruction 2026-12-18 to evaluate five external responses, correct valid pending issues, archive the change and invoke factory-shipper to publish normally; commit and normal push to origin/main only; no tag/release/deploy/merge.",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "02ad0bf2ab32b2a2ee471372bbdd67af19cac5c6",
+      "observation": "Shipper pushed explicit refspec 02ad0bf2ab32b2a2ee471372bbdd67af19cac5c6:refs/heads/main with --no-tags (fast-forward 48af346..02ad0bf); post-push git ls-remote --heads origin refs/heads/main returned exact same SHA; CI Validate Rust engine 50363355830 queued and Validate skill collection 50363355837 in_progress observed; no tag/release/deploy/merge."
     }
   ],
   "blockers": [],
-  "next_action": "Dispatch factory-shipper to review, commit and push the accepted I19 change; then record primary/receipt publication evidence and perform one bounded receipt-only closeout (no recursive shipper; no tag/release/deploy/merge).",
+  "next_action": "I19 delivered and published at 02ad0bf2ab32b2a2ee471372bbdd67af19cac5c6; receipt-only closeout recorded separately. Any next proposition requires new authorized scope/change; no tag/release/deploy/merge.",
   "history": [
     {
       "record_version": 1,
@@ -216,6 +216,12 @@
     {
       "record_version": 11,
       "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "5f9b8ebd5bd5462b6a3965a8fe7a5421a7e3f95ed55fc188a2527cdb09926bf4"
+    },
+    {
+      "record_version": 12,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "5f9b8ebd5bd5462b6a3965a8fe7a5421a7e3f95ed55fc188a2527cdb09926bf4"
     }
