@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "pro5-cli-rename",
-  "record_version": 6,
+  "record_version": 7,
   "objective": "Rename the Rust utility and CLI executable to Pro5 (command pro5) while preserving skill, project, plugin and state identities",
   "contracts": [
     "pentapro/changes/archive/2026-12-18_pro5-cli-rename/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "069d5a5c837db48529feceeaef04874a60ba30ee"
   },
   "orchestrator": "main-session",
-  "state": "SHIP",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "16028918be24362cedff16ad4ce07dfc52cbc8e22f61280073531da6e1bcbff6",
-    "head": "069d5a5c837db48529feceeaef04874a60ba30ee"
+    "head": "e628be27444cab57d4ade5081616a554059734e2"
   },
   "gates": [
     {
@@ -112,21 +112,21 @@
       "id": "pro5-commit",
       "kind": "commit",
       "authorization": "Developer acceptance 2026-12-18: \"ok, aceito. prossiga e finalize a mudança.\" default accepted-delivery scope",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "e628be27444cab57d4ade5081616a554059734e2",
+      "observation": "factory-shipper created reviewed commit e628be27444cab57d4ade5081616a554059734e2 with 94 paths; local git rev-parse HEAD matched"
     },
     {
       "id": "pro5-push",
       "kind": "push",
       "authorization": "Developer acceptance 2026-12-18: \"ok, aceito. prossiga e finalize a mudança.\" normal branch push only",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "e628be27444cab57d4ade5081616a554059734e2",
+      "observation": "git ls-remote origin refs/heads/main returned e628be27444cab57d4ade5081616a554059734e2; branch main tracks origin/main; CI runs 50405052555 and 50405051577 observed queued/in progress at return"
     }
   ],
   "blockers": [],
-  "next_action": "Factory-shipper: commit reviewed snapshot and push current branch normally; then record confirmed commit/remote/CI observations.",
+  "next_action": "Delivery complete; final administrative receipt closeout publishes run/events records. Freeze tracked records after closeout; no further writes for this delivery.",
   "history": [
     {
       "record_version": 1,
@@ -161,6 +161,12 @@
     {
       "record_version": 6,
       "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "16028918be24362cedff16ad4ce07dfc52cbc8e22f61280073531da6e1bcbff6"
+    },
+    {
+      "record_version": 7,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "16028918be24362cedff16ad4ce07dfc52cbc8e22f61280073531da6e1bcbff6"
     }
