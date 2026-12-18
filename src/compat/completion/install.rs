@@ -163,6 +163,20 @@ fn target(shell: &str) -> Option<Target> {
     }
 }
 
+/// Whether the Engine-native completion script for `shell` is a regular file.
+/// Used by the first-run completion tip; unexpected filesystem errors surface
+/// as `Err` so the caller shows the tip instead of retiring it.
+pub(crate) fn is_installed_for_tip(shell: &str) -> Result<bool, ()> {
+    let Some(target) = target(shell) else {
+        return Err(());
+    };
+    match fs::metadata(&target.script) {
+        Ok(metadata) => Ok(metadata.is_file()),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(false),
+        Err(_) => Err(()),
+    }
+}
+
 fn civil_from_days(days: i64) -> (i64, u32, u32) {
     let z = days + 719_468;
     let era = if z >= 0 { z } else { z - 146_096 } / 146_097;

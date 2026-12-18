@@ -1,9 +1,14 @@
-//! I5 compat `version` and `install` surfaces.
+//! I5/I18 compat `version` and `install` surfaces.
 //!
-//! The engine is offline-first: the target OpenSpec version is reported
-//! locally, the registry check is pinned to `disabled`, and standalone
-//! installation refuses before any network or filesystem effect (I5-D-01/02).
+//! `version` without `--check` remains local. `version --check` performs the
+//! pinned standalone GitHub release check through the bounded transport, and
+//! `install [version]` performs the validated standalone installer flow
+//! (I18-D-03/I18-D-04).
 
+use crate::compat::{
+    telemetry,
+    version_check::{self, UpdateReport},
+};
 use serde::Serialize;
 use std::{env, path::Path};
 
@@ -18,22 +23,13 @@ struct InstallInfo {
 }
 
 #[derive(Debug, Serialize)]
-struct UpdateInfo {
-    status: &'static str,
-    latest: Option<String>,
-    command: Option<String>,
-    #[serde(rename = "canSelfUpgrade")]
-    can_self_upgrade: bool,
-}
-
-#[derive(Debug, Serialize)]
 struct VersionOutput {
     #[serde(rename = "schemaVersion")]
     schema_version: u32,
     version: &'static str,
     install: InstallInfo,
     #[serde(skip_serializing_if = "Option::is_none")]
-    update: Option<UpdateInfo>,
+    update: Option<UpdateReport>,
 }
 
 fn install_info() -> InstallInfo {
@@ -48,25 +44,16 @@ fn install_info() -> InstallInfo {
     }
 }
 
-fn human_version(check: bool) -> String {
-    let mut lines = vec![format!("OpenSpec {TARGET_VERSION} (standalone)")];
-    if check {
-        lines.push("Update check disabled.".to_owned());
-    }
-    lines.join("\n")
+fn human_version_from_update(update: Option<&UpdateReport>) -> String {
+    version_check::human_version_lines(update).join("\n")
 }
 
-fn version_json(check: bool) -> String {
+fn version_json_from_update(update: Option<UpdateReport>) -> String {
     let output = VersionOutput {
         schema_version: 1,
         version: TARGET_VERSION,
         install: install_info(),
-        update: check.then_some(UpdateInfo {
-            status: "disabled",
-            latest: None,
-            command: None,
-            can_self_upgrade: false,
-        }),
+        update,
     };
     serde_json::to_string_pretty(&output).expect("version report serializes")
 }
@@ -111,10 +98,15 @@ pub fn cli_version(args: &[String]) -> i32 {
             _ => return usage_error("too many arguments"),
         }
     }
+    telemetry::begin_action("version", json);
+    let update = check.then(|| {
+        let result = version_check::check_for_cli_update(true);
+        version_check::build_update_report(result)
+    });
     if json {
-        println!("{}", version_json(check));
+        println!("{}", version_json_from_update(update));
     } else {
-        println!("{}", human_version(check));
+        println!("{}", human_version_from_update(update.as_ref()));
     }
     0
 }
@@ -129,41 +121,7 @@ fn print_install_help() {
     println!("  -h, --help  Show this help");
 }
 
-fn valid_release(version: &str) -> bool {
-    if version == "latest" {
-        return true;
-    }
-    let rest = version.strip_prefix('v').unwrap_or(version);
-    let (core, prerelease) = match rest.split_once('-') {
-        Some((core, prerelease)) => (core, Some(prerelease)),
-        None => (rest, None),
-    };
-    let mut parts = core.split('.');
-    let valid_core = (0..3).all(|_| {
-        parts.next().is_some_and(|part| {
-            !part.is_empty() && part.len() <= 10 && part.bytes().all(|b| b.is_ascii_digit())
-        })
-    }) && parts.next().is_none();
-    if !valid_core {
-        return false;
-    }
-    match prerelease {
-        None => true,
-        Some(value) => {
-            !value.is_empty()
-                && value.len() <= 64
-                && value
-                    .bytes()
-                    .all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-')
-        }
-    }
-}
-
 /// `compat openspec install [version]`.
-///
-/// I5 validates the requested release and then refuses: the pinned download is
-/// a network effect owned by I9 (I5-D-02). No file, subprocess or request is
-/// created.
 pub fn cli_install(args: &[String]) -> i32 {
     let mut version: Option<&str> = None;
     for argument in args {
@@ -181,21 +139,28 @@ pub fn cli_install(args: &[String]) -> i32 {
     }
 
     if let Some(version) = version
-        && !valid_release(version)
+        && !version_check::is_install_release(version)
     {
+        // Argument validation failure: skip action hooks.
         eprintln!(
             "✖ Error: Not a release version: {version}. Use one like 1.15.0, or leave it out for the latest."
         );
         return 1;
     }
+    telemetry::begin_action("install", false);
 
-    eprintln!(
-        "✖ Error: Standalone installation requires a network download, which this offline engine does not perform."
-    );
-    eprintln!(
-        "Fix: Install the released binary with your package manager or an offline mirror, then run 'pentapro compat openspec version'."
-    );
-    1
+    match version_check::install_standalone(version) {
+        Ok(lines) => {
+            for line in lines {
+                println!("{line}");
+            }
+            0
+        }
+        Err(message) => {
+            eprintln!("✖ Error: {message}");
+            1
+        }
+    }
 }
 
 #[cfg(test)]
@@ -212,7 +177,7 @@ mod tests {
             "1.15.0-beta.1",
             "v10.20.30-rc-1",
         ] {
-            assert!(valid_release(valid), "{valid}");
+            assert!(version_check::is_install_release(valid), "{valid}");
         }
         for invalid in [
             "",
@@ -226,18 +191,24 @@ mod tests {
             "vv2.3.0",
             "v2.3.0-beta_1",
         ] {
-            assert!(!valid_release(invalid), "{invalid}");
+            assert!(!version_check::is_install_release(invalid), "{invalid}");
         }
     }
 
     #[test]
     fn version_json_key_order_and_install_mapping() {
-        let text = version_json(true);
+        let update = UpdateReport {
+            status: "disabled",
+            latest: None,
+            command: None,
+            can_self_upgrade: false,
+        };
+        let text = version_json_from_update(Some(update));
         let schema = text.find("\"schemaVersion\"").unwrap();
         let version = text.find("\"version\"").unwrap();
         let install = text.find("\"install\"").unwrap();
-        let update = text.find("\"update\"").unwrap();
-        assert!(schema < version && version < install && install < update);
+        let update_at = text.find("\"update\"").unwrap();
+        assert!(schema < version && version < install && install < update_at);
         let value: serde_json::Value = serde_json::from_str(&text).unwrap();
         assert_eq!(value["schemaVersion"], 1);
         assert_eq!(value["version"], "2.4.1");
@@ -251,10 +222,29 @@ mod tests {
 
     #[test]
     fn human_check_line_matches() {
+        let disabled = UpdateReport {
+            status: "disabled",
+            latest: None,
+            command: None,
+            can_self_upgrade: false,
+        };
         assert_eq!(
-            human_version(true),
+            human_version_from_update(Some(&disabled)),
             "OpenSpec 2.4.1 (standalone)\nUpdate check disabled."
         );
-        assert_eq!(human_version(false), "OpenSpec 2.4.1 (standalone)");
+        assert_eq!(
+            human_version_from_update(None),
+            "OpenSpec 2.4.1 (standalone)"
+        );
+        let available = UpdateReport {
+            status: "available",
+            latest: Some("2.5.0".to_owned()),
+            command: Some("openspec install".to_owned()),
+            can_self_upgrade: false,
+        };
+        assert_eq!(
+            human_version_from_update(Some(&available)),
+            "OpenSpec 2.4.1 (standalone)\nUpdate available: 2.5.0\n  openspec install"
+        );
     }
 }

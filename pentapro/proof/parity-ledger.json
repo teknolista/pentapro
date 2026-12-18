@@ -7640,6 +7640,215 @@
       "owner": "I17",
       "decision": null,
       "supersedes": null
+    },
+    {
+      "id": "I18-PAR-TELEMETRY-01",
+      "surface_key": "network-telemetry#effect:telemetry-config-tracking",
+      "kind": "effect",
+      "matrix": "I18-TELEMETRY-01",
+      "disposition": "implemented-divergence",
+      "requirement": "I18-R1",
+      "source": "I18 telemetry config, migration, notice, identity and tracking contract",
+      "evidence": "test/i18.rs; src/compat/telemetry.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-i18-network-telemetry orchestrator",
+        "reason": "Evidence: test/i18.rs and src/compat/telemetry.rs cover exact env/CI opt-out sets, config/enabled precedence, legacy spread migration preserving enabled:false/unknown keys, notice/noticeSeen/JSON deferral, failed-write repeat/refusal, UUID v4/event payload/timeout/no-retry/silent failures and ordered atomic writes; unit tests cover migration/refusal/order seams."
+      },
+      "owner": "I18",
+      "decision": "I18-D-05"
+    },
+    {
+      "id": "I18-PAR-TELEMETRY-02",
+      "surface_key": "network-telemetry#effect:telemetry-action-hooks",
+      "kind": "effect",
+      "matrix": "I18-TELEMETRY-02",
+      "disposition": "implemented-divergence",
+      "requirement": "I18-R2",
+      "source": "I18 compat action hooks and completion-tip contract",
+      "evidence": "test/i18.rs; src/compat/telemetry.rs; src/main.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-i18-network-telemetry orchestrator",
+        "reason": "Evidence: test/i18.rs, src/compat/telemetry.rs and src/main.rs cover parser-boundary action hooks, compat-only command paths, parsed JSON/stdout purity, __complete/help/raw-version/unknown exclusion, parser-rejected duplicate/attached/option-value cases with zero side effects, recognized failing-action post-action flush, completion-tip defer/retire/show/write behavior and standalone suppression; shared suites isolate hook env."
+      },
+      "owner": "I18",
+      "decision": "I18-D-02"
+    },
+    {
+      "id": "I18-PAR-TIP-01",
+      "surface_key": "network-telemetry#effect:completion-tip",
+      "kind": "effect",
+      "matrix": "I18-TIP-01",
+      "disposition": "implemented-divergence",
+      "requirement": "I18-R2",
+      "source": "I18 first-run completion tip and standalone-tip contract",
+      "evidence": "test/i18.rs; src/compat/tips.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-i18-network-telemetry orchestrator",
+        "reason": "Evidence: test/i18.rs and src/compat/tips.rs cover PTY completion-tip leading-newline/once/flag-before-print/order preservation, CI/OPENSPEC_NO_COMPLETIONS/JSON/completion/__complete/non-TTY gates, unsupported/undetected shell retirement, installed engine-native target retirement, installer-metadata error show decision with flag write, unwritable/invalid config preservation; Engine detectShell is infallible and flattens failures to undetected/retire, and standalone-tip output is suppressed."
+      },
+      "owner": "I18",
+      "decision": "I18-D-06"
+    },
+    {
+      "id": "I18-PAR-CONFIG-01",
+      "surface_key": "network-telemetry#effect:telemetry-config-command",
+      "kind": "effect",
+      "matrix": "I18-CONFIG-01",
+      "disposition": "implemented-divergence",
+      "requirement": "I18-R1",
+      "source": "I18 global config telemetry/runtime fields, warning and write contract",
+      "evidence": "test/i18.rs; src/compat/telemetry.rs; test/config_profile.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-i18-network-telemetry orchestrator",
+        "reason": "Evidence: test/i18.rs, test/config_profile.rs and src/compat/config_cmd.rs cover telemetry.enabled set/get validation, non-settable runtime fields, passthrough values, syntax-error-once warning, ordered atomic config writes and distinct config-command refusal wording."
+      },
+      "owner": "I18",
+      "decision": "I18-D-05"
+    },
+    {
+      "id": "I18-PAR-VERSION-01",
+      "surface_key": "network-telemetry#effect:version-check-feed",
+      "kind": "effect",
+      "matrix": "I18-VERSION-01",
+      "disposition": "implemented-divergence",
+      "requirement": "I18-R3",
+      "source": "I18 standalone version --check feed/probe/opt-out contract",
+      "evidence": "test/i18.rs; src/compat/version_check.rs",
+      "probe": null,
+      "supersedes": "PAR-VERSION-03",
+      "human_review": {
+        "reviewer": "engine-i18-network-telemetry orchestrator",
+        "reason": "Evidence: test/i18.rs and src/compat/version_check.rs cover requested/passive check guards, Atom tags/order/dedup/SAFE_VERSION/SemVer comparison, shared 1500 ms/256 KiB/3-redirect transport, SHA256SUMS probe 200/3xx/404/other behavior, stopping-tag current/latest, exhausted offline/null, timeout/oversize/missing curl and no npm registry path."
+      },
+      "owner": "I18",
+      "decision": "I18-D-03"
+    },
+    {
+      "id": "I18-PAR-VERSION-02",
+      "surface_key": "network-telemetry#effect:version-check-report",
+      "kind": "effect",
+      "matrix": "I18-VERSION-02",
+      "disposition": "implemented-divergence",
+      "requirement": "I18-R3",
+      "source": "I18 version JSON/human report and standalone update command contract",
+      "evidence": "test/i18.rs; src/compat/version.rs; src/compat/version_check.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-i18-network-telemetry orchestrator",
+        "reason": "Evidence: test/i18.rs, test/version.rs and src/compat/version_check.rs cover JSON/human key order, install standalone mapping, update object fields, canSelfUpgrade false, exact status lines, logical PATH command selection and POSIX quoting; Windows-target checks compile path/quoting seams."
+      },
+      "owner": "I18",
+      "decision": "I18-D-03"
+    },
+    {
+      "id": "I18-PAR-UPDATE-01",
+      "surface_key": "network-telemetry#effect:update-live-note",
+      "kind": "effect",
+      "matrix": "I18-UPDATE-01",
+      "disposition": "implemented-divergence",
+      "requirement": "I18-R4",
+      "source": "I18 real update passive update-check reporting contract",
+      "evidence": "test/i18.rs; src/compat/version_check.rs; test/integrations.rs",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-i18-network-telemetry orchestrator",
+        "reason": "Evidence: test/i18.rs, test/integrations.rs and src/compat/version_check.rs cover dry-run/update --json early skip, passive available/offline/current/disabled behavior, exact Ok note lines including Ok exit1 failures, IntegrationError no-note, no npm spawn/rerun/prompt and suppressed standalone tip."
+      },
+      "owner": "I18",
+      "decision": "I18-D-03"
+    },
+    {
+      "id": "I18-PAR-INSTALL-01",
+      "surface_key": "network-telemetry#effect:standalone-install",
+      "kind": "effect",
+      "matrix": "I18-INSTALL-01",
+      "disposition": "implemented-divergence",
+      "requirement": "I18-R5",
+      "source": "I18 real install validation/source/target/runner contract",
+      "evidence": "test/i18.rs; src/compat/version_check.rs; src/compat/version.rs",
+      "probe": null,
+      "supersedes": "PAR-INSTALL-01",
+      "human_review": {
+        "reviewer": "engine-i18-network-telemetry orchestrator",
+        "reason": "Evidence: test/i18.rs, test/version.rs and src/compat/version_check.rs cover release/source/checkSource errors and examples, target env truthiness/LOCALAPPDATA fallback/missing home/collision self+shim refusal, exact POSIX argv/POSIX_RUNNER/env inheritance and Windows runner/target unit seams with compile checks."
+      },
+      "owner": "I18",
+      "decision": "I18-D-04"
+    },
+    {
+      "id": "I18-PAR-INSTALL-02",
+      "surface_key": "network-telemetry#effect:standalone-install-outcome",
+      "kind": "effect",
+      "matrix": "I18-INSTALL-02",
+      "disposition": "implemented-divergence",
+      "requirement": "I18-R5",
+      "source": "I18 install failure/success output, PATH selection and target safety contract",
+      "evidence": "test/i18.rs; src/compat/network.rs; src/compat/version_check.rs",
+      "probe": null,
+      "supersedes": "PAR-META-03",
+      "human_review": {
+        "reviewer": "engine-i18-network-telemetry orchestrator",
+        "reason": "Evidence: test/i18.rs, src/compat/network.rs and src/compat/version_check.rs cover failure/spawn exact error/exit, inherited stdio, success blank/outcome precedence/PATH executable/dedup/no-first/custom-name/final line, no package-manager removal guidance and samePath/realpath helpers."
+      },
+      "owner": "I18",
+      "decision": "I18-D-04"
+    },
+    {
+      "id": "I18-PAR-FEEDBACK-01",
+      "surface_key": "network-telemetry#effect:feedback-format",
+      "kind": "effect",
+      "matrix": "I18-FEEDBACK-01",
+      "disposition": "implemented-divergence",
+      "requirement": "I18-R6",
+      "source": "I18 feedback parsing/formatting/manual URL/fallback contract",
+      "evidence": "test/i18.rs; src/compat/feedback_cmd.rs",
+      "probe": null,
+      "supersedes": "PAR-FEEDBACK-01",
+      "human_review": {
+        "reviewer": "engine-i18-network-telemetry orchestrator",
+        "reason": "Evidence: test/i18.rs and src/compat/feedback_cmd.rs cover parser/help errors, title whitespace normalization/72 code point/grapheme boundaries/ZWJ/combining/flags/ellipsis, body/Details/empty body/metadata/platform/timestamp, manual URL query order/URLSearchParams encoding/environment and exact fallback formatting/channels."
+      },
+      "owner": "I18",
+      "decision": "I18-D-07"
+    },
+    {
+      "id": "I18-PAR-FEEDBACK-02",
+      "surface_key": "network-telemetry#effect:feedback-gh-flow",
+      "kind": "effect",
+      "matrix": "I18-FEEDBACK-02",
+      "disposition": "implemented-pass",
+      "requirement": "I18-R6",
+      "source": "I18 feedback gh subprocess/retry/error contract",
+      "evidence": "test/i18.rs; src/compat/feedback_cmd.rs",
+      "probe": null,
+      "supersedes": "PAR-FEEDBACK-02",
+      "human_review": {
+        "reviewer": "engine-i18-network-telemetry orchestrator",
+        "reason": "Evidence: test/i18.rs and src/compat/feedback_cmd.rs cover argv-only which/gh probes, authenticated issue argv/success URL trim, case-insensitive missing-label single unlabeled retry/note, non-label failure no-retry/stderr/manual fallback/exit preservation, retry failure exit, user-message text isolation and no shell/file/browser storage."
+      },
+      "owner": "I18",
+      "decision": null
+    },
+    {
+      "id": "I18-PAR-BOUND-01",
+      "surface_key": "network-telemetry#effect:network-boundaries",
+      "kind": "effect",
+      "matrix": "I18-BOUND-01",
+      "disposition": "implemented-pass",
+      "requirement": "I18-R7",
+      "source": "I18 transport/network boundaries, parity overlay/tooling and documentation contract",
+      "evidence": "test/i18.rs; test/parity.rs; scripts/tests/test_capability_matrix.py; test/differential.py",
+      "probe": null,
+      "human_review": {
+        "reviewer": "engine-i18-network-telemetry orchestrator",
+        "reason": "Evidence: test/i18.rs, test/parity.rs, scripts/tests/test_capability_matrix.py, scripts/tests/test_parity_merge.py and test/differential.py cover no-new-dependency/test-target inventory, transport/hook isolation, I18 overlay 12 rows/7 requirements over 470-row base, exact slugs/dispositions/decisions/supersedes/stable locators, negative controls, 482/388 simulation, release-notes limits text and preserved snapshots."
+      },
+      "owner": "I18",
+      "decision": null
     }
   ]
 }

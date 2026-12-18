@@ -43,6 +43,9 @@ impl Temp {
         command
             .current_dir(directory)
             .env("HOME", self.home())
+            .env("OPENSPEC_TELEMETRY", "0")
+            .env("OPENSPEC_NO_UPDATE_CHECK", "1")
+            .env("OPENSPEC_NO_COMPLETIONS", "1")
             .env_remove("XDG_CONFIG_HOME")
             .env_remove("XDG_DATA_HOME")
             .args(args);

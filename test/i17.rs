@@ -158,6 +158,9 @@ impl Temp {
             ),
             ("NO_COLOR".to_owned(), "1".to_owned()),
             ("TERM".to_owned(), "dumb".to_owned()),
+            ("OPENSPEC_TELEMETRY".to_owned(), "0".to_owned()),
+            ("OPENSPEC_NO_UPDATE_CHECK".to_owned(), "1".to_owned()),
+            ("OPENSPEC_NO_COMPLETIONS".to_owned(), "1".to_owned()),
         ];
         if !interactive {
             env.push(("CI".to_owned(), "1".to_owned()));

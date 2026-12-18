@@ -1,0 +1,8 @@
+# I18 verification reconciliation `i18-verify-03`
+
+- Run: `engine-i18-network-telemetry`; invocation `i18-verify-03`; input snapshot `8108784fbd8baf6bacc024095a95f7d8f7b5a9c0604aae17eb50814d7358a1b3`; source snapshot `dd02c3c93124ff8c6e12052b7c8562cc09ea78e313a2ded178a9f3811faaa2d6`; contract snapshot `56e7fe838a7eb2f208e6db136a669ba02e3903982bb6abd9938ea4c82372d9c9`; baseline HEAD `a52e646884d21d61ad3c9ba9ef880955e355d991`.
+- **Verdict: PASS WITH NOTES** — 0 blocking findings. Reconciled state unchanged from `i18-verify-02`; prior verification evidence remains valid on this snapshot. Read-only; no edits/commit/push/live network.
+- Reconciled: `run_state.py scope` hashes exact match; `run_state.py check` exit 0; git status 65 entries unchanged; `git diff --check` clean; `Cargo.lock` empty; `verify-i18-02.md` present/consistent; source/test/tooling timestamps unchanged from pre-verify-02; `classify_action` absent; parser-bound `begin_action`/host-join `resolved_path`/bounded stderr/simplified tips/explicit 376 fixes present.
+- Referenced prior checks (not rerun in reconciliation): fmt, Linux + Windows-target checks pass; full `cargo test --locked` final rerun 1084 passed/0 failed/29 suites (one inherited test/i17 PTY timing flake first run, isolated rerun 2× pass); strict parity 9; scripts tests 258 OK/6 skipped; verify.sh exit 0; py_compile pass; independent probes passed.
+- Inherited notes: PTY flake; acceptance-only stale `skills/pentapro-engine/references/parity-ledger.md`; locator validator mixed-token observation; declared no-live-network/no-native-Windows-macOS/no-Node-differential limits.
+- PDSA: reconciled snapshots/status/report/fixes; no drift; reissued PASS WITH NOTES. No new lesson identified.

@@ -146,6 +146,7 @@ pub fn cli(args: &[String]) -> i32 {
         Ok(options) => options,
         Err(code) => return code,
     };
+    crate::compat::telemetry::begin_action("validate", options.json);
     if options.scope == Scope::Item && options.item.is_none() {
         return error_out(
             options.json,

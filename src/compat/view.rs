@@ -177,7 +177,10 @@ pub fn cli_view(args: &[String]) -> i32 {
             eprintln!("{message}");
             1
         }
-        Parsed::Options(options) => run(options),
+        Parsed::Options(options) => {
+            crate::compat::telemetry::begin_action("view", false);
+            run(options)
+        }
     }
 }
 

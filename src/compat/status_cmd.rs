@@ -169,6 +169,7 @@ pub fn cli(args: &[String]) -> i32 {
         Ok(options) => options,
         Err(code) => return code,
     };
+    crate::compat::telemetry::begin_action("status", options.json);
     if !options.json {
         eprintln!("- Loading change status...");
     }

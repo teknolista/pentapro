@@ -40,6 +40,9 @@ impl Temp {
         command
             .current_dir(self.project())
             .env("HOME", self.home())
+            .env("OPENSPEC_TELEMETRY", "0")
+            .env("OPENSPEC_NO_UPDATE_CHECK", "1")
+            .env("OPENSPEC_NO_COMPLETIONS", "1")
             .env_remove("XDG_CONFIG_HOME")
             .env_remove("XDG_DATA_HOME")
             .env_remove("SHELL")
@@ -198,6 +201,9 @@ fn complete_invalid_and_outside_project() {
     let out = Command::new(env!("CARGO_BIN_EXE_pentapro"))
         .current_dir(&empty)
         .env("HOME", t.home())
+        .env("OPENSPEC_TELEMETRY", "0")
+        .env("OPENSPEC_NO_UPDATE_CHECK", "1")
+        .env("OPENSPEC_NO_COMPLETIONS", "1")
         .args(["compat", "openspec", "__complete", "changes"])
         .output()
         .unwrap();

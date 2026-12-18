@@ -21,6 +21,7 @@ mod time_util;
 mod tx_fault;
 use clap::{Parser, Subcommand};
 use serde_json::json;
+use std::io::IsTerminal;
 use std::path::PathBuf;
 
 #[derive(Parser)]
@@ -263,6 +264,20 @@ fn compat_cli(args: &[String]) -> i32 {
         eprintln!("unsupported compatibility syntax");
         return 2;
     }
+    compat::telemetry::reset_action_state();
+    let code = compat_dispatch(args);
+    if let Some(action) = compat::telemetry::take_action() {
+        let defer = compat::telemetry::should_defer_completion_tip(
+            &action,
+            std::io::stderr().is_terminal(),
+        );
+        compat::tips::maybe_show_completion_tip(defer);
+        compat::telemetry::shutdown();
+    }
+    code
+}
+
+fn compat_dispatch(args: &[String]) -> i32 {
     if args.len() >= 4 && args[2] == "--no-color" && args[3] == "view" {
         let mut view_args = Vec::with_capacity(args.len() - 3);
         view_args.push("--no-color".to_owned());
@@ -337,10 +352,12 @@ fn compat_cli(args: &[String]) -> i32 {
         return compat::version::cli_install(&args[3..]);
     }
     if cmd == "init" {
-        return compat::integrations::cli::cli_init(&args[3..]);
+        return compat::integrations::cli::cli_init_with(&args[3..], || {
+            compat::telemetry::begin_action("init", false);
+        });
     }
     if cmd == "update" {
-        return compat::integrations::cli::cli_update(&args[3..]);
+        return compat::version_check::cli_update(&args[3..]);
     }
     if cmd == "config" {
         return compat::config_cmd::cli(&args[3..]);
@@ -431,18 +448,10 @@ fn compat_cli(args: &[String]) -> i32 {
     let selector = compat::root::Selector { store, store_path };
     match cmd.as_str() {
         "list" if specs && !typ && id.is_none() => {
+            compat::telemetry::begin_action("list", json);
             compat::run("list", None, json, false, &selector)
         }
         "show" if !specs && id.is_some() => {
-            if deltas_only {
-                eprintln!("Warning: Ignoring flags not applicable to spec: deltasOnly");
-            }
-            if requirements_only_flag {
-                eprintln!("Warning: Ignoring flags not applicable to spec: requirementsOnly");
-            }
-            if diff {
-                eprintln!("Warning: Ignoring flags not applicable to spec: diff");
-            }
             let mut view = compat::SpecView {
                 requirements_only,
                 no_scenarios,
@@ -454,9 +463,20 @@ fn compat_cli(args: &[String]) -> i32 {
                     Err(_) => return compat::spec_requirement_error(json, raw),
                 }
             }
+            compat::telemetry::begin_action("show", json);
+            if deltas_only {
+                eprintln!("Warning: Ignoring flags not applicable to spec: deltasOnly");
+            }
+            if requirements_only_flag {
+                eprintln!("Warning: Ignoring flags not applicable to spec: requirementsOnly");
+            }
+            if diff {
+                eprintln!("Warning: Ignoring flags not applicable to spec: diff");
+            }
             compat::run_view("show", id.as_deref(), json, false, &selector, Some(&view))
         }
         "validate" if !specs && id.is_some() => {
+            compat::telemetry::begin_action("validate", json);
             compat::run("validate", id.as_deref(), json, strict, &selector)
         }
         _ => {

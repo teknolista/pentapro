@@ -390,6 +390,7 @@ pub fn run(args: &[String]) -> i32 {
         eprintln!("unsupported compatibility syntax");
         return 2;
     };
+    crate::compat::telemetry::begin_action("store:setup", options.json);
     if host_prompt_would_occur(options.json) {
         return run_interactive(options);
     }

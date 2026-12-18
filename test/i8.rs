@@ -88,7 +88,12 @@ fn run(dir: &Path, args: &[&str]) -> Output {
 
 fn run_env(dir: &Path, args: &[&str], envs: &[(&str, &str)]) -> Output {
     let mut command = Command::new(env!("CARGO_BIN_EXE_pentapro"));
-    command.current_dir(dir).args(args);
+    command
+        .current_dir(dir)
+        .env("OPENSPEC_TELEMETRY", "0")
+        .env("OPENSPEC_NO_UPDATE_CHECK", "1")
+        .env("OPENSPEC_NO_COMPLETIONS", "1")
+        .args(args);
     for (key, value) in envs {
         command.env(key, value);
     }

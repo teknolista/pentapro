@@ -7,13 +7,15 @@
 
 use crate::compat::{
     env::{self, Env, Platform},
+    global_config,
     ordered_json::Json,
+    telemetry,
 };
 use serde_json::Number;
 use std::{
     fs,
     io::{self, IsTerminal, Write},
-    path::{Path, PathBuf},
+    path::PathBuf,
 };
 
 const CORE_WORKFLOWS: [&str; 6] = ["propose", "explore", "apply", "update", "sync", "archive"];
@@ -55,72 +57,31 @@ struct ConfigFile {
 
 impl ConfigFile {
     fn load(path: PathBuf) -> Self {
-        let regular = fs::metadata(&path)
-            .map(|metadata| metadata.is_file())
-            .unwrap_or_else(|error| error.kind() == io::ErrorKind::NotFound);
-        if !regular {
-            return Self {
-                path,
-                raw: None,
-                unreadable: true,
-                warning: None,
-            };
-        }
-        match fs::read(&path) {
-            Err(error) if error.kind() == io::ErrorKind::NotFound => Self {
+        match global_config::read_raw_config_file(&path) {
+            global_config::RawConfigRead::Missing => Self {
                 path,
                 raw: None,
                 unreadable: false,
                 warning: None,
             },
-            Err(_) => Self {
+            global_config::RawConfigRead::Object(value) => Self {
+                path,
+                raw: Some(value),
+                unreadable: false,
+                warning: None,
+            },
+            global_config::RawConfigRead::Invalid { syntax_error } => Self {
+                warning: syntax_error.then(|| global_config::invalid_json_warning_line(&path)),
                 path,
                 raw: None,
                 unreadable: true,
-                warning: None,
             },
-            Ok(bytes) => {
-                let Ok(source) = String::from_utf8(bytes) else {
-                    return Self {
-                        path,
-                        raw: None,
-                        unreadable: true,
-                        warning: None,
-                    };
-                };
-                match Json::parse(&source) {
-                    Ok(value) if value.as_object().is_some() => Self {
-                        path,
-                        raw: Some(value),
-                        unreadable: false,
-                        warning: None,
-                    },
-                    Ok(_) => Self {
-                        path,
-                        raw: None,
-                        unreadable: true,
-                        warning: None,
-                    },
-                    Err(_) => {
-                        let warning = Some(format!(
-                            "Warning: Invalid JSON in {}, using defaults",
-                            path.display()
-                        ));
-                        Self {
-                            path,
-                            raw: None,
-                            unreadable: true,
-                            warning,
-                        }
-                    }
-                }
-            }
         }
     }
 
     fn warn(&self) {
-        if let Some(warning) = &self.warning {
-            eprintln!("{warning}");
+        if self.warning.is_some() {
+            global_config::warn_invalid_json_once(&self.path);
         }
     }
 
@@ -181,40 +142,9 @@ impl ConfigFile {
             fs::create_dir_all(parent)
                 .map_err(|error| format!("Could not create {} ({}).", parent.display(), error))?;
         }
-        atomic_write(&self.path, &(output.to_pretty() + "\n"))
+        global_config::atomic_write_private(&self.path, &(output.to_pretty() + "\n"))
             .map_err(|error| format!("Could not write {} ({}).", self.path.display(), error))
     }
-}
-
-fn atomic_write(path: &Path, text: &str) -> io::Result<()> {
-    use std::sync::atomic::{AtomicU64, Ordering};
-    static NEXT: AtomicU64 = AtomicU64::new(0);
-    let parent = path
-        .parent()
-        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "path has no parent"))?;
-    let temporary = parent.join(format!(
-        ".config.json.tmp-{}-{}",
-        std::process::id(),
-        NEXT.fetch_add(1, Ordering::Relaxed)
-    ));
-    let mut options = fs::OpenOptions::new();
-    options.write(true).create_new(true);
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-        options.mode(0o600);
-    }
-    let result = (|| {
-        let mut file = options.open(&temporary)?;
-        file.write_all(text.as_bytes())?;
-        file.sync_all()?;
-        fs::rename(&temporary, path)?;
-        Ok(())
-    })();
-    if result.is_err() {
-        let _ = fs::remove_file(&temporary);
-    }
-    result
 }
 
 fn coerce(value: &str, force_string: bool) -> Json {
@@ -249,6 +179,30 @@ fn coerce(value: &str, force_string: bool) -> Json {
 fn unsafe_segment(path: &str) -> Option<&str> {
     path.split('.')
         .find(|segment| UNSAFE_SEGMENTS.contains(segment))
+}
+
+const RUNTIME_MANAGED_KEYS: [&str; 4] = [
+    "completionTipSeen",
+    "standaloneTipSeen",
+    "telemetry.anonymousId",
+    "telemetry.noticeSeen",
+];
+
+fn is_runtime_managed_path(path: &str) -> bool {
+    RUNTIME_MANAGED_KEYS.iter().any(|reserved| {
+        path == *reserved
+            || path
+                .strip_prefix(reserved)
+                .is_some_and(|suffix| suffix.starts_with('.'))
+    })
+}
+
+fn contains_runtime_managed_paths(path: &str) -> bool {
+    RUNTIME_MANAGED_KEYS.iter().any(|reserved| {
+        reserved
+            .strip_prefix(path)
+            .is_some_and(|suffix| suffix.starts_with('.'))
+    })
 }
 
 fn validate_key_path(path: &str) -> Result<(), String> {
@@ -544,6 +498,7 @@ fn run_path(args: &[String]) -> i32 {
             other => return usage_error(&format!("unknown option '{other}'")),
         }
     }
+    telemetry::begin_action("config:path", false);
     match config_path() {
         Ok(path) => {
             println!("{}", path.display());
@@ -568,6 +523,7 @@ fn run_list(args: &[String]) -> i32 {
             other => return usage_error(&format!("unknown option '{other}'")),
         }
     }
+    telemetry::begin_action("config:list", json);
     let file = match load() {
         Ok(file) => file,
         Err(code) => return code,
@@ -625,6 +581,7 @@ fn run_get(args: &[String]) -> i32 {
     let Some(key) = key else {
         return usage_error("missing required argument 'key'");
     };
+    telemetry::begin_action("config:get", false);
     let file = match load() {
         Ok(file) => file,
         Err(code) => return code,
@@ -673,14 +630,26 @@ fn run_set(args: &[String]) -> i32 {
     let (Some(key), Some(value)) = (key, value) else {
         return usage_error("missing required arguments '<key> <value>'");
     };
+    telemetry::begin_action("config:set", false);
+    let runtime_managed = is_runtime_managed_path(key);
+    let runtime_container = contains_runtime_managed_paths(key);
     if let Err(reason) = validate_key_path(key)
-        && (!allow_unknown || unsafe_segment(key).is_some())
+        && (runtime_managed || !allow_unknown || unsafe_segment(key).is_some())
     {
         eprintln!("Error: Invalid configuration key \"{key}\". {reason}.");
         eprintln!("Use \"openspec config list\" to see available keys.");
-        if !allow_unknown && unsafe_segment(key).is_none() {
+        if !allow_unknown && !runtime_managed && !runtime_container && unsafe_segment(key).is_none()
+        {
             eprintln!("Pass --allow-unknown to bypass this check.");
         }
+        return 1;
+    }
+    let coerced = coerce(value, force_string);
+    if runtime_container && matches!(coerced, Json::Object(_)) {
+        eprintln!(
+            "Error: Invalid configuration key \"{key}\". This container includes runtime-managed fields; set concrete leaf keys instead."
+        );
+        eprintln!("Use \"openspec config list\" to see available keys.");
         return 1;
     }
     let file = match load() {
@@ -690,7 +659,6 @@ fn run_set(args: &[String]) -> i32 {
     if let Some(code) = refuse_unreadable(&file) {
         return code;
     }
-    let coerced = coerce(value, force_string);
     let config = file.merged();
     let mut candidate = config.clone();
     set_nested(&mut candidate, key, coerced.clone());
@@ -727,6 +695,7 @@ fn run_unset(args: &[String]) -> i32 {
     let Some(key) = key else {
         return usage_error("missing required argument 'key'");
     };
+    telemetry::begin_action("config:unset", false);
     let file = match load() {
         Ok(file) => file,
         Err(code) => return code,
@@ -781,10 +750,12 @@ fn run_reset(args: &[String]) -> i32 {
         }
     }
     if !all {
+        // Usage/argument validation failure: skip action hooks.
         eprintln!("Error: --all flag is required for reset");
         eprintln!("Usage: openspec config reset --all [-y]");
         return 1;
     }
+    telemetry::begin_action("config:reset", false);
     let file = match load() {
         Ok(file) => file,
         Err(code) => return code,
@@ -822,6 +793,7 @@ fn run_edit(args: &[String]) -> i32 {
             other => return usage_error(&format!("unknown option '{other}'")),
         }
     }
+    telemetry::begin_action("config:edit", false);
     eprintln!("Error: Launching an editor is not supported in this engine build.");
     eprintln!("Fix: Edit the file printed by 'pentapro compat openspec config path'.");
     1
@@ -844,6 +816,7 @@ fn run_profile(args: &[String]) -> i32 {
             _ => return usage_error("too many arguments"),
         }
     }
+    telemetry::begin_action("config:profile", false);
     let file = match load() {
         Ok(file) => file,
         Err(code) => return code,
@@ -1116,6 +1089,10 @@ mod tests {
         assert!(validate_key_path("featureFlags.a.b").is_err());
         assert!(validate_key_path("telemetry.enabled").is_ok());
         assert!(validate_key_path("telemetry").is_err());
+        assert!(validate_key_path("telemetry.anonymousId").is_err());
+        assert!(validate_key_path("telemetry.noticeSeen").is_err());
+        assert!(validate_key_path("completionTipSeen").is_err());
+        assert!(validate_key_path("standaloneTipSeen").is_err());
         assert!(validate_key_path("profile.nested").is_err());
         assert!(validate_key_path("unknown").is_err());
         assert!(validate_key_path("__proto__.x").is_err());
@@ -1129,6 +1106,20 @@ mod tests {
         assert!(validate(&bad).is_err());
         let unknown = Json::parse(r#"{"experimental":true}"#).unwrap();
         assert!(validate(&unknown).is_ok());
+        let telemetry_bad = Json::parse(r#"{"telemetry":{"enabled":"yes"}}"#).unwrap();
+        assert!(validate(&telemetry_bad).is_err());
+        let runtime_passthrough = Json::parse(
+            r#"{"telemetry":{"enabled":true,"anonymousId":5,"noticeSeen":"text"},"completionTipSeen":true,"standaloneTipSeen":false}"#,
+        )
+        .unwrap();
+        assert!(validate(&runtime_passthrough).is_ok());
+        for bad_runtime in [
+            r#"{"completionTipSeen":"yes"}"#,
+            r#"{"standaloneTipSeen":1}"#,
+        ] {
+            let value = Json::parse(bad_runtime).unwrap();
+            assert!(validate(&value).is_err(), "{bad_runtime}");
+        }
     }
 
     #[test]

@@ -70,6 +70,7 @@ pub fn cli(args: &[String]) -> i32 {
         Ok(options) => options,
         Err(code) => return code,
     };
+    crate::compat::telemetry::begin_action("new:change", options.json);
     let cwd = match std::env::current_dir() {
         Ok(cwd) => cwd,
         Err(_) => return 2,

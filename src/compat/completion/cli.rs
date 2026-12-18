@@ -76,7 +76,7 @@ fn parent_process_name() -> Option<String> {
     }
 }
 
-fn detect_shell() -> (Option<&'static str>, Option<String>) {
+pub(crate) fn detect_shell() -> (Option<&'static str>, Option<String>) {
     if let Some(name) = parent_process_name()
         && let Some(shell) = match_shell(&name)
     {
@@ -177,6 +177,7 @@ fn run_generate(args: &[String]) -> i32 {
             _ => return usage_error("too many arguments"),
         }
     }
+    crate::compat::telemetry::begin_action("completion:generate", false);
     let shell = match resolve_shell(shell, "generate") {
         Ok(shell) => shell,
         Err(code) => return code,
@@ -213,6 +214,7 @@ fn run_install(args: &[String]) -> i32 {
             _ => return usage_error("too many arguments"),
         }
     }
+    crate::compat::telemetry::begin_action("completion:install", false);
     let shell = match resolve_shell(shell, "install") {
         Ok(shell) => shell,
         Err(code) => return code,
@@ -237,6 +239,7 @@ fn run_uninstall(args: &[String]) -> i32 {
             _ => return usage_error("too many arguments"),
         }
     }
+    crate::compat::telemetry::begin_action("completion:uninstall", false);
     let shell = match resolve_shell(shell, "uninstall") {
         Ok(shell) => shell,
         Err(code) => return code,

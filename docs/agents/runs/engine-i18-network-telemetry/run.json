@@ -1,0 +1,283 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-i18-network-telemetry",
+  "record_version": 23,
+  "objective": "Implement OpenSpec 2.4.1 network administration and telemetry in the compat facade: opt-out-aware telemetry notice/tracking/config migration, first-run completion tip, standalone version --check/update note, safe real install, and gh/manual feedback, with parity, tests and acceptance reconciliation.",
+  "contracts": [
+    "pentapro/changes/archive/2026-12-18_openspec-network-telemetry/change.md",
+    "pentapro/changes/archive/2026-12-18_openspec-network-telemetry/product.md",
+    "pentapro/changes/archive/2026-12-18_openspec-network-telemetry/project.md",
+    "pentapro/changes/archive/2026-12-18_openspec-network-telemetry/production.md",
+    "pentapro/changes/archive/2026-12-18_openspec-network-telemetry/proof.md",
+    "pentapro/changes/archive/2026-12-18_openspec-network-telemetry/process.md",
+    "pentapro/changes/archive/2026-12-18_openspec-network-telemetry/oracle-matrix.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "a52e646884d21d61ad3c9ba9ef880955e355d991"
+  },
+  "orchestrator": "main-session",
+  "state": "RECORDS",
+  "snapshot": {
+    "fingerprint": "2ea92d1d506cc7469e59fc007b489602e68fa623022bc24100d7b4e911eda80f",
+    "head": "a52e646884d21d61ad3c9ba9ef880955e355d991"
+  },
+  "gates": [
+    {
+      "id": "i18-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidence": "docs/agents/runs/engine-i18-network-telemetry/spec-review-i18-04.md",
+      "reason": "i18-spec-03/04 PASS WITH NOTES (0 blocking; editorial/traceability notes applied); original reviewed contract snapshots c72274fd/31b55d9a/3767f2fd; current active-change scope is empty after archival."
+    },
+    {
+      "id": "i18-implementation",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "ef013f2f635e90f142f1d0805cb45066bab57dcaa8deb68787ccbbc969ea815e",
+      "evidence": "pentapro/changes/archive/2026-12-18_openspec-network-telemetry/proof.md",
+      "reason": "Implementation i18-impl-01..06 accepted; reviewed code/test/tooling source snapshot 3447865a... passed final verify-06/review-06 PASS WITH NOTES 0 blocking; final source ef013f2f differs only by accepted README/baseline docs/skill/parity-reference/parity-ledger/lesson acceptance bookkeeping (no code/test/tooling changes)."
+    },
+    {
+      "id": "i18-verify",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "ef013f2f635e90f142f1d0805cb45066bab57dcaa8deb68787ccbbc969ea815e",
+      "evidence": "docs/agents/runs/engine-i18-network-telemetry/verify-i18-06.md",
+      "reason": "i18-verify-06 PASS WITH NOTES (0 blocking) on reviewed source 3447865a: 1096 tests/29 groups, 78 i18, 9 parity, stress 15/15, strict parity 9, scripts 258 OK/6 skipped, verify.sh exit0, Linux+Windows-target checks, independent probes; final source differs only acceptance docs/ledger/lesson bookkeeping."
+    },
+    {
+      "id": "i18-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "ef013f2f635e90f142f1d0805cb45066bab57dcaa8deb68787ccbbc969ea815e",
+      "evidence": "docs/agents/runs/engine-i18-network-telemetry/review-i18-06.md",
+      "reason": "i18-review-06 PASS WITH NOTES (0 blocking) on reviewed source 3447865a: review-05 B1 ETXTBSY/B2 Windows drive-relative/N1 hint resolved; dual-filesystem stress 15/15 + 10/10; prior fixes preserved; 4 P3 edge notes and declared limits recorded; final source differs only acceptance docs/ledger/lesson bookkeeping."
+    },
+    {
+      "id": "i18-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "2ea92d1d506cc7469e59fc007b489602e68fa623022bc24100d7b4e911eda80f",
+      "evidence": "Developer message 2026-12-18: \"Ok, autorizo o lote consolidado de correções das pendências e conclusão do que falta para a implementação I18. Mas antes quero que vocẽ também avalie as respostas ... Em seguida, considere aprovado todo o conjunto que você implementou e arquive a change. Ao término, acione o factory-shipper para publicarmos no repositório.\"",
+      "reason": "Explicit developer result acceptance after evaluation of five external model responses (all converged with no blocking code findings; T8-T10 pending items and baseline/ledger/archive/lesson reconciliation completed; P3 residuals recorded); authorized consolidation, archive, commit and normal push via factory-shipper; overlay merged 482 rows/388 matrix rows; change archived 2026-12-18; LL-042 persisted; no tag/release/deploy/merge authorized."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "i18-t1-contract",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/openspec-network-telemetry/change.md and pillars/matrix; active overlay parity-ledger-i18.json; run record initialized; spec review request prepared"
+    },
+    {
+      "id": "i18-t2-spec",
+      "owner": "orchestrator/factory-spec",
+      "status": "done",
+      "evidence": "spec-review-i18-01..04; i18-spec-03 PASS WITH NOTES + delta i18-spec-04 PASS WITH NOTES (0 blocking; notes applied)"
+    },
+    {
+      "id": "i18-t3-foundations",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i18-network-telemetry/impl-01.md; source modules complete, fmt/check/clippy Linux+Windows-target/unit tests 266 passed"
+    },
+    {
+      "id": "i18-t4-version-feedback",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i18-network-telemetry/impl-01.md; version/update/install/feedback source implemented and isolated manual probes passed"
+    },
+    {
+      "id": "i18-t5-tests-parity",
+      "owner": "factory-implementer",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i18-network-telemetry/impl-02.md; test/i18.rs 65 tests, parity validator 9 tests, script tests 258 OK/6 skipped"
+    },
+    {
+      "id": "i18-t6-checks",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-i18-network-telemetry/impl-02.md; proof.md commands/results: fmt/clippy/check Linux+Windows-target, cargo test 1075 passed, strict parity 9, scripts tests 258, verify.sh exit0, py_compile, diff check"
+    },
+    {
+      "id": "i18-t7-verify-review",
+      "owner": "orchestrator/factory-verifier/factory-reviewer",
+      "status": "done",
+      "evidence": "verify-i18-06.md PASS WITH NOTES; review-i18-06.md PASS WITH NOTES 0 blocking; impl-06/review-05 cycle closed"
+    },
+    {
+      "id": "i18-t8-accept",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "Developer acceptance 2026-12-18 after external response evaluation; gate i18-accept passed; five external model responses converged with no blocking code findings."
+    },
+    {
+      "id": "i18-t9-consolidate",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "Baseline README/roadmap/index/features/architecture/operations/verification/skill/reference docs reconciled; overlay merged to 482 rows/388 matrix rows/0 open/0 unresolved preserving 2.2.0/2.3.0; archived at pentapro/changes/archive/2026-12-18_openspec-network-telemetry; LL-042 persisted; generated capability matrix/release notes."
+    },
+    {
+      "id": "i18-t10-ship",
+      "owner": "orchestrator/factory-shipper",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "operations": [],
+  "blockers": [],
+  "next_action": "Dispatch factory-shipper to review, commit and push the accepted I18 change; then record primary/receipt publication evidence and perform one bounded receipt-only closeout (no recursive shipper; no tag/release/deploy/merge).",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "2902aedb75c8a9fc4855ac6e65e25f6ad2d2c28aaa8d773a31b16826528ec1eb"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "41aa022f65ebbba9571c487244519b9f90df3d5ee8b464475f2ec567c7554051"
+    },
+    {
+      "record_version": 3,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "ec927f291e2b90ae0cfcb16ac9cc70a0f0eba11067b2b324be5acf1730dc0cc5"
+    },
+    {
+      "record_version": 4,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "c72274fd0334f21ab8b16a12e3ffe4b257ce98612e6c7555bf773a1df93d56aa"
+    },
+    {
+      "record_version": 5,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "8ecc0fee400ea31d6b71140371b084bf8649a547fb2ff918b55d797c160a879a"
+    },
+    {
+      "record_version": 6,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "11b226e374ec6193b6b5abf465419d48c3609e51fc006a0b4b53426a0730ee2d"
+    },
+    {
+      "record_version": 7,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "bfa084adae9ed9f8aca2ac1ad1c21696be8e60b7d76e7fbd76be28fc49c7fee6"
+    },
+    {
+      "record_version": 8,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "e8dfca31adb946493df41718045a85a3500126c1ee054d21ba129746f44254b0"
+    },
+    {
+      "record_version": 9,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "8108784fbd8baf6bacc024095a95f7d8f7b5a9c0604aae17eb50814d7358a1b3"
+    },
+    {
+      "record_version": 10,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "8108784fbd8baf6bacc024095a95f7d8f7b5a9c0604aae17eb50814d7358a1b3"
+    },
+    {
+      "record_version": 11,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "8108784fbd8baf6bacc024095a95f7d8f7b5a9c0604aae17eb50814d7358a1b3"
+    },
+    {
+      "record_version": 12,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "8108784fbd8baf6bacc024095a95f7d8f7b5a9c0604aae17eb50814d7358a1b3"
+    },
+    {
+      "record_version": 13,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "8108784fbd8baf6bacc024095a95f7d8f7b5a9c0604aae17eb50814d7358a1b3"
+    },
+    {
+      "record_version": 14,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "1a3475a4a61d0861316fbcd2cb6a7cd7484d462c3096e42270cd2ef5a9909715"
+    },
+    {
+      "record_version": 15,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "1a3475a4a61d0861316fbcd2cb6a7cd7484d462c3096e42270cd2ef5a9909715"
+    },
+    {
+      "record_version": 16,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "1a3475a4a61d0861316fbcd2cb6a7cd7484d462c3096e42270cd2ef5a9909715"
+    },
+    {
+      "record_version": 17,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "4a98c31351a73abbf7d45d41f3b6fb35148be6a7f0fc9fe82d66abd63c2d18a2"
+    },
+    {
+      "record_version": 18,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "4a98c31351a73abbf7d45d41f3b6fb35148be6a7f0fc9fe82d66abd63c2d18a2"
+    },
+    {
+      "record_version": 19,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "4a98c31351a73abbf7d45d41f3b6fb35148be6a7f0fc9fe82d66abd63c2d18a2"
+    },
+    {
+      "record_version": 20,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "852c19bc873a0cfc17c73ea280f4e407f992fb7426d85085731819442cb66aa8"
+    },
+    {
+      "record_version": 21,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "852c19bc873a0cfc17c73ea280f4e407f992fb7426d85085731819442cb66aa8"
+    },
+    {
+      "record_version": 22,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "453c217daab06d5c25e35358b36e763a5b7f4d5a42464a729d8cbcf8abdee45a"
+    },
+    {
+      "record_version": 23,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "2ea92d1d506cc7469e59fc007b489602e68fa623022bc24100d7b4e911eda80f"
+    }
+  ]
+}

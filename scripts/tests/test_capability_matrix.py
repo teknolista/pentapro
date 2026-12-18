@@ -1,6 +1,7 @@
 import importlib.util
 import json
 import pathlib
+import posixpath
 import re
 import subprocess
 import tempfile
@@ -11,6 +12,32 @@ SCRIPT = ROOT / "scripts" / "engine" / "capability_matrix.py"
 spec = importlib.util.spec_from_file_location("capability_matrix", SCRIPT)
 capability_matrix = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(capability_matrix)
+
+I18_ACTIVE = "pentapro/changes/openspec-network-telemetry"
+
+
+def is_active_locator_token(raw):
+    token = raw.rstrip(".,:;")
+    if not token or "://" in token or "*" in token:
+        return False
+    normalized = posixpath.normpath(token).lstrip("/")
+    return normalized == I18_ACTIVE or normalized.startswith(I18_ACTIVE + "/")
+
+
+def normalized_stable_locator(raw):
+    token = raw.rstrip(".,:;")
+    if not token or token.startswith("/") or "://" in token or "*" in token:
+        return None
+    normalized = posixpath.normpath(token)
+    if (
+        normalized in ("", ".", "..")
+        or normalized.startswith("../")
+        or normalized.startswith("/")
+    ):
+        return None
+    if normalized == I18_ACTIVE or normalized.startswith(I18_ACTIVE + "/"):
+        return None
+    return normalized
 
 LEDGER = {
     "schema_version": 1,
@@ -71,6 +98,12 @@ MATRIX_I17 = """
 | I17-D-01 | — | A decision row. | [process.md](process.md) | test | T |
 """
 
+MATRIX_I18 = """
+| I18-TELEMETRY-01 | I18-R1 | Telemetry config and tracking criterion. | [product.md](product.md) | test | T |
+| I18-BOUND-01 | I18-R7 | Network boundary criterion. | [product.md](product.md) | test | T |
+| I18-D-01 | — | A decision row. | [process.md](process.md) | test | T |
+"""
+
 
 class CapabilityMatrixTests(unittest.TestCase):
     def test_matrix_rows_excludes_decisions_and_reads_per_family_columns(self):
@@ -105,6 +138,26 @@ class CapabilityMatrixTests(unittest.TestCase):
         self.assertEqual([row[0] for row in i17], ["I17-SKILLS-01", "I17-DOC-01"])
         self.assertEqual(i17[0][1], "Global skill paths criterion.")
         self.assertNotIn("I17-R1", i17[0][1])
+
+    def test_i18_matrix_uses_third_statement_column(self):
+        i18 = capability_matrix.matrix_rows(MATRIX_I18)
+        self.assertEqual(
+            [row[0] for row in i18], ["I18-TELEMETRY-01", "I18-BOUND-01"]
+        )
+        self.assertEqual(i18[0][1], "Telemetry config and tracking criterion.")
+        self.assertNotIn("I18-R1", i18[0][1])
+
+    def test_release_notes_limits_are_accurate(self):
+        matrix = capability_matrix.matrix_rows(MATRIX_I18)
+        rendered = capability_matrix.render_release_notes(LEDGER, matrix, "0.1.0", "abc")
+        self.assertNotIn(
+            "No telemetry, network check or persistent Engine cache is present.",
+            rendered,
+        )
+        self.assertIn("No daemon or model call is present", rendered)
+        self.assertIn("declared admin/telemetry and user-initiated endpoints", rendered)
+        self.assertNotIn("opt-in", rendered)
+        self.assertIn("repository-preset Git", rendered)
 
     def test_missing_i14_family_is_visible(self):
         matrix = capability_matrix.matrix_rows(MATRIX_I9) + capability_matrix.matrix_rows(
@@ -363,6 +416,7 @@ class CapabilityMatrixTests(unittest.TestCase):
         matrix = []
         for path in matrices:
             matrix.extend(capability_matrix.matrix_rows(path.read_text()))
+        self.assertEqual(len(matrix), 376)
         summary = capability_matrix.summarize(merged, matrix)
         self.assertEqual(summary["open_ids"], [])
         self.assertEqual(summary["missing_refs"], [])
@@ -505,6 +559,278 @@ class CapabilityMatrixTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             validate(mutated_supersedes)
 
+    def test_i18_overlay_covers_matrix_and_requirements(self):
+        base = ROOT / "pentapro/proof/parity-ledger.json"
+        overlay = ROOT / "pentapro/changes/openspec-network-telemetry/parity-ledger-i18.json"
+        if not overlay.is_file():
+            self.skipTest("I18 overlay is already merged")
+        merged = capability_matrix.merge_ledgers([base, overlay])
+        self.assertEqual(len(merged["rows"]), 482)
+        matrices = [
+            ROOT / "pentapro/changes/archive/2026-12-10_engine-full-parity/oracle-matrix.md",
+            self.current_contracts("openspec-parity-refresh") / "oracle-matrix.md",
+            self.current_contracts("openspec-presets-store") / "oracle-matrix.md",
+            self.current_contracts("openspec-replacement") / "oracle-matrix.md",
+            self.current_contracts("openspec-repo-presets") / "oracle-matrix.md",
+            self.current_contracts("openspec-global-skills") / "oracle-matrix.md",
+            self.current_contracts("openspec-network-telemetry") / "oracle-matrix.md",
+        ]
+        pre_merge_matrix = []
+        for path in matrices[:-1]:
+            pre_merge_matrix.extend(capability_matrix.matrix_rows(path.read_text()))
+        self.assertEqual(len(pre_merge_matrix), 376)
+        matrix = list(pre_merge_matrix)
+        matrix.extend(capability_matrix.matrix_rows(matrices[-1].read_text()))
+        self.assertEqual(len(matrix), 388)
+        summary = capability_matrix.summarize(merged, matrix)
+        self.assertEqual(summary["open_ids"], [])
+        self.assertEqual(summary["missing_refs"], [])
+        self.assertEqual(summary["rows"], 482)
+        self.assertEqual(summary["matrix_rows"], 388)
+        i18_rows = [row for row in merged["rows"] if row["matrix"].startswith("I18-")]
+        self.assertEqual(len(i18_rows), 12)
+        self.assertEqual(
+            {row["requirement"] for row in i18_rows},
+            {f"I18-R{index}" for index in range(1, 8)},
+        )
+        without_i18 = []
+        for path in matrices[:-1]:
+            without_i18.extend(capability_matrix.matrix_rows(path.read_text()))
+        missing = capability_matrix.summarize(merged, without_i18)
+        self.assertTrue(
+            any(identifier.startswith("I18-") for identifier in missing["missing_refs"]),
+            missing["missing_refs"],
+        )
+
+    def test_i18_overlay_rows_match_matrix_requirements_and_surfaces(self):
+        overlay = ROOT / "pentapro/changes/openspec-network-telemetry/parity-ledger-i18.json"
+        contract = self.current_contracts("openspec-network-telemetry")
+        matrix_path = contract / "oracle-matrix.md"
+        if not overlay.is_file():
+            self.skipTest("I18 overlay is already merged")
+        requirements = {}
+        row_pattern = re.compile(r"^\|\s*(I18-[A-Z]+-\d+)\s*\|\s*(I18-R\d+)\s*\|")
+        for line in matrix_path.read_text().splitlines():
+            match = row_pattern.match(line)
+            if match:
+                requirements[match.group(1)] = match.group(2)
+        self.assertEqual(len(requirements), 12)
+        expected_surfaces = {
+            "I18-TELEMETRY-01": "telemetry-config-tracking",
+            "I18-TELEMETRY-02": "telemetry-action-hooks",
+            "I18-TIP-01": "completion-tip",
+            "I18-CONFIG-01": "telemetry-config-command",
+            "I18-VERSION-01": "version-check-feed",
+            "I18-VERSION-02": "version-check-report",
+            "I18-UPDATE-01": "update-live-note",
+            "I18-INSTALL-01": "standalone-install",
+            "I18-INSTALL-02": "standalone-install-outcome",
+            "I18-FEEDBACK-01": "feedback-format",
+            "I18-FEEDBACK-02": "feedback-gh-flow",
+            "I18-BOUND-01": "network-boundaries",
+        }
+        divergence = {
+            "I18-TELEMETRY-01": "I18-D-05",
+            "I18-TELEMETRY-02": "I18-D-02",
+            "I18-TIP-01": "I18-D-06",
+            "I18-CONFIG-01": "I18-D-05",
+            "I18-VERSION-01": "I18-D-03",
+            "I18-VERSION-02": "I18-D-03",
+            "I18-UPDATE-01": "I18-D-03",
+            "I18-INSTALL-01": "I18-D-04",
+            "I18-INSTALL-02": "I18-D-04",
+            "I18-FEEDBACK-01": "I18-D-07",
+        }
+        allowed_supersedes = {
+            "PAR-VERSION-03",
+            "PAR-INSTALL-01",
+            "PAR-META-03",
+            "PAR-FEEDBACK-01",
+            "PAR-FEEDBACK-02",
+        }
+        rows = json.loads(overlay.read_text())["rows"]
+        self.assertEqual(len(rows), 12)
+
+        def validate(candidate):
+            seen = {}
+            keys = set()
+            ids = set()
+            superseded = []
+            for row in candidate:
+                if row["id"] in ids:
+                    raise AssertionError("duplicate id")
+                ids.add(row["id"])
+                if row["surface_key"] in keys:
+                    raise AssertionError("duplicate surface")
+                keys.add(row["surface_key"])
+                if row["owner"] != "I18":
+                    raise AssertionError("owner mismatch")
+                if row["kind"] != "effect" or row["probe"] is not None:
+                    raise AssertionError("kind/probe mismatch")
+                if row["matrix"] not in requirements:
+                    raise AssertionError("unknown matrix")
+                if row["requirement"] != requirements[row["matrix"]]:
+                    raise AssertionError("requirement mismatch")
+                expected = expected_surfaces[row["matrix"]]
+                if row["surface_key"] != f"network-telemetry#effect:{expected}":
+                    raise AssertionError("surface mismatch")
+                expected_decision = divergence.get(row["matrix"])
+                if expected_decision is not None:
+                    if row["disposition"] != "implemented-divergence":
+                        raise AssertionError("disposition mismatch")
+                    if row["decision"] != expected_decision:
+                        raise AssertionError("decision mismatch")
+                elif row["disposition"] != "implemented-pass" or row["decision"] is not None:
+                    raise AssertionError("pass disposition mismatch")
+                for field in (row["evidence"], row["human_review"]["reason"]):
+                    tokens = field.replace(";", " ").split()
+                    if any(is_active_locator_token(token) for token in tokens):
+                        raise AssertionError("active locator")
+                    if not any(
+                        "/" in token
+                        and (normalized := normalized_stable_locator(token)) is not None
+                        and (ROOT / normalized).exists()
+                        for token in tokens
+                    ):
+                        raise AssertionError("locator missing")
+                if row.get("supersedes") is not None:
+                    if row["supersedes"] not in allowed_supersedes:
+                        raise AssertionError("supersedes target")
+                    superseded.append(row["supersedes"])
+                if row["matrix"] in seen:
+                    raise AssertionError("duplicate matrix")
+                seen[row["matrix"]] = row
+            if set(seen) != set(requirements):
+                raise AssertionError("matrix coverage mismatch")
+            if {row["requirement"] for row in candidate} != {
+                f"I18-R{index}" for index in range(1, 8)
+            }:
+                raise AssertionError("requirement coverage mismatch")
+            if len(superseded) != 5 or set(superseded) != allowed_supersedes:
+                raise AssertionError("supersede coverage mismatch")
+
+        validate(rows)
+        mutated = json.loads(json.dumps(rows))
+        mutated[0]["requirement"] = "I18-R2"
+        with self.assertRaises(AssertionError):
+            validate(mutated)
+        mutated_surface = json.loads(json.dumps(rows))
+        mutated_surface[0]["surface_key"], mutated_surface[1]["surface_key"] = (
+            mutated_surface[1]["surface_key"],
+            mutated_surface[0]["surface_key"],
+        )
+        with self.assertRaises(AssertionError):
+            validate(mutated_surface)
+        mutated_evidence = json.loads(json.dumps(rows))
+        mutated_evidence[0]["evidence"] = "test/missing-i18-evidence.rs"
+        with self.assertRaises(AssertionError):
+            validate(mutated_evidence)
+        mutated_active = json.loads(json.dumps(rows))
+        mutated_active[0]["human_review"]["reason"] = (
+            "Evidence: pentapro/changes/openspec-network-telemetry/oracle-matrix.md"
+        )
+        with self.assertRaises(AssertionError):
+            validate(mutated_active)
+        for alias in (
+            "./pentapro/changes/openspec-network-telemetry/oracle-matrix.md",
+            "pentapro/changes/./openspec-network-telemetry/oracle-matrix.md",
+            "pentapro/changes/openspec-network-telemetry/../openspec-network-telemetry/oracle-matrix.md",
+        ):
+            for field, value in (
+                ("evidence", alias),
+                ("review", f"Evidence: {alias}"),
+            ):
+                mutated_active_alias = json.loads(json.dumps(rows))
+                if field == "evidence":
+                    mutated_active_alias[0]["evidence"] = value
+                else:
+                    mutated_active_alias[0]["human_review"]["reason"] = value
+                with self.assertRaises(AssertionError, msg=alias):
+                    validate(mutated_active_alias)
+        for field, value in (
+            (
+                "evidence",
+                "test/i18.rs pentapro/changes/openspec-network-telemetry/oracle-matrix.md",
+            ),
+            (
+                "evidence",
+                "./pentapro/changes/openspec-network-telemetry/oracle-matrix.md test/i18.rs",
+            ),
+            (
+                "review",
+                "Evidence: test/i18.rs pentapro/changes/openspec-network-telemetry/oracle-matrix.md",
+            ),
+            (
+                "review",
+                "Evidence: ./pentapro/changes/openspec-network-telemetry/oracle-matrix.md test/i18.rs",
+            ),
+        ):
+            mutated_mixed = json.loads(json.dumps(rows))
+            if field == "evidence":
+                mutated_mixed[0]["evidence"] = value
+            else:
+                mutated_mixed[0]["human_review"]["reason"] = value
+            with self.assertRaises(AssertionError, msg=value):
+                validate(mutated_mixed)
+        mutated_decision = json.loads(json.dumps(rows))
+        mutated_decision[0]["decision"] = "I18-D-02"
+        with self.assertRaises(AssertionError):
+            validate(mutated_decision)
+        mutated_supersedes = json.loads(json.dumps(rows))
+        for row in mutated_supersedes:
+            if row.get("supersedes") == "PAR-VERSION-03":
+                row["supersedes"] = "I15-PAR-SHIM-01"
+        with self.assertRaises(AssertionError):
+            validate(mutated_supersedes)
+        mutated_duplicate_supersedes = json.loads(json.dumps(rows))
+        for row in mutated_duplicate_supersedes:
+            if row.get("supersedes") is None:
+                row["supersedes"] = "PAR-VERSION-03"
+                break
+        with self.assertRaises(AssertionError):
+            validate(mutated_duplicate_supersedes)
+
+    def test_post_merge_simulation_preserves_snapshots(self):
+        base = ROOT / "pentapro/proof/parity-ledger.json"
+        overlay = ROOT / "pentapro/changes/openspec-network-telemetry/parity-ledger-i18.json"
+        if not overlay.is_file():
+            self.skipTest("I18 overlay is already merged")
+        merged = capability_matrix.merge_ledgers([base, overlay])
+        self.assertEqual(len(merged["rows"]), 482)
+        matrices = [
+            ROOT / "pentapro/changes/archive/2026-12-10_engine-full-parity/oracle-matrix.md",
+            self.current_contracts("openspec-parity-refresh") / "oracle-matrix.md",
+            self.current_contracts("openspec-presets-store") / "oracle-matrix.md",
+            self.current_contracts("openspec-replacement") / "oracle-matrix.md",
+            self.current_contracts("openspec-repo-presets") / "oracle-matrix.md",
+            self.current_contracts("openspec-global-skills") / "oracle-matrix.md",
+            self.current_contracts("openspec-network-telemetry") / "oracle-matrix.md",
+        ]
+        matrix = []
+        for path in matrices:
+            matrix.extend(capability_matrix.matrix_rows(path.read_text()))
+        matrix_text = capability_matrix.render_matrix(merged, matrix, "1.0.0", "abc")
+        notes = capability_matrix.render_release_notes(merged, matrix, "1.0.0", "abc")
+        self.assertEqual(len(matrix), 388)
+        self.assertIn("- Ledger rows: 482", matrix_text)
+        self.assertIn("- Matrix rows: 388", matrix_text)
+        self.assertIn("- Open matrix rows: 0", matrix_text)
+        self.assertIn("- Unresolved ledger references: 0", matrix_text)
+        self.assertNotIn(
+            "No telemetry, network check or persistent Engine cache is present.",
+            notes,
+        )
+        self.assertIn("No daemon or model call is present", notes)
+        snapshots = {
+            "parity-registry-2.2.0.json": "c58d3c5e64085879cb62bee85f4338882fd90892a8c8e075f255cad5cc691810",
+            "parity-registry-2.3.0.json": "ae3d32b8cb4b37ecd0f6e5fafcda7ca3b23f0649784a0594c1b7442836899ec2",
+        }
+        import hashlib
+
+        for name, expected in snapshots.items():
+            path = ROOT / "pentapro/proof" / name
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), expected)
+
     def test_missing_overlay_ledger_is_refused(self):
         base = json.loads(json.dumps(LEDGER))
         with tempfile.TemporaryDirectory() as directory:
@@ -521,6 +847,7 @@ class CapabilityMatrixTests(unittest.TestCase):
         overlay = root / "pentapro/changes/openspec-presets-store/parity-ledger-i14.json"
         i16_overlay = root / "pentapro/changes/openspec-repo-presets/parity-ledger-i16.json"
         i17_overlay = root / "pentapro/changes/openspec-global-skills/parity-ledger-i17.json"
+        i18_overlay = root / "pentapro/changes/openspec-network-telemetry/parity-ledger-i18.json"
         i9_matrix = root / "pentapro/changes/archive/2026-12-10_engine-full-parity/oracle-matrix.md"
         i13_dir = self.current_contracts()
         i13_matrix = i13_dir / "oracle-matrix.md"
@@ -532,11 +859,18 @@ class CapabilityMatrixTests(unittest.TestCase):
         i16_matrix = i16_dir / "oracle-matrix.md"
         i17_dir = self.current_contracts("openspec-global-skills")
         i17_matrix = i17_dir / "oracle-matrix.md"
+        i18_dir = self.current_contracts("openspec-network-telemetry")
+        i18_matrix = i18_dir / "oracle-matrix.md"
         version = re.search(
             r'^version = "([^"]+)"', (root / "Cargo.toml").read_text(), re.M
         ).group(1)
         base_rows = len(json.loads(base.read_text())["rows"])
-        overlay_exists = overlay.is_file() or i16_overlay.is_file() or i17_overlay.is_file()
+        overlay_exists = (
+            overlay.is_file()
+            or i16_overlay.is_file()
+            or i17_overlay.is_file()
+            or i18_overlay.is_file()
+        )
         overlay_rows = 0
         ledgers = [str(base)]
         if overlay.is_file():
@@ -548,6 +882,9 @@ class CapabilityMatrixTests(unittest.TestCase):
         if i17_overlay.is_file():
             overlay_rows += len(json.loads(i17_overlay.read_text())["rows"])
             ledgers.append(str(i17_overlay))
+        if i18_overlay.is_file():
+            overlay_rows += len(json.loads(i18_overlay.read_text())["rows"])
+            ledgers.append(str(i18_overlay))
         current_rows = base_rows + overlay_rows
         matrices = [
             str(i9_matrix),
@@ -556,6 +893,7 @@ class CapabilityMatrixTests(unittest.TestCase):
             str(i15_matrix),
             str(i16_matrix),
             str(i17_matrix),
+            str(i18_matrix),
         ]
         checked = 0
         for generated_path in sorted((root / "docs/agents/runs").glob("*/capability-matrix.md")):

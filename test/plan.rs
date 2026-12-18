@@ -52,6 +52,9 @@ impl Drop for Temp {
 fn run(dir: &Path, args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_pentapro"))
         .current_dir(dir)
+        .env("OPENSPEC_TELEMETRY", "0")
+        .env("OPENSPEC_NO_UPDATE_CHECK", "1")
+        .env("OPENSPEC_NO_COMPLETIONS", "1")
         .args(args)
         .output()
         .unwrap()

@@ -233,6 +233,7 @@ pub fn cli(args: &[String]) -> i32 {
         Ok(options) => options,
         Err(code) => return code,
     };
+    crate::compat::telemetry::begin_action("instructions", options.json);
     let create_operation =
         options.artifact.as_deref() == Some("create") && options.change.is_none();
     if options.preset.is_some() && !create_operation {

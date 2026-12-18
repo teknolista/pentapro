@@ -175,6 +175,7 @@ pub fn cli_context(args: &[String]) -> i32 {
         }
         index += 1;
     }
+    crate::compat::telemetry::begin_action("context", common.json);
     let cwd = match std::env::current_dir() {
         Ok(cwd) => cwd,
         Err(_) => return 2,
@@ -493,6 +494,7 @@ pub fn cli_doctor(args: &[String]) -> i32 {
         }
         index += 1;
     }
+    crate::compat::telemetry::begin_action("doctor", common.json);
     let cwd = match std::env::current_dir() {
         Ok(cwd) => cwd,
         Err(_) => return 2,

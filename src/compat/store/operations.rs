@@ -1033,6 +1033,7 @@ pub fn run_register(args: &[String]) -> i32 {
             return 2;
         }
     };
+    crate::compat::telemetry::begin_action("store:register", options.json);
 
     match execute_register(&options) {
         Ok(outcome) => render_register_success(options.json, &outcome),
@@ -1074,6 +1075,7 @@ pub fn run_unregister(args: &[String]) -> i32 {
         eprintln!("unsupported compatibility syntax");
         return 2;
     };
+    crate::compat::telemetry::begin_action("store:unregister", options.json);
     match unregister(id) {
         Ok(outcome) => render_cleanup_success(options.json, "Unregistered store", &outcome),
         Err(error) => render_cleanup_error(options.json, &error, 1),
@@ -1096,6 +1098,7 @@ pub fn run_remove(args: &[String]) -> i32 {
         eprintln!("unsupported compatibility syntax");
         return 2;
     };
+    crate::compat::telemetry::begin_action("store:remove", options.json);
 
     let mut confirmed = options.yes;
     if !confirmed && super::host_prompt_would_occur(options.json) {

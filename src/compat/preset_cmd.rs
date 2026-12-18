@@ -72,6 +72,32 @@ fn assert_preset_name(name: &str) -> Result<(), PresetError> {
     ))
 }
 
+fn wants_help(args: &[String]) -> bool {
+    args.iter()
+        .any(|arg| matches!(arg.as_str(), "-h" | "--help"))
+}
+
+fn invalid_add_source_error() -> PresetError {
+    PresetError::new(
+        "preset_link_invalid",
+        Some("preset"),
+        "That isn't a folder on this machine, or a repo URL that OpenSpec can use.",
+        Some(
+            "Give the path of a folder, or a URL like https://github.com/acme/presets or git@github.com:acme/presets.git. An HTTPS URL can't include a username or password."
+                .to_owned(),
+        ),
+    )
+}
+
+fn invalid_extract_folder_error() -> PresetError {
+    PresetError::new(
+        "preset_link_invalid",
+        None,
+        "The preset collection must be a folder on this machine.",
+        Some("Give the path of a folder. If it doesn't exist, OpenSpec creates it.".to_owned()),
+    )
+}
+
 fn config_path_for(root_path: &Path) -> PathBuf {
     project_config::config_path(root_path)
         .unwrap_or_else(|| root_path.join("openspec").join("config.yaml"))
@@ -372,7 +398,7 @@ fn say_downloading(repo: &str) {
 }
 
 fn add(args: &[String]) -> i32 {
-    if args.len() == 1 && matches!(args[0].as_str(), "--help" | "-h") {
+    if wants_help(args) {
         println!("Usage: openspec preset add <preset...> <repo-or-path>");
         return 0;
     }
@@ -384,10 +410,6 @@ fn add(args: &[String]) -> i32 {
             Some("Use: openspec preset add <preset...> <repo-or-path>".to_owned()),
         ));
     }
-    let resolved = match resolve_project(false) {
-        Ok(resolved) => resolved,
-        Err(error) => return emit_error(&error),
-    };
     let names_arg = &args[..args.len() - 1];
     let source_arg = &args[args.len() - 1];
     let mut names: Vec<String> = Vec::new();
@@ -401,6 +423,14 @@ fn add(args: &[String]) -> i32 {
             return emit_error(&error);
         }
     }
+    if source_arg.starts_with('-') {
+        return emit_error(&invalid_add_source_error());
+    }
+    crate::compat::telemetry::begin_action("preset:add", false);
+    let resolved = match resolve_project(false) {
+        Ok(resolved) => resolved,
+        Err(error) => return emit_error(&error),
+    };
     let folder_path = resolve_from_cwd(source_arg);
     let source = if folder_path.is_dir() {
         AddSource::Folder {
@@ -408,15 +438,7 @@ fn add(args: &[String]) -> i32 {
         }
     } else {
         if repo_url_problem(source_arg).is_some() {
-            return emit_error(&PresetError::new(
-                "preset_link_invalid",
-                Some("preset"),
-                "That isn't a folder on this machine, or a repo URL that OpenSpec can use.",
-                Some(
-                    "Give the path of a folder, or a URL like https://github.com/acme/presets or git@github.com:acme/presets.git. An HTTPS URL can't include a username or password."
-                        .to_owned(),
-                ),
-            ));
+            return emit_error(&invalid_add_source_error());
         }
         AddSource::Repo {
             repo: source_arg.clone(),
@@ -625,7 +647,7 @@ fn add(args: &[String]) -> i32 {
 }
 
 fn update(args: &[String]) -> i32 {
-    if args.len() == 1 && matches!(args[0].as_str(), "--help" | "-h") {
+    if wants_help(args) {
         println!("Usage: openspec preset update [repo]");
         return 0;
     }
@@ -641,6 +663,7 @@ fn update(args: &[String]) -> i32 {
         }
         repo_arg = Some(arg.clone());
     }
+    crate::compat::telemetry::begin_action("preset:update", false);
     let resolved = match resolve_project(false) {
         Ok(resolved) => resolved,
         Err(error) => return emit_error(&error),
@@ -1289,12 +1312,7 @@ fn plan_extract(
     assert_preset_name(name)?;
     let folder = resolve_from_cwd(folder_arg);
     if !folder.is_dir() && (folder.exists() || repo_url_problem(folder_arg).is_none()) {
-        return Err(PresetError::new(
-            "preset_link_invalid",
-            None,
-            "The preset collection must be a folder on this machine.",
-            Some("Give the path of a folder. If it doesn't exist, OpenSpec creates it.".to_owned()),
-        ));
+        return Err(invalid_extract_folder_error());
     }
     let links = presets::read_preset_links(&resolved.path)?;
     let preset_path = folder.join("presets").join(format!("{name}.yaml"));
@@ -1686,7 +1704,7 @@ fn run_extract(
 }
 
 fn extract(args: &[String]) -> i32 {
-    if args.len() == 1 && matches!(args[0].as_str(), "--help" | "-h") {
+    if wants_help(args) {
         println!("Usage: openspec preset extract <preset> <folder>");
         return 0;
     }
@@ -1695,12 +1713,19 @@ fn extract(args: &[String]) -> i32 {
         eprintln!("Fix: Use: openspec preset extract <preset> <folder>");
         return 1;
     }
+    let name = &args[0];
+    let folder_arg = &args[1];
+    if let Err(error) = assert_preset_name(name) {
+        return emit_error(&error);
+    }
+    if folder_arg.starts_with('-') {
+        return emit_error(&invalid_extract_folder_error());
+    }
+    crate::compat::telemetry::begin_action("preset:extract", false);
     let resolved = match resolve_project(true) {
         Ok(resolved) => resolved,
         Err(error) => return emit_error(&error),
     };
-    let name = &args[0];
-    let folder_arg = &args[1];
     let read = project_config::read_config(&resolved.path);
     project_config::print_warnings(&read.warnings);
     let plan = match plan_extract(&resolved, name, folder_arg) {

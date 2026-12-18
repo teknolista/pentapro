@@ -507,19 +507,31 @@ pub fn run(args: &[String]) -> i32 {
 
     match subcommand {
         "list" | "ls" => match json_only(&args[1..]) {
-            Some(json) => run_list(json),
+            Some(json) => {
+                crate::compat::telemetry::begin_action("store:list", json);
+                run_list(json)
+            }
             None => unsupported(),
         },
         "doctor" => match parse_doctor(&args[1..]) {
-            Some((id, json)) => run_doctor(id.as_deref(), json),
+            Some((id, json)) => {
+                crate::compat::telemetry::begin_action("store:doctor", json);
+                run_doctor(id.as_deref(), json)
+            }
             None => unsupported(),
         },
         "bind" => match parse_bind(&args[1..]) {
-            Some((target, json)) => run_bind(&target, json),
+            Some((target, json)) => {
+                crate::compat::telemetry::begin_action("store:bind", json);
+                run_bind(&target, json)
+            }
             None => unsupported(),
         },
         "unbind" => match json_only(&args[1..]) {
-            Some(json) => run_unbind(json),
+            Some(json) => {
+                crate::compat::telemetry::begin_action("store:unbind", json);
+                run_unbind(json)
+            }
             None => unsupported(),
         },
         "setup" => super::setup::run(&args[1..]),

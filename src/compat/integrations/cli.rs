@@ -141,10 +141,15 @@ fn print_error(error: &IntegrationError) {
 }
 
 pub fn cli_init(args: &[String]) -> i32 {
+    cli_init_with(args, || {})
+}
+
+pub fn cli_init_with(args: &[String], on_parsed: impl FnOnce()) -> i32 {
     let options = match init_options(args) {
         Ok(options) => options,
         Err(code) => return code,
     };
+    on_parsed();
     match init::run(&HostEnv::capture(), &options) {
         Ok(outcome) => {
             for line in &outcome.stderr_lines {

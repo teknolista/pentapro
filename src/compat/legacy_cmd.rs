@@ -121,6 +121,7 @@ fn list(kind: &str, args: &[String]) -> i32 {
             }
         }
     }
+    crate::compat::telemetry::begin_action(&format!("{kind}:list"), json);
     print_group_warning(kind);
     if kind == "change" {
         eprintln!("Warning: \"openspec change list\" is deprecated. Use \"openspec list\".");
@@ -256,6 +257,7 @@ fn validate(kind: &str, args: &[String]) -> i32 {
         eprintln!("error: missing required argument 'item-name'");
         return 1;
     };
+    crate::compat::telemetry::begin_action(&format!("{kind}:validate"), json);
     print_group_warning(kind);
     let cwd = match std::env::current_dir() {
         Ok(cwd) => cwd,
@@ -413,6 +415,7 @@ fn show(kind: &str, args: &[String]) -> i32 {
         eprintln!("error: missing required argument 'item-name'");
         return 1;
     };
+    crate::compat::telemetry::begin_action(&format!("{kind}:show"), json);
     print_group_warning(kind);
     let cwd = match std::env::current_dir() {
         Ok(cwd) => cwd,

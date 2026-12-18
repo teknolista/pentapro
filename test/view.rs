@@ -82,6 +82,9 @@ impl Temp {
         command
             .current_dir(directory)
             .env("HOME", &self.home)
+            .env("OPENSPEC_TELEMETRY", "0")
+            .env("OPENSPEC_NO_UPDATE_CHECK", "1")
+            .env("OPENSPEC_NO_COMPLETIONS", "1")
             .env_remove("USERPROFILE")
             .env_remove("XDG_CONFIG_HOME")
             .env_remove("XDG_DATA_HOME");
@@ -610,6 +613,9 @@ fn interactive_view_quits_cleanly_on_a_pty() {
         .arg(command)
         .current_dir(temp.project())
         .env("HOME", &temp.home)
+        .env("OPENSPEC_TELEMETRY", "0")
+        .env("OPENSPEC_NO_UPDATE_CHECK", "1")
+        .env("OPENSPEC_NO_COMPLETIONS", "1")
         .env_remove("XDG_CONFIG_HOME")
         .env_remove("XDG_DATA_HOME")
         .output()

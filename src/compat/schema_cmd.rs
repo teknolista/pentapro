@@ -112,6 +112,7 @@ pub fn cli_schemas(args: &[String]) -> i32 {
         }
         index += 1;
     }
+    crate::compat::telemetry::begin_action("schemas", json);
     let cwd = match std::env::current_dir() {
         Ok(cwd) => cwd,
         Err(_) => return 2,
@@ -201,8 +202,8 @@ pub fn cli_schemas(args: &[String]) -> i32 {
 }
 
 pub fn cli_schema(args: &[String]) -> i32 {
-    eprintln!("{NOTE}");
     let Some(sub) = args.first().map(String::as_str) else {
+        eprintln!("{NOTE}");
         eprintln!("error: missing subcommand");
         return 1;
     };
@@ -212,6 +213,7 @@ pub fn cli_schema(args: &[String]) -> i32 {
         "fork" => fork(&args[1..]),
         "init" => init(&args[1..]),
         other => {
+            eprintln!("{NOTE}");
             eprintln!("error: unknown command '{other}'");
             1
         }
@@ -227,16 +229,20 @@ fn which(args: &[String]) -> i32 {
             "--all" => all = true,
             "--json" => json = true,
             "-h" | "--help" => {
+                eprintln!("{NOTE}");
                 println!("Usage: pentapro compat openspec schema which [name] [--all]");
                 return 0;
             }
             other if other.starts_with('-') => {
+                eprintln!("{NOTE}");
                 eprintln!("error: unknown option '{other}'");
                 return 1;
             }
             other => name = Some(other.to_owned()),
         }
     }
+    crate::compat::telemetry::begin_action("schema:which", json);
+    eprintln!("{NOTE}");
     let project = match project_root(json) {
         Ok(project) => project,
         Err(code) => return code,
@@ -326,16 +332,20 @@ fn validate(args: &[String]) -> i32 {
         match argument.as_str() {
             "--json" => json = true,
             "-h" | "--help" => {
+                eprintln!("{NOTE}");
                 println!("Usage: pentapro compat openspec schema validate [name] [--json]");
                 return 0;
             }
             other if other.starts_with('-') => {
+                eprintln!("{NOTE}");
                 eprintln!("error: unknown option '{other}'");
                 return 1;
             }
             other => name = Some(other.to_owned()),
         }
     }
+    crate::compat::telemetry::begin_action("schema:validate", json);
+    eprintln!("{NOTE}");
     let project = match project_root(json) {
         Ok(project) => project,
         Err(code) => return code,
@@ -435,6 +445,7 @@ pub fn cli_templates(args: &[String]) -> i32 {
         }
         index += 1;
     }
+    crate::compat::telemetry::begin_action("templates", json);
     let project = match project_root(json) {
         Ok(project) => project,
         Err(code) => return code,
@@ -498,12 +509,14 @@ fn fork(args: &[String]) -> i32 {
             "--json" => json = true,
             "--force" => force = true,
             "-h" | "--help" => {
+                eprintln!("{NOTE}");
                 println!(
                     "Usage: pentapro compat openspec schema fork <source> [name] [--force] [--json]"
                 );
                 return 0;
             }
             other if other.starts_with('-') => {
+                eprintln!("{NOTE}");
                 eprintln!("error: unknown option '{other}'");
                 return 1;
             }
@@ -511,6 +524,7 @@ fn fork(args: &[String]) -> i32 {
         }
     }
     let Some(source) = positional.first().cloned() else {
+        eprintln!("{NOTE}");
         eprintln!("Error: Source schema name is required");
         return 1;
     };
@@ -519,10 +533,13 @@ fn fork(args: &[String]) -> i32 {
         .cloned()
         .unwrap_or_else(|| format!("{source}-custom"));
     if !valid_schema_name(&destination) {
+        eprintln!("{NOTE}");
         eprintln!("Error: Invalid schema name '{destination}'");
         eprintln!("Schema names must be kebab-case (e.g., my-workflow)");
         return 1;
     }
+    crate::compat::telemetry::begin_action("schema:fork", json);
+    eprintln!("{NOTE}");
     let project = match project_root(json) {
         Ok(project) => project,
         Err(code) => return code,
@@ -620,6 +637,7 @@ fn init(args: &[String]) -> i32 {
             "--no-default" => set_default = false,
             "--description" => {
                 if index + 1 >= args.len() {
+                    eprintln!("{NOTE}");
                     eprintln!("error: option '--description <text>' argument missing");
                     return 1;
                 }
@@ -631,6 +649,7 @@ fn init(args: &[String]) -> i32 {
             }
             "--artifacts" => {
                 if index + 1 >= args.len() {
+                    eprintln!("{NOTE}");
                     eprintln!("error: option '--artifacts <list>' argument missing");
                     return 1;
                 }
@@ -641,15 +660,18 @@ fn init(args: &[String]) -> i32 {
                 artifacts = Some(value["--artifacts=".len()..].to_owned());
             }
             "-h" | "--help" => {
+                eprintln!("{NOTE}");
                 println!("Usage: pentapro compat openspec schema init <name> [options]");
                 return 0;
             }
             other if other.starts_with('-') => {
+                eprintln!("{NOTE}");
                 eprintln!("error: unknown option '{other}'");
                 return 1;
             }
             other => {
                 if name.is_some() {
+                    eprintln!("{NOTE}");
                     eprintln!("error: too many arguments");
                     return 1;
                 }
@@ -659,14 +681,18 @@ fn init(args: &[String]) -> i32 {
         index += 1;
     }
     let Some(name) = name else {
+        eprintln!("{NOTE}");
         eprintln!("Error: Schema name is required");
         return 1;
     };
     if !valid_schema_name(&name) {
+        eprintln!("{NOTE}");
         eprintln!("Error: Invalid schema name '{name}'");
         eprintln!("Schema names must be kebab-case (e.g., my-workflow)");
         return 1;
     }
+    crate::compat::telemetry::begin_action("schema:init", json);
+    eprintln!("{NOTE}");
     let project = match project_root(json) {
         Ok(project) => project,
         Err(code) => return code,

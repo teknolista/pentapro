@@ -636,6 +636,7 @@ fn run_remove(options: &RemoveOptions) -> i32 {
         eprintln!("error: missing required argument 'name'");
         return 1;
     };
+    crate::compat::telemetry::begin_action("workset:remove", options.json);
     let data = match data_dir() {
         Ok(data) => data,
         Err(error) => return render_remove_error(options.json, &error),
@@ -776,13 +777,17 @@ fn launch_opener(command: &openers::LaunchCommand) -> Result<LaunchOutcome, Mode
 }
 
 fn run_open(options: &OpenOptions) -> i32 {
-    if options.json {
-        return open_json_refusal();
-    }
     let Some(name) = options.name.as_deref() else {
+        if options.json {
+            return open_json_refusal();
+        }
         eprintln!("error: missing required argument 'name'");
         return 1;
     };
+    crate::compat::telemetry::begin_action("workset:open", options.json);
+    if options.json {
+        return open_json_refusal();
+    }
     let data = match data_dir() {
         Ok(data) => data,
         Err(error) => return render_open_failure(None, &error),
@@ -1114,7 +1119,10 @@ pub fn run(args: &[String]) -> i32 {
                 print_create_usage();
                 0
             }
-            Parsed::Options(options) => run_create(&options),
+            Parsed::Options(options) => {
+                crate::compat::telemetry::begin_action("workset:create", options.json);
+                run_create(&options)
+            }
             Parsed::Unsupported => {
                 eprintln!("unsupported compatibility syntax");
                 2
@@ -1125,7 +1133,10 @@ pub fn run(args: &[String]) -> i32 {
                 print_list_usage();
                 0
             }
-            Parsed::Options(options) => run_list(options.json),
+            Parsed::Options(options) => {
+                crate::compat::telemetry::begin_action("workset:list", options.json);
+                run_list(options.json)
+            }
             Parsed::Unsupported => {
                 eprintln!("unsupported compatibility syntax");
                 2

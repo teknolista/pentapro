@@ -4,7 +4,8 @@
 Stdlib only, no network. The ledgers are the surface inventory; this script
 only projects them into human-readable release evidence. Multiple ledgers are
 merged (base + change overlay or a single merged ledger), and multiple matrix
-families (I9, I13, I14, I15, I16, I17) are read with their own column layout.
+families (I9, I13, I14, I15, I16, I17, I18) are read with their own column
+layout.
 """
 from __future__ import annotations
 
@@ -16,15 +17,15 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-MATRIX_ROW = re.compile(r"^\|\s*((?:I9|I13|I14|I15|I16|I17)-[A-Z]+-\d+)\s*\|")
+MATRIX_ROW = re.compile(r"^\|\s*((?:I9|I13|I14|I15|I16|I17|I18)-[A-Z]+-\d+)\s*\|")
 
 
 def matrix_rows(text: str, family: str | None = None) -> list[tuple[str, str]]:
     """Read behavior rows from an oracle matrix.
 
     I9's table puts the statement in the second cell; I13's, I14's, I15's,
-    I16's and I17's put the requirement in the second cell and the behavior in
-    the third.
+    I16's, I17's and I18's put the requirement in the second cell and the
+    behavior in the third.
     Decision rows are not capabilities and are skipped.
     """
     rows = []
@@ -41,7 +42,9 @@ def matrix_rows(text: str, family: str | None = None) -> list[tuple[str, str]]:
         if len(cells) < 2:
             continue
         statement_cell = (
-            2 if identifier.startswith(("I13-", "I14-", "I15-", "I16-", "I17-")) else 1
+            2
+            if identifier.startswith(("I13-", "I14-", "I15-", "I16-", "I17-", "I18-"))
+            else 1
         )
         if statement_cell >= len(cells):
             continue
@@ -197,7 +200,9 @@ def render_release_notes(
         "  establish semantic correctness, legal compatibility or remote state.",
         "- Linux is the only locally exercised platform in this draft; macOS and",
         "  Windows claims require their native CI evidence.",
-        "- No telemetry, network check or persistent Engine cache is present.",
+        "- No daemon or model call is present; network activity is limited to",
+        "  declared admin/telemetry and user-initiated endpoints and",
+        "  repository-preset Git operations.",
         "",
     ]
     return "\n".join(lines)

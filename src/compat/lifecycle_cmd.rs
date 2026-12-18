@@ -160,6 +160,7 @@ pub fn cli(args: &[String]) -> i32 {
         Ok(options) => options,
         Err(code) => return code,
     };
+    crate::compat::telemetry::begin_action("lifecycle:actions", options.json);
     if let Some(at) = options.at.as_deref()
         && let Some(problem) = project_config::hook_problem(at)
     {

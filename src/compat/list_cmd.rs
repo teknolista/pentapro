@@ -157,6 +157,7 @@ pub fn cli_list(args: &[String]) -> i32 {
     } else {
         Group::Active
     };
+    crate::compat::telemetry::begin_action("list", json);
     if specs {
         if group != Group::Active {
             eprintln!(

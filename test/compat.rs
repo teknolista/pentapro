@@ -43,6 +43,9 @@ impl Temp {
         command
             .current_dir(directory)
             .env("HOME", self.home())
+            .env("OPENSPEC_TELEMETRY", "0")
+            .env("OPENSPEC_NO_UPDATE_CHECK", "1")
+            .env("OPENSPEC_NO_COMPLETIONS", "1")
             .env_remove("XDG_CONFIG_HOME")
             .env_remove("XDG_DATA_HOME")
             .args(args);
@@ -244,6 +247,9 @@ fn nested_explicit_root_unchanged() {
     let out = Command::new(env!("CARGO_BIN_EXE_pentapro"))
         .current_dir(&sub)
         .env("HOME", t.0.join("home"))
+        .env("OPENSPEC_TELEMETRY", "0")
+        .env("OPENSPEC_NO_UPDATE_CHECK", "1")
+        .env("OPENSPEC_NO_COMPLETIONS", "1")
         .env_remove("XDG_CONFIG_HOME")
         .env_remove("XDG_DATA_HOME")
         .args(["compat", "openspec", "list", "--specs", "--json"])
@@ -2023,23 +2029,38 @@ fn context_and_doctor_match_the_oracle_and_contain_workspace_writes() {
 }
 
 #[test]
-fn feedback_refuses_offline_without_side_effects() {
+fn feedback_extracts_message_and_falls_back_without_side_effects() {
     let t = Temp::new();
     fs::create_dir_all(t.project().join("openspec/changes/archive")).unwrap();
     let before: Vec<_> = walk_files(&t.project());
     let out = t.run(&["compat", "openspec", "feedback"]);
     assert_eq!(out.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&out.stderr).contains("missing required argument 'message'"));
-    let out = t.run(&[
-        "compat",
-        "openspec",
-        "feedback",
-        "Great tool",
-        "--body",
-        "details",
-    ]);
-    assert_eq!(out.status.code(), Some(1));
-    assert!(String::from_utf8_lossy(&out.stderr).contains("offline engine does not perform"));
+    // An empty PATH makes the `which gh` probe fail deterministically without
+    // invoking a host-installed gh; feedback must fall back with exit 0.
+    let empty = t.0.join("empty-bin");
+    fs::create_dir_all(&empty).unwrap();
+    let out = t.run_env(
+        &[
+            "compat",
+            "openspec",
+            "feedback",
+            "Great tool",
+            "--body",
+            "details",
+        ],
+        &[("PATH", empty.to_str().unwrap())],
+    );
+    assert_eq!(out.status.code(), Some(0));
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("⚠️  GitHub CLI not found. Manual submission required."));
+    assert!(stdout.contains("--- FORMATTED FEEDBACK ---"));
+    assert!(stdout.contains("Title: Feedback: Great tool\n"));
+    assert!(stdout.contains("### Details\n\ndetails\n"));
+    assert!(stdout.contains(
+        "Please submit your feedback manually:\nhttps://github.com/Fission-AI/OpenSpec/issues/new?"
+    ));
+    assert!(out.stderr.is_empty());
     assert_eq!(before, walk_files(&t.project()));
 
     let out = t.run(&["compat", "openspec", "config", "--scope", "global", "list"]);
