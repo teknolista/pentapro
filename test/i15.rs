@@ -47,8 +47,11 @@ mod compat_helpers {
                 .env("OPENSPEC_TELEMETRY", "0")
                 .env("OPENSPEC_NO_UPDATE_CHECK", "1")
                 .env("OPENSPEC_NO_COMPLETIONS", "1")
-                .env_remove("XDG_CONFIG_HOME")
-                .env_remove("XDG_DATA_HOME")
+                .env("XDG_CONFIG_HOME", self.home().join(".config"))
+                .env("XDG_DATA_HOME", self.home().join(".local/share"))
+                .env("USERPROFILE", self.home())
+                .env("APPDATA", self.home().join("AppData/Roaming"))
+                .env("LOCALAPPDATA", self.home().join("AppData/Local"))
                 .env_remove("CI")
                 .env_remove("OPEN_SPEC_INTERACTIVE")
                 .args(args);
@@ -469,7 +472,10 @@ fn linked_copy_preserves_edited_references_and_non_regular_expected_files() {
     std::fs::remove_file(link.join("references/answers.md")).unwrap();
     let out = missing.run(&["compat", "openspec", "update"]);
     assert!(out.status.success(), "{} {}", text(&out), stderr(&out));
+    #[cfg(unix)]
     assert!(std::fs::read_link(&link).is_ok());
+    #[cfg(windows)]
+    assert!(link.is_dir() && !link.is_symlink());
     assert!(link.join("references/answers.md").is_file());
 
     // Non-regular expected file is user-owned and preserved unchanged.

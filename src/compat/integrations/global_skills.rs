@@ -2925,15 +2925,16 @@ mod tests {
 
     #[test]
     fn display_path_collapses_home_and_normalizes_slashes() {
-        let home = Path::new("/tmp/home");
+        let base = std::env::temp_dir();
+        let home = base.join("pentapro-home");
+        let inside = home.join(".agents/skills/x/SKILL.md");
         assert_eq!(
-            display_global_path(Some(home), Path::new("/tmp/home/.agents/skills/x/SKILL.md")),
+            display_global_path(Some(&home), &inside),
             "~/.agents/skills/x/SKILL.md"
         );
-        assert_eq!(
-            display_global_path(Some(home), Path::new("/tmp/other/x")),
-            "/tmp/other/x"
-        );
+        let other = base.join("pentapro-other").join("x");
+        let expected = other.to_string_lossy().replace('\\', "/");
+        assert_eq!(display_global_path(Some(&home), &other), expected);
     }
 
     #[cfg(unix)]

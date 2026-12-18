@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "run_id": "engine-ci-portability-2026-12-18",
+  "record_version": 2,
+  "objective": "Fix hosted Engine CI failures found during the collection review, keep fixtures portable across declared runners, refresh the installed PentaPRO collection and publish the corrections through factory-shipper.",
+  "contracts": [
+    ".github/workflows/engine.yml",
+    "skills/pentapro-engine/SKILL.md",
+    "docs/reference/plugin-distribution.md",
+    "pentapro/changes/archive/2026-12-18_openspec-config-editor/production.md",
+    "pentapro/changes/archive/2026-12-18_openspec-config-editor/oracle-matrix.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "df8afd2a61e2bf0993466e5981228f2afb04ec94"
+  },
+  "orchestrator": "main-session",
+  "state": "SHIP",
+  "snapshot": {
+    "fingerprint": "70082ab6a028f40bf8d94851205149117376e236fa3148533900aa1075340071",
+    "head": "df8afd2a61e2bf0993466e5981228f2afb04ec94"
+  },
+  "gates": [
+    {
+      "id": "ecp-authority",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "70082ab6a028f40bf8d94851205149117376e236fa3148533900aa1075340071",
+      "evidence": "docs/agents/runs/engine-ci-portability-2026-12-18/evidence.md",
+      "reason": "Developer instruction requested the end-to-end review, justified corrections, local collection refresh and publication through factory-shipper; normal commit and push to origin/main only; no tag/release/deploy/merge."
+    },
+    {
+      "id": "ecp-ci-defects",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "492096d19dd13e64f2e1349f0c405a204b56e7dffca5200a87794225f66e9bc9",
+      "evidence": "docs/agents/runs/engine-ci-portability-2026-12-18/evidence.md",
+      "reason": "Verified hosted Engine CI failure logs and source fixtures for Linux test/i18.rs zsh shell assumption, Windows config_edit/global_skills/preset_download unit expectations, I15 test/i15.rs AppData isolation and symlink assumptions, and macOS I17 GNU touch -d fixture; mapped each to a minimal correction."
+    },
+    {
+      "id": "ecp-engine-checks",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "492096d19dd13e64f2e1349f0c405a204b56e7dffca5200a87794225f66e9bc9",
+      "evidence": "docs/agents/runs/engine-ci-portability-2026-12-18/evidence.md",
+      "reason": "cargo fmt --all --check, Linux and Windows-target clippy/check-tests, cargo test --locked (30 groups, 1131 passed, 0 failed) and PENTAPRO_PARITY_STRICT=1 parity (10 passed) passed; Cargo.toml/Cargo.lock unchanged."
+    },
+    {
+      "id": "ecp-collection-checks",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "70082ab6a028f40bf8d94851205149117376e236fa3148533900aa1075340071",
+      "evidence": "docs/agents/runs/engine-ci-portability-2026-12-18/evidence.md",
+      "reason": "scripts/verify.sh exit 0: 986 Markdown, 2732 local links, 27 version checks, 0 issues; 273 root Python tests OK (14 skipped); package suites 14/26/15 OK; 27+4 Node tests; package metadata checked; lesson LL-049 current-schema valid."
+    },
+    {
+      "id": "ecp-installed",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "70082ab6a028f40bf8d94851205149117376e236fa3148533900aa1075340071",
+      "evidence": "docs/agents/runs/engine-ci-portability-2026-12-18/evidence.md",
+      "reason": "Installed .agents/skills and .agents/plugin refreshed from source (diff clean excluding __pycache__); check_agent_profiles reports 18/18 current with three OpenCode model customizations preserved."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "ecp-t1-diagnose",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-ci-portability-2026-12-18/evidence.md"
+    },
+    {
+      "id": "ecp-t2-correct",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-ci-portability-2026-12-18/evidence.md"
+    },
+    {
+      "id": "ecp-t3-collection",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-ci-portability-2026-12-18/evidence.md"
+    },
+    {
+      "id": "ecp-t4-verify",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/engine-ci-portability-2026-12-18/evidence.md"
+    },
+    {
+      "id": "ecp-t5-ship",
+      "owner": "orchestrator/factory-shipper",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "operations": [
+    {
+      "id": "ecp-commit",
+      "kind": "commit",
+      "authorization": "Developer instruction 2026-12-18 requested the end-to-end review, justified corrections, local collection refresh and publication via factory-shipper; normal commit/push to origin/main only; no tag/release/deploy/merge.",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "ecp-push",
+      "kind": "push",
+      "authorization": "Developer instruction 2026-12-18 requested the end-to-end review, justified corrections, local collection refresh and publication via factory-shipper; normal commit/push to origin/main only; no tag/release/deploy/merge.",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Dispatch factory-shipper to review, commit and normally push the reviewed CI-portability follow-up; then record primary publication receipts and perform one bounded receipt-only closeout.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "70082ab6a028f40bf8d94851205149117376e236fa3148533900aa1075340071"
+    },
+    {
+      "record_version": 2,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "70082ab6a028f40bf8d94851205149117376e236fa3148533900aa1075340071"
+    }
+  ]
+}

@@ -272,7 +272,7 @@ The Codex catalog advertises a plugin; availability alone does not establish ins
 | [Software Factory](skills/software-factory/SKILL.md) | 1.4.2 | Coordinate an explicitly requested multi-agent run across specification, implementation, independent review, authorized delivery and retrospective. |
 | [Production Operations](#production-operations) | 1.0.2 | Plan and configure hosted backends, deploy verified artifacts, and operate or recover the service. |
 | [Technical Research](#technical-research) | 1.2.1 | Resolve technical uncertainty with traceable evidence. |
-| [PentaPRO Engine](skills/pentapro-engine/SKILL.md) | 1.4.0 | Implement, test, measure and release the Engine Rust CLI with its parity, platform and evidence rules. |
+| [PentaPRO Engine](skills/pentapro-engine/SKILL.md) | 1.4.1 | Implement, test, measure and release the Engine Rust CLI with its parity, platform and evidence rules. |
 | [Git Ship](#git-ship) | 2.2.1 | Review, commit, publish or prepare the PR for the authorized Git snapshot. |
 | [Agent Instructions](#agent-instructions) | 1.2.2 | Maintain portable software-development agent guidance. |
 | [Android modules](skills/android-module-structure/SKILL.md) | 1.4.1 | Implement native Gradle/module configuration; specification belongs to PentaPRO. |

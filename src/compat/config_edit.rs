@@ -343,7 +343,15 @@ pub fn report_editor_failure(editor: &str, outcome: &EditorOutcome) {
 pub fn read_edited_config(path: &Path) -> ConfigReadOutcome {
     let metadata = match fs::metadata(path) {
         Ok(metadata) => metadata,
-        Err(error) if error.kind() == io::ErrorKind::NotFound => return ConfigReadOutcome::Missing,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {
+            if let Some(parent) = path.parent()
+                && let Ok(metadata) = fs::metadata(parent)
+                && !metadata.is_dir()
+            {
+                return ConfigReadOutcome::ReadError("parent path is not a directory".to_owned());
+            }
+            return ConfigReadOutcome::Missing;
+        }
         Err(error) => return ConfigReadOutcome::ReadError(error.to_string()),
     };
     if !metadata.is_file() {

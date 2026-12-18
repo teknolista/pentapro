@@ -1127,10 +1127,11 @@ mod tests {
                 .1,
             "C"
         );
+        let hooks_path = dir.join(".git").join("hooks");
         assert!(calls[0].args.windows(2).any(|pair| pair
             == [
                 "-c".to_owned(),
-                format!("core.hooksPath={}", dir.join(".git/hooks").display())
+                format!("core.hooksPath={}", hooks_path.display())
             ]));
         assert_eq!(
             calls[1].args[calls[1].args.len() - 3..],

@@ -14,7 +14,7 @@ use std::{
     path::{Path, PathBuf},
     process::{Command, Output, Stdio},
     sync::atomic::{AtomicUsize, Ordering},
-    time::Duration,
+    time::{Duration, SystemTime},
 };
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
@@ -2840,12 +2840,11 @@ fn machine_lock_stale_recovery_and_timeout_literal() {
     fs::create_dir_all(&old_lock).unwrap();
     let pid = old_lock.join("pid");
     fs::write(&pid, "").unwrap();
-    let touched = Command::new("touch")
-        .args(["-d", "11 minutes ago"])
-        .arg(&old_lock)
-        .status()
-        .expect("touch");
-    assert!(touched.success());
+    let old = SystemTime::now() - Duration::from_secs(11 * 60);
+    fs::File::open(&old_lock)
+        .expect("open lock dir")
+        .set_times(fs::FileTimes::new().set_modified(old))
+        .expect("set lock mtime");
     let second = temp.project_dir("second");
     let out = temp.run_in(&second, &["compat", "openspec", "init", "--tools", "codex"]);
     assert!(out.status.success(), "{}{}", text(&out), stderr(&out));

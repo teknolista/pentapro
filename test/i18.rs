@@ -1531,7 +1531,7 @@ fn invalid_utf8_config_bytes_are_unreadable_and_preserved() {
     if pty_available() {
         let tip = t.pty(
             &["compat", "openspec", "config", "path"],
-            &[("SHELL", "/bin/zsh")],
+            &[("SHELL", "/bin/bash")],
             &["OPENSPEC_NO_COMPLETIONS"],
             "",
         );
@@ -1907,7 +1907,7 @@ fn completion_tip_shows_once_with_leading_newline_and_preserves_config_order() {
     let args = ["compat", "openspec", "config", "path"];
     let first = t.pty(
         &args,
-        &[("SHELL", "/bin/zsh")],
+        &[("SHELL", "/bin/bash")],
         &["OPENSPEC_NO_COMPLETIONS"],
         "",
     );
@@ -1929,7 +1929,7 @@ fn completion_tip_shows_once_with_leading_newline_and_preserves_config_order() {
     );
     let second = t.pty(
         &args,
-        &[("SHELL", "/bin/zsh")],
+        &[("SHELL", "/bin/bash")],
         &["OPENSPEC_NO_COMPLETIONS"],
         "",
     );
@@ -2037,14 +2037,14 @@ fn completion_tip_env_suppression_does_not_consume() {
     let args = ["compat", "openspec", "config", "path"];
     let ci = t.pty(
         &args,
-        &[("SHELL", "/bin/zsh"), ("CI", "1")],
+        &[("SHELL", "/bin/bash"), ("CI", "1")],
         &["OPENSPEC_NO_COMPLETIONS"],
         "",
     );
     assert!(ci.status.success());
     assert!(!support::normalize_pty(&ci.stdout).contains(COMPLETION_TIP));
     assert!(!t.config_path().exists(), "CI must not consume the tip");
-    let disabled = t.pty(&args, &[("SHELL", "/bin/zsh")], &[], "");
+    let disabled = t.pty(&args, &[("SHELL", "/bin/bash")], &[], "");
     assert!(disabled.status.success());
     assert!(!support::normalize_pty(&disabled.stdout).contains(COMPLETION_TIP));
     assert!(
@@ -2053,7 +2053,7 @@ fn completion_tip_env_suppression_does_not_consume() {
     );
     let shown = t.pty(
         &args,
-        &[("SHELL", "/bin/zsh")],
+        &[("SHELL", "/bin/bash")],
         &["OPENSPEC_NO_COMPLETIONS"],
         "",
     );
@@ -2075,7 +2075,7 @@ fn completion_tip_defers_non_tty_json_completion_and_complete_without_consuming(
 
     let json_run = t.pty(
         &["compat", "openspec", "version", "--json"],
-        &[("SHELL", "/bin/zsh")],
+        &[("SHELL", "/bin/bash")],
         &["OPENSPEC_NO_COMPLETIONS"],
         "",
     );
@@ -2086,7 +2086,7 @@ fn completion_tip_defers_non_tty_json_completion_and_complete_without_consuming(
 
     let completion = t.pty(
         &["compat", "openspec", "completion", "generate", "bash"],
-        &[("SHELL", "/bin/zsh")],
+        &[("SHELL", "/bin/bash")],
         &["OPENSPEC_NO_COMPLETIONS"],
         "",
     );
@@ -2096,7 +2096,7 @@ fn completion_tip_defers_non_tty_json_completion_and_complete_without_consuming(
 
     let hidden = t.pty(
         &["compat", "openspec", "__complete", "changes"],
-        &[("SHELL", "/bin/zsh")],
+        &[("SHELL", "/bin/bash")],
         &["OPENSPEC_NO_COMPLETIONS"],
         "",
     );
@@ -2105,7 +2105,7 @@ fn completion_tip_defers_non_tty_json_completion_and_complete_without_consuming(
 
     let shown = t.pty(
         &["compat", "openspec", "config", "path"],
-        &[("SHELL", "/bin/zsh")],
+        &[("SHELL", "/bin/bash")],
         &["OPENSPEC_NO_COMPLETIONS"],
         "",
     );
@@ -2124,7 +2124,7 @@ fn completion_tip_leaves_invalid_shapes_and_unwritable_config_untouched() {
         config_file(&t, body);
         let out = t.pty(
             &["compat", "openspec", "config", "path"],
-            &[("SHELL", "/bin/zsh")],
+            &[("SHELL", "/bin/bash")],
             &["OPENSPEC_NO_COMPLETIONS"],
             "",
         );
@@ -2135,7 +2135,7 @@ fn completion_tip_leaves_invalid_shapes_and_unwritable_config_untouched() {
 
     let result = t.pty(
         &["compat", "openspec", "config", "path"],
-        &[("SHELL", "/bin/zsh")],
+        &[("SHELL", "/bin/bash")],
         &["OPENSPEC_NO_COMPLETIONS"],
         "",
     );
@@ -2148,7 +2148,7 @@ fn completion_tip_leaves_invalid_shapes_and_unwritable_config_untouched() {
     fs::set_permissions(dir, fs::Permissions::from_mode(0o555)).unwrap();
     let out = unwritable.pty(
         &["compat", "openspec", "config", "path"],
-        &[("SHELL", "/bin/zsh")],
+        &[("SHELL", "/bin/bash")],
         &["OPENSPEC_NO_COMPLETIONS"],
         "",
     );
@@ -2169,7 +2169,7 @@ fn completion_tip_leaves_invalid_shapes_and_unwritable_config_untouched() {
     fs::create_dir_all(&path).unwrap();
     let out = t.pty(
         &["compat", "openspec", "config", "path"],
-        &[("SHELL", "/bin/zsh")],
+        &[("SHELL", "/bin/bash")],
         &["OPENSPEC_NO_COMPLETIONS"],
         "",
     );
@@ -2186,7 +2186,7 @@ fn completion_tip_shows_after_recognized_failing_action() {
     let t = Temp::new();
     let out = t.pty(
         &["compat", "openspec", "show", "missing", "--type", "spec"],
-        &[("SHELL", "/bin/zsh")],
+        &[("SHELL", "/bin/bash")],
         &["OPENSPEC_NO_COMPLETIONS"],
         "",
     );
