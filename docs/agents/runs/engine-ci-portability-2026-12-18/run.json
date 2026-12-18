@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-ci-portability-2026-12-18",
-  "record_version": 3,
+  "record_version": 4,
   "objective": "Fix hosted Engine CI failures found during the collection review, keep fixtures portable across declared runners, refresh the installed PentaPRO collection and publish the corrections through factory-shipper.",
   "contracts": [
     ".github/workflows/engine.yml",
@@ -16,10 +16,10 @@
     "base_commit": "df8afd2a61e2bf0993466e5981228f2afb04ec94"
   },
   "orchestrator": "main-session",
-  "state": "SHIP",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "c5ca4df18fa442c68a331b2360aa6f3ff061bbfe664c31b54ac482d9be7fa6a7",
-    "head": "4e4dd07aec2432cc0b2804f4216fb8f3174f12c0"
+    "head": "25aff84f3210c28492d9e869c8bb997094a40339"
   },
   "gates": [
     {
@@ -101,8 +101,8 @@
     {
       "id": "ecp-t5-ship",
       "owner": "orchestrator/factory-shipper",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "factory-shipper ecp-ship-02 (attempt 2): final retry commit 25aff84f3210c28492d9e869c8bb997094a40339 pushed normally to origin/main; remote SHA verified; hosted CI runs 50376041762 (Linux/macOS/Windows all success) and 50376041744 (skill collection success); prior ecp-ship-01 commit 4e4dd07 preserved with rejected result after CI failures; no tag/release/deploy/merge; receipt-only closeout recorded separately."
     }
   ],
   "operations": [
@@ -110,21 +110,21 @@
       "id": "ecp-commit",
       "kind": "commit",
       "authorization": "Developer instruction 2026-12-18 requested the end-to-end review, justified corrections, local collection refresh and publication via factory-shipper; normal commit/push to origin/main only; no tag/release/deploy/merge.",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "25aff84f3210c28492d9e869c8bb997094a40339",
+      "observation": "Final retry primary commit 25aff84f3210c28492d9e869c8bb997094a40339 on main (5 files changed: test/i15.rs, test/i18.rs, run.json/evidence.md/events.jsonl; +53/-21) by factory-shipper ecp-ship-02; prior commit 4e4dd07aec2432cc0b2804f4216fb8f3174f12c0 retained in history; staged only reviewed retry paths; Cargo.toml/Cargo.lock/workflow unchanged; no tag/release/deploy/merge."
     },
     {
       "id": "ecp-push",
       "kind": "push",
       "authorization": "Developer instruction 2026-12-18 requested the end-to-end review, justified corrections, local collection refresh and publication via factory-shipper; normal commit/push to origin/main only; no tag/release/deploy/merge.",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "25aff84f3210c28492d9e869c8bb997094a40339",
+      "observation": "Shipper pushed explicit refspec 25aff84f3210c28492d9e869c8bb997094a40339:refs/heads/main with --no-follow-tags; git ls-remote --heads origin refs/heads/main returned exact same SHA; hosted CI run 50376041762 success for rust, macos and windows jobs and run 50376041744 success for Validate skill collection; prior 4e4dd07 CI observations (50373871109 rust success, macos/windows failure; 50373871269 success) retained in events/evidence; no tag/release/deploy/merge."
     }
   ],
   "blockers": [],
-  "next_action": "Dispatch factory-shipper retry ecp-ship-02 (attempt 2) to review, commit and normally push the retry fixture corrections and updated run evidence; then record final primary publication receipts and perform one bounded receipt-only closeout.",
+  "next_action": "Final delivery completed and published at 25aff84f3210c28492d9e869c8bb997094a40339 with hosted CI green on Linux, macOS, Windows and collection validation; one bounded receipt-only closeout recorded separately. Any further work requires new authorized scope/change; no tag/release/deploy/merge.",
   "history": [
     {
       "record_version": 1,
@@ -141,6 +141,12 @@
     {
       "record_version": 3,
       "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "c5ca4df18fa442c68a331b2360aa6f3ff061bbfe664c31b54ac482d9be7fa6a7"
+    },
+    {
+      "record_version": 4,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "c5ca4df18fa442c68a331b2360aa6f3ff061bbfe664c31b54ac482d9be7fa6a7"
     }
