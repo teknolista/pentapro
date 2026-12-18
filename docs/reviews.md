@@ -2,6 +2,7 @@
 
 Current sources are the skill packages under `skills/`, packaged role templates, README, routing map and evaluation procedure. Reports describe their own snapshots and do not override those owners or certify future behavior.
 
+- [I19 Engine verification](agents/runs/engine-i19-config-editor/verify-i19-02.md) and [review](agents/runs/engine-i19-config-editor/review-i19-02.md): final independent PASS WITH NOTES for the editor launch/config edit increment (2026-12-18); the [run record](agents/runs/engine-i19-config-editor/run.json) owns evidence and publication receipts. Earlier I9–I18 reports remain in their run directories, and the [Engine roadmap](../pentapro/process/engine-roadmap.md) indexes accepted increments.
 - [I8 Engine verification and review](agents/runs/engine-host-automation/review-i8.md): final independent PASS for the host/setup/bundle/lessons/profile/metrics increment (2026-12-09); the [run directory](agents/runs/engine-host-automation/run.json) owns evidence and publication receipts.
 - [Maintenance review (2026-11-26)](history/reviews/maintenance-review-2026-11-26.md): final source/script/agent review at that snapshot, corrections and executed verification limits.
 - [2026-11-25 harness assessment](history/reviews/harness-review-2026-11-25.md): source relocation/identity review, script/test inventory, executed checks and remaining readiness limits.

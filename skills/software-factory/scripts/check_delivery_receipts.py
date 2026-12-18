@@ -41,8 +41,10 @@ def event_list(data, run_id):
     _, invocations = run_events.validate_history(events, run_id)
     run_state.require(all(v[-1]['event_type'] not in {'dispatch_requested', 'dispatched'}
                           for v in invocations.values()), 'Unfinished invocation in closeout')
-    run_state.require(any(v[0].get('role') in {'factory_shipper', 'factory-shipper'} for v in invocations.values()),
-                      'Missing finished primary shipper invocation')
+    run_state.require(any(
+        v[0].get('role') in {'factory_shipper', 'factory-shipper'}
+        and v[-1]['event_type'] in {'completed', 'result_accepted'}
+        for v in invocations.values()), 'Missing finished primary shipper invocation')
     return events
 
 

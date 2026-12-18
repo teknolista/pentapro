@@ -140,3 +140,19 @@ The I12 follow-up stabilizes the Windows journey timing margins, adds authored b
 ## Lessons triage bundle 3.6.6
 
 The 2026-12-11 lessons triage classifies all 33 entries present at review, retires `LL-012` and implements four preventions: count reconciliation in `docs/agents/continuous-improvement.md`, capture CLI controls, the shipper packet's dispatch-event scope, and lesson persistence before acceptance. `software-factory` advances to 1.4.1 and the script inventory to 63 in-scope files. No Engine command, dependency or accepted contract changes.
+
+## I13 reconciliation bundle 3.6.7
+
+`pentapro-engine` 1.1.0 advances the Engine skill guidance to the accepted OpenSpec 2.3.0 facade: resolved-root config parsing, lifecycle validation, referenced-store working sets, read-only `lifecycle actions`, `instructions create` and the 2.3.0 parity ledger/snapshot rules. The plugin patch follows the skill minor bump. The reconciliation also fixes standalone-property duplicate detection in lifecycle configuration, adds regular-root duplicate assertions, and synchronizes the I13 baseline and collection metadata.
+
+## OpenSpec 2.4.1 presets and stores bundle 3.6.8
+
+`pentapro-engine` 1.2.0 updates the Engine skill for the accepted OpenSpec 2.4.1 facade: local preset collections and `preset add|update|extract`, dedicated per-project store checkout bindings and the partial `update --dry-run --json.asks` field. The plugin patch follows the skill minor bump. Repository-backed preset downloads and unsupported prompts remained recorded limits at this bundle; the installed project collection was refreshed from the source tree.
+
+## Local replacement bundle 3.6.9
+
+`pentapro-engine` 1.3.0 updates the Engine skill for the accepted I15 Option A replacement layer: the sibling `openspec` shim, router skill and project skill-set rules, `skillsScope: project` persistence, project-scope update asks and legacy cleanup, `doctor` relationship health, `skip_specs` rendering and explicit-null preset YAML edits. The plugin patch follows the skill minor bump. No new dependency, daemon or global-scope/network surface was included.
+
+## I16–I19 skill reconciliation and collection review bundle 3.6.10
+
+The I16–I19 increments extended `pentapro-engine` guidance through Option B repository presets, global skill scope, network administration/telemetry and editor launch/`config edit` without advancing the skill metadata version at each step. This reconciliation advances `pentapro-engine` 1.4.0, Software Factory 1.4.2 and Setup PentaPRO 2.9.1, and the plugin patch to 3.6.10. Setup PentaPRO adds the missing `## Agent skills` template block and project-CI wording in the run-directory guide; Software Factory makes event summary lock-free/read-only, requires a successfully completed shipper invocation for receipt closeout, and clarifies role-ID and tracked-profile guidance. The review also synchronizes the plugin bundle history, script-inventory generator metadata, root Engine navigation, README privacy/TOC/limits, and the documented historical snapshot in the run-persistence reference. No Engine runtime command, dependency, workflow, release or global host configuration changes.

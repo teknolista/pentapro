@@ -19,4 +19,4 @@ python3 -m unittest discover -s skills/pr-quiz/scripts/tests
 node skills/pr-quiz/scripts/tests/workflow.cjs
 node --test scripts/tests/test_opencode_plugin.mjs
 
-git diff --check
+git diff HEAD --check

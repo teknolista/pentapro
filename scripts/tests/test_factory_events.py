@@ -173,6 +173,22 @@ class FactoryEventsTests(unittest.TestCase):
         self.assertEqual(self.path.read_bytes(), before)
         self.assertFalse(lock.exists())
 
+    def test_summary_is_read_only_without_lock_creation(self):
+        self.append(self.request())
+        self.append(self.transition('dispatch-1', 'dispatched'))
+        self.append(self.transition('completion-1', 'completed', at='2026-11-23T12:02:00+00:00'))
+        lock = self.record.parent / '.run.lock'
+        with patch.object(events.state, 'locked', side_effect=AssertionError('summary acquired the writer lock')):
+            info = events.summary(self.root, 'sample-run')
+        self.assertEqual(info['outcomes'], {'completed': 1})
+        self.assertFalse(lock.exists())
+        if os.name == 'posix':
+            self.record.parent.chmod(0o555)
+            try:
+                self.assertEqual(events.summary(self.root, 'sample-run')['outcomes'], {'completed': 1})
+            finally:
+                self.record.parent.chmod(0o755)
+
     def test_summary_reads_archived_run_after_branch_change_but_append_refuses(self):
         self.append(self.request())
         self.append(self.transition('dispatch-1', 'dispatched'))

@@ -191,8 +191,7 @@ def append(project, run_id, event):
 
 def summary(project, run_id):
     run_path = run_target(project, run_id, require_branch=False)
-    with state.locked(run_path):
-        events = read_events(run_path.parent / 'events.jsonl', run_id)
+    events = read_events(run_path.parent / 'events.jsonl', run_id)
     _, invocations = validate_history(events, run_id)
     roles, outcomes = Counter(), Counter()
     items = []

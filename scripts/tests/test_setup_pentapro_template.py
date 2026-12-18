@@ -31,6 +31,19 @@ class SetupPentaProTemplateTests(unittest.TestCase):
                 text = path.read_text(encoding="utf-8")
                 self.assertNotIn("assets/agents.md", text)
 
+    def test_template_has_agent_skills_block_with_conditional_triage(self):
+        text = TEMPLATE.read_text(encoding="utf-8")
+        self.assertIn("## Agent skills\n", text)
+        section = text[text.index("## Agent skills\n"):]
+        section = section[:section.index("\n## ", 1)]
+        for required in (
+            "docs/agents/issue-tracker.md",
+            "docs/agents/domain.md",
+            "docs/agents/triage-labels.md",
+            "only when the `triage` skill is configured",
+        ):
+            self.assertIn(required, section)
+
     def test_template_has_empty_project_sections(self):
         text = TEMPLATE.read_text(encoding="utf-8")
         for heading in ("## Project Overview", "## Coding Styles"):

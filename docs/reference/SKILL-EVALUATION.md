@@ -4,7 +4,7 @@ The canonical [evaluation procedure](../../skills/agent-instructions/references/
 
 See the [initial assessment](../history/reviews/SKILL-ASSESSMENT.md) and [closure review](../history/reviews/COLLECTION-REVIEW.md) for executed checks and their limits. Maintenance records are not loaded during ordinary application work.
 
-The [frontier-model trial record](../../evals/RESULTS.md) reports the first baseline and candidate runs with GPT-6.1 Terra and GPT-6.1 Sol.
+The [frontier-model trial record](../../evals/RESULTS.md) reports the first baseline and candidate runs with GPT-6 Astra and GPT-6.1 Sol.
 
 The [final maintenance review](../history/reviews/FINAL-SKILL-REVIEW.md) records the subsequent per-skill assessment, corrections and verification limits.
 

@@ -34,3 +34,33 @@ python3 scripts/engine/perf.py --binary target/release/pentapro --output docs/ag
 
 Timings apply to the recorded reference environment; the harness reports
 p50/p95 and never turns an observation into a universal speed claim.
+
+`advisory_review.py` reviews `Cargo.lock` against a local RustSec advisory
+database checkout. It is stdlib-only and performs no network or subprocess
+call; a missing, empty or malformed database exits 2 instead of reporting a
+stale pass.
+
+```sh
+python3 scripts/engine/advisory_review.py --lock Cargo.lock \
+  --db /path/to/advisory-db --db-commit <sha> --output docs/agents/runs/<run>/advisory-review.json
+```
+
+`merge_parity_overlay.py` merges an accepted change-scoped parity overlay into
+the consolidated ledger. It supports the 2.3.0→2.4.1 transition and same-version
+2.4.1 merges (I15–I19); the orchestrator removes the overlay only after review.
+Pass `--check` to verify that an existing output already matches the merge.
+
+```sh
+python3 scripts/engine/merge_parity_overlay.py --base pentapro/proof/parity-ledger.json \
+  --overlay pentapro/changes/archive/<change>/parity-ledger-<increment>.json \
+  --output /tmp/opencode/merged.json --old-version 2.4.1 --new-version 2.4.1
+```
+
+`generate_completion_registry.mjs` is a manual build-time generator for the
+embedded OpenSpec completion registry. It requires a built pinned OpenSpec
+checkout (default `/tmp/opencode/openspec-upstream`) and supports `--check`
+byte comparison instead of writing.
+
+```sh
+node scripts/engine/generate_completion_registry.mjs --oracle /path/to/openspec-checkout --check
+```

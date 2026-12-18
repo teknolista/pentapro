@@ -5,7 +5,7 @@ Status: **ativo**. Este documento é o índice vivo do programa PentaPRO Engine.
 ## Decisão de execução (2026-12-02, desenvolvedor)
 
 - Concluir o **PentaPRO Engine primeiro** (código Rust + evidência), depois adaptar o processo da fábrica de software para usar a automação determinística do Engine.
-- Executar **um incremento por vez**, em sequência: **I4 → I5 → I6 → I7 → I8 → I9 → I10 → I11 → I12 → I13 → I14 → I15**.
+- Executar **um incremento por vez**, em sequência: **I4 → I5 → I6 → I7 → I8 → I9 → I10 → I11 → I12 → I13 → I14 → I15 → I16 → I17 → I18 → I19**.
 - Para cada incremento, seguir o fluxo: **abrir change → spec review → implementar em Rust → verificar + revisar → aceite do dev → consolidar/arquivar/publicar**.
 - Esse fluxo é compatível com a software-factory: abre/resume change, especifica antes de implementação dependente, usa gates independentes de spec/verify/review, exige aceite explícito do dev, e só então consolida/arquiva/publica com autoridade registrada.
 

@@ -569,3 +569,29 @@ Dated persistence/publication notes below describe each entry's original observa
 - Proposed prevention and applicability limits: gate dependent implementation corrections on completion of the delta spec review, or explicitly freeze/bind the reviewed change scope and plan an immediate record refreeze before source-scoped verification if concurrency is truly required. Applies to factory run-record snapshot identity and review sequencing; change-scoped reviews with unchanged change hash remain valid, but source-scoped evidence must be rebound to the corrected source.
 - Status: proposed
 - Next verification or supersession reference: verify on the next delta-change cycle that spec review and dependent implementation are sequential or that the record refreeze boundary is declared and checked.
+
+## LL-047 — Reconcile shipped template consumers and bundle version metadata in the same maintenance change
+
+- ID and date: LL-047, 2026-12-18.
+- Source role and task: orchestrator with read-only general collection audit, `collection-review-2026-12-18`.
+- Project, environment and snapshot: PentaPRO collection review at HEAD `6eebbdd`; review edits in progress, Linux local checks only.
+- Trigger and observation: the setup instruction template omitted the `## Agent skills` block required by setup documentation and preserved by PentaPRO reconciliation; I16–I19 updated `pentapro-engine` guidance without advancing the skill/plugin version or the bundle history; script-inventory generator metadata still named OpenSpec 2.3.0.
+- Evidence reference and gaps: [collection-review evidence](runs/collection-review-2026-12-18/evidence.md) and local tests; no external host/model trial.
+- Cause and confidence (confirmed or hypothesis): confirmed locally for the shipped assets: earlier template compression removed the pointer block while downstream owners kept referencing it, and increment commits did not update release metadata consistently. High confidence from repository inspection and test failure/pass evidence.
+- Correction and observed result: added a minimal `## Agent skills` template block with conditional triage and a template test; synchronized `pentapro-engine` 1.4.0, Setup PentaPRO 2.9.1, Software Factory 1.4.2 and plugin 3.6.10; added chronological bundle-history entries, a bundle-history/engine-version consistency test, and regenerated metadata with `package_plugin.py --sync`.
+- Proposed prevention and applicability limits: when adding or compressing a shipped instruction asset, search consumers and add a regression test for required sections/fields; reconcile version metadata, bundle history and generated manifests in the same change and check them in CI. Applies to collection packaging and documentation maintenance; passing structural tests does not prove downstream model compliance.
+- Status: validated in context
+- Next verification or supersession reference: rerun the template and bundle-history consistency checks in the next collection maintenance change and confirm hosted CI metadata/links checks.
+
+## LL-048 — Validate terminal factory-helper outcomes and keep documented read-only paths lock-free
+
+- ID and date: LL-048, 2026-12-18.
+- Source role and task: orchestrator with read-only general collection audit, `collection-review-2026-12-18`.
+- Project, environment and snapshot: PentaPRO collection review at HEAD `6eebbdd`; Linux local synthetic Git fixtures.
+- Trigger and observation: the delivery receipt checker accepted a shipper invocation ending in `failed`, `cancelled` or `result_rejected`; `run_events.py summary` created `.run.lock` even though its contract documented a read-only operation, failing on a read-only run directory.
+- Evidence reference and gaps: [collection-review evidence](runs/collection-review-2026-12-18/evidence.md); local fixtures in `scripts/tests/test_delivery_receipts.py` and `scripts/tests/test_factory_events.py`.
+- Cause and confidence (confirmed or hypothesis): confirmed; helper predicates checked invocation presence and completed open states rather than successful terminal state, and summary reused the writer lock. High confidence from reproductions before correction.
+- Correction and observed result: receipt closeout now requires a shipper invocation whose terminal event is `completed` or `result_accepted`, with negative tests for failed/cancelled/rejected outcomes; event summary reads the append-only ledger without creating a lock, with a no-lock and read-only-directory test.
+- Proposed prevention and applicability limits: for bookkeeping/authorization helpers, test negative terminal outcomes as well as the happy path, and never acquire a writer lock in a documented read-only path; verify read-only behavior on a restricted directory or with an injected lock failure. Applies to local factory helpers; helper checks do not authenticate remote or host observations.
+- Status: validated in context
+- Next verification or supersession reference: re-run receipt negative-outcome and read-only summary tests in the next software-factory helper change; verify behavior in hosted CI.

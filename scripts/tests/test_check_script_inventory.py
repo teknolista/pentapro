@@ -54,6 +54,42 @@ class ScriptInventoryTests(unittest.TestCase):
             self.assertNotEqual(r.returncode, 0)
             self.assertIn("missing from manifest", r.stderr)
 
+    def test_script_outside_legacy_directories_is_in_scope(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            (tmp / "scripts").mkdir()
+            (tmp / "docs").mkdir()
+            (tmp / "scripts" / "check_script_inventory.py").write_text(SCRIPT.read_text())
+            (tmp / "docs" / "helper.py").write_text("print(1)\n")
+            (tmp / "docs" / "script-inventory-manifest.json").write_text(json.dumps({
+                "scripts/check_script_inventory.py": {
+                    "classification": "helper",
+                    "test_status": "test",
+                },
+            }))
+            r = subprocess.run([sys.executable, str(tmp / "scripts" / "check_script_inventory.py")], cwd=tmp, capture_output=True, text=True)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("docs/helper.py", r.stderr)
+
+    def test_archived_change_probes_are_excluded(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            (tmp / "scripts").mkdir()
+            (tmp / "docs").mkdir(parents=True)
+            (tmp / "scripts" / "check_script_inventory.py").write_text(SCRIPT.read_text())
+            archived = tmp / "pentapro" / "changes" / "archive" / "old"
+            archived.mkdir(parents=True)
+            (archived / "probe.py").write_text("print(1)\n")
+            (tmp / "docs" / "script-inventory-manifest.json").write_text(json.dumps({
+                "scripts/check_script_inventory.py": {
+                    "classification": "helper",
+                    "test_status": "test",
+                },
+            }))
+            r = subprocess.run([sys.executable, str(tmp / "scripts" / "check_script_inventory.py")], cwd=tmp, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("OK: 1 in-scope", r.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,5 +1,7 @@
 # PentaPRO — Plano de melhorias do processo de fábrica de software
 
+> **Status note (2026-12-18):** This is a historical Portuguese proposal preserved as received; it is not current runtime guidance. Its `pentapro` skill name predates the current owners (`penta-pro` and `software-factory`). Current workflow ownership lives in `skills/`, the [unified development plan](pentapro-unified-development-plan.md) and the [routing map](reference/SKILL-ROUTING.md); some proposals here may already be implemented or superseded.
+
 **Documento:** `pentapro-software-factory-improvements.md`  
 **Objetivo:** orientar um agente de IA a auditar e aprimorar o PentaPRO, incorporando práticas de execução autônoma, especificação verificável, testes de aceitação executáveis e controle de qualidade.  
 **Princípio central:** uma solicitação do desenvolvedor deve transformar-se em uma entrega completa, verificável e pronta para avaliação humana, sem exigir que o desenvolvedor gerencie tarefas internas da fábrica.

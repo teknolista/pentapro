@@ -88,6 +88,16 @@ class PluginPackagingTests(unittest.TestCase):
         package.synchronize(self.source)
         self.assertTrue(package.export(self.source, self.root / 'fresh', 'opencode').exists())
 
+    def test_bundle_history_records_current_plugin_and_engine_versions(self):
+        manifest = json.loads((ROOT / 'plugin.json').read_text())
+        history = (ROOT / 'docs/reference/plugin-distribution.md').read_text()
+        headings = [line for line in history.splitlines() if line.startswith('## ')]
+        self.assertTrue(any(manifest['version'] in line for line in headings),
+                        'plugin bundle history is missing the current version')
+        skill = (ROOT / 'skills/pentapro-engine/SKILL.md').read_text()
+        version = skill.split('---', 2)[1].split('version: "', 1)[1].split('"', 1)[0]
+        self.assertIn(f'`pentapro-engine` {version}', history)
+
     def test_metadata_check_is_read_only_and_rejects_missing_skill(self):
         manifest = self.source / 'plugin.json'
         before = manifest.read_bytes()

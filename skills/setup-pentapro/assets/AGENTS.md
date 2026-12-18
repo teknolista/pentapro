@@ -30,6 +30,14 @@ Replace `[FILL IN]` fields with actual project facts or links. Remove irrelevant
 
 Keep detailed requirements, decisions, and runbooks in their authoritative documents. Link them here instead of duplicating their content or prescribing a directory layout.
 
+## Agent skills
+
+Keep this project-specific configuration block when reconciling this file, and retain only entries for records the project actually uses:
+
+- Issue tracker: `docs/agents/issue-tracker.md`
+- Domain guidance: `docs/agents/domain.md`
+- Triage labels (only when the `triage` skill is configured): `docs/agents/triage-labels.md`
+
 ## Skill Selection and Coordination
 
 Skills are tools for the requested outcome, not mandatory stages. Use ordinary project guidance for clear, low-risk work and an installed skill when the task matches its scope. Choose the depth of specification and checks from the actual consequences and project policy; required security, review and release gates still apply. Read the selected `SKILL.md` and only the references the task needs, resolving paths from the installed skill directory. Carry the target snapshot, contracts, authority and checked evidence between subtasks, and recheck changed source before reusing earlier evidence.

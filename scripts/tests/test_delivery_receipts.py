@@ -232,6 +232,22 @@ class DeliveryReceiptsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.checked()
 
+    def test_failed_shipper_does_not_qualify_for_closeout(self):
+        self.event('failed', 2, outcome='Fixture failure')
+        with self.assertRaises(ValueError):
+            self.checked()
+
+    def test_cancelled_shipper_does_not_qualify_for_closeout(self):
+        self.event('cancelled', 2, outcome='Fixture cancellation')
+        with self.assertRaises(ValueError):
+            self.checked()
+
+    def test_rejected_shipper_result_does_not_qualify_for_closeout(self):
+        self.event('completed', 2, outcome='Fixture completion')
+        self.event('result_rejected', 3, outcome='Fixture rejection')
+        with self.assertRaises(ValueError):
+            self.checked()
+
     def test_prior_confirmed_operations_are_preserved(self):
         value = self.load()
         value['operations'] = [dict(id='older-commit', kind='commit', authorization='Fixture',

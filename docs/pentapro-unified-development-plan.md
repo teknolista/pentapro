@@ -2,9 +2,9 @@
 
 **Status:** proposta consolidada de trabalho; não é baseline aceita nem autorização de implementação, publicação, release ou adoção em consumidores.
 
-**Data:** 2026-12-12.
+**Data:** 2026-12-12; entregas reconciliadas em 2026-12-18.
 
-**Baseline de referência:** `29af871895e36ebce7fbda40138c47fc0d2fc5b1` (`main`, PentaPRO Engine `1.0.0` candidato, coleção 3.6.6 com 27 skills).
+**Baseline de referência:** `29af871895e36ebce7fbda40138c47fc0d2fc5b1` (`main`, PentaPRO Engine `1.0.0` candidato, coleção 3.6.6 com 27 skills) para os links históricos abaixo. Estado reconciliado em 2026-12-18: Engine I1–I19 aceitos e arquivados; a coleção vigente e as versões por skill estão em `plugin.json` e no README.
 
 **Substitui** os 13 documentos de planejamento que estavam em `docs/` e foram consolidados aqui. O conteúdo original permanece acessível no histórico Git no commit de referência acima; este plano contém apenas o que ainda não foi entregue, mais o contexto necessário para decidir a ordem de implementação.
 
@@ -32,7 +32,7 @@ A seleção partiu do estado real do repositório, não do texto original dos pl
 
 | Família | Evidência de entrega | Disposição |
 | --- | --- | --- |
-| Engine I1–I15 | Changes arquivadas em `pentapro/changes/archive/`, run records e roadmap vivo | Excluído; cobre a especificação inicial OS-*/PP-*/ENG-*/W* para OpenSpec 2.4.1 pinado, estado durável, eventos, receipts, TDD, host/setup/bundle/lessons/profile/metrics, paridade, cross-platform, release readiness, as transações I11/I12, o refresh de paridade I13, os presets/checkout dedicado/update asks da I14 e a substituição local project-scoped da Opção A da I15 |
+| Engine I1–I19 | Changes arquivadas em `pentapro/changes/archive/`, run records e roadmap vivo | Excluído; cobre a especificação inicial OS-*/PP-*/ENG-*/W* para OpenSpec 2.4.1 pinado, estado durável, eventos, receipts, TDD, host/setup/bundle/lessons/profile/metrics, paridade, cross-platform, release readiness, as transações I11/I12, o refresh de paridade I13, os presets/checkout dedicado/update asks da I14, a substituição local project-scoped da Opção A da I15 e os blocos da Opção B: presets de repositório (I16), escopo global de skills (I17), administração de rede/telemetria (I18) e editor launch/`config edit` (I19) |
 | P01–P13 (111 propostas do plano de 25/11) | `docs/history/reviews/factory-quality-maintenance.md`, disposição completa | Excluído como implementado/refinado ou controle existente; restam apenas lacunas de validação explicitadas neste plano |
 | PD-01–PD-06 (product discovery) | `skills/penta-pro` 4.1.2: contrato comportamental, readiness, autoridade, tabelas de comportamento, disputa por fontes e base de estimativa | Absorvido pelo owner atual; excluído |
 | TSF-03, TSF-04, TSF-08 | `software-factory` 1.4.1, `agent-instructions`, retrospectiva, role packets e supervisão por exceção | Implementado/coberto; excluído |

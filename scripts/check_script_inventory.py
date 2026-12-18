@@ -6,31 +6,38 @@ This is a lightweight guard against unclassified scripts. It does not measure li
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
+import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "docs" / "script-inventory-manifest.json"
 ALLOWED = {"test", "fixture-or-overlay", "helper", "check", "optional-smoke", "optional-example"}
-PATTERNS = [
-    "scripts/*.py", "scripts/engine/*.py", "scripts/engine/*.mjs", "scripts/engine/tests/*.py", "scripts/tests/*.py", "scripts/tests/*.mjs",
-    "evals/*.py", "evals/**/*.py",
-    "skills/*/scripts/*.py", "skills/*/scripts/tests/*", "skills/*/scripts/tests/*/*",
-    "plugin/opencode.mjs", "test/differential.py", "test/fixtures/*.mjs",
-    "scripts/**/*.sh", "skills/**/*.sh", "skills/**/*.cjs", "skills/**/*.mjs", "skills/**/*.js", "skills/**/*.ts",
-]
+SUFFIXES = {".py", ".mjs", ".cjs", ".js", ".ts", ".sh"}
+EXCLUDED_PARTS = {".git", "target", "node_modules", "__pycache__", ".agents", ".opencode", ".codex"}
+EXCLUDED_PREFIXES = ("pentapro/changes/archive/",)
 
 
 def in_scope(root: Path) -> set[str]:
+    try:
+        listing = subprocess.check_output(
+            ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+            cwd=root,
+            stderr=subprocess.DEVNULL,
+        )
+        candidates = [root / os.fsdecode(raw) for raw in listing.split(b"\0") if raw]
+    except (OSError, subprocess.CalledProcessError):
+        candidates = list(root.rglob("*"))
     files: set[str] = set()
-    for p in PATTERNS:
-        for f in root.glob(p):
-            if not f.is_file() or "__pycache__" in f.parts:
-                continue
-            rp = f.relative_to(root).as_posix()
-            if rp.startswith('.agents/') or rp.startswith('.opencode/'):
-                continue
-            files.add(rp)
+    for f in candidates:
+        if not f.is_file() or f.suffix not in SUFFIXES:
+            continue
+        rel = f.relative_to(root)
+        rp = rel.as_posix()
+        if any(part in EXCLUDED_PARTS for part in rel.parts) or rp.startswith(EXCLUDED_PREFIXES):
+            continue
+        files.add(rp)
     return files
 
 

@@ -28,11 +28,11 @@ The package builds two executables: `pentapro` and the OpenSpec compatibility sh
 
 For example, from a writable project directory run `pentapro init`, `pentapro new my-change`, `pentapro list`, `pentapro show my-change`, and `pentapro validate my-change`. Use `--root PATH` to select a project and `--json` for versioned machine output; both options work before or after the subcommand. Argument errors and help use the standard human-readable CLI output even with `--json`. Initialization preserves existing managed files and does not require Git. The three certified targets — Linux x86_64, macOS arm64 and Windows Server 2022 x86_64 — run this path in CI on every push.
 
-Mutating operations use `.pentapro-engine.lock` in the selected project root. After an interrupted operation, inspect any remaining lock and `.pentapro-stage-*` directory before manual recovery; the Engine does not automatically remove stale state. Do not use this initial version against a root writable by an untrusted concurrent process. Removing the binary does not remove project specifications.
+Mutating operations use `.pentapro-engine.lock` in the selected project root. After an interrupted operation, inspect any remaining lock and `.pentapro-stage-*` directory before manual recovery; the Engine does not automatically remove stale state. Do not run mutating operations against a root writable by an untrusted concurrent process. Removing the binary does not remove project specifications.
 
 
 
-The offline compatibility adapter (`pentapro compat openspec …`) supports `list --specs [--json]`, `show ID --type spec [--json]`, `validate ID --type spec [--json] [--strict]`, the static `view` dashboard, `init`/`update` integrations, `store`/`workset` commands (including interactive prompts and `workset open` when a TTY is present), global `config`/profile operations, shell `completion` generation/install, `__complete`, local `version`, and (since I18) opt-out-aware telemetry disclosure/tracking, completion tips, standalone `version --check`/real `install`, `feedback` through `gh`/manual fallback, and (since I19) real `config edit` editor launch with post-edit validation. The 2.4.1 facade adds local-folder preset collections with strict links, collection schema/settings/lifecycle merge and preset-aware creation/validation/archive/status/progress consumers; dedicated per-project store checkout bindings (`store: {id, checkout: dedicated}`, `store bind|unbind`, binding file, root resolution/recovery and doctor display); the ordered `update --dry-run --json.asks` field; the I15 local replacement layer: sibling `openspec` shim, router skill with 7-skill project sets, `skillsScope: project` persistence, project-scope update scope/legacy prompts and safe legacy cleanup, `doctor` relationship health, `skip_specs` rendering and explicit-null YAML handling; and the I16 repository-backed preset collections: Git download/cache with the 2.4.1 security profile, command-scoped preparation and `preset add`/`preset update` over pinned repo links. The I17 global skill scope installs/refreshes/removes machine-wide skills under `~/.agents/skills` and dedicated agent directories with edit protection/approval and skills-package lock tracking, resolves default-global `init` scope and project-to-global moves, adds global `update` refresh plus the optional `globalSkills` plan field with expanded `asks`, and implements global Codex prompt cleanup and legacy-tool upgrade. I18 implements the network/telemetry layer: exact opt-out/CI/config precedence and legacy telemetry migration, first-run notice and bounded anonymous tracking, parser-boundary compat hooks and completion tip, standalone `version --check` release status/report, live `update` note without self-upgrade, symlink-aware fail-closed standalone install collision safety, and argv-only `gh` feedback with manual fallback. I19 implements the editor/`config edit` layer: `$EDITOR`/`$VISUAL` selection and exact POSIX/Windows command splitting including absolute-existing paths, argv-only direct editor launch with inherited stdio/env/cwd and terminal handoff, missing-config atomic 0600 default initialization, post-edit strict UTF-8/JSON and Zod-compatible schema validation shared with `config set` including JavaScript `featureFlags` ordering and `__proto__` handling, and parser/help/scope/hook boundaries; declared divergences/limits are editor split/launch/platform/error/signal/handoff adaptation (`I19-D-02`), initialization/read/validation/strict-parser residual adaptation (`I19-D-03`), parser/help/action-hook and omitted Commander suggestions/root flags/parent-level `--` adaptation (`I19-D-04`), and parity/tooling/docs notes (`I19-D-05`). Command-move prompts, functional prompt rendering (`I5-D-05`/`I17-D-02`), lock JSON property order/parse-reason text (`I17-D-02`), mixed project-failure+global-success failure representation (`I17-D-03`), fail-closed `skillsScope` clearing (`I17-D-05`), flow-style config saves, doctor remote-sanitization boundary, explicit-null comment placement, user-edited linked copy preservation and hostile reference escaping remain recorded divergences/limits. I18's declared divergences/limits are system `curl` transport and hook-lifecycle adaptation (`I18-D-02`), standalone version/update mapping without npm self-upgrade (`I18-D-03`), fail-closed install target safety (`I18-D-04`), telemetry/config/URL-parser adaptations (`I18-D-05`), engine-native completion/shell-detection limits (`I18-D-06`), feedback environment/grapheme residual (`I18-D-07`) and parity/tooling/historical-boundary notes (`I18-D-08`); the 2.3.0 resolved-root context/rules/guidance, strict read-only `lifecycle actions`, `instructions create` without a change and lifecycle config findings remain available. The validator covers one explicitly typed main spec; a warning fails only with `--strict`. Root configuration, operating system and identifier restrictions apply, and unsupported commands or options are rejected. Validation can read through a selected capability directory symlink, including content outside the project; use trusted projects or host filesystem isolation. See the [reader contract](pentapro/changes/archive/2026-11-27_openspec-reading/product.md), [validation change](pentapro/changes/archive/2026-12-02_openspec-validation/product.md), [extended-parity change](pentapro/changes/archive/2026-12-05_engine-extended-parity/change.md), [I13 change](pentapro/changes/archive/2026-12-14_openspec-parity-refresh/change.md), [I14 change](pentapro/changes/archive/2026-12-15_openspec-presets-store/change.md), [I15 change](pentapro/changes/archive/2026-12-16_openspec-replacement/change.md), [I16 change](pentapro/changes/archive/2026-12-17_openspec-repo-presets/change.md), [I17 change](pentapro/changes/archive/2026-12-17_openspec-global-skills/change.md), [I18 change](pentapro/changes/archive/2026-12-18_openspec-network-telemetry/change.md), [I19 change](pentapro/changes/archive/2026-12-18_openspec-config-editor/change.md) and [OpenSpec license notice](src/OPENSPEC-LICENSE).
+The offline compatibility adapter (`pentapro compat openspec …`) supports `list --specs [--json]`, `show ID --type spec [--json]`, `validate ID --type spec [--json] [--strict]`, the static `view` dashboard, `init`/`update` integrations, `store`/`workset` commands (including interactive prompts and `workset open` when a TTY is present), global `config`/profile operations, shell `completion` generation/install, `__complete`, local `version`, and (since I18) opt-out-aware telemetry disclosure/tracking, completion tips, standalone `version --check`/real `install`, `feedback` through `gh`/manual fallback, and (since I19) real `config edit` editor launch with post-edit validation. The 2.4.1 facade adds local-folder preset collections with strict links, collection schema/settings/lifecycle merge and preset-aware creation/validation/archive/status/progress consumers; dedicated per-project store checkout bindings (`store: {id, checkout: dedicated}`, `store bind|unbind`, binding file, root resolution/recovery and doctor display); the ordered `update --dry-run --json.asks` field; the I15 local replacement layer: sibling `openspec` shim, router skill with 7-skill project sets, `skillsScope: project` persistence, project-scope update scope/legacy prompts and safe legacy cleanup, `doctor` relationship health, `skip_specs` rendering and explicit-null YAML handling; and the I16 repository-backed preset collections: Git download/cache with the 2.4.1 security profile, command-scoped preparation and `preset add`/`preset update` over pinned repo links. The I17 global skill scope installs/refreshes/removes machine-wide skills under `~/.agents/skills` and dedicated agent directories with edit protection/approval and skills-package lock tracking, resolves default-global `init` scope and project-to-global moves, adds global `update` refresh plus the optional `globalSkills` plan field with expanded `asks`, and implements global Codex prompt cleanup and legacy-tool upgrade. I18 implements the network/telemetry layer: exact opt-out/CI/config precedence and legacy telemetry migration, first-run notice and bounded anonymous tracking, parser-boundary compat hooks and completion tip, standalone `version --check` release status/report, live `update` note without self-upgrade, symlink-aware fail-closed standalone install collision safety, and argv-only `gh` feedback with manual fallback. I19 implements the editor/`config edit` layer: `$EDITOR`/`$VISUAL` selection and exact POSIX/Windows command splitting including absolute-existing paths, argv-only direct editor launch with inherited stdio/env/cwd and terminal handoff, missing-config atomic 0600 default initialization, post-edit strict UTF-8/JSON and Zod-compatible schema validation shared with `config set` including JavaScript `featureFlags` ordering and `__proto__` handling, and parser/help/scope/hook boundaries; declared divergences/limits are editor split/launch/platform/error/signal/handoff adaptation (`I19-D-02`), initialization/read/validation/strict-parser residual adaptation (`I19-D-03`), parser/help/action-hook and omitted Commander suggestions/root flags/parent-level `--` adaptation (`I19-D-04`), and parity/tooling/docs notes (`I19-D-05`). Command-move prompts, functional prompt rendering (`I5-D-05`/`I17-D-02`), lock JSON property order/parse-reason text (`I17-D-02`), mixed project-failure+global-success failure representation (`I17-D-03`), fail-closed `skillsScope` clearing (`I17-D-05`), flow-style config saves, doctor remote-sanitization boundary, explicit-null comment placement, user-edited linked copy preservation and hostile reference escaping remain recorded divergences/limits. I18's declared divergences/limits are system `curl` transport and hook-lifecycle adaptation (`I18-D-02`), standalone version/update mapping without npm self-upgrade (`I18-D-03`), fail-closed install target safety (`I18-D-04`), telemetry/config/URL-parser adaptations (`I18-D-05`), engine-native completion/shell-detection limits (`I18-D-06`), feedback environment/grapheme residual (`I18-D-07`) and parity/tooling/historical-boundary notes (`I18-D-08`); the 2.3.0 resolved-root context/rules/guidance, strict read-only `lifecycle actions`, `instructions create` without a change and lifecycle config findings remain available. The validator supports single-item and bulk validation (`--all`, `--changes`, `--specs`, `--archived`, `--type`, `--report`, `--strict`, `--json`, `--concurrency`, `--no-interactive`, `--store`); warnings fail only with `--strict`. Resolved-root `openspec/config.yaml`/`.yml` context, rules and guidance are read (I13); conservative spec-ID grammar restrictions remain on some read paths, and unsupported commands or options are rejected explicitly. Validation can read through a selected capability directory symlink, including content outside the project; use trusted projects or host filesystem isolation. See the [reader contract](pentapro/changes/archive/2026-11-27_openspec-reading/product.md), [validation change](pentapro/changes/archive/2026-12-02_openspec-validation/product.md), [extended-parity change](pentapro/changes/archive/2026-12-05_engine-extended-parity/change.md), [I13 change](pentapro/changes/archive/2026-12-14_openspec-parity-refresh/change.md), [I14 change](pentapro/changes/archive/2026-12-15_openspec-presets-store/change.md), [I15 change](pentapro/changes/archive/2026-12-16_openspec-replacement/change.md), [I16 change](pentapro/changes/archive/2026-12-17_openspec-repo-presets/change.md), [I17 change](pentapro/changes/archive/2026-12-17_openspec-global-skills/change.md), [I18 change](pentapro/changes/archive/2026-12-18_openspec-network-telemetry/change.md), [I19 change](pentapro/changes/archive/2026-12-18_openspec-config-editor/change.md) and [OpenSpec license notice](src/OPENSPEC-LICENSE).
 
 ### Engine automation families (I8)
 
@@ -75,7 +75,7 @@ cargo build --locked
 python3 test/differential.py target/debug/pentapro /path/to/oracle/bin/openspec.js "$(command -v node)"
 ```
 
-The harness uses separate temporary project and HOME/XDG trees for each side, compares exit status, stdout, stderr and file-tree bytes/modes, prints oracle and Engine identity hashes, and exits 2 before running when the paths or oracle identity are wrong. Normalizations are limited to temporary roots, absolute temp paths, durations, parser-detail text, the I5 version install classification (`source`/location to the engine standalone mapping), the I5-D-03 project router-skill omission, and the declared global-config mode/atomic differences; review every `NORMALIZE` line. The I5 read/plan families (`view`, `version`, `config`, `update --dry-run --json`) are in the same harness; completion scripts and PTY flows use targeted engine-native tests. A run is evidence only for the recorded oracle SHA, Node version and Engine binary, not a general parity proof.
+The harness uses separate temporary project and HOME/XDG trees for each side, compares exit status, stdout, stderr and file-tree bytes/modes, prints oracle and Engine identity hashes, and exits 2 before running when the paths or oracle identity are wrong. Normalizations are limited to temporary roots, absolute temp paths, `durationMs`, declared parser/OS technical detail, and the I5 version install classification (`source`/location to the engine standalone mapping); update plan comparisons keep router entries, `asks` and `globalSkills` exact (I17), with fixture roots the only normalized bytes. Review every `NORMALIZE` line. The I5 read/plan families (`view`, `version`, `config`, `update --dry-run --json`) are in the same harness; completion scripts and PTY flows use targeted engine-native tests. A run is evidence only for the recorded oracle SHA, Node version and Engine binary, not a general parity proof.
 
 ## Install PentaPRO
 
@@ -178,88 +178,86 @@ The Codex catalog advertises a plugin; availability alone does not establish ins
 
 ## Contents
 
-- [PentaPRO — AI software development collection](#pentapro--ai-software-development-collection)
-  - [Contents](#contents)
-  - [PentaPRO Engine (1.0 candidate)](#pentapro-engine-10-candidate)
-    - [Engine automation families (I8)](#engine-automation-families-i8)
-    - [Engine differential harness (manual)](#engine-differential-harness-manual)
-  - [Install PentaPRO](#install-pentapro)
-    - [1. Choose the installation scope](#1-choose-the-installation-scope)
-    - [2. Run setup once in each target project](#2-run-setup-once-in-each-target-project)
-    - [Project-local native plugin recipes](#project-local-native-plugin-recipes)
-  - [Available skills](#available-skills)
-  - [Quick start](#quick-start)
-  - [Choose a workflow](#choose-a-workflow)
-  - [Start a pilot](#start-a-pilot)
-  - [Installation and activation](#installation-and-activation)
-    - [Install with the skills CLI](#install-with-the-skills-cli)
-    - [Manual installation](#manual-installation)
-    - [Activation](#activation)
-    - [First task and adoption checks](#first-task-and-adoption-checks)
-  - [Agent and model compatibility](#agent-and-model-compatibility)
-    - [Native skill locations](#native-skill-locations)
-    - [Required capabilities](#required-capabilities)
-    - [Model selection and validation](#model-selection-and-validation)
-  - [Setup PentaPRO](#setup-pentapro)
-    - [Example requests](#example-requests)
-    - [Output and working boundaries](#output-and-working-boundaries)
-    - [Next step](#next-step)
-    - [Provenance](#provenance)
-    - [Resources](#resources)
-  - [PentaPRO](#pentapro)
-    - [The five pillars](#the-five-pillars)
-    - [Example requests](#example-requests-1)
-    - [Output and working boundaries](#output-and-working-boundaries-1)
-    - [Resources](#resources-1)
-  - [Peer Review](#peer-review)
-    - [Example requests](#example-requests-2)
-    - [Findings, verdicts, and boundaries](#findings-verdicts-and-boundaries)
-    - [Test effectiveness](#test-effectiveness)
-    - [Independent review and models](#independent-review-and-models)
-    - [Hosted review environments](#hosted-review-environments)
-    - [Resources](#resources-2)
-  - [Cybersecurity](#cybersecurity)
-    - [Modes and limits](#modes-and-limits)
-    - [Example requests](#example-requests-3)
-    - [Coverage and findings](#coverage-and-findings)
-    - [Resources](#resources-3)
-  - [UI Design Web](#ui-design-web)
-  - [UI Design Android](#ui-design-android)
-  - [UI Design Terminal](#ui-design-terminal)
-  - [Diagnose Defect](#diagnose-defect)
-  - [Behavior Testing](#behavior-testing)
-  - [HTTP API](#http-api)
-  - [MCP Server](#mcp-server)
-  - [Software Delivery](#software-delivery)
-  - [Software Factory](#software-factory)
-    - [Durable execution records](#durable-execution-records)
-    - [Invocation history and efficiency](#invocation-history-and-efficiency)
-    - [Continuous improvement with PDSA](#continuous-improvement-with-pdsa)
-  - [Production Operations](#production-operations)
-  - [Technical Research](#technical-research)
-  - [PentaPRO Engine](#pentapro-engine)
-  - [Git Ship](#git-ship)
-  - [Agent Instructions](#agent-instructions)
-  - [Native Android implementation and testing](#native-android-implementation-and-testing)
-  - [PR Quiz](#pr-quiz)
-  - [Project agent instructions template](#project-agent-instructions-template)
-  - [Guides and case studies](#guides-and-case-studies)
-  - [Repository structure](#repository-structure)
-  - [Troubleshooting](#troubleshooting)
-  - [Maintenance and new skills](#maintenance-and-new-skills)
-    - [Validation and improvement](#validation-and-improvement)
-    - [Adding a new skill](#adding-a-new-skill)
-  - [License and attribution](#license-and-attribution)
-  - [Data privacy](#data-privacy)
-  - [AI development workflow](#ai-development-workflow)
-    - [Optional maintenance helpers](#optional-maintenance-helpers)
-    - [Finite shipping closeout](#finite-shipping-closeout)
+- [PentaPRO Engine (1.0 candidate)](#pentapro-engine-10-candidate)
+  - [Engine automation families (I8)](#engine-automation-families-i8)
+  - [Engine differential harness (manual)](#engine-differential-harness-manual)
+- [Install PentaPRO](#install-pentapro)
+  - [1. Choose the installation scope](#1-choose-the-installation-scope)
+  - [2. Run setup once in each target project](#2-run-setup-once-in-each-target-project)
+  - [Project-local native plugin recipes](#project-local-native-plugin-recipes)
+- [Available skills](#available-skills)
+- [Quick start](#quick-start)
+- [Choose a workflow](#choose-a-workflow)
+- [Start a pilot](#start-a-pilot)
+- [Installation and activation](#installation-and-activation)
+  - [Install with the skills CLI](#install-with-the-skills-cli)
+  - [Manual installation](#manual-installation)
+  - [Activation](#activation)
+  - [First task and adoption checks](#first-task-and-adoption-checks)
+- [Agent and model compatibility](#agent-and-model-compatibility)
+  - [Native skill locations](#native-skill-locations)
+  - [Required capabilities](#required-capabilities)
+  - [Model selection and validation](#model-selection-and-validation)
+- [Setup PentaPRO](#setup-pentapro)
+  - [Example requests](#example-requests)
+  - [Output and working boundaries](#output-and-working-boundaries)
+  - [Next step](#next-step)
+  - [Provenance](#provenance)
+  - [Resources](#resources)
+- [PentaPRO](#pentapro)
+  - [The five pillars](#the-five-pillars)
+  - [Example requests](#example-requests-1)
+  - [Output and working boundaries](#output-and-working-boundaries-1)
+  - [Resources](#resources-1)
+- [Peer Review](#peer-review)
+  - [Example requests](#example-requests-2)
+  - [Findings, verdicts, and boundaries](#findings-verdicts-and-boundaries)
+  - [Test effectiveness](#test-effectiveness)
+  - [Independent review and models](#independent-review-and-models)
+  - [Hosted review environments](#hosted-review-environments)
+  - [Resources](#resources-2)
+- [Cybersecurity](#cybersecurity)
+  - [Modes and limits](#modes-and-limits)
+  - [Example requests](#example-requests-3)
+  - [Coverage and findings](#coverage-and-findings)
+  - [Resources](#resources-3)
+- [UI Design Web](#ui-design-web)
+- [UI Design Android](#ui-design-android)
+- [UI Design Terminal](#ui-design-terminal)
+- [Diagnose Defect](#diagnose-defect)
+- [Behavior Testing](#behavior-testing)
+- [HTTP API](#http-api)
+- [MCP Server](#mcp-server)
+- [Software Factory](#software-factory)
+  - [Durable execution records](#durable-execution-records)
+  - [Invocation history and efficiency](#invocation-history-and-efficiency)
+  - [Continuous improvement with PDSA](#continuous-improvement-with-pdsa)
+- [Software Delivery](#software-delivery)
+- [Production Operations](#production-operations)
+- [Technical Research](#technical-research)
+- [PentaPRO Engine](#pentapro-engine)
+- [Git Ship](#git-ship)
+- [Agent Instructions](#agent-instructions)
+- [Native Android implementation and testing](#native-android-implementation-and-testing)
+- [PR Quiz](#pr-quiz)
+- [Project agent instructions template](#project-agent-instructions-template)
+- [Guides and case studies](#guides-and-case-studies)
+- [Repository structure](#repository-structure)
+- [Troubleshooting](#troubleshooting)
+- [Maintenance and new skills](#maintenance-and-new-skills)
+  - [Validation and improvement](#validation-and-improvement)
+  - [Adding a new skill](#adding-a-new-skill)
+- [License and attribution](#license-and-attribution)
+- [Data privacy](#data-privacy)
+- [AI development workflow](#ai-development-workflow)
+  - [Optional maintenance helpers](#optional-maintenance-helpers)
+  - [Finite shipping closeout](#finite-shipping-closeout)
 
 ## Available skills
 
 | Skill | Version | Purpose |
 | --- | --- | --- |
-| [Setup PentaPRO](#setup-pentapro) | 2.9.0 | Set up project instruction files, README and license choices, tracker and domain guidance, project-local factory agents, native change records and a PentaPRO handoff. |
+| [Setup PentaPRO](#setup-pentapro) | 2.9.1 | Set up project instruction files, README and license choices, tracker and domain guidance, project-local factory agents, native change records and a PentaPRO handoff. |
 | [PentaPRO](#pentapro) | 4.1.2 | Explore, create, resume, update, or review software specifications across PRODUCT, PROJECT, PRODUCTION, PROOF, and PROCESS. |
 | [Peer Review](#peer-review) | 1.11.0 | Review backend, frontend, Android, and test code for substantiated defects and meaningful regression protection. |
 | [Cybersecurity](#cybersecurity) | 1.6.1 | Model threats, assess security controls, and verify authorized hardening across web/API, desktop/mobile, DevOps, cloud, and IT projects. |
@@ -271,10 +269,10 @@ The Codex catalog advertises a plugin; availability alone does not establish ins
 | [HTTP API](#http-api) | 1.2.0 | Implement HTTP API changes and verify compatibility, authorization, and write effects. |
 | [MCP Server](#mcp-server) | 1.2.1 | Implement and verify Model Context Protocol server capabilities and transport boundaries. |
 | [Software Delivery](#software-delivery) | 2.1.1 | Coordinate dependent implementation tasks and verify their integrated result against the agreed change. |
-| [Software Factory](skills/software-factory/SKILL.md) | 1.4.1 | Coordinate an explicitly requested multi-agent run across specification, implementation, independent review, authorized delivery and retrospective. |
+| [Software Factory](skills/software-factory/SKILL.md) | 1.4.2 | Coordinate an explicitly requested multi-agent run across specification, implementation, independent review, authorized delivery and retrospective. |
 | [Production Operations](#production-operations) | 1.0.2 | Plan and configure hosted backends, deploy verified artifacts, and operate or recover the service. |
 | [Technical Research](#technical-research) | 1.2.1 | Resolve technical uncertainty with traceable evidence. |
-| [PentaPRO Engine](skills/pentapro-engine/SKILL.md) | 1.3.0 | Implement, test, measure and release the Engine Rust CLI with its parity, platform and evidence rules. |
+| [PentaPRO Engine](skills/pentapro-engine/SKILL.md) | 1.4.0 | Implement, test, measure and release the Engine Rust CLI with its parity, platform and evidence rules. |
 | [Git Ship](#git-ship) | 2.2.1 | Review, commit, publish or prepare the PR for the authorized Git snapshot. |
 | [Agent Instructions](#agent-instructions) | 1.2.2 | Maintain portable software-development agent guidance. |
 | [Android modules](skills/android-module-structure/SKILL.md) | 1.4.1 | Implement native Gradle/module configuration; specification belongs to PentaPRO. |
@@ -460,7 +458,7 @@ Managed review services may load only instruction text. See [Hosted review envir
 
 The skills include concrete behavior traces, failure examples, and evidence checks to reduce reliance on unstated engineering knowledge. For larger tasks, retain the target snapshot, reviewed and pending areas, evidence, unresolved questions, and next action. Reopen relevant source after context loss or a changed snapshot. Validate representative tasks on each intended model and host before relying on its results.
 
-Portable workflows let the project and host choose models. The optional project-local Codex factory TOMLs supply editable model and reasoning defaults, subject to host availability. The package files named `agents/openai.yaml` provide display metadata and a default prompt.
+Portable workflows let the project and host choose models. The optional project-local Codex factory TOMLs and other host role definitions inherit the session model and available reasoning effort; the shipped templates carry no model selection, and developers may edit project-local metadata. The package files named `agents/openai.yaml` provide display metadata and a default prompt.
 
 Choose a currently available model with sufficient reasoning, domain competence, context capacity, and reliable tool use for the task. Escalate difficult requirements or review risks when evidence warrants it. The documented [OpenAI model options](https://learn.chatgpt.com/docs/models) include the repository's example implementation/review pairing; availability and suitability depend on the host/account and observed results. A model name is not a quality gate.
 
@@ -809,7 +807,7 @@ The [event contract and helper](skills/software-factory/references/invocation-ev
 
 ### Continuous improvement with PDSA
 
-All six factory roles (`factory_spec`, `factory_implementer`, `factory_verifier`, `factory_reviewer`, `factory_retrospective`, `factory_shipper`) use a short Plan-Do-Study-Act cycle, including isolated invocations. Plan against the current project, skills, relevant lessons and checks; execute the task; study results and unexpected conditions; then make authorized corrections and rerun affected checks. Read-only roles report source corrections to their authorized owner. Repeated correction is bounded to two attempts per failure, stopping sooner without progress.
+All six factory roles (logical IDs `factory-spec`, `factory-implementer`, `factory-verifier`, `factory-reviewer`, `factory-retrospective`, `factory-shipper`) use a short Plan-Do-Study-Act cycle, including isolated invocations. Plan against the current project, skills, relevant lessons and checks; execute the task; study results and unexpected conditions; then make authorized corrections and rerun affected checks. Read-only roles report source corrections to their authorized owner. Repeated correction is bounded to two attempts per failure, stopping sooner without progress.
 
 Agents return the outcome, evidence/gaps, a concise PDSA summary and any useful lesson candidate; they do not write the shared lessons record. The orchestrator checks evidence, separates cause hypotheses from confirmed causes, consolidates duplicates and alone records lessons in `docs/agents/lessons-learned.md` or the project's established equivalent. For standalone agent calls, the invoking main session serves as orchestrator. Logical names must map to the discovered host IDs; for example OpenCode uses `factory-shipper` from its filename rather than an assumed `factory_shipper` alias. If a custom agent runs as the main session directly, it finishes its role before visibly taking the recording responsibility. If recording is unavailable, the candidate is returned with persistence pending. No new lesson is a valid outcome.
 
@@ -895,7 +893,7 @@ Offline maintainer checks: `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discov
 
 When `docs/agents/setup-notes.md` exists, PentaPRO reads its deferred facts on the next pass, preserves their status and provenance, and links them to the owning pillars.
 
-The template supplies rules for native changes, scoped work, implementation, validation, review, security, collaboration, token efficiency, and handoff. It routes work by outcome and lets the project set when direct edits, exploration, or prior specification apply. It identifies the five pillar documents and the cumulative UI specification, and explains ownership, resumption, and evidence states. Factory detail is a short pointer to the installed `software-factory` contracts; the orchestrator-write authority stays inline. Setup does not install hooks or plugins. Fill in the project's skill locations and commands; unknown fields stay `[FILL IN]` under a temporary marker until `$penta-pro` reconciles the file after the specification exists. The project chooses its stack, source layout, model, and test framework. Artifacts use English by default, with exceptions for required identifiers, literal data, and localization. Keep detailed specifications and runbooks in their authoritative documents and link them from the project guide.
+The template supplies rules for native changes, scoped work, implementation, validation, review, security, collaboration, token efficiency, and handoff. It routes work by outcome and lets the project set when direct edits, exploration, or prior specification apply. It identifies the five pillar documents and the cumulative UI specification, and explains ownership, resumption, and evidence states. Its `## Agent skills` block points to the project's issue-tracker, domain-guidance and conditional triage records and is preserved during reconciliation. Factory detail is a short pointer to the installed `software-factory` contracts; the orchestrator-write authority stays inline. Setup does not install hooks or plugins. Fill in the project's skill locations and commands; unknown fields stay `[FILL IN]` under a temporary marker until `$penta-pro` reconciles the file after the specification exists. The project chooses its stack, source layout, model, and test framework. Artifacts use English by default, with exceptions for required identifiers, literal data, and localization. Keep detailed specifications and runbooks in their authoritative documents and link them from the project guide.
 
 ## Guides and case studies
 
@@ -931,6 +929,7 @@ pentapro/
 ├── .codex/agents/             Optional ignored local Codex role definitions
 ├── .agents/                   Optional ignored local installed skills, agents and plugin
 ├── .github/agents/            Tracked Copilot role definitions
+├── .github/plugin/            Generated Copilot marketplace catalog
 ├── LICENSE
 ├── THIRD-PARTY-NOTICES.md
 ├── plugin.json                 PentaPRO package identity and source skill list
@@ -941,8 +940,10 @@ pentapro/
 ├── .claude-plugin/             Compatibility marketplace catalog
 ├── docs/                       Current reference/guides, historical records and docs/agents/ evidence
 ├── .github/workflows/validate.yml
+├── .github/workflows/engine.yml
 ├── evals/
-├── scripts/
+├── scripts/                   Collection validation, evaluation and local helpers
+│   └── engine/                Engine release, advisory, parity and performance tooling
 └── skills/                   Canonical skill packages
     ├── software-delivery/
     ├── software-factory/
@@ -1015,14 +1016,14 @@ The documentation and maintenance directories serve different readers:
 
 - `docs/` holds the [guides and case studies](#guides-and-case-studies) for developers and maintainers.
 - `evals/` holds [evaluation cases](evals/cases.json), synthetic project fixtures, project-policy overlays, independent checks, and [trial results](evals/RESULTS.md). These let maintainers compare agent behavior on the same tasks and inspect the resulting artifacts.
-- `scripts/` holds the [collection validator](scripts/validate_collection.py), its dependency list, the [evaluation runner](scripts/run_skill_evals.py), offline validator/runner tests, and the [single verification entrypoint](scripts/verify.sh). Use the [validation instructions](#validation-and-improvement) and [evaluation procedure](docs/reference/SKILL-EVALUATION.md) from a checkout of the collection. A full repository clone includes both directories.
+- `scripts/` holds the [collection validator](scripts/validate_collection.py), its dependency list, the [evaluation runner](scripts/run_skill_evals.py), offline validator/runner tests, and the [single verification entrypoint](scripts/verify.sh). Engine release, advisory, parity and performance helpers live under [`scripts/engine/`](scripts/engine/README.md). Use the [validation instructions](#validation-and-improvement) and [evaluation procedure](docs/reference/SKILL-EVALUATION.md) from a checkout of the collection. A full repository clone includes these directories.
 
 Inside a skill package, `SKILL.md` contains metadata and runtime instructions. Optional `agents/` files adapt host presentation, `assets/` holds output templates, and `references/` holds conditional detail. Some packages also carry their own `evals/` maintenance cases or `scripts/` helpers and tests. These nested directories belong to the package and can accompany its installation. For example, UI Design Web carries its [local prototype helper](skills/ui-design-web/scripts/prototype_tools.py). Create only the directories a skill needs.
 
 ## Troubleshooting
 
 - **Rust version or lint mismatch.** CI uses Rust 1.100.0. Reproduce it with `rustup toolchain install 1.100.0 --profile minimal --component rustfmt --component clippy`, then run `cargo fmt --all --check` and `cargo clippy --locked --offline --all-targets -- -D warnings` before `cargo test --locked --offline`.
-- **Stale `.pentapro-engine.lock` or `.pentapro-stage-*`.** Inspect them first and remove them only when no writer is active; the Engine does not remove stale state automatically. Do not use this early version against a root writable by an untrusted concurrent process.
+- **Stale `.pentapro-engine.lock` or `.pentapro-stage-*`.** Inspect them first and remove them only when no writer is active; the Engine does not remove stale state automatically. Do not run mutating operations against a root writable by an untrusted concurrent process.
 - **`skills-lock.json` diff.** This repository ignores its own installer lock; it is local provenance, not a tracked deliverable. Do not commit it. In consuming projects, follow the installer's lock semantics.
 - **Duplicate skills or agents.** Install one route per host/project (skills CLI or plugin, not both) and inspect the effective registered path before removing duplicates. Project copies can shadow global skills.
 - **OpenCode plugin not discovered.** Treat native discovery as unverified for the V2 probe; use the project-scoped skills CLI installation described above.
@@ -1047,11 +1048,11 @@ To reproduce the local collection checks, use a POSIX development environment wi
 bash scripts/verify.sh
 ```
 
-The script runs the package metadata check, collection validator, script inventory, evaluation cases, factory journey, Python suites, Node checks and `git diff --check`. It uses only existing checks; it does not add coverage or replace host/model trials.
+The script runs the package metadata check, collection validator, script inventory, evaluation cases, factory journey, Python suites, Node checks and a whitespace check against `HEAD`. It uses only existing checks; it does not add coverage or replace host/model trials.
 
 These are collection-maintenance prerequisites, not requirements for reading or installing each skill manually. Model trials and the optional MCP SDK smoke test have separate setup and evidence limits in the [evaluation procedure](docs/reference/SKILL-EVALUATION.md).
 
-See the [2026-11-26 maintenance review](docs/history/reviews/maintenance-review-2026-11-26.md), [factory-quality implementation assessment](docs/history/reviews/factory-quality-maintenance.md), [script inventory](docs/reference/factory-script-inventory.md) and [review history index](docs/reviews.md) for dated maintenance evidence and historical report scope. The current Engine evidence is the archived I9–I12 change records and their run directories; [CI verification](docs/agents/runs/engine-runtime-hardening/ci-i11-01.md) records the executed three-target matrix for I11, and the [I12 proof](pentapro/changes/archive/2026-12-11_engine-transaction-assurance/proof.md) records runs 48780891534 and 48780891443 on `e8babd2`.
+See the [2026-11-26 maintenance review](docs/history/reviews/maintenance-review-2026-11-26.md), [factory-quality implementation assessment](docs/history/reviews/factory-quality-maintenance.md), [script inventory](docs/reference/factory-script-inventory.md) and [review history index](docs/reviews.md) for dated maintenance evidence and historical report scope. Engine evidence is owned by the archived change records and their run directories under `docs/agents/runs/`; the latest accepted increment is [I19](pentapro/changes/archive/2026-12-18_openspec-config-editor/change.md) with its [run record](docs/agents/runs/engine-i19-config-editor/run.json), [verification](docs/agents/runs/engine-i19-config-editor/verify-i19-02.md) and [review](docs/agents/runs/engine-i19-config-editor/review-i19-02.md), and `.github/workflows/engine.yml` runs the three-target Rust checks on pushes and pull requests.
 
 Use the [evaluation procedure and synthetic Codex trials](docs/reference/SKILL-EVALUATION.md) to decide whether to add, revise, or retire a skill. The [review-report follow-up](docs/history/reviews/review-followup-2026-11-22.md) records the latest bounded corrections, fresh checks and limits. The [native SDD maintenance review](docs/history/reviews/native-sdd-review.md) preserves its migration checks and limits. The [earlier maintenance follow-up](docs/history/reviews/maintenance-final-follow-up-2026-11-21.md) preserves its evaluated snapshot. The [earlier closing maintenance audit](docs/history/reviews/maintenance-review-2026-11-21.md) records its evaluated snapshot; historical reports and exported PDFs retain their original snapshot and do not establish current behavior. The [software factory assessment](docs/history/reviews/SKILL-ASSESSMENT.md) and [collection review](docs/history/reviews/COLLECTION-REVIEW.md) retain earlier source decisions and validation limits. The [final maintenance review](docs/history/reviews/FINAL-SKILL-REVIEW.md) records the later per-package assessment and distribution review.
 
@@ -1091,6 +1092,7 @@ The source research for [PentaPRO](skills/penta-pro/references/sources.md), [Pee
 - The optional UI prototype helper reads local inputs and writes an HTML file. The bundled viewer runs locally and keeps the selected route, theme, and width in the URL fragment.
 - PR Quiz preview runs locally. Publishing writes quiz questions and an encoded answer key to the GitHub PR body. If the optional grader is installed, answers and results can appear in PR checkboxes, comments, and commit statuses. Access and retention follow the repository and GitHub settings.
 - The evaluation runner saves prompts, agent events, and outputs to a local temporary directory. Model trials send the supplied prompt and any context selected by the agent to the configured model service. Use synthetic fixtures for collection trials.
+- The Engine's OpenSpec compatibility facade performs no network access for local project operations, but its accepted admin and telemetry surfaces can use the network: anonymous telemetry (enabled unless opted out with `OPENSPEC_TELEMETRY=0`, `DO_NOT_TRACK`, `CI`, or `telemetry.enabled: false` in the global config) sends an anonymous UUID and a `command_executed` event containing the command name, version, surface and timestamp — without arguments, paths or project content — to `https://edge.openspec.dev/batch/` with a 1000 ms timeout and no retry; `version --check` and live `update` checks query the pinned standalone release feed; standalone `install` runs the pinned installer; `feedback` invokes `gh` or prints a manual URL; and repository-backed presets use the user's Git. The global config and telemetry notice may store the telemetry settings and anonymous ID under the Engine config directory.
 - The agent host, installer, and external tools have their own data policies. The optional Vercel installer documents telemetry settings. [Installer telemetry](https://github.com/vercel-labs/skills#telemetry)
 
 ---
@@ -1111,6 +1113,6 @@ Factory's [command receipt helper](skills/software-factory/scripts/command_evide
 
 ### Finite shipping closeout
 
-A direct factory_shipper request includes primary source delivery plus one optional administrative commit/push by the orchestrator for that run's final existing run.json/events.jsonl. It requires no second approval or agent invocation. The receipt-only lane requires a completed primary shipper invocation; a direct orchestrator delivery must use an ordinary full-checked commit for its records. The follow-up message identifies the primary SHA, reason and contained files. The orchestrator validates staged receipts, then freezes tracked records after final push and reports the closing SHA externally; this ends the delivery without residual delivery-owned edits or a recursive third commit. Read the [bounded closeout contract](skills/software-factory/references/delivery-closeout.md) for scope, safe staging and interrupted-operation recovery.
+A direct `factory-shipper` request includes primary source delivery plus one optional administrative commit/push by the orchestrator for that run's final existing run.json/events.jsonl. It requires no second approval or agent invocation. The receipt-only lane requires a completed primary shipper invocation; a direct orchestrator delivery must use an ordinary full-checked commit for its records. The follow-up message identifies the primary SHA, reason and contained files. The orchestrator validates staged receipts, then freezes tracked records after final push and reports the closing SHA externally; this ends the delivery without residual delivery-owned edits or a recursive third commit. Read the [bounded closeout contract](skills/software-factory/references/delivery-closeout.md) for scope, safe staging and interrupted-operation recovery.
 
 This repository retains the validate job and selects lightweight receipt/schema/append-only checks only when the actual Git diff modifies those two regular record files in one existing run. Source/mixed/new/renamed/mode-changing paths or uncertain history run full CI. Invalid receipts fail the lightweight lane. Commit messages never select the lane. Consumer projects retain their required checks until reviewed CI integration; no workflow or global installation is changed automatically.

@@ -53,7 +53,7 @@
   },
   "scripts/engine/generate_completion_registry.mjs": {
     "classification": "helper",
-    "test_status": "build-time/manual replay against a recorded OpenSpec 2.3.0 dist; `test/parity.rs` checks the embedded registry surfaces"
+    "test_status": "build-time/manual replay against a recorded OpenSpec 2.4.1 dist; `test/parity.rs` checks the embedded registry surfaces"
   },
   "scripts/engine/merge_parity_overlay.py": {
     "classification": "helper",

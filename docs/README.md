@@ -26,7 +26,9 @@ those owners.
 
 ## Engine
 
-- [Engine roadmap](../pentapro/process/engine-roadmap.md) — the living increment sequence (I1–I15).
+- [Engine baseline](../pentapro/README.md) — the accepted five-pillar baseline for the collection.
+- [Engine roadmap](../pentapro/process/engine-roadmap.md) — the living increment sequence (I1–I19).
+- [Consolidated parity ledger](../pentapro/proof/parity-ledger.json) — machine-readable parity status for the pinned OpenSpec target.
 - [I1–I3 conformance audit](history/audits/engine-conformance-i1-i3.md) — historical static file/status review.
 
 ## History
@@ -34,6 +36,7 @@ those owners.
 Historical records are preserved for provenance and audit; they are not current runtime guidance.
 
 - [Review history index](reviews.md) — entry point for dated review reports.
+- [Software-factory improvements proposal (2026-12-14)](pentapro-software-factory-improvements.md) — historical Portuguese proposal preserved as received; current guidance and dispositions are owned by the unified plan, workflow skills and routing map.
 - [Reviews](history/reviews/) — maintenance, harness, collection and skill assessments.
 - [Audits](history/audits/) — conformance and traceability audits.
 - [Design records](history/design/) — earlier factory design and comparison documents.
