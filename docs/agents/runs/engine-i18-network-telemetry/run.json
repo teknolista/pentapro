@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "engine-i18-network-telemetry",
-  "record_version": 23,
+  "record_version": 24,
   "objective": "Implement OpenSpec 2.4.1 network administration and telemetry in the compat facade: opt-out-aware telemetry notice/tracking/config migration, first-run completion tip, standalone version --check/update note, safe real install, and gh/manual feedback, with parity, tests and acceptance reconciliation.",
   "contracts": [
     "pentapro/changes/archive/2026-12-18_openspec-network-telemetry/change.md",
@@ -18,10 +18,10 @@
     "base_commit": "a52e646884d21d61ad3c9ba9ef880955e355d991"
   },
   "orchestrator": "main-session",
-  "state": "RECORDS",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "2ea92d1d506cc7469e59fc007b489602e68fa623022bc24100d7b4e911eda80f",
-    "head": "a52e646884d21d61ad3c9ba9ef880955e355d991"
+    "head": "43e4ac1a4f9009cda1fb47dd1dd9eaf34b6bee11"
   },
   "gates": [
     {
@@ -133,13 +133,30 @@
     {
       "id": "i18-t10-ship",
       "owner": "orchestrator/factory-shipper",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "factory-shipper i18-ship-01: primary commit 43e4ac1a4f9009cda1fb47dd1dd9eaf34b6bee11 pushed normally to origin/main; remote SHA verified; CI runs 50305845429 (collection in_progress)/50305845223 (Rust engine queued) observed; receipt-only closeout committed separately."
     }
   ],
-  "operations": [],
+  "operations": [
+    {
+      "id": "i18-commit",
+      "kind": "commit",
+      "authorization": "Developer 2026-12-18 acceptance and explicit instruction to invoke factory-shipper to publish; commit and normal push only; no tag/release/deploy/merge.",
+      "status": "confirmed",
+      "expected_revision": "43e4ac1a4f9009cda1fb47dd1dd9eaf34b6bee11",
+      "observation": "Primary commit 43e4ac1a4f9009cda1fb47dd1dd9eaf34b6bee11 on main (108 files, +12642/-278) by factory-shipper i18-ship-01; staged only intended I18 source/tests/tooling/docs/ledger 482/388/archive/lesson/run artifacts; Cargo.lock unchanged; no active overlay; no tag/release/deploy/merge."
+    },
+    {
+      "id": "i18-push",
+      "kind": "push",
+      "authorization": "Developer 2026-12-18 instruction \"Ao término, acione o factory-shipper para publicarmos no repositório.\" Normal push to origin/main only.",
+      "status": "confirmed",
+      "expected_revision": "43e4ac1a4f9009cda1fb47dd1dd9eaf34b6bee11",
+      "observation": "Shipper pushed explicit refspec 43e4ac1a4f9009cda1fb47dd1dd9eaf34b6bee11:refs/heads/main with --no-tags; post-push git ls-remote --heads origin refs/heads/main returned exact same SHA; CI Validate skill collection 50305845429 in_progress and Validate Rust engine 50305845223 queued at observation; working tree clean before receipt-only closeout."
+    }
+  ],
   "blockers": [],
-  "next_action": "Dispatch factory-shipper to review, commit and push the accepted I18 change; then record primary/receipt publication evidence and perform one bounded receipt-only closeout (no recursive shipper; no tag/release/deploy/merge).",
+  "next_action": "I18 delivered and published at 43e4ac1a4f9009cda1fb47dd1dd9eaf34b6bee11; receipt-only closeout recorded separately. Any next proposition (e.g. editor/B4) requires new authorized scope/change; no tag/release/deploy/merge.",
   "history": [
     {
       "record_version": 1,
@@ -276,6 +293,12 @@
     {
       "record_version": 23,
       "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "2ea92d1d506cc7469e59fc007b489602e68fa623022bc24100d7b4e911eda80f"
+    },
+    {
+      "record_version": 24,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "2ea92d1d506cc7469e59fc007b489602e68fa623022bc24100d7b4e911eda80f"
     }
