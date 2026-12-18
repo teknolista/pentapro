@@ -36,7 +36,7 @@ For a first project pilot, follow the [pilot setup](../../README.md#start-a-pilo
 | Concrete HTTP API server changes | [HTTP API](../../skills/http-api/SKILL.md) | Handler and integration implementation against the caller contract |
 | Concrete MCP server changes | [MCP Server](../../skills/mcp-server/SKILL.md) | Protocol capabilities, transport, and actual downstream behavior |
 | Hosted backend deployment plan, infrastructure/pipeline configuration, authorized rollout, live verification or operational recovery | [Production Operations](../../skills/production-operations/SKILL.md) | Target identity, deployed revision and operational effects |
-| PentaPRO Engine source, tests, parity ledger, platform portability, CI or release evidence | [PentaPRO Engine](../../skills/pentapro-engine/SKILL.md) | Engine invariants only; lifecycle stays with Software Factory, assessment with Peer Review and security with Cybersecurity |
+| Pro5 (PentaPRO Engine skill) source, tests, parity ledger, platform portability, CI or release evidence | [PentaPRO Engine](../../skills/pentapro-engine/SKILL.md) | Engine invariants only; lifecycle stays with Software Factory, assessment with Peer Review and security with Cybersecurity |
 
 The earlier closure round added four portable owners and brought the collection to **21**. Production Operations brought it to **22**, Setup PentaPRO to **23**, and Software Factory to the then **24**. See [upstream dispositions](../history/reviews/COLLECTION-REVIEW.md).
 
@@ -46,7 +46,7 @@ The earlier closure round added four portable owners and brought the collection 
 - [Software Factory](../../skills/software-factory/SKILL.md) — Coordinate an explicitly requested multi-agent delivery run across existing owners, authorized publication, archival and retrospective.
 
 - [Technical Research](../../skills/technical-research/SKILL.md) — Resolve technical uncertainty with traceable evidence.
-- [PentaPRO Engine](../../skills/pentapro-engine/SKILL.md) — Implement, test, measure and release the Engine Rust CLI with its parity, platform and evidence rules.
+- [PentaPRO Engine](../../skills/pentapro-engine/SKILL.md) — Implement, test, measure and release Pro5, the PentaPRO Engine Rust CLI, with its parity, platform and evidence rules.
 
 - [Git Ship](../../skills/git-ship/SKILL.md) — Review, commit, publish or prepare the PR for the authorized Git snapshot.
 

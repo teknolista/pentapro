@@ -527,7 +527,7 @@ pub fn cli_recover(args: &[String]) -> i32 {
             }
             "-h" | "--help" => {
                 println!(
-                    "Usage: pentapro archive recover --transaction <id> --action rollback|complete [--json]"
+                    "Usage: pro5 archive recover --transaction <id> --action rollback|complete [--json]"
                 );
                 return 0;
             }
@@ -654,7 +654,7 @@ fn partial(
                 "{message}. Partial effect may exist; journal preserved at {}.",
                 journal_path.display()
             ),
-            Some("pentapro archive recover --transaction <id> --action rollback"),
+            Some("pro5 archive recover --transaction <id> --action rollback"),
         );
     }
     eprintln!("\u{1b}[31m\u{2716}\u{1b}[39m Error: {message}");
@@ -663,7 +663,7 @@ fn partial(
         journal_path.display()
     );
     eprintln!(
-        "Fix: pentapro archive recover --transaction {} --action rollback",
+        "Fix: pro5 archive recover --transaction {} --action rollback",
         journal.transaction
     );
     1
@@ -738,7 +738,7 @@ fn parse(args: &[String]) -> Result<Options, i32> {
 }
 
 fn print_help() {
-    println!("Usage: pentapro compat openspec archive [options] [change-name]");
+    println!("Usage: pro5 compat openspec archive [options] [change-name]");
     println!();
     println!("Archive a completed change and update main specs");
     println!();

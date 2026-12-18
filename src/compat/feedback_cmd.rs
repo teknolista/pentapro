@@ -459,7 +459,7 @@ fn manual_submission_url(title: &str, message: &str, body: Option<&str>, platfor
         Some(details) => format!("{message}\n\n{details}"),
         None => message.to_owned(),
     };
-    let environment = format!("{platform}, PentaPRO Engine 1.0.0");
+    let environment = format!("{platform}, Pro5 1.0.0");
     let query = [
         ("template", "bug_report.yml".to_owned()),
         ("title", title.to_owned()),
@@ -615,7 +615,7 @@ pub fn cli(args: &[String]) -> i32 {
                 body = Some(&value["--body=".len()..]);
             }
             "-h" | "--help" => {
-                println!("Usage: pentapro compat openspec feedback [options] <message>");
+                println!("Usage: pro5 compat openspec feedback [options] <message>");
                 println!();
                 println!("Submit feedback about OpenSpec");
                 println!();
@@ -747,7 +747,7 @@ mod tests {
         let url = manual_submission_url("Feedback: Test", "Test", Some("Body"), "linux");
         assert_eq!(
             url,
-            "https://github.com/Fission-AI/OpenSpec/issues/new?template=bug_report.yml&title=Feedback%3A+Test&what_happened=Test%0A%0ABody&version=2.4.1&environment=linux%2C+PentaPRO+Engine+1.0.0"
+            "https://github.com/Fission-AI/OpenSpec/issues/new?template=bug_report.yml&title=Feedback%3A+Test&what_happened=Test%0A%0ABody&version=2.4.1&environment=linux%2C+Pro5+1.0.0"
         );
         let empty_body = format_body("Test", Some(""), "linux", "2026-01-02T03:04:05.006Z");
         assert!(!empty_body.contains("### Details"));
@@ -756,6 +756,6 @@ mod tests {
         let encoded = manual_submission_url("Feedback: A~B", "a b\nc", None, "freebsd");
         assert!(encoded.contains("title=Feedback%3A+A%7EB"));
         assert!(encoded.contains("what_happened=a+b%0Ac"));
-        assert!(encoded.contains("environment=freebsd%2C+PentaPRO+Engine+1.0.0"));
+        assert!(encoded.contains("environment=freebsd%2C+Pro5+1.0.0"));
     }
 }

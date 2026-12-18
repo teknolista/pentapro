@@ -87,7 +87,7 @@ fn run(dir: &Path, args: &[&str]) -> Output {
 }
 
 fn run_env(dir: &Path, args: &[&str], envs: &[(&str, &str)]) -> Output {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_pentapro"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_pro5"));
     command
         .current_dir(dir)
         .env("OPENSPEC_TELEMETRY", "0")
@@ -2001,7 +2001,7 @@ fn native_families_appear_in_global_and_family_help() {
     let text = String::from_utf8_lossy(&global.stdout);
     for family in ["host", "setup", "bundle", "lessons", "profile", "metrics"] {
         assert!(
-            text.contains(&format!("pentapro {family}")),
+            text.contains(&format!("pro5 {family}")),
             "missing {family}: {text}"
         );
     }
@@ -2038,7 +2038,7 @@ fn family_help_is_human_even_with_json_and_usage_errors_stay_typed() {
     let output = run(temp.path(), &["host", "--json", "--help"]);
     assert!(output.status.success());
     assert!(output.stderr.is_empty());
-    assert!(String::from_utf8_lossy(&output.stdout).contains("usage: pentapro host"));
+    assert!(String::from_utf8_lossy(&output.stdout).contains("usage: pro5 host"));
 
     let bogus = run(temp.path(), &["host", "bogus", "--json"]);
     assert_eq!(bogus.status.code(), Some(2));

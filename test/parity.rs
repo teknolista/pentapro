@@ -535,7 +535,7 @@ fn run_probe(id: &str, probe: &Probe) {
         "probe {id}: only the empty fixture is defined"
     );
     let temp = Temp::new();
-    let output = Command::new(env!("CARGO_BIN_EXE_pentapro"))
+    let output = Command::new(env!("CARGO_BIN_EXE_pro5"))
         .current_dir(&temp.dir)
         .env("HOME", temp.dir.join("home"))
         .env("OPENSPEC_TELEMETRY", "0")

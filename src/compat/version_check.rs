@@ -459,7 +459,7 @@ fn update_usage_error(message: &str) -> i32 {
 }
 
 fn print_update_help() {
-    println!("Usage: pentapro compat openspec update [path] [options]");
+    println!("Usage: pro5 compat openspec update [path] [options]");
     println!();
     println!("Update OpenSpec instruction files");
     println!();
@@ -913,7 +913,7 @@ pub fn install_standalone(version: Option<&str>) -> Result<Vec<String>, String> 
                 target.literal_posix_path()
             };
             return Err(format!(
-                "Refusing to install the standalone binary over the running PentaPRO Engine or openspec shim: {literal}. Choose another OPENSPEC_INSTALL_DIR or OPENSPEC_INSTALL_NAME."
+                "Refusing to install the standalone binary over the running Pro5 or openspec shim: {literal}. Choose another OPENSPEC_INSTALL_DIR or OPENSPEC_INSTALL_NAME."
             ));
         }
     };
@@ -931,7 +931,7 @@ pub fn install_standalone(version: Option<&str>) -> Result<Vec<String>, String> 
             network::same_path_potential_with_platform(&installed_path, candidate, platform)
         }) {
             return Err(format!(
-                "Refusing to install the standalone binary over the running PentaPRO Engine or openspec shim: {}. Choose another OPENSPEC_INSTALL_DIR or OPENSPEC_INSTALL_NAME.",
+                "Refusing to install the standalone binary over the running Pro5 or openspec shim: {}. Choose another OPENSPEC_INSTALL_DIR or OPENSPEC_INSTALL_NAME.",
                 installed_path.display()
             ));
         }

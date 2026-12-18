@@ -399,12 +399,7 @@ impl Temp {
     }
 
     fn command(&self, args: &[&str], envs: &[(&str, &str)], removes: &[&str]) -> Command {
-        self.command_program(
-            Path::new(env!("CARGO_BIN_EXE_pentapro")),
-            args,
-            envs,
-            removes,
-        )
+        self.command_program(Path::new(env!("CARGO_BIN_EXE_pro5")), args, envs, removes)
     }
 
     fn command_program(
@@ -493,7 +488,7 @@ impl Temp {
     }
 
     fn pty(&self, args: &[&str], envs: &[(&str, &str)], removes: &[&str], input: &str) -> Output {
-        let mut builder = support::Pty::new(env!("CARGO_BIN_EXE_pentapro"))
+        let mut builder = support::Pty::new(env!("CARGO_BIN_EXE_pro5"))
             .args(
                 args.iter()
                     .map(|value| (*value).to_owned())
@@ -1590,7 +1585,7 @@ fn compat_action_hooks_track_nested_command_paths_and_native_stays_unhooked() {
     t.with_fake_curl();
     let out = t.run_env(&["--version"], &[], enabled_removes());
     assert!(out.status.success());
-    assert_eq!(stdout(&out), "pentapro 1.0.0\n");
+    assert_eq!(stdout(&out), "pro5 1.0.0\n");
     assert!(stderr(&out).is_empty());
     assert!(!t.config_path().exists());
     assert_eq!(t.curl_count(), 0);
@@ -1856,7 +1851,7 @@ fn action_hook_option_values_named_json_or_help_follow_parser_semantics() {
             "{value}: {text}"
         );
         assert!(
-            !text.contains("Usage: pentapro compat openspec feedback"),
+            !text.contains("Usage: pro5 compat openspec feedback"),
             "{value}: {text}"
         );
         assert_eq!(t.curl_count(), 1, "{value}");
@@ -1975,9 +1970,7 @@ fn completion_tip_retires_for_installed_engine_target_and_shows_on_installer_err
         return;
     }
     let t = Temp::new();
-    let installed = t
-        .home
-        .join(".local/share/bash-completion/completions/pentapro");
+    let installed = t.home.join(".local/share/bash-completion/completions/pro5");
     fs::create_dir_all(installed.parent().unwrap()).unwrap();
     fs::write(&installed, "# installed\n").unwrap();
     config_file(&t, "{\"keep\":1}\n");
@@ -1995,9 +1988,7 @@ fn completion_tip_retires_for_installed_engine_target_and_shows_on_installer_err
 
     // A directory at the target means metadata is Ok(not-file): show the tip.
     let t = Temp::new();
-    let target = t
-        .home
-        .join(".local/share/bash-completion/completions/pentapro");
+    let target = t.home.join(".local/share/bash-completion/completions/pro5");
     fs::create_dir_all(&target).unwrap();
     config_file(&t, "{\"keep\":1}\n");
     let out = t.pty(
@@ -2355,7 +2346,7 @@ fn version_check_available_human_json_order_curl_hardening_and_command_path() {
     t.with_fake_curl();
     t.set_atom(FEED_250_241, 200);
     t.set_probe("2.5.0", 200);
-    let debug_dir = Path::new(env!("CARGO_BIN_EXE_pentapro"))
+    let debug_dir = Path::new(env!("CARGO_BIN_EXE_pro5"))
         .parent()
         .unwrap()
         .to_path_buf();
@@ -2486,7 +2477,7 @@ fn version_check_quoting_and_path_selection_use_logical_standalone_path() {
     t.with_fake_curl();
     t.set_atom(FEED_250_241, 200);
     t.set_probe("2.5.0", 200);
-    let current = Path::new(env!("CARGO_BIN_EXE_pentapro")).to_path_buf();
+    let current = Path::new(env!("CARGO_BIN_EXE_pro5")).to_path_buf();
     let sibling = current.parent().unwrap().join("openspec");
     let logical = if sibling.exists() { sibling } else { current };
     let expected = format!(
@@ -2772,7 +2763,7 @@ fn update_enabled_removes() -> &'static [&'static str] {
 }
 
 fn update_path(temp: &Temp) -> String {
-    let debug_dir = Path::new(env!("CARGO_BIN_EXE_pentapro"))
+    let debug_dir = Path::new(env!("CARGO_BIN_EXE_pro5"))
         .parent()
         .unwrap()
         .to_path_buf();
@@ -3308,7 +3299,7 @@ fn install_missing_home_error_and_env_dir_without_home() {
 fn install_collision_refuses_engine_and_shim_before_spawn() {
     let t = Temp::new();
     t.with_fake_sh();
-    let bin = Path::new(env!("CARGO_BIN_EXE_pentapro"));
+    let bin = Path::new(env!("CARGO_BIN_EXE_pro5"));
     let engine_dir = bin.parent().unwrap();
     let engine_name = bin.file_name().unwrap().to_str().unwrap();
     for (name, dir) in [
@@ -3333,7 +3324,7 @@ fn install_collision_refuses_engine_and_shim_before_spawn() {
         assert_eq!(
             stderr(&out),
             format!(
-                "✖ Error: Refusing to install the standalone binary over the running PentaPRO Engine or openspec shim: {}. Choose another OPENSPEC_INSTALL_DIR or OPENSPEC_INSTALL_NAME.\n",
+                "✖ Error: Refusing to install the standalone binary over the running Pro5 or openspec shim: {}. Choose another OPENSPEC_INSTALL_DIR or OPENSPEC_INSTALL_NAME.\n",
                 target.display()
             )
         );
@@ -3361,7 +3352,7 @@ fn install_collision_refuses_engine_and_shim_before_spawn() {
         assert_eq!(
             stderr(&out),
             format!(
-                "✖ Error: Refusing to install the standalone binary over the running PentaPRO Engine or openspec shim: {}. Choose another OPENSPEC_INSTALL_DIR or OPENSPEC_INSTALL_NAME.\n",
+                "✖ Error: Refusing to install the standalone binary over the running Pro5 or openspec shim: {}. Choose another OPENSPEC_INSTALL_DIR or OPENSPEC_INSTALL_NAME.\n",
                 target.display()
             ),
             "{name}"
@@ -3388,7 +3379,7 @@ fn install_collision_refuses_engine_and_shim_before_spawn() {
         assert_eq!(
             stderr(&out),
             format!(
-                "✖ Error: Refusing to install the standalone binary over the running PentaPRO Engine or openspec shim: {}. Choose another OPENSPEC_INSTALL_DIR or OPENSPEC_INSTALL_NAME.\n",
+                "✖ Error: Refusing to install the standalone binary over the running Pro5 or openspec shim: {}. Choose another OPENSPEC_INSTALL_DIR or OPENSPEC_INSTALL_NAME.\n",
                 target.display()
             )
         );
@@ -3402,8 +3393,8 @@ fn install_symlink_parent_traversal_collision_refuses_engine_and_shim() {
     t.with_fake_sh();
     let other = t.root.join("other");
     fs::create_dir_all(other.join("dir")).unwrap();
-    let copied_engine = other.join("pentapro");
-    link_or_copy_test_executable(Path::new(env!("CARGO_BIN_EXE_pentapro")), &copied_engine);
+    let copied_engine = other.join("pro5");
+    link_or_copy_test_executable(Path::new(env!("CARGO_BIN_EXE_pro5")), &copied_engine);
     assert!(
         fs::metadata(&copied_engine).unwrap().permissions().mode() & 0o111 != 0,
         "test executable must remain executable"
@@ -3416,9 +3407,9 @@ fn install_symlink_parent_traversal_collision_refuses_engine_and_shim() {
     let link_text = link.to_string_lossy().into_owned();
     let copied_shim = other.join("openspec");
     let cases: Vec<(&str, &str, PathBuf)> = vec![
-        (&base_text, "link/../pentapro", copied_engine.clone()),
+        (&base_text, "link/../pro5", copied_engine.clone()),
         (&base_text, "link/../openspec", copied_shim.clone()),
-        (&link_text, "../pentapro", copied_engine.clone()),
+        (&link_text, "../pro5", copied_engine.clone()),
         (&link_text, "../openspec", copied_shim.clone()),
     ];
     for (dir, name, expected) in cases {
@@ -3437,7 +3428,7 @@ fn install_symlink_parent_traversal_collision_refuses_engine_and_shim() {
         assert_eq!(
             String::from_utf8_lossy(&out.stderr),
             format!(
-                "✖ Error: Refusing to install the standalone binary over the running PentaPRO Engine or openspec shim: {}. Choose another OPENSPEC_INSTALL_DIR or OPENSPEC_INSTALL_NAME.\n",
+                "✖ Error: Refusing to install the standalone binary over the running Pro5 or openspec shim: {}. Choose another OPENSPEC_INSTALL_DIR or OPENSPEC_INSTALL_NAME.\n",
                 expected.display()
             ),
             "{dir}/{name}"
@@ -3909,10 +3900,7 @@ fn feedback_manual_url_query_order_and_urlsearchparams_encoding() {
     let t = Temp::new();
     let out = missing_gh(&t, &["A b\nc ~*", "--body", "D e"]);
     let (_, _, url, _) = extract_feedback_parts(&stdout(&out));
-    let environment = format!(
-        "environment={}%2C+PentaPRO+Engine+1.0.0",
-        feedback_platform()
-    );
+    let environment = format!("environment={}%2C+Pro5+1.0.0", feedback_platform());
     assert_eq!(
         url,
         format!(

@@ -36,7 +36,7 @@ impl Temp {
     }
 
     fn run_env(&self, args: &[&str], variables: &[(&str, &str)]) -> Output {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_pentapro"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_pro5"));
         command
             .current_dir(self.project())
             .env("HOME", self.home())
@@ -91,19 +91,13 @@ fn generate_all_shells_with_engine_tree() {
     for (shell, markers) in [
         (
             "bash",
-            vec![
-                "complete -F _pentapro_completion pentapro",
-                "compat openspec",
-            ],
+            vec!["complete -F _pro5_completion pro5", "compat openspec"],
         ),
-        (
-            "zsh",
-            vec!["#compdef pentapro", "compdef _pentapro pentapro"],
-        ),
-        ("fish", vec!["complete -c pentapro", "__pentapro_complete"]),
+        ("zsh", vec!["#compdef pro5", "compdef _pro5 pro5"]),
+        ("fish", vec!["complete -c pro5", "__pro5_complete"]),
         (
             "powershell",
-            vec!["Register-ArgumentCompleter", "-CommandName pentapro"],
+            vec!["Register-ArgumentCompleter", "-CommandName pro5"],
         ),
     ] {
         let out = t.run(&["compat", "openspec", "completion", "generate", shell]);
@@ -198,7 +192,7 @@ fn complete_invalid_and_outside_project() {
 
     let empty = t.0.join("empty");
     fs::create_dir(&empty).unwrap();
-    let out = Command::new(env!("CARGO_BIN_EXE_pentapro"))
+    let out = Command::new(env!("CARGO_BIN_EXE_pro5"))
         .current_dir(&empty)
         .env("HOME", t.home())
         .env("OPENSPEC_TELEMETRY", "0")
@@ -238,7 +232,7 @@ fn zsh_install_round_trip_restores_rc_bytes() {
         stdout.contains("Completion script installed and .zshrc configured"),
         "{stdout}"
     );
-    let script = t.home().join(".zsh/completions/_pentapro");
+    let script = t.home().join(".zsh/completions/_pro5");
     assert!(script.is_file());
     let configured = fs::read_to_string(&zshrc).unwrap();
     assert!(configured.contains("# OPENSPEC:START"));
@@ -279,7 +273,7 @@ fn bash_install_no_auto_config_and_uninstall() {
     assert!(installed_stdout.contains("manually"));
     let script = t
         .home()
-        .join(".local/share/bash-completion/completions/pentapro");
+        .join(".local/share/bash-completion/completions/pro5");
     assert!(script.is_file());
     assert_eq!(fs::read_to_string(&bashrc).unwrap(), "keep-bash\n");
 
@@ -306,7 +300,7 @@ fn omz_zsh_target_skips_rc_configuration() {
         &[("ZSH", zsh_root.to_str().unwrap())],
     );
     assert!(installed.status.success());
-    let script = zsh_root.join("custom/completions/_pentapro");
+    let script = zsh_root.join("custom/completions/_pro5");
     assert!(script.is_file());
     assert!(!t.home().join(".zshrc").exists());
 }
@@ -314,7 +308,7 @@ fn omz_zsh_target_skips_rc_configuration() {
 #[test]
 fn fish_backup_and_uninstall() {
     let t = Temp::new();
-    let script = t.home().join(".config/fish/completions/pentapro.fish");
+    let script = t.home().join(".config/fish/completions/pro5.fish");
     fs::create_dir_all(script.parent().unwrap()).unwrap();
     fs::write(&script, "old\n").unwrap();
 
@@ -379,7 +373,7 @@ fn half_marker_install_keeps_the_script_and_prints_manual_instructions() {
     assert!(stdout.contains("manually"), "{stdout}");
     assert!(
         t.home()
-            .join(".local/share/bash-completion/completions/pentapro")
+            .join(".local/share/bash-completion/completions/pro5")
             .is_file()
     );
 }

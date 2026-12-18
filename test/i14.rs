@@ -40,7 +40,7 @@ impl Temp {
         self.run_env_in(directory, args, &[])
     }
     fn run_env_in(&self, directory: &Path, args: &[&str], envs: &[(&str, &str)]) -> Output {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_pentapro"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_pro5"));
         command
             .current_dir(directory)
             .env("HOME", self.home())

@@ -474,7 +474,7 @@ fn parse(args: &[String]) -> Result<Options, i32> {
                 index += 1;
             }
             "-h" | "--help" => {
-                println!("Usage: pentapro compat openspec status [options]");
+                println!("Usage: pro5 compat openspec status [options]");
                 return Err(0);
             }
             other => {

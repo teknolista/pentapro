@@ -18,7 +18,7 @@ pub(crate) fn cli(args: &[String]) -> i32 {
     if let Some(code) = factory::help(
         args,
         "bundle",
-        "usage: pentapro bundle inventory|verify --bundle <dir> [--manifest <file>] [--project <git-root>] [--json] [--strict]",
+        "usage: pro5 bundle inventory|verify --bundle <dir> [--manifest <file>] [--project <git-root>] [--json] [--strict]",
         &[
             ("inventory", "emit a SHA-256 manifest for a skill bundle"),
             ("verify", "compare a bundle with a manifest"),

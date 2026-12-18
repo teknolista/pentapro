@@ -62,12 +62,12 @@ fn zsh_target() -> Target {
             .map(PathBuf::from)
             .unwrap_or_else(|| root.join("custom"));
         return Target {
-            script: custom.join("completions").join("_pentapro"),
+            script: custom.join("completions").join("_pro5"),
             config: None,
         };
     }
 
-    let script = home.join(".zsh/completions/_pentapro");
+    let script = home.join(".zsh/completions/_pro5");
     let zdotdir = env::var_os("ZDOTDIR").map(PathBuf::from);
     let zshrc = match zdotdir {
         Some(dir) if dir.is_absolute() => dir.join(".zshrc"),
@@ -91,7 +91,7 @@ fn bash_target() -> Target {
     let home = home();
     let script = home
         .join(".local/share/bash-completion/completions")
-        .join("pentapro");
+        .join("pro5");
     let directory = script.parent().unwrap_or(Path::new("."));
     let quoted = shell_quote(directory);
     let block = [
@@ -111,9 +111,7 @@ fn bash_target() -> Target {
 
 fn fish_target() -> Target {
     Target {
-        script: home()
-            .join(".config/fish/completions")
-            .join("pentapro.fish"),
+        script: home().join(".config/fish/completions").join("pro5.fish"),
         config: None,
     }
 }
@@ -139,7 +137,7 @@ fn powershell_target() -> Target {
         .next()
         .unwrap_or_else(|| home().join(".config/powershell/Microsoft.PowerShell_profile.ps1"));
     let directory = profile.parent().unwrap_or(Path::new(".")).to_path_buf();
-    let script = directory.join("PentaproCompletion.ps1");
+    let script = directory.join("Pro5Completion.ps1");
     let block = [
         ZSH_CONFIG.to_owned(),
         format!("if (Test-Path \"{}\") {{", script.display()),

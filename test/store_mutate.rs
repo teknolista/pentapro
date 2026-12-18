@@ -61,7 +61,7 @@ impl Temp {
     }
 
     fn run_in(&self, cwd: &Path, args: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_pentapro"))
+        Command::new(env!("CARGO_BIN_EXE_pro5"))
             .current_dir(cwd)
             .env("HOME", self.home())
             .env("OPENSPEC_TELEMETRY", "0")
@@ -1262,7 +1262,7 @@ fn managed_metadata_symlink_refuses_setup_write() {
 }
 
 fn mutate_pty(temp: &Temp, args: &[&str]) -> support::Pty {
-    support::Pty::new(env!("CARGO_BIN_EXE_pentapro"))
+    support::Pty::new(env!("CARGO_BIN_EXE_pro5"))
         .args(["compat", "openspec", "store"])
         .args(args)
         .current_dir(temp.project())

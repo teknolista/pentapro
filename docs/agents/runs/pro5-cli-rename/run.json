@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "run_id": "pro5-cli-rename",
+  "record_version": 6,
+  "objective": "Rename the Rust utility and CLI executable to Pro5 (command pro5) while preserving skill, project, plugin and state identities",
+  "contracts": [
+    "pentapro/changes/archive/2026-12-18_pro5-cli-rename/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "069d5a5c837db48529feceeaef04874a60ba30ee"
+  },
+  "orchestrator": "main-session",
+  "state": "SHIP",
+  "snapshot": {
+    "fingerprint": "16028918be24362cedff16ad4ce07dfc52cbc8e22f61280073531da6e1bcbff6",
+    "head": "069d5a5c837db48529feceeaef04874a60ba30ee"
+  },
+  "gates": [
+    {
+      "id": "pro5-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidence": "docs/agents/runs/pro5-cli-rename/spec-review-pro5-02.md",
+      "reason": "pro5-spec-01 FAIL corrected; pro5-spec-02 PASS WITH NOTES (0 blocking). Active change archived 2026-12-18, so change scope reflects no active change files; later contract bookkeeping reviewed as non-normative."
+    },
+    {
+      "id": "pro5-implementation",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "9af9232a6df9fe5b01d76e1cac226871eb3a7f2753555825aa948faf95f47fb5",
+      "evidence": "pentapro/changes/archive/2026-12-18_pro5-cli-rename/proof.md",
+      "reason": "Implementation/verify/review evidence remains bound to source 7d22261e; final source 9af9232a6df9fe5b01d76e1cac226871eb3a7f2753555825aa948faf95f47fb5 differs only acceptance documentation/baseline/archive bookkeeping (no code/test/tooling changes), and scripts/verify.sh reran exit 0 after reconciliation (996 Markdown, 2753 links/anchors, 0 issues; 273 Python OK/14 skipped)."
+    },
+    {
+      "id": "pro5-verify",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "9af9232a6df9fe5b01d76e1cac226871eb3a7f2753555825aa948faf95f47fb5",
+      "evidence": "docs/agents/runs/pro5-cli-rename/verify-pro5-01.md",
+      "reason": "Implementation/verify/review evidence remains bound to source 7d22261e; final source 9af9232a6df9fe5b01d76e1cac226871eb3a7f2753555825aa948faf95f47fb5 differs only acceptance documentation/baseline/archive bookkeeping (no code/test/tooling changes), and scripts/verify.sh reran exit 0 after reconciliation (996 Markdown, 2753 links/anchors, 0 issues; 273 Python OK/14 skipped)."
+    },
+    {
+      "id": "pro5-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "9af9232a6df9fe5b01d76e1cac226871eb3a7f2753555825aa948faf95f47fb5",
+      "evidence": "docs/agents/runs/pro5-cli-rename/review-pro5-01.md",
+      "reason": "Implementation/verify/review evidence remains bound to source 7d22261e; final source 9af9232a6df9fe5b01d76e1cac226871eb3a7f2753555825aa948faf95f47fb5 differs only acceptance documentation/baseline/archive bookkeeping (no code/test/tooling changes), and scripts/verify.sh reran exit 0 after reconciliation (996 Markdown, 2753 links/anchors, 0 issues; 273 Python OK/14 skipped)."
+    },
+    {
+      "id": "pro5-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "16028918be24362cedff16ad4ce07dfc52cbc8e22f61280073531da6e1bcbff6",
+      "evidence": "Developer message 2026-12-18: \"ok, aceito. prossiga e finalize a mudança.\"",
+      "reason": "Explicit developer result acceptance with notes; default accepted-delivery scope authorized consolidation, archive, local installed-skill sync, commit and normal branch push; no merge/tag/release/deploy. Baseline pillars/roadmap/verification reconciled and change archived at pentapro/changes/archive/2026-12-18_pro5-cli-rename/."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "PRO5-T1",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/archive/2026-12-18_pro5-cli-rename/change.md"
+    },
+    {
+      "id": "PRO5-T2",
+      "owner": "factory-spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/pro5-cli-rename/spec-review-pro5-02.md"
+    },
+    {
+      "id": "PRO5-T3",
+      "owner": "implementer",
+      "status": "done",
+      "evidence": "pentapro/changes/archive/2026-12-18_pro5-cli-rename/proof.md"
+    },
+    {
+      "id": "PRO5-T4",
+      "owner": "implementer",
+      "status": "done",
+      "evidence": "pentapro/changes/archive/2026-12-18_pro5-cli-rename/proof.md"
+    },
+    {
+      "id": "PRO5-T5",
+      "owner": "verifier",
+      "status": "done",
+      "evidence": "pentapro/changes/archive/2026-12-18_pro5-cli-rename/proof.md"
+    },
+    {
+      "id": "PRO5-T6",
+      "owner": "reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/pro5-cli-rename/verify-pro5-01.md; docs/agents/runs/pro5-cli-rename/review-pro5-01.md"
+    }
+  ],
+  "operations": [
+    {
+      "id": "pro5-commit",
+      "kind": "commit",
+      "authorization": "Developer acceptance 2026-12-18: \"ok, aceito. prossiga e finalize a mudança.\" default accepted-delivery scope",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "pro5-push",
+      "kind": "push",
+      "authorization": "Developer acceptance 2026-12-18: \"ok, aceito. prossiga e finalize a mudança.\" normal branch push only",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Factory-shipper: commit reviewed snapshot and push current branch normally; then record confirmed commit/remote/CI observations.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "bb687d99b229612438cdef60dac44a6951c5fa2cda87fdea8a918c8909fc4ebb"
+    },
+    {
+      "record_version": 2,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "b83953a60195526ae766950d7d3fc90219dc3460a499d14ccbaabaaf12f57762"
+    },
+    {
+      "record_version": 3,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "ffab4c5988179110376a6d055eae674b35f48ad3c1b8d317c2c9299dbd4a6d5b"
+    },
+    {
+      "record_version": 4,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "3c938f1127686e76f90bdb1cd8e3fa84d3351ac743f1a9f6cd94e4102e7d335a"
+    },
+    {
+      "record_version": 5,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "16028918be24362cedff16ad4ce07dfc52cbc8e22f61280073531da6e1bcbff6"
+    },
+    {
+      "record_version": 6,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "16028918be24362cedff16ad4ce07dfc52cbc8e22f61280073531da6e1bcbff6"
+    }
+  ]
+}

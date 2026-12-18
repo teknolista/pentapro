@@ -1094,7 +1094,7 @@ fn parse(args: &[String]) -> Result<Options, i32> {
             }
             "-h" | "--help" => {
                 println!(
-                    "Usage: pentapro compat openspec instructions [artifact] --change <id> [--preset <name>] [--json]"
+                    "Usage: pro5 compat openspec instructions [artifact] --change <id> [--preset <name>] [--json]"
                 );
                 return Err(0);
             }

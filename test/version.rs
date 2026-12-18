@@ -36,7 +36,7 @@ impl Temp {
     }
 
     fn run_env(&self, args: &[&str], envs: &[(&str, &str)], removes: &[&str]) -> Output {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_pentapro"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_pro5"));
         command
             .current_dir(self.0.join("project"))
             .env("HOME", self.home())
@@ -147,7 +147,7 @@ fn install_validates_then_refuses_unsafe_targets_without_side_effects() {
         fs::set_permissions(&sh, fs::Permissions::from_mode(0o755)).unwrap();
     }
 
-    let engine = std::path::Path::new(env!("CARGO_BIN_EXE_pentapro"));
+    let engine = std::path::Path::new(env!("CARGO_BIN_EXE_pro5"));
     let engine_name = engine.file_name().unwrap().to_string_lossy().into_owned();
     let engine_dir = engine.parent().unwrap();
     let shim_name = format!("openspec{}", std::env::consts::EXE_SUFFIX);
@@ -195,7 +195,7 @@ fn install_validates_then_refuses_unsafe_targets_without_side_effects() {
         assert_eq!(
             String::from_utf8_lossy(&out.stderr),
             format!(
-                "✖ Error: Refusing to install the standalone binary over the running PentaPRO Engine or openspec shim: {}. Choose another OPENSPEC_INSTALL_DIR or OPENSPEC_INSTALL_NAME.\n",
+                "✖ Error: Refusing to install the standalone binary over the running Pro5 or openspec shim: {}. Choose another OPENSPEC_INSTALL_DIR or OPENSPEC_INSTALL_NAME.\n",
                 expected_target.display()
             ),
             "{explicit_name:?}"
@@ -235,7 +235,7 @@ fn install_validates_then_refuses_unsafe_targets_without_side_effects() {
 #[test]
 fn windows_drive_relative_install_dir_refuses_missing_shim_before_spawn() {
     let t = Temp::new();
-    let engine = std::path::Path::new(env!("CARGO_BIN_EXE_pentapro"));
+    let engine = std::path::Path::new(env!("CARGO_BIN_EXE_pro5"));
     let copied_dir = t.0.join("copied");
     fs::create_dir_all(&copied_dir).unwrap();
     let copied_engine = copied_dir.join(engine.file_name().unwrap());
@@ -268,7 +268,7 @@ fn windows_drive_relative_install_dir_refuses_missing_shim_before_spawn() {
     assert_eq!(
         String::from_utf8_lossy(&out.stderr),
         format!(
-            "✖ Error: Refusing to install the standalone binary over the running PentaPRO Engine or openspec shim: {}. Choose another OPENSPEC_INSTALL_DIR or OPENSPEC_INSTALL_NAME.\n",
+            "✖ Error: Refusing to install the standalone binary over the running Pro5 or openspec shim: {}. Choose another OPENSPEC_INSTALL_DIR or OPENSPEC_INSTALL_NAME.\n",
             expected.display()
         )
     );
@@ -280,7 +280,7 @@ fn native_version_stays_engine_version() {
     let t = Temp::new();
     let out = t.run(&["--version"]);
     assert!(out.status.success());
-    assert_eq!(String::from_utf8_lossy(&out.stdout), "pentapro 1.0.0\n");
+    assert_eq!(String::from_utf8_lossy(&out.stdout), "pro5 1.0.0\n");
 }
 
 #[test]

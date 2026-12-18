@@ -77,7 +77,7 @@ impl Temp {
     }
 
     fn run_env(&self, args: &[&str], extra: &[(&str, &str)]) -> Output {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_pentapro"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_pro5"));
         command
             .current_dir(self.project())
             .env("HOME", self.home())
@@ -765,7 +765,7 @@ fn interactive_create_wizard_saves_before_declining_open_now() {
         fs::set_permissions(&code, fs::Permissions::from_mode(0o755)).unwrap();
     }
     let path = format!("{}:/usr/bin:/bin", bin.display());
-    let output = support::Pty::new(env!("CARGO_BIN_EXE_pentapro"))
+    let output = support::Pty::new(env!("CARGO_BIN_EXE_pro5"))
         .args(["compat", "openspec", "workset", "create"])
         .current_dir(temp.project())
         .env("HOME", temp.home())
@@ -824,7 +824,7 @@ fn interactive_create_accepts_a_known_but_disabled_cli_agent_tool() {
         fs::set_permissions(&code, fs::Permissions::from_mode(0o755)).unwrap();
     }
     let path = format!("{}:/usr/bin:/bin", bin.display());
-    let output = support::Pty::new(env!("CARGO_BIN_EXE_pentapro"))
+    let output = support::Pty::new(env!("CARGO_BIN_EXE_pro5"))
         .args([
             "compat", "openspec", "workset", "create", "--tool", "claude",
         ])
@@ -867,7 +867,7 @@ fn interactive_remove_confirms_after_showing_members() {
     let created = temp.run(&["create", "alpha", "--member", path_str(&app), "--json"]);
     assert!(created.status.success(), "{}", stderr(&created));
 
-    let declined = support::Pty::new(env!("CARGO_BIN_EXE_pentapro"))
+    let declined = support::Pty::new(env!("CARGO_BIN_EXE_pro5"))
         .args(["compat", "openspec", "workset", "remove", "alpha"])
         .current_dir(temp.project())
         .env("HOME", temp.home())
@@ -900,7 +900,7 @@ fn interactive_remove_confirms_after_showing_members() {
             .contains("  alpha:")
     );
 
-    let accepted = support::Pty::new(env!("CARGO_BIN_EXE_pentapro"))
+    let accepted = support::Pty::new(env!("CARGO_BIN_EXE_pro5"))
         .args(["compat", "openspec", "workset", "remove", "alpha"])
         .current_dir(temp.project())
         .env("HOME", temp.home())
@@ -943,7 +943,7 @@ fn interactive_ctrl_c_exits_130_without_mutation() {
     let created = temp.run(&["create", "alpha", "--member", path_str(&app), "--json"]);
     assert!(created.status.success(), "{}", stderr(&created));
 
-    let output = support::Pty::new(env!("CARGO_BIN_EXE_pentapro"))
+    let output = support::Pty::new(env!("CARGO_BIN_EXE_pro5"))
         .args(["compat", "openspec", "workset", "remove", "alpha"])
         .current_dir(temp.project())
         .env("HOME", temp.home())

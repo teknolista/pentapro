@@ -1,4 +1,4 @@
-# Engine release tooling
+# Pro5 release tooling
 
 `release_manifest.py` builds a deterministic release manifest, dependency
 licence inventory and CycloneDX 1.5 SBOM from Cargo metadata, the lockfile and a
@@ -29,7 +29,7 @@ writes a machine-readable result file.
 
 ```sh
 cargo build --release --locked
-python3 scripts/engine/perf.py --binary target/release/pentapro --output docs/agents/runs/<run>/performance.json
+python3 scripts/engine/perf.py --binary target/release/pro5 --output docs/agents/runs/<run>/performance.json
 ```
 
 Timings apply to the recorded reference environment; the harness reports

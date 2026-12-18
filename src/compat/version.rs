@@ -64,7 +64,7 @@ fn usage_error(message: &str) -> i32 {
 }
 
 fn print_version_help() {
-    println!("Usage: pentapro compat openspec version [options]");
+    println!("Usage: pro5 compat openspec version [options]");
     println!();
     println!("Report the installed OpenSpec version and update availability");
     println!();
@@ -112,7 +112,7 @@ pub fn cli_version(args: &[String]) -> i32 {
 }
 
 fn print_install_help() {
-    println!("Usage: pentapro compat openspec install [version]");
+    println!("Usage: pro5 compat openspec install [version]");
     println!();
     println!("Install the standalone openspec, which runs without Node.js");
     println!("(latest release unless [version] is given)");

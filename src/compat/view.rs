@@ -235,7 +235,7 @@ fn parse_args(args: &[String]) -> Parsed {
 }
 
 fn print_help() {
-    println!("Usage: pentapro compat openspec view [options]");
+    println!("Usage: pro5 compat openspec view [options]");
     println!();
     println!("Display an interactive dashboard of specs and changes");
     println!();

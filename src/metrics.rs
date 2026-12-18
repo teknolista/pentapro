@@ -24,7 +24,7 @@ pub(crate) fn cli(args: &[String]) -> i32 {
     if let Some(code) = factory::help(
         args,
         "metrics",
-        "usage: pentapro metrics record|summarize --run <run-id> [--input <file>] [--project <git-root>] [--json] [--strict]",
+        "usage: pro5 metrics record|summarize --run <run-id> [--input <file>] [--project <git-root>] [--json] [--strict]",
         &[
             ("record", "append validated run-local metric records"),
             ("summarize", "summarize the run-local metrics ledger"),

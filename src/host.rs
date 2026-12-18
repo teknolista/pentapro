@@ -104,7 +104,7 @@ pub(crate) fn cli(args: &[String]) -> i32 {
     if let Some(code) = factory::help(
         args,
         "host",
-        "usage: pentapro host inventory|diagnose [--project <git-root>] [--json] [--strict]",
+        "usage: pro5 host inventory|diagnose [--project <git-root>] [--json] [--strict]",
         &[
             (
                 "inventory",

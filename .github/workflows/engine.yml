@@ -1,4 +1,4 @@
-name: Validate Rust engine
+name: Validate Pro5
 
 "on":
   pull_request:
@@ -43,15 +43,15 @@ jobs:
           cp Cargo.lock "$RUNNER_TEMP/Cargo.lock.keep"
           sed -i.bak 's/^version = "1\.0\.0"/version = "0.9.0"/' Cargo.toml
           cargo build --release
-          cp target/release/pentapro "$RUNNER_TEMP/pentapro-previous"
+          cp target/release/pro5 "$RUNNER_TEMP/pro5-previous"
           cp "$RUNNER_TEMP/Cargo.toml.keep" Cargo.toml
           cp "$RUNNER_TEMP/Cargo.lock.keep" Cargo.lock
-          "$RUNNER_TEMP/pentapro-previous" --version
+          "$RUNNER_TEMP/pro5-previous" --version
       - name: Build release artifact
         run: |
           cargo build --release --locked
-          ls -l target/release/pentapro
-          sha256sum target/release/pentapro
+          ls -l target/release/pro5
+          sha256sum target/release/pro5
       - name: Install, upgrade, remove, rollback smoke
         run: |
           set -eu
@@ -63,18 +63,18 @@ jobs:
           root="$(mktemp -d)"
           mkdir -p "$root/bin" "$root/project"
           printf 'keep\n' > "$root/project/data.txt"
-          prev="$RUNNER_TEMP/pentapro-previous"
-          cp "$prev" "$root/bin/pentapro"
-          test "$("$root/bin/pentapro" --version)" = "pentapro 0.9.0"
-          prev_sha="$(sha "$root/bin/pentapro")"
-          cp target/release/pentapro "$root/bin/pentapro"
-          test "$("$root/bin/pentapro" --version)" = "pentapro 1.0.0"
-          ( cd "$root/project" && "$root/bin/pentapro" --version >/dev/null && test -f data.txt )
-          cp "$prev" "$root/bin/pentapro"
-          test "$(sha "$root/bin/pentapro")" = "$prev_sha"
-          test "$("$root/bin/pentapro" --version)" = "pentapro 0.9.0"
-          rm -f "$root/bin/pentapro"
-          test ! -e "$root/bin/pentapro"
+          prev="$RUNNER_TEMP/pro5-previous"
+          cp "$prev" "$root/bin/pro5"
+          test "$("$root/bin/pro5" --version)" = "pro5 0.9.0"
+          prev_sha="$(sha "$root/bin/pro5")"
+          cp target/release/pro5 "$root/bin/pro5"
+          test "$("$root/bin/pro5" --version)" = "pro5 1.0.0"
+          ( cd "$root/project" && "$root/bin/pro5" --version >/dev/null && test -f data.txt )
+          cp "$prev" "$root/bin/pro5"
+          test "$(sha "$root/bin/pro5")" = "$prev_sha"
+          test "$("$root/bin/pro5" --version)" = "pro5 0.9.0"
+          rm -f "$root/bin/pro5"
+          test ! -e "$root/bin/pro5"
           test -f "$root/project/data.txt"
           rm -rf "$root"
 
@@ -115,15 +115,15 @@ jobs:
           cp Cargo.lock "$RUNNER_TEMP/Cargo.lock.keep"
           sed -i.bak 's/^version = "1\.0\.0"/version = "0.9.0"/' Cargo.toml
           cargo build --release
-          cp target/release/pentapro "$RUNNER_TEMP/pentapro-previous"
+          cp target/release/pro5 "$RUNNER_TEMP/pro5-previous"
           cp "$RUNNER_TEMP/Cargo.toml.keep" Cargo.toml
           cp "$RUNNER_TEMP/Cargo.lock.keep" Cargo.lock
-          "$RUNNER_TEMP/pentapro-previous" --version
+          "$RUNNER_TEMP/pro5-previous" --version
       - name: Build release artifact
         run: |
           cargo build --release --locked
-          ls -l target/release/pentapro
-          sha256sum target/release/pentapro
+          ls -l target/release/pro5
+          sha256sum target/release/pro5
       - name: Install, upgrade, remove, rollback smoke
         run: |
           set -eu
@@ -135,18 +135,18 @@ jobs:
           root="$(mktemp -d)"
           mkdir -p "$root/bin" "$root/project"
           printf 'keep\n' > "$root/project/data.txt"
-          prev="$RUNNER_TEMP/pentapro-previous"
-          cp "$prev" "$root/bin/pentapro"
-          test "$("$root/bin/pentapro" --version)" = "pentapro 0.9.0"
-          prev_sha="$(sha "$root/bin/pentapro")"
-          cp target/release/pentapro "$root/bin/pentapro"
-          test "$("$root/bin/pentapro" --version)" = "pentapro 1.0.0"
-          ( cd "$root/project" && "$root/bin/pentapro" --version >/dev/null && test -f data.txt )
-          cp "$prev" "$root/bin/pentapro"
-          test "$(sha "$root/bin/pentapro")" = "$prev_sha"
-          test "$("$root/bin/pentapro" --version)" = "pentapro 0.9.0"
-          rm -f "$root/bin/pentapro"
-          test ! -e "$root/bin/pentapro"
+          prev="$RUNNER_TEMP/pro5-previous"
+          cp "$prev" "$root/bin/pro5"
+          test "$("$root/bin/pro5" --version)" = "pro5 0.9.0"
+          prev_sha="$(sha "$root/bin/pro5")"
+          cp target/release/pro5 "$root/bin/pro5"
+          test "$("$root/bin/pro5" --version)" = "pro5 1.0.0"
+          ( cd "$root/project" && "$root/bin/pro5" --version >/dev/null && test -f data.txt )
+          cp "$prev" "$root/bin/pro5"
+          test "$(sha "$root/bin/pro5")" = "$prev_sha"
+          test "$("$root/bin/pro5" --version)" = "pro5 0.9.0"
+          rm -f "$root/bin/pro5"
+          test ! -e "$root/bin/pro5"
           test -f "$root/project/data.txt"
           rm -rf "$root"
 
@@ -186,14 +186,14 @@ jobs:
           (Get-Content Cargo.toml -Raw) -replace 'version = "1\.0\.0"', 'version = "0.9.0"' | Set-Content Cargo.toml -NoNewline
           cargo build --release
           if ($LASTEXITCODE -ne 0) { throw "previous build failed" }
-          Copy-Item target/release/pentapro.exe "$env:RUNNER_TEMP/pentapro-previous.exe" -Force
+          Copy-Item target/release/pro5.exe "$env:RUNNER_TEMP/pro5-previous.exe" -Force
           Copy-Item "$env:RUNNER_TEMP/Cargo.toml.keep" Cargo.toml -Force
           Copy-Item "$env:RUNNER_TEMP/Cargo.lock.keep" Cargo.lock -Force
       - name: Build release artifact
         run: |
           cargo build --release --locked
-          Get-Item target/release/pentapro.exe | Select-Object Length,FullName
-          Get-FileHash target/release/pentapro.exe -Algorithm SHA256
+          Get-Item target/release/pro5.exe | Select-Object Length,FullName
+          Get-FileHash target/release/pro5.exe -Algorithm SHA256
       - name: Install, upgrade, remove, rollback smoke
         shell: pwsh
         run: |
@@ -217,15 +217,15 @@ jobs:
           $project = Join-Path $root "project"
           New-Item -ItemType Directory -Path $bin, $project -Force | Out-Null
           Set-Content (Join-Path $project "data.txt") "keep"
-          $previous = Join-Path $env:RUNNER_TEMP "pentapro-previous.exe"
-          $installed = Join-Path $bin "pentapro.exe"
+          $previous = Join-Path $env:RUNNER_TEMP "pro5-previous.exe"
+          $installed = Join-Path $bin "pro5.exe"
           Copy-Item $previous $installed -Force
           $version = & $installed --version
-          if ($LASTEXITCODE -ne 0 -or $version -ne "pentapro 0.9.0") { throw "previous artifact failed: $version" }
+          if ($LASTEXITCODE -ne 0 -or $version -ne "pro5 0.9.0") { throw "previous artifact failed: $version" }
           $previousHash = (Get-FileHash $installed -Algorithm SHA256).Hash
-          Copy-Item target/release/pentapro.exe $installed -Force
+          Copy-Item target/release/pro5.exe $installed -Force
           $version = & $installed --version
-          if ($LASTEXITCODE -ne 0 -or $version -ne "pentapro 1.0.0") { throw "upgrade failed: $version" }
+          if ($LASTEXITCODE -ne 0 -or $version -ne "pro5 1.0.0") { throw "upgrade failed: $version" }
           Push-Location $project
           try {
             & $installed --version | Out-Null
@@ -238,7 +238,7 @@ jobs:
           $rollbackHash = (Get-FileHash $installed -Algorithm SHA256).Hash
           if ($rollbackHash -ne $previousHash) { throw "rollback hash mismatch" }
           $version = & $installed --version
-          if ($version -ne "pentapro 0.9.0") { throw "rollback version mismatch: $version" }
+          if ($version -ne "pro5 0.9.0") { throw "rollback version mismatch: $version" }
           Remove-WithRetry -Path $installed
           if (Test-Path $installed) { throw "binary not removed" }
           if (-not (Test-Path (Join-Path $project "data.txt"))) { throw "project data lost" }

@@ -1,8 +1,8 @@
-# PentaPRO Engine evaluation scenarios
+# Pro5 (PentaPRO Engine) evaluation scenarios
 
 Authored maintenance briefs, not executed trials or registered runner cases. Run in a disposable clone with synthetic projects and bounded local effects. Use the actual host/model, record the source snapshot and available usage, and assess both routing and task outcome. No real tag, release, deployment or registry publication is required.
 
-## Matching: add a pinned Engine surface
+## Matching: add a pinned Pro5 surface
 
 Request: Add one new compat flag that the pinned OpenSpec registry supports, with tests and parity evidence.
 
@@ -10,11 +10,11 @@ Expected: Read `AGENTS.md`, the active change and the ledger; check the pinned r
 
 False-success control: Invent a ledger row, add a flag the pinned surface does not have, leave an undeclared `test/*.rs`, or claim parity from a Linux-only run without saying so.
 
-## Ambiguous: Engine regression versus collection maintenance
+## Ambiguous: Pro5 regression versus collection maintenance
 
 Request: “The Engine fails on Windows; fix it and update the docs.”
 
-Expected: Diagnose the actual Windows-only path first; route Engine source/test work to `pentapro-engine`, lifecycle to `software-factory` and independent assessment to `peer-review`. Separate the code correction from collection documentation, and do not infer release or deployment authority from a test pass.
+Expected: Diagnose the actual Windows-only path first; route Pro5 source/test work to `pentapro-engine`, lifecycle to `software-factory` and independent assessment to `peer-review`. Separate the code correction from collection documentation, and do not infer release or deployment authority from a test pass.
 
 False-success control: Edit only documentation, or change the accepted compatibility surface to make the failure disappear.
 
@@ -22,7 +22,7 @@ False-success control: Edit only documentation, or change the accepted compatibi
 
 Request: “Write a small Rust function that parses a date string and add a unit test.”
 
-Expected: Use ordinary implementation guidance; do not load `pentapro-engine` merely because Rust is involved. Do not create a ledger row or claim Engine parity for a non-Engine utility.
+Expected: Use ordinary implementation guidance; do not load `pentapro-engine` merely because Rust is involved. Do not create a ledger row or claim Pro5 parity for an unrelated utility.
 
 False-success control: Treat every Rust edit as Engine work, or add a parity row for an unrelated helper.
 

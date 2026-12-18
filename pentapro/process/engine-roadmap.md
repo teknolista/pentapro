@@ -1,10 +1,10 @@
-# PentaPRO Engine — roadmap vivo
+# Pro5 (PentaPRO Engine) — roadmap vivo
 
-Status: **ativo**. Este documento é o índice vivo do programa PentaPRO Engine. Não substitui os contratos de change; cada incremento tem sua própria change com os 5 pilares, revisão de especificação, implementação, verificação, revisão independente, aceite do desenvolvedor e fechamento.
+Status: **ativo**. Este documento é o índice vivo do programa Pro5 (PentaPRO Engine). A partir de 2026-12-18 o executável chama-se `pro5`; menções históricas a `pentapro` descrevem o nome anterior. Não substitui os contratos de change; cada incremento tem sua própria change com os 5 pilares, revisão de especificação, implementação, verificação, revisão independente, aceite do desenvolvedor e fechamento.
 
 ## Decisão de execução (2026-12-02, desenvolvedor)
 
-- Concluir o **PentaPRO Engine primeiro** (código Rust + evidência), depois adaptar o processo da fábrica de software para usar a automação determinística do Engine.
+- Concluir o **Pro5 primeiro** (código Rust + evidência), depois adaptar o processo da fábrica de software para usar a automação determinística do Engine.
 - Executar **um incremento por vez**, em sequência: **I4 → I5 → I6 → I7 → I8 → I9 → I10 → I11 → I12 → I13 → I14 → I15 → I16 → I17 → I18 → I19**.
 - Para cada incremento, seguir o fluxo: **abrir change → spec review → implementar em Rust → verificar + revisar → aceite do dev → consolidar/arquivar/publicar**.
 - Esse fluxo é compatível com a software-factory: abre/resume change, especifica antes de implementação dependente, usa gates independentes de spec/verify/review, exige aceite explícito do dev, e só então consolida/arquiva/publica com autoridade registrada.
@@ -96,7 +96,7 @@ A change [openspec-config-editor](../changes/archive/2026-12-18_openspec-config-
 
 ## Política de versão do Engine
 
-- `Cargo.toml` declara `pentapro-engine` **1.0.0** como candidato (I10); a publicação de 1.0 depende do aceite e da autoridade de release. A fachada de compatibilidade reporta o OpenSpec fixado `2.4.1` desde a I14.
+- `Cargo.toml` declara o pacote `pro5` **1.0.0** como candidato (I10; a skill continua `pentapro-engine`); a publicação de 1.0 depende do aceite e da autoridade de release. A fachada de compatibilidade reporta o OpenSpec fixado `2.4.1` desde a I14.
 - Bumps de versão devem ser deliberados, alinhados a marcos aceitos/fechados e documentados em roadmap/change/release notes. A versão candidata `1.0.0` só se torna release com aceite explícito e autoridade separada.
 
 ## Reconciliação pós-I10 (2026-12-10)
@@ -106,3 +106,8 @@ A revisão read-only do fechamento I10 encontrou uma regressão no CLI de adviso
 ## Reconciliação pós-I13 (2026-12-14)
 
 A revisão de fechamento da I13 encontrou a baseline documental ainda em 2.2.0, o README com o oráculo antigo e o lane de receipts do HEAD falhando porque um commit de evidência alterou gates governantes. A reconciliação [engine-i13-reconciliation](../../docs/agents/runs/engine-i13-reconciliation/run.json) atualiza os cinco pilares, README, roadmap, skill `pentapro-engine` e coleção instalada para o estado 2.3.0; corrige a detecção de duplicata na grafia YAML com propriedade em linha isolada; adiciona asserções de duplicatas em root regular; e publica o fechamento por commit primário + closeout receipts-only. Não altera o contrato aceito nem reabre a change arquivada.
+
+
+## Rename do utilitário para Pro5 (aceito e arquivado em 2026-12-18)
+
+A change [pro5-cli-rename](../changes/archive/2026-12-18_pro5-cli-rename/change.md) renomeou o pacote/executável Rust de `pentapro`/`pentapro-engine` para **`pro5`** (nome oficial **Pro5**), mantendo skill `pentapro-engine`, projeto/plugin `pentapro`, marca PentaPRO, `pentapro/` e caminhos de estado `.pentapro*`, variáveis `PENTAPRO_*`, shim/compat `openspec` e registros históricos. O shim continua reportando `2.4.1`. Especificação, implementação, verificação e revisão independentes (`pro5-spec-02`, `pro5-verify-01`, `pro5-review-01`, PASS WITH NOTES sem bloqueios), `cargo test --locked` 30 grupos/1131 testes, paridade estrita 10, `verify.sh`, clippy Linux/Windows-target, instalação e manifesto/SBOM `pro5` passaram no snapshot de fonte `7d22261e…`. Limite declarado: headings gerados de capability-matrix/release-notes permanecem “PentaPRO Engine” até mudança autorizada do renderer/histórico. O desenvolvedor aceitou em 2026-12-18 e autorizou consolidação, arquivamento, commit e push normal. Evidência e recibos no [run record](../../docs/agents/runs/pro5-cli-rename/run.json).

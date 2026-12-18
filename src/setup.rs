@@ -77,7 +77,7 @@ pub(crate) fn cli(args: &[String]) -> i32 {
     if let Some(code) = factory::help(
         args,
         "setup",
-        "usage: pentapro setup plan|apply|recover [--project <git-root>] [--json] [--strict]",
+        "usage: pro5 setup plan|apply|recover [--project <git-root>] [--json] [--strict]",
         &[
             ("plan", "validate and canonicalize a strict setup plan"),
             (

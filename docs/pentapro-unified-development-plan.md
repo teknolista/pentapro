@@ -4,7 +4,7 @@
 
 **Data:** 2026-12-12; entregas reconciliadas em 2026-12-18.
 
-**Baseline de referência:** `29af871895e36ebce7fbda40138c47fc0d2fc5b1` (`main`, PentaPRO Engine `1.0.0` candidato, coleção 3.6.6 com 27 skills) para os links históricos abaixo. Estado reconciliado em 2026-12-18: Engine I1–I19 aceitos e arquivados; a coleção vigente e as versões por skill estão em `plugin.json` e no README.
+**Baseline de referência:** `29af871895e36ebce7fbda40138c47fc0d2fc5b1` (`main`, PentaPRO Engine `1.0.0` candidato, coleção 3.6.6 com 27 skills) para os links históricos abaixo. Estado reconciliado em 2026-12-18: Engine I1–I19 aceitos e arquivados; o utilitário Rust foi renomeado para Pro5 (comando `pro5`) pela change arquivada [pro5-cli-rename](../pentapro/changes/archive/2026-12-18_pro5-cli-rename/change.md); a coleção vigente e as versões por skill estão em `plugin.json` e no README.
 
 **Substitui** os 13 documentos de planejamento que estavam em `docs/` e foram consolidados aqui. O conteúdo original permanece acessível no histórico Git no commit de referência acima; este plano contém apenas o que ainda não foi entregue, mais o contexto necessário para decidir a ordem de implementação.
 

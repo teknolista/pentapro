@@ -12,7 +12,7 @@ fn usage_error(message: &str) -> i32 {
 }
 
 fn print_init_help() {
-    println!("Usage: pentapro compat openspec init [path] [options]");
+    println!("Usage: pro5 compat openspec init [path] [options]");
     println!();
     println!("Initialize OpenSpec in your project");
     println!();
@@ -33,7 +33,7 @@ fn print_init_help() {
 }
 
 fn print_update_help() {
-    println!("Usage: pentapro compat openspec update [path] [options]");
+    println!("Usage: pro5 compat openspec update [path] [options]");
     println!();
     println!("Update OpenSpec instruction files");
     println!();

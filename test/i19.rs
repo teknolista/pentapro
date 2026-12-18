@@ -20,7 +20,7 @@ use std::{
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 
-const EDIT_HELP: &str = "Usage: pentapro compat openspec config edit [options]\n\nOpen config in $EDITOR\n\nOptions:\n  -h, --help  display help for command\n";
+const EDIT_HELP: &str = "Usage: pro5 compat openspec config edit [options]\n\nOpen config in $EDITOR\n\nOptions:\n  -h, --help  display help for command\n";
 const NO_EDITOR_STDERR: &str = "Error: No editor configured\nSet the EDITOR or VISUAL environment variable to your preferred editor\nExample: export EDITOR=vim\n";
 const HINT: &str = "Set EDITOR or VISUAL to an installed editor command, for example: export EDITOR=\"code --wait\"";
 const NOTICE: &str = "Note: OpenSpec collects anonymous usage stats. Opt out: OPENSPEC_TELEMETRY=0 or openspec config set telemetry.enabled false";
@@ -293,7 +293,7 @@ impl Temp {
     }
 
     fn command(&self, args: &[&str]) -> Command {
-        self.command_program(Path::new(env!("CARGO_BIN_EXE_pentapro")), args)
+        self.command_program(Path::new(env!("CARGO_BIN_EXE_pro5")), args)
     }
 
     fn compat_command(&self, args: &[&str]) -> Command {

@@ -320,7 +320,7 @@ fn parse(args: &[String]) -> Result<Options, i32> {
 }
 
 fn print_help() {
-    println!("Usage: pentapro compat openspec new change [options] <name>");
+    println!("Usage: pro5 compat openspec new change [options] <name>");
     println!();
     println!("Create a new change directory");
     println!();

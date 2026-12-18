@@ -81,7 +81,7 @@ impl Temp {
     }
 
     fn setup_in_with(&self, cwd: &Path, args: &[&str], gitconfig: &Path, identity: bool) -> Output {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_pentapro"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_pro5"));
         command
             .current_dir(cwd)
             .env("HOME", self.home())
@@ -1211,7 +1211,7 @@ fn setup_help_and_unknown_option() {
 }
 
 fn setup_pty(temp: &Temp) -> support::Pty {
-    support::Pty::new(env!("CARGO_BIN_EXE_pentapro"))
+    support::Pty::new(env!("CARGO_BIN_EXE_pro5"))
         .args(["compat", "openspec", "store", "setup", "--no-init-git"])
         .current_dir(temp.project())
         .env("HOME", temp.home())

@@ -35,7 +35,7 @@ pub(crate) fn cli(args: &[String]) -> i32 {
     if let Some(code) = factory::help(
         args,
         "lessons",
-        "usage: pentapro lessons check --lessons <file> | lessons candidates --input <file> [--project <git-root>] [--json] [--strict]",
+        "usage: pro5 lessons check --lessons <file> | lessons candidates --input <file> [--project <git-root>] [--json] [--strict]",
         &[
             ("check", "validate the lessons record structure"),
             ("candidates", "validate and deduplicate lesson candidates"),

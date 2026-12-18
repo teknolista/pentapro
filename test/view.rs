@@ -78,7 +78,7 @@ impl Temp {
     }
 
     fn run_compat_in(&self, directory: &Path, args: &[&str]) -> Output {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_pentapro"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_pro5"));
         command
             .current_dir(directory)
             .env("HOME", &self.home)
@@ -481,7 +481,7 @@ fn usage_and_resolution_failures_exit_one_with_the_pinned_channel() {
 
     let help = temp.run(&["--help"]);
     assert_eq!(help.status.code(), Some(0));
-    assert!(stdout(&help).contains("Usage: pentapro compat openspec view [options]"));
+    assert!(stdout(&help).contains("Usage: pro5 compat openspec view [options]"));
 }
 
 #[test]
@@ -603,7 +603,7 @@ fn interactive_view_quits_cleanly_on_a_pty() {
         "openspec/specs/alpha/spec.md",
         "# alpha\n\n## Purpose\n\nA capability used by the interactive test.\n\n## Requirements\n\n### Requirement: R\nx\n\n#### Scenario: S\n- **WHEN** x\n- **THEN** y\n",
     );
-    let binary = env!("CARGO_BIN_EXE_pentapro");
+    let binary = env!("CARGO_BIN_EXE_pro5");
     #[cfg(target_os = "linux")]
     let command = format!("printf 'q' | script -qec '{binary} compat openspec view' /dev/null");
     #[cfg(target_os = "macos")]

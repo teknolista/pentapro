@@ -39,7 +39,7 @@ mod compat_helpers {
         }
 
         pub fn run_in(&self, cwd: &Path, args: &[&str]) -> Output {
-            let mut command = Command::new(env!("CARGO_BIN_EXE_pentapro"));
+            let mut command = Command::new(env!("CARGO_BIN_EXE_pro5"));
             command
                 .current_dir(cwd)
                 .env("HOME", self.home())
@@ -205,7 +205,7 @@ fn shim_forwards_success_failure_stdin_and_missing_sibling() {
         .unwrap();
     assert_eq!(out.status.code(), Some(1));
     assert!(out.stdout.is_empty());
-    assert!(String::from_utf8_lossy(&out.stderr).contains("pentapro"));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("could not run sibling pro5 binary"));
     assert_eq!(
         std::fs::read_dir(&copy).unwrap().count(),
         1,
@@ -213,7 +213,7 @@ fn shim_forwards_success_failure_stdin_and_missing_sibling() {
     );
 
     let native = t.run(&["--version"]);
-    assert_eq!(text(&native), "pentapro 1.0.0\n");
+    assert_eq!(text(&native), "pro5 1.0.0\n");
 
     #[cfg(unix)]
     {
@@ -226,7 +226,7 @@ fn shim_forwards_success_failure_stdin_and_missing_sibling() {
         std::fs::create_dir(&fake).unwrap();
         let shim = fake.join("openspec");
         std::fs::copy(env!("CARGO_BIN_EXE_openspec"), &shim).unwrap();
-        let sibling = fake.join("pentapro");
+        let sibling = fake.join("pro5");
         std::fs::write(
             &sibling,
             "#!/bin/sh\nprintf '%s\\n' \"$*\" >&2\ncat\nexit 7\n",
@@ -1016,7 +1016,7 @@ fn update_interactive_scope_prompt_accepts_declines_and_reports_save_failure() {
         return;
     }
     let pty_update = |temp: &Temp, input: &str| {
-        support::Pty::new(env!("CARGO_BIN_EXE_pentapro"))
+        support::Pty::new(env!("CARGO_BIN_EXE_pro5"))
             .args(["compat", "openspec", "update"])
             .current_dir(temp.project())
             .env("HOME", temp.home())
@@ -1116,7 +1116,7 @@ fn update_interactive_scope_save_refuses_symlinked_managed_paths() {
         return;
     }
     let pty_update = |temp: &Temp, input: &str| {
-        support::Pty::new(env!("CARGO_BIN_EXE_pentapro"))
+        support::Pty::new(env!("CARGO_BIN_EXE_pro5"))
             .args(["compat", "openspec", "update"])
             .current_dir(temp.project())
             .env("HOME", temp.home())
@@ -2485,7 +2485,7 @@ fn update_legacy_interactive_confirm_decline_and_eof() {
         return;
     }
     let pty_update = |temp: &Temp, input: &str| {
-        support::Pty::new(env!("CARGO_BIN_EXE_pentapro"))
+        support::Pty::new(env!("CARGO_BIN_EXE_pro5"))
             .args(["compat", "openspec", "update"])
             .current_dir(temp.project())
             .env("HOME", temp.home())

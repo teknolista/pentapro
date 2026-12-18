@@ -553,7 +553,7 @@ fn run_path(args: &[String]) -> i32 {
     if let Some(argument) = args.first() {
         match argument.as_str() {
             "-h" | "--help" => {
-                println!("Usage: pentapro compat openspec config path");
+                println!("Usage: pro5 compat openspec config path");
                 return 0;
             }
             other => return usage_error(&format!("unknown option '{other}'")),
@@ -578,7 +578,7 @@ fn run_list(args: &[String]) -> i32 {
         match argument.as_str() {
             "--json" => json = true,
             "-h" | "--help" => {
-                println!("Usage: pentapro compat openspec config list [--json]");
+                println!("Usage: pro5 compat openspec config list [--json]");
                 return 0;
             }
             other => return usage_error(&format!("unknown option '{other}'")),
@@ -629,7 +629,7 @@ fn run_get(args: &[String]) -> i32 {
     for argument in args {
         match argument.as_str() {
             "-h" | "--help" => {
-                println!("Usage: pentapro compat openspec config get <key>");
+                println!("Usage: pro5 compat openspec config get <key>");
                 return 0;
             }
             other if other.starts_with('-') => {
@@ -676,7 +676,7 @@ fn run_set(args: &[String]) -> i32 {
             "--allow-unknown" => allow_unknown = true,
             "-h" | "--help" => {
                 println!(
-                    "Usage: pentapro compat openspec config set <key> <value> [--string] [--allow-unknown]"
+                    "Usage: pro5 compat openspec config set <key> <value> [--string] [--allow-unknown]"
                 );
                 return 0;
             }
@@ -743,7 +743,7 @@ fn run_unset(args: &[String]) -> i32 {
     for argument in args {
         match argument.as_str() {
             "-h" | "--help" => {
-                println!("Usage: pentapro compat openspec config unset <key>");
+                println!("Usage: pro5 compat openspec config unset <key>");
                 return 0;
             }
             other if other.starts_with('-') => {
@@ -804,7 +804,7 @@ fn run_reset(args: &[String]) -> i32 {
             "--all" => all = true,
             "-y" | "--yes" => yes = true,
             "-h" | "--help" => {
-                println!("Usage: pentapro compat openspec config reset --all [-y/--yes]");
+                println!("Usage: pro5 compat openspec config reset --all [-y/--yes]");
                 return 0;
             }
             other => return usage_error(&format!("unknown option '{other}'")),
@@ -933,7 +933,7 @@ fn parse_edit_args(args: &[String], leading_scope: Option<String>) -> EditParseO
 }
 
 fn print_edit_help() {
-    println!("Usage: pentapro compat openspec config edit [options]");
+    println!("Usage: pro5 compat openspec config edit [options]");
     println!();
     println!("Open config in $EDITOR");
     println!();
@@ -1037,7 +1037,7 @@ fn run_profile(args: &[String]) -> i32 {
     for argument in args {
         match argument.as_str() {
             "-h" | "--help" => {
-                println!("Usage: pentapro compat openspec config profile [options] [name]");
+                println!("Usage: pro5 compat openspec config profile [options] [name]");
                 println!();
                 println!("Configure workflow profile (interactive picker, or by name)");
                 return 0;
@@ -1213,7 +1213,7 @@ fn run_profile_interactive(file: &ConfigFile) -> i32 {
 }
 
 fn print_group_help() {
-    println!("Usage: pentapro compat openspec config [--scope global] <command>");
+    println!("Usage: pro5 compat openspec config [--scope global] <command>");
     println!();
     println!("View and modify global OpenSpec configuration");
     println!();

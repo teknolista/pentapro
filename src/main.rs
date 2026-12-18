@@ -26,10 +26,10 @@ use std::path::PathBuf;
 
 #[derive(Parser)]
 #[command(
-    name = "pentapro",
+    name = "pro5",
     version,
-    about = "Local PentaPRO specification tools",
-    after_help = "Native project automation (I8):\n  pentapro host inventory|diagnose\n  pentapro setup plan|apply|recover\n  pentapro bundle inventory|verify\n  pentapro lessons check|candidates\n  pentapro profile resolve\n  pentapro metrics record|summarize\n\nRun 'pentapro <family> --help' for family usage."
+    about = "Pro5 — local PentaPRO specification tools",
+    after_help = "Native project automation (I8):\n  pro5 host inventory|diagnose\n  pro5 setup plan|apply|recover\n  pro5 bundle inventory|verify\n  pro5 lessons check|candidates\n  pro5 profile resolve\n  pro5 metrics record|summarize\n\nRun 'pro5 <family> --help' for family usage."
 )]
 struct Cli {
     #[arg(long, global = true)]
@@ -256,7 +256,7 @@ fn validate_is_extended(args: &[String]) -> bool {
 fn compat_cli(args: &[String]) -> i32 {
     if args == ["compat", "--help"] || args == ["compat", "openspec", "--help"] {
         println!(
-            "Usage: pentapro compat openspec <list --specs|show ID --type spec|validate ID --type spec|view|init|update|store <command>|workset <command>|config <command>|completion <command>|lifecycle actions|version|install> [--json] [--strict] [--store <id>]"
+            "Usage: pro5 compat openspec <list --specs|show ID --type spec|validate ID --type spec|view|init|update|store <command>|workset <command>|config <command>|completion <command>|lifecycle actions|version|install> [--json] [--strict] [--store <id>]"
         );
         return 0;
     }
@@ -323,7 +323,7 @@ fn compat_dispatch(args: &[String]) -> i32 {
             Some("actions") => return compat::lifecycle_cmd::cli(&args[4..]),
             Some("--help" | "-h") => {
                 println!(
-                    "Usage: pentapro compat openspec lifecycle actions [--at <hook>] [--json] [--store <id>]"
+                    "Usage: pro5 compat openspec lifecycle actions [--at <hook>] [--json] [--store <id>]"
                 );
                 return 0;
             }

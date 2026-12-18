@@ -759,7 +759,7 @@ fn update_dry_run_plans_global_config_migration_with_tilde_path() {
 }
 
 fn pty_init(temp: &Temp, input: &str) -> std::process::Output {
-    support::Pty::new(env!("CARGO_BIN_EXE_pentapro"))
+    support::Pty::new(env!("CARGO_BIN_EXE_pro5"))
         .args(["compat", "openspec", "init"])
         .current_dir(temp.project())
         .env("HOME", temp.home())
@@ -903,7 +903,7 @@ fn interactive_init_detects_machine_agents() {
 }
 
 fn pty_update(temp: &Temp, input: &str) -> std::process::Output {
-    support::Pty::new(env!("CARGO_BIN_EXE_pentapro"))
+    support::Pty::new(env!("CARGO_BIN_EXE_pro5"))
         .args(["compat", "openspec", "update"])
         .current_dir(temp.project())
         .env("HOME", temp.home())

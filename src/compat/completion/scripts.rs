@@ -1,6 +1,6 @@
 //! Engine-native completion script generation.
 //!
-//! The scripts target `pentapro`, understand the native command tree and the
+//! The scripts target `pro5`, understand the native command tree and the
 //! `compat openspec` subtree, and call the hidden `__complete` resolver for
 //! dynamic ids. They are not byte-equal to the oracle's single-command scripts
 //! (I5-D-11); command/flag coverage follows the pinned registry asset.
@@ -112,22 +112,22 @@ fn positional_kind(node: &Node) -> Option<&str> {
 
 fn dynamic_helper(kind: &str) -> Option<&'static str> {
     match kind {
-        "change-id" => Some("_pentapro_complete_changes"),
-        "spec-id" => Some("_pentapro_complete_specs"),
-        "change-or-spec-id" => Some("_pentapro_complete_items"),
-        "schema-name" => Some("_pentapro_complete_schemas"),
-        "shell" => Some("_pentapro_complete_shells"),
-        "path" => Some("_pentapro_complete_files"),
+        "change-id" => Some("_pro5_complete_changes"),
+        "spec-id" => Some("_pro5_complete_specs"),
+        "change-or-spec-id" => Some("_pro5_complete_items"),
+        "schema-name" => Some("_pro5_complete_schemas"),
+        "shell" => Some("_pro5_complete_shells"),
+        "path" => Some("_pro5_complete_files"),
         _ => None,
     }
 }
 
 fn powershell_dynamic(kind: &str) -> Option<&'static str> {
     match kind {
-        "change-id" => Some("$candidates += @($__pentaproCompleteChanges $command)"),
-        "spec-id" => Some("$candidates += @($__pentaproCompleteSpecs $command)"),
-        "change-or-spec-id" => Some("$candidates += @($__pentaproCompleteItems $command)"),
-        "schema-name" => Some("$candidates += @($__pentaproCompleteSchemas $command)"),
+        "change-id" => Some("$candidates += @($__pro5CompleteChanges $command)"),
+        "spec-id" => Some("$candidates += @($__pro5CompleteSpecs $command)"),
+        "change-or-spec-id" => Some("$candidates += @($__pro5CompleteItems $command)"),
+        "schema-name" => Some("$candidates += @($__pro5CompleteSchemas $command)"),
         "shell" => Some("$candidates += @('zsh','bash','fish','powershell')"),
         _ => None,
     }
@@ -174,8 +174,8 @@ fn bash_script(root: &Node) -> String {
         .collect::<Vec<_>>()
         .join("\n");
     format!(
-        r#"# Bash completion for pentapro (engine-native; do not edit)
-_pentapro_completion() {{
+        r#"# Bash completion for pro5 (engine-native; do not edit)
+_pro5_completion() {{
   local cur prev
   COMPREPLY=()
   cur="${{COMP_WORDS[COMP_CWORD]}}"
@@ -201,32 +201,32 @@ _pentapro_completion() {{
   return 0
 }}
 
-_pentapro_complete_changes() {{
+_pro5_complete_changes() {{
   local out
   out="$("${{COMP_WORDS[0]}}" __complete changes 2>/dev/null | cut -f1)"
   COMPREPLY+=($(compgen -W "$out" -- "$cur"))
 }}
-_pentapro_complete_specs() {{
+_pro5_complete_specs() {{
   local out
   out="$("${{COMP_WORDS[0]}}" __complete specs 2>/dev/null | cut -f1)"
   COMPREPLY+=($(compgen -W "$out" -- "$cur"))
 }}
-_pentapro_complete_items() {{
-  _pentapro_complete_changes
-  _pentapro_complete_specs
+_pro5_complete_items() {{
+  _pro5_complete_changes
+  _pro5_complete_specs
 }}
-_pentapro_complete_schemas() {{
+_pro5_complete_schemas() {{
   local out
   out="$("${{COMP_WORDS[0]}}" __complete schemas 2>/dev/null | cut -f1)"
   COMPREPLY+=($(compgen -W "$out" -- "$cur"))
 }}
-_pentapro_complete_shells() {{
+_pro5_complete_shells() {{
   COMPREPLY+=($(compgen -W "zsh bash fish powershell" -- "$cur"))
 }}
-_pentapro_complete_files() {{
+_pro5_complete_files() {{
   COMPREPLY+=($(compgen -f -- "$cur"))
 }}
-complete -F _pentapro_completion pentapro
+complete -F _pro5_completion pro5
 "#
     )
 }
@@ -284,9 +284,9 @@ fn zsh_script(root: &Node) -> String {
         arms.push_str("      ;;\n");
     }
     format!(
-        r#"#compdef pentapro
-# Zsh completion for pentapro (engine-native; do not edit)
-_pentapro() {{
+        r#"#compdef pro5
+# Zsh completion for pro5 (engine-native; do not edit)
+_pro5() {{
   local -a path
   local i key
   for ((i=2; i<CURRENT; i++)); do
@@ -297,29 +297,29 @@ _pentapro() {{
   case "$key" in
 {arms}  esac
 }}
-_pentapro_complete_changes() {{
+_pro5_complete_changes() {{
   local -a ids
-  ids=(${{(f)"$(_pentapro_cmd __complete changes 2>/dev/null)"}})
+  ids=(${{(f)"$(_pro5_cmd __complete changes 2>/dev/null)"}})
   compadd -- ${{ids%%$'\t'*}}
 }}
-_pentapro_complete_specs() {{
+_pro5_complete_specs() {{
   local -a ids
-  ids=(${{(f)"$(_pentapro_cmd __complete specs 2>/dev/null)"}})
+  ids=(${{(f)"$(_pro5_cmd __complete specs 2>/dev/null)"}})
   compadd -- ${{ids%%$'\t'*}}
 }}
-_pentapro_complete_items() {{
-  _pentapro_complete_changes
-  _pentapro_complete_specs
+_pro5_complete_items() {{
+  _pro5_complete_changes
+  _pro5_complete_specs
 }}
-_pentapro_complete_schemas() {{
+_pro5_complete_schemas() {{
   local -a ids
-  ids=(${{(f)"$(_pentapro_cmd __complete schemas 2>/dev/null)"}})
+  ids=(${{(f)"$(_pro5_cmd __complete schemas 2>/dev/null)"}})
   compadd -- ${{ids%%$'\t'*}}
 }}
-_pentapro_complete_shells() {{ compadd -- zsh bash fish powershell }}
-_pentapro_complete_files() {{ _files }}
-_pentapro_cmd() {{ "${{words[1]}}" "$@" }}
-compdef _pentapro pentapro
+_pro5_complete_shells() {{ compadd -- zsh bash fish powershell }}
+_pro5_complete_files() {{ _files }}
+_pro5_cmd() {{ "${{words[1]}}" "$@" }}
+compdef _pro5 pro5
 "#
     )
 }
@@ -336,12 +336,12 @@ fn fish_script(root: &Node) -> String {
             .map(|child| child.name.clone())
             .collect();
         let dynamic = positional_kind(node).and_then(|kind| match kind {
-            "change-id" => Some("(__pentapro_complete_changes)"),
-            "spec-id" => Some("(__pentapro_complete_specs)"),
-            "change-or-spec-id" => Some("(__pentapro_complete_items)"),
-            "schema-name" => Some("(__pentapro_complete_schemas)"),
-            "shell" => Some("(__pentapro_complete_shells)"),
-            "path" => Some("(__pentapro_complete_files)"),
+            "change-id" => Some("(__pro5_complete_changes)"),
+            "spec-id" => Some("(__pro5_complete_specs)"),
+            "change-or-spec-id" => Some("(__pro5_complete_items)"),
+            "schema-name" => Some("(__pro5_complete_schemas)"),
+            "shell" => Some("(__pro5_complete_shells)"),
+            "path" => Some("(__pro5_complete_files)"),
             _ => None,
         });
         arms.push_str(&format!("    case '{path}'\n"));
@@ -385,8 +385,8 @@ fn fish_script(root: &Node) -> String {
         }
     }
     format!(
-        r#"# Fish completion for pentapro (engine-native; do not edit)
-function __pentapro_complete
+        r#"# Fish completion for pro5 (engine-native; do not edit)
+function __pro5_complete
   set -l tokens (commandline -opc)
   set -e tokens[1]
   set -l path
@@ -402,26 +402,26 @@ function __pentapro_complete
 {arms}    case '*'
   end
 end
-function __pentapro_complete_changes
-  command pentapro __complete changes 2>/dev/null | string replace -r '\t.*$' ''
+function __pro5_complete_changes
+  command pro5 __complete changes 2>/dev/null | string replace -r '\t.*$' ''
 end
-function __pentapro_complete_specs
-  command pentapro __complete specs 2>/dev/null | string replace -r '\t.*$' ''
+function __pro5_complete_specs
+  command pro5 __complete specs 2>/dev/null | string replace -r '\t.*$' ''
 end
-function __pentapro_complete_items
-  __pentapro_complete_changes
-  __pentapro_complete_specs
+function __pro5_complete_items
+  __pro5_complete_changes
+  __pro5_complete_specs
 end
-function __pentapro_complete_schemas
-  command pentapro __complete schemas 2>/dev/null | string replace -r '\t.*$' ''
+function __pro5_complete_schemas
+  command pro5 __complete schemas 2>/dev/null | string replace -r '\t.*$' ''
 end
-function __pentapro_complete_shells
+function __pro5_complete_shells
   printf '%s\n' zsh bash fish powershell
 end
-function __pentapro_complete_files
+function __pro5_complete_files
   __fish_complete_path
 end
-complete -c pentapro -f -a '(__pentapro_complete)'
+complete -c pro5 -f -a '(__pro5_complete)'
 "#
     )
 }
@@ -449,24 +449,24 @@ fn powershell_script(root: &Node) -> String {
         arms.push_str("    }\n");
     }
     format!(
-        r#"# PowerShell completion for pentapro (engine-native; do not edit)
-$__pentaproCompleteChanges = {{
+        r#"# PowerShell completion for pro5 (engine-native; do not edit)
+$__pro5CompleteChanges = {{
   param([string]$Command)
   & $Command __complete changes 2>$null | ForEach-Object {{ ($_ -split "`t")[0] }}
 }}
-$__pentaproCompleteSpecs = {{
+$__pro5CompleteSpecs = {{
   param([string]$Command)
   & $Command __complete specs 2>$null | ForEach-Object {{ ($_ -split "`t")[0] }}
 }}
-$__pentaproCompleteItems = {{
+$__pro5CompleteItems = {{
   param([string]$Command)
-  @(__pentaproCompleteChanges $Command) + @(__pentaproCompleteSpecs $Command)
+  @(__pro5CompleteChanges $Command) + @(__pro5CompleteSpecs $Command)
 }}
-$__pentaproCompleteSchemas = {{
+$__pro5CompleteSchemas = {{
   param([string]$Command)
   & $Command __complete schemas 2>$null | ForEach-Object {{ ($_ -split "`t")[0] }}
 }}
-Register-ArgumentCompleter -Native -CommandName pentapro -ScriptBlock {{
+Register-ArgumentCompleter -Native -CommandName pro5 -ScriptBlock {{
   param($wordToComplete, $commandAst, $cursorPosition)
   $tokens = @($commandAst.CommandElements | ForEach-Object {{ $_.ToString() }})
   $path = @($tokens | Select-Object -Skip 1 | Where-Object {{ $_ -notlike '-*' }})

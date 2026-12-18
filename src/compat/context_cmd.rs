@@ -164,7 +164,7 @@ pub fn cli_context(args: &[String]) -> i32 {
             }
             "-h" | "--help" => {
                 println!(
-                    "Usage: pentapro compat openspec context [--json] [--code-workspace <path>] [--force]"
+                    "Usage: pro5 compat openspec context [--json] [--code-workspace <path>] [--force]"
                 );
                 return 0;
             }
@@ -483,7 +483,7 @@ pub fn cli_doctor(args: &[String]) -> i32 {
             }
             "-h" | "--help" => {
                 println!(
-                    "Usage: pentapro compat openspec doctor [--json] [--store <id>] [--store-path <path>]"
+                    "Usage: pro5 compat openspec doctor [--json] [--store <id>] [--store-path <path>]"
                 );
                 return 0;
             }

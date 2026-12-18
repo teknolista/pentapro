@@ -110,7 +110,7 @@ def cyclonedx(version: str, commit_sha: str, rows: list[dict], binary_sha: str) 
         "metadata": {
             "component": {
                 "type": "application",
-                "name": "pentapro-engine",
+                "name": "pro5",
                 "version": version,
                 "licenses": [{"license": {"id": "MIT"}}],
                 "hashes": [{"alg": "SHA-256", "content": binary_sha}],
@@ -124,7 +124,7 @@ def third_party_notices(rows: list[dict]) -> str:
     lines = [
         "# Third-party notices",
         "",
-        "pentapro-engine is MIT-licensed. Its distributed artifacts include the",
+        "Pro5 is MIT-licensed. Its distributed artifacts include the",
         "following third-party Rust crates, generated from `cargo metadata --locked`.",
         "This inventory is not a legal compatibility ruling; the full license text",
         "for each crate ships with its Cargo package source.",
@@ -166,7 +166,7 @@ def build_artifacts(
     sbom = cyclonedx(version, commit_sha, rows, binary_sha)
     manifest = {
         "schema_version": 1,
-        "engine": {"name": "pentapro-engine", "version": version},
+        "engine": {"name": "pro5", "version": version},
         "source": {"commit": commit_sha, "repository": str(ROOT)},
         "build": {"target": target, "profile": profile, "toolchain": toolchain()},
         "artifacts": [
@@ -215,12 +215,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     metadata = cargo_metadata()
     root_package = next(
-        package for package in metadata["packages"] if package["name"] == "pentapro-engine"
+        package for package in metadata["packages"] if package["name"] == "pro5"
     )
     version = args.version or root_package["version"]
     commit_sha = args.commit or commit()
     target = args.target or run(["rustc", "-vV"]).split("host: ", 1)[1].splitlines()[0]
-    binary = args.binary or ROOT / "target" / "release" / "pentapro"
+    binary = args.binary or ROOT / "target" / "release" / "pro5"
     rows = packages(metadata)
     missing = unknown_licenses(rows)
     if missing:

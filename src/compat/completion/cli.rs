@@ -13,7 +13,7 @@ fn usage_error(message: &str) -> i32 {
 }
 
 fn print_group_help() {
-    println!("Usage: pentapro compat openspec completion <command> [options]");
+    println!("Usage: pro5 compat openspec completion <command> [options]");
     println!();
     println!("Manage shell completions for the engine");
     println!();
@@ -26,15 +26,15 @@ fn print_group_help() {
 }
 
 fn print_generate_help() {
-    println!("Usage: pentapro compat openspec completion generate [shell]");
+    println!("Usage: pro5 compat openspec completion generate [shell]");
 }
 
 fn print_install_help() {
-    println!("Usage: pentapro compat openspec completion install [shell] [--verbose]");
+    println!("Usage: pro5 compat openspec completion install [shell] [--verbose]");
 }
 
 fn print_uninstall_help() {
-    println!("Usage: pentapro compat openspec completion uninstall [shell] [-y/--yes]");
+    println!("Usage: pro5 compat openspec completion uninstall [shell] [-y/--yes]");
 }
 
 fn match_shell(name: &str) -> Option<&'static str> {
@@ -270,7 +270,7 @@ pub fn cli_complete(args: &[String]) -> i32 {
     for argument in args {
         match argument.as_str() {
             "-h" | "--help" => {
-                println!("Usage: pentapro compat openspec __complete <type>");
+                println!("Usage: pro5 compat openspec __complete <type>");
                 return 0;
             }
             other if other.starts_with('-') => {

@@ -312,7 +312,7 @@ fn parse_sort(value: &str) -> Sort {
 }
 
 fn print_help() {
-    println!("Usage: pentapro compat openspec list [options]");
+    println!("Usage: pro5 compat openspec list [options]");
     println!();
     println!("List items (changes by default). Use --specs to list specs.");
     println!();

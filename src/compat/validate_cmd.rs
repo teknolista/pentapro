@@ -365,7 +365,7 @@ fn parse(args: &[String]) -> Result<Options, i32> {
 }
 
 fn print_help() {
-    println!("Usage: pentapro compat openspec validate [options] [item-name]");
+    println!("Usage: pro5 compat openspec validate [options] [item-name]");
     println!();
     println!("Validate changes and specs");
     println!();

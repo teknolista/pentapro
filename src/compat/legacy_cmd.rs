@@ -112,7 +112,7 @@ fn list(kind: &str, args: &[String]) -> i32 {
         match argument.as_str() {
             "--json" => json = true,
             "-h" | "--help" => {
-                println!("Usage: pentapro compat openspec {kind} list [--json]");
+                println!("Usage: pro5 compat openspec {kind} list [--json]");
                 return 0;
             }
             other => {
@@ -235,9 +235,7 @@ fn validate(kind: &str, args: &[String]) -> i32 {
             "--strict" if kind == "change" => strict = true,
             "--no-interactive" => {}
             "-h" | "--help" => {
-                println!(
-                    "Usage: pentapro compat openspec {kind} validate <item> [--json] [--strict]"
-                );
+                println!("Usage: pro5 compat openspec {kind} validate <item> [--json] [--strict]");
                 return 0;
             }
             other if other.starts_with('-') => {
@@ -394,7 +392,7 @@ fn show(kind: &str, args: &[String]) -> i32 {
                 index += 1;
             }
             "-h" | "--help" => {
-                println!("Usage: pentapro compat openspec {kind} show <item> [--json]");
+                println!("Usage: pro5 compat openspec {kind} show <item> [--json]");
                 return 0;
             }
             other if other.starts_with('-') => {

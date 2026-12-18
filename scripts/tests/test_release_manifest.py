@@ -45,7 +45,7 @@ class ReleaseManifestTests(unittest.TestCase):
         self.assertEqual(release_manifest.unknown_licenses(rows), [])
 
     def test_artifacts_and_checksums_are_generated(self):
-        binary = self.root / "pentapro"
+        binary = self.root / "pro5"
         binary.write_bytes(b"fake-binary")
         output = self.root / "dist"
         rows = [{"name": "serde", "version": "1.0.0", "license": "MIT OR Apache-2.0"}]
@@ -64,17 +64,17 @@ class ReleaseManifestTests(unittest.TestCase):
         for line in (output / "SHA256SUMS").read_text().splitlines():
             digest, name = line.split("  ", 1)
             sums[name] = digest
-        self.assertEqual(sums["pentapro"], release_manifest.sha256_file(output / "pentapro"))
+        self.assertEqual(sums["pro5"], release_manifest.sha256_file(output / "pro5"))
         self.assertEqual(len(sums), len([p for p in output.iterdir() if p.is_file()]) - 1)
         saved = json.loads((output / "manifest.json").read_text())
         self.assertEqual(saved["source"]["commit"], "deadbeef")
         self.assertEqual(saved["build"]["target"], "x86_64-unknown-linux-gnu")
-        self.assertIn("pentapro", [item["name"] for item in saved["artifacts"]])
+        self.assertIn("pro5", [item["name"] for item in saved["artifacts"]])
         sbom = json.loads((output / "sbom.cdx.json").read_text())
         self.assertEqual(sbom["components"][0]["name"], "serde")
 
     def test_copies_notices_when_available(self):
-        binary = self.root / "pentapro"
+        binary = self.root / "pro5"
         binary.write_bytes(b"fake")
         output = self.root / "dist"
         release_manifest.build_artifacts(

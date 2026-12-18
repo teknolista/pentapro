@@ -17,7 +17,7 @@ pub(crate) fn cli(args: &[String]) -> i32 {
     if let Some(code) = factory::help(
         args,
         "profile",
-        "usage: pentapro profile resolve --input <file> [--project <git-root>] [--json] [--strict]",
+        "usage: pro5 profile resolve --input <file> [--project <git-root>] [--json] [--strict]",
         &[("resolve", "resolve the effective Vibe/SDD assurance policy")],
     ) {
         return code;

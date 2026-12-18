@@ -246,7 +246,7 @@ esac
         envs: &[(&str, &str)],
         removes: &[&str],
     ) -> Output {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_pentapro"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_pro5"));
         command
             .current_dir(cwd)
             .stdin(Stdio::null())

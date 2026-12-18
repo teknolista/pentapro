@@ -175,7 +175,7 @@ impl Temp {
         extra: &[(&str, &str)],
         remove: &[&str],
     ) -> Output {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_pentapro"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_pro5"));
         command
             .current_dir(cwd)
             .stdin(Stdio::null())
@@ -205,7 +205,7 @@ impl Temp {
     }
 
     fn pty_builder(&self, cwd: &Path, args: &[&str]) -> support::Pty {
-        let mut builder = support::Pty::new(env!("CARGO_BIN_EXE_pentapro"))
+        let mut builder = support::Pty::new(env!("CARGO_BIN_EXE_pro5"))
             .args(args)
             .current_dir(cwd)
             .env_remove("CI")
@@ -2477,7 +2477,7 @@ fn init_deferred_summary_precedes_interactive_picker() {
     let apply = prompts.join("opsx-apply.md");
     fs::write(&apply, released_prompt("opsx-apply.md")).unwrap();
     fs::create_dir_all(temp.project().join(".claude")).unwrap();
-    let mut builder = support::Pty::new(env!("CARGO_BIN_EXE_pentapro"))
+    let mut builder = support::Pty::new(env!("CARGO_BIN_EXE_pro5"))
         .args(["compat", "openspec", "init"])
         .current_dir(temp.project())
         .input("\n\n")

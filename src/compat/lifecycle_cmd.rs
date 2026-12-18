@@ -520,7 +520,7 @@ fn parse(args: &[String]) -> Result<Options, i32> {
             }
             "-h" | "--help" => {
                 println!(
-                    "Usage: pentapro compat openspec lifecycle actions [--at <hook>] [--json] [--store <id>]"
+                    "Usage: pro5 compat openspec lifecycle actions [--at <hook>] [--json] [--store <id>]"
                 );
                 return Err(0);
             }

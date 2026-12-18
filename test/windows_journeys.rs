@@ -40,7 +40,7 @@ impl Temp {
     }
 
     fn run(&self, args: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_pentapro"))
+        Command::new(env!("CARGO_BIN_EXE_pro5"))
             .current_dir(self.project())
             .env("HOME", self.home())
             .env("OPENSPEC_TELEMETRY", "0")
@@ -194,7 +194,7 @@ fn native_windows_journey() {
     temp.git(&["add", "README.md"]);
     temp.git(&["commit", "-qm", "seed"]);
     let receipt = project.join(".git/receipt.json");
-    let exec = Command::new(env!("CARGO_BIN_EXE_pentapro"))
+    let exec = Command::new(env!("CARGO_BIN_EXE_pro5"))
         .current_dir(&project)
         .env("HOME", temp.home())
         .env("OPENSPEC_TELEMETRY", "0")
@@ -403,7 +403,7 @@ fn delayed_grandchild_tree_is_terminated() {
     let decoy_source = PathBuf::from(system_root).join("System32").join("cmd.exe");
     fs::copy(decoy_source, project.join("taskkill.exe")).unwrap();
 
-    let exec = Command::new(env!("CARGO_BIN_EXE_pentapro"))
+    let exec = Command::new(env!("CARGO_BIN_EXE_pro5"))
         .current_dir(&project)
         .env("HOME", temp.home())
         .env("OPENSPEC_TELEMETRY", "0")

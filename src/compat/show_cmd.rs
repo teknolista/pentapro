@@ -299,7 +299,7 @@ fn parse(args: &[String]) -> Result<Options, i32> {
 }
 
 fn print_help() {
-    println!("Usage: pentapro compat openspec show [options] [item-name]");
+    println!("Usage: pro5 compat openspec show [options] [item-name]");
     println!();
     println!("Show a change or spec");
     println!();

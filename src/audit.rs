@@ -97,7 +97,7 @@ pub fn cli(args: &[String]) -> i32 {
 }
 
 fn print_help() {
-    println!("Usage: pentapro audit report --run <run-id> [--json] [--root <path>]");
+    println!("Usage: pro5 audit report --run <run-id> [--json] [--root <path>]");
     println!();
     println!("Compose a read-only audit of one factory run.");
     println!(

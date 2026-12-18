@@ -99,7 +99,7 @@ impl Temp {
     }
 
     fn command(&self) -> Command {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_pentapro"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_pro5"));
         command
             .current_dir(self.project())
             .env("HOME", self.home())
@@ -399,7 +399,7 @@ fn interactive_open_selects_an_available_opener() {
     let app = temp.folder("app");
     temp.create("alpha", &[&app], None);
 
-    let output = support::Pty::new(env!("CARGO_BIN_EXE_pentapro"))
+    let output = support::Pty::new(env!("CARGO_BIN_EXE_pro5"))
         .args(["compat", "openspec", "workset", "open", "alpha"])
         .current_dir(temp.project())
         .env("HOME", temp.home())
@@ -454,7 +454,7 @@ fn parent_survives_ctrl_c_and_the_child_receives_the_signal() {
     let app = temp.folder("app");
     temp.create("alpha", &[&app], Some("code"));
 
-    let output = support::Pty::new(env!("CARGO_BIN_EXE_pentapro"))
+    let output = support::Pty::new(env!("CARGO_BIN_EXE_pro5"))
         .args(["compat", "openspec", "workset", "open", "alpha"])
         .current_dir(temp.project())
         .env("HOME", temp.home())

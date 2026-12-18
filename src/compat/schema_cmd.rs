@@ -102,7 +102,7 @@ pub fn cli_schemas(args: &[String]) -> i32 {
                 store_path = Some(value["--store-path=".len()..].to_owned());
             }
             "-h" | "--help" => {
-                println!("Usage: pentapro compat openspec schemas [--json] [--store <id>]");
+                println!("Usage: pro5 compat openspec schemas [--json] [--store <id>]");
                 return 0;
             }
             other => {
@@ -230,7 +230,7 @@ fn which(args: &[String]) -> i32 {
             "--json" => json = true,
             "-h" | "--help" => {
                 eprintln!("{NOTE}");
-                println!("Usage: pentapro compat openspec schema which [name] [--all]");
+                println!("Usage: pro5 compat openspec schema which [name] [--all]");
                 return 0;
             }
             other if other.starts_with('-') => {
@@ -333,7 +333,7 @@ fn validate(args: &[String]) -> i32 {
             "--json" => json = true,
             "-h" | "--help" => {
                 eprintln!("{NOTE}");
-                println!("Usage: pentapro compat openspec schema validate [name] [--json]");
+                println!("Usage: pro5 compat openspec schema validate [name] [--json]");
                 return 0;
             }
             other if other.starts_with('-') => {
@@ -435,7 +435,7 @@ pub fn cli_templates(args: &[String]) -> i32 {
                 schema = value["--schema=".len()..].to_owned();
             }
             "-h" | "--help" => {
-                println!("Usage: pentapro compat openspec templates [--schema <name>] [--json]");
+                println!("Usage: pro5 compat openspec templates [--schema <name>] [--json]");
                 return 0;
             }
             other => {
@@ -511,7 +511,7 @@ fn fork(args: &[String]) -> i32 {
             "-h" | "--help" => {
                 eprintln!("{NOTE}");
                 println!(
-                    "Usage: pentapro compat openspec schema fork <source> [name] [--force] [--json]"
+                    "Usage: pro5 compat openspec schema fork <source> [name] [--force] [--json]"
                 );
                 return 0;
             }
@@ -661,7 +661,7 @@ fn init(args: &[String]) -> i32 {
             }
             "-h" | "--help" => {
                 eprintln!("{NOTE}");
-                println!("Usage: pentapro compat openspec schema init <name> [options]");
+                println!("Usage: pro5 compat openspec schema init <name> [options]");
                 return 0;
             }
             other if other.starts_with('-') => {

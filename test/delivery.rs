@@ -68,7 +68,7 @@ impl Temp {
     }
 
     fn run(&self, args: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_pentapro"))
+        Command::new(env!("CARGO_BIN_EXE_pro5"))
             .current_dir(&self.0)
             .env("OPENSPEC_TELEMETRY", "0")
             .env("OPENSPEC_NO_UPDATE_CHECK", "1")

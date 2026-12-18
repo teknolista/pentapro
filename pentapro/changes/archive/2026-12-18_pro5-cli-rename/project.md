@@ -1,0 +1,28 @@
+# PROJECT — Pro5 CLI rename
+
+## Design and decisions
+
+- Rename `[package] name` from `pentapro-engine` to `pro5`, `description` to identify Pro5, `default-run` to `pro5`, and `[[bin]] name` from `pentapro` to `pro5` in `Cargo.toml`; keep the `openspec` shim binary and all existing test targets. `Cargo.lock` only updates the root package name.
+- Change the clap command name to `pro5`; set `about` to mention Pro5 while retaining the PentaPRO brand description; all explicit usage strings and user-facing identity strings in Rust use `pro5`/`Pro5`; clap-generated usage automatically follows the command name. The `openspec` shim looks for sibling `pro5` (`pro5.exe` on Windows), forwards `compat openspec` unchanged, and uses explicit `pro5`/Pro5 wording in missing/failed-sibling errors. The shim retains its own name and raw version behavior.
+- Rename Engine-native completion targets/function identifiers and generated script names to `pro5` (`_pro5_completion`, `_pro5`, `_pro5_cmd`, `__pro5_complete*`, `$__pro5Complete*`, `_pro5`, `pro5`, `pro5.fish`, `Pro5Completion.ps1`) so installed completions match the command. Keep existing marker/comment compatibility constants (`# OPENSPEC:START`/`# OPENSPEC:END`) and the OpenSpec compatibility namespace unchanged. Stale old completion files are not deleted automatically by the new uninstall target; document manual cleanup.
+- Update feedback environment product text to `Pro5 1.0.0` and standalone-install protection messages to name Pro5 (`running Pro5 or openspec shim`). No other compat semantics change.
+- Preserve state, specification and internal surfaces: `pentapro/`, `.pentapro-engine.lock`, `.pentapro/archive/...`, `.pentapro-tx-*`, `.pentapro-stage-*`, `PENTAPRO_PARITY_STRICT`, `PENTAPRO_TX_TEST_CRASH`, `PENTAPRO_ARCHIVE_TEST_CRASH`, internal temp prefixes, and historical records remain as-is to avoid migration or process changes. Generic “Engine” prose stays descriptive; skill IDs/labels remain `pentapro-engine`/PentaPRO Engine.
+- Update release tooling (`scripts/engine/release_manifest.py`): package expectation `pro5`, default binary `target/release/pro5`, SBOM/application IDs `pro5`, prose notice “Pro5 is MIT-licensed.”, matching notices/tests; update `scripts/engine/README.md` command example/title; generated capability-matrix/release-notes headings remain unchanged until a separately authorized renderer/history change because historical run artifacts are validated against the current renderer; this is a declared documentation limit (see production.md).
+- Update CI workflow binary paths and version strings to `pro5`, including previous-artifact smoke (`pro5 0.9.0` / `pro5 1.0.0`), artifact hashing and Windows `pro5.exe`. Keep `PENTAPRO_PARITY_STRICT` and existing job structure unchanged.
+- Update current README/routing/engine-skill guidance to Pro5/`pro5`; preserve skill ID/directory `pentapro-engine`, project/plugin `pentapro`, PentaPRO brand and archived/historical evidence. Bump `pentapro-engine` skill metadata to `1.5.0` and plugin bundle to `3.6.12` with synchronized metadata/catalog and a bundle-history entry before verification. Authorize only the minimal mechanical anchor update in `pentapro/production/operations.md:16` to the renamed README utility heading; defer other baseline pillar reconciliation until acceptance.
+- Avoid compatibility alias: this is a deliberate rename requested by the developer, not an alias. No `pentapro` binary target is produced; the old name is not kept in current executable paths. `cargo install` does not remove previously installed stale `~/.cargo/bin/pentapro` binaries; document manual removal.
+
+## Alternatives considered
+
+- Keep package `pentapro-engine` and only rename the bin: rejected because package metadata, SBOM and release artifacts would still carry the confusing old utility identity; the user asked to rename the utility, not only the file.
+- Rename skill/project/plugin/directories too: rejected explicitly by the developer and unnecessary for the ambiguity.
+- Rename persisted state/transaction paths: rejected to avoid breaking existing projects and the factory process; only the executable/utility identity is in scope.
+- Add a `pentapro` alias/shim: rejected; developer asked to rename to `pro5`, and an alias would preserve the confusion this change removes.
+
+## Constraints and risks
+
+- Risk: missed hard-coded `pentapro` in Rust strings, tests, docs or workflows. Mitigation: targeted grep audit with an explicit allowlist (preserved paths/skill/plugin/env/internal/historical/baseline-pending references), full test suite, clippy/check and link/catalog validation.
+- Risk: shim tests copying binaries or locating sibling names fail if any path remains old; missing-sibling error assertions must name `pro5`/Pro5 explicitly rather than relying on a path substring containing `pro5`. Mitigation: update shim and tests together and retain isolated missing-sibling and fake-sibling coverage.
+- Risk: release/package metadata drift between Cargo package name, release manifest and SBOM. Mitigation: update tests and run script test suite plus `cargo metadata` based manifest test.
+- Risk: skill/plugin version mismatch from changing skill guidance. Mitigation: bump `pentapro-engine` 1.5.0 and plugin 3.6.12, add history, run `scripts/package_plugin.py --sync` then `--check`/verify.
+- Compatibility: OpenSpec compatibility target remains 2.4.1 at pinned commit; no parity ledger row added. Existing accepted divergences remain; only Engine display naming changes are updated in tests/docs. README heading rename requires updating its TOC and the one baseline link before verification; no other baseline edits occur pre-acceptance.

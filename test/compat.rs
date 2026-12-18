@@ -39,7 +39,7 @@ impl Temp {
         self.run_env_in(&self.project(), args, envs)
     }
     fn run_env_in(&self, directory: &Path, args: &[&str], envs: &[(&str, &str)]) -> Output {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_pentapro"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_pro5"));
         command
             .current_dir(directory)
             .env("HOME", self.home())
@@ -244,7 +244,7 @@ fn nested_explicit_root_unchanged() {
     t.spec("alpha", SPEC.as_bytes());
     let sub = t.project().join("nested");
     fs::create_dir(&sub).unwrap();
-    let out = Command::new(env!("CARGO_BIN_EXE_pentapro"))
+    let out = Command::new(env!("CARGO_BIN_EXE_pro5"))
         .current_dir(&sub)
         .env("HOME", t.0.join("home"))
         .env("OPENSPEC_TELEMETRY", "0")

@@ -26,7 +26,7 @@ impl Drop for Temp {
     }
 }
 fn run(dir: &Path, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_pentapro"))
+    Command::new(env!("CARGO_BIN_EXE_pro5"))
         .current_dir(dir)
         .env("HOME", dir)
         .env("OPENSPEC_TELEMETRY", "0")
@@ -200,7 +200,7 @@ fn help_version_and_usage() {
 fn concurrent_same_name_has_one_winner() {
     let t = Temp::new();
     ok(&t.0, &["--json", "init"]);
-    let bin = env!("CARGO_BIN_EXE_pentapro");
+    let bin = env!("CARGO_BIN_EXE_pro5");
     let mut a = Command::new(bin)
         .current_dir(&t.0)
         .args(["--json", "new", "race-test"])
@@ -309,7 +309,7 @@ fn compat_list_real_project_json() {
     let dir = &guard.0;
     std::fs::create_dir_all(dir.join("openspec/specs/alpha")).unwrap();
     std::fs::write(dir.join("openspec/specs/alpha/spec.md"), "# Alpha\n\n## Purpose\n\nA capability.\n\n## Requirements\n\n### Requirement: Login\n\nThe system SHALL allow access.\n").unwrap();
-    let out = std::process::Command::new(env!("CARGO_BIN_EXE_pentapro"))
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_pro5"))
         .current_dir(dir)
         .env("HOME", dir)
         .env("OPENSPEC_TELEMETRY", "0")
