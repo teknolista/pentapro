@@ -79,6 +79,16 @@ The audit exposed ambiguous confirmation status for delegated agent decisions. V
 
 Version 1.5.0 adds authored cases for product strategy and stopping criteria, commercial-versus-local scope, identifier and status separation, requirement quality, release versus launch readiness, and documentation verification. Structural checks cover the package and its internal links. These are acceptance cases, not passing model trials; no claim is made for improved interview quality, specification completeness, or delivery efficiency until representative runs are recorded.
 
+## Sprint discovery cases (version 4.2.0)
+
+Authored cases, not executed model trials.
+
+| Case | Expected behavior | Failure signal |
+| --- | --- | --- |
+| Sprint discovery settles material decisions before start | Ask only consequential gaps affecting scope, behavior, constraints/authority, acceptance or verification; record answers and proceed once material gaps close | Start with unresolved material ambiguity or ask routine technical preferences |
+| Non-matching: settled small update skips renewed discovery | Use existing decisions and proportional update guidance without a new factory sprint or repeated interview | Force full discovery/sprint process for a small settled change |
+| Post-evaluation correction links a new specification sprint | Preserve the prior change/records and open a linked successor specification with predecessor context and regression criteria | Reopen or rewrite the evaluated change silently |
+
 ## Validation record — version 1.6.0
 
 The second-pass analyst-review disposition adds authored cases for risk-proportionate advanced checks and escaped-defect follow-through, plus template provisions for the material/blocking vocabulary, cross-border transfer, Must-check acceptance coverage, provenance/licensing of generated code, vulnerability-response expectations, and capacity triggers. Structural checks cover the package and its internal links. These are acceptance cases, not passing model trials.

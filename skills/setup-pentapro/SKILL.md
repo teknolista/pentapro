@@ -3,12 +3,14 @@ name: setup-pentapro
 description: Configure a repository for the PentaPRO skill collection and software factory. Set up project instruction files, Git defaults, a project README and missing license, tracker and domain guidance, native change directories and agent roles, and a PentaPRO handoff while preserving existing decisions.
 license: MIT
 metadata:
-  version: "2.9.1"
+  version: "2.10.0"
 ---
 
 # Setup PentaPRO
 
 Set up the current project for the collection, adapting Matt Pocock's repository setup workflow. For a full setup, establish a project README and missing license through developer choices, useful project instructions, tracker and domain guidance, optional triage labels, native change directories and factory agents, and a PentaPRO handoff. For an explicitly narrower request, perform only its requested parts. Read [repository setup](references/repository-setup.md) and [factory setup](references/factory-setup.md). Apply existing project and host instructions.
+
+Setup is initial preparation, separate from every sprint: it never runs as an internal sprint stage and never creates a fictional active change or accepted baseline. If a sprint finds a missing setup prerequisite, record it in `process.md` of the active change and route repair through a separately scoped setup invocation; pause only work that depends on it.
 
 1. Locate the actual project root from the target checkout, not the installed skill/plugin directory or user-wide cache. Resolve skills by their actual registered plugin-qualified names and resource paths; do not create duplicate aliases or mistake an unqualified lookup for absence. Global package availability still configures only the current project. Inspect existing instructions, tracker/remotes, domain and decision records, specification, project facts and installed skills as appropriate. Preserve uncommitted work and existing authoritative conventions. Resolve a genuinely ambiguous project boundary before writing.
 2. For a full setup, install the bundled Git defaults following [Git defaults](references/repository-setup.md#git-defaults-and-instruction-templates). Merge `assets/gitignore` into root `.gitignore` and `assets/gitattributes` into root `.gitattributes`, adding only missing lines while preserving project rules. Use the [merge helper](scripts/merge_git_templates.py) with the actual target root when Python 3 is available; otherwise apply the same documented merge manually.

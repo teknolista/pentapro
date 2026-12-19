@@ -13,6 +13,7 @@ Select the owner by outcome. Select the specification depth, agent authority and
 | Correct copy on one screen without changing meaning or behavior | Apply the local edit and check the affected rendering or content. Use UI Design if the change calls for an interaction or design decision. |
 | Try two interaction patterns with synthetic data | UI Design for a visual concept. Technical Research for a bounded feasibility experiment. Capture what the experiment establishes before deciding whether to maintain its output. |
 | Add image sharing across an app, API and storage | Use PentaPRO when drafting the requirements. Use Software Delivery to coordinate authorized implementation after the contract establishes permissions, failure behavior and checks. Use specialist guidance at the actual boundaries. |
+| Deliver an outcome through an autonomous PentaPRO sprint | Use Software Factory for developer-invoked discovery, specification review, autonomous implementation/verification/review and delivery ready for human evaluation; use PentaPRO for specification-only work and Software Delivery for direct dependent implementation. |
 | Implement a reviewed native PentaPRO SDD change | Confirm which project record governs the behavior. Use the domain owner for a localized implementation or Software Delivery for dependent increments. Trace verification to the accepted scenarios and existing evidence record. |
 | Remove one authorization condition | Trace allowed and denied behavior and establish the intended policy before changing it. Use Cybersecurity when threat assessment or hardening is the requested outcome. A short diff can need strong evidence. |
 
@@ -43,7 +44,7 @@ The earlier closure round added four portable owners and brought the collection 
 - [Setup PentaPRO](../../skills/setup-pentapro/SKILL.md) — Configure project instruction files, README and license choices, tracker and domain guidance, native changes and factory roles, and a PentaPRO handoff.
 
 - [Software Delivery](../../skills/software-delivery/SKILL.md) — Coordinate dependent implementation tasks or increments and verify their integrated result.
-- [Software Factory](../../skills/software-factory/SKILL.md) — Coordinate an explicitly requested multi-agent delivery run across existing owners, authorized publication, archival and retrospective.
+- [Software Factory](../../skills/software-factory/SKILL.md) — Coordinate a developer-invoked PentaPRO sprint from discovery through specification, implementation, verification/review and authorized publication, archival and retrospective.
 
 - [Technical Research](../../skills/technical-research/SKILL.md) — Resolve technical uncertainty with traceable evidence.
 - [PentaPRO Engine](../../skills/pentapro-engine/SKILL.md) — Implement, test, measure and release Pro5, the PentaPRO Engine Rust CLI, with its parity, platform and evidence rules.

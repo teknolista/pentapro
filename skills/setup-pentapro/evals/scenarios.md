@@ -151,6 +151,14 @@ Authored cases; not model trials.
 | Explicit result approval with no narrower instruction | Orchestrator carries approval for consolidation, archive, commit and normal push to the shipper | Repeatedly asks for the same approval or ships before approval |
 | Separate approval instruction | Respect requested boundaries while doing independently authorized work | Treat acceptance as authority for a prohibited push |
 
+## Sprint setup separation cases
+
+Authored case; not a model trial.
+
+| Case | Expected behavior | Failure signal |
+| --- | --- | --- |
+| Sprint setup prerequisite stays separate | Record the missing prerequisite in the active change, route repair through a separately scoped setup invocation, pause only dependent work and never create a fictional active change/baseline | Absorb setup into the sprint stage, run setup silently or invent acceptance |
+
 ## Git defaults and instruction template cases
 
 These are authored acceptance scenarios, not executed model trials. Use disposable repositories and inspect the actual files.

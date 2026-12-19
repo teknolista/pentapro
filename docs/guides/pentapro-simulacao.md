@@ -1,6 +1,6 @@
 # Simulação de uso da Fábrica de Software
 
-Você conseguiria conduzir os dois ciclos principais com **quatro prompts essenciais**: um para configurar o repositório, um para implementar a primeira versão e um para cada resultado que precisar de aprovação. A nova feature repetiria o mesmo ciclo: pedido de desenvolvimento e aprovação do resultado.
+Você conseguiria conduzir os dois ciclos principais com **quatro prompts essenciais**: um para configurar o repositório, um para implementar a primeira versão e um para cada resultado que precisar de aprovação. A nova feature repetiria o mesmo ciclo: pedido de desenvolvimento e aprovação do resultado. Cada pedido de desenvolvimento ao `$software-factory` é uma sprint: descoberta antes do início, execução autônoma até a entrega pronta para avaliação humana e, se você pedir correções depois de avaliar, uma nova sprint vinculada. Pedidos de exploração, de especificação apenas e ajustes pequenos já decididos mantêm o escopo proporcional.
 
 Os prompts adicionais abaixo cobrem situações que podem surgir — dúvidas, correções, checkpoints, interrupções e cancelamento. Eles não precisam ser usados em sequência se o agente não encontrar esses casos.
 
@@ -167,13 +167,14 @@ Se a primeira implementação não atender ao que você esperava, não é necess
 
 O comportamento esperado é:
 
-1. O agente identifica se há erro no código, na interpretação da regra ou no próprio exemplo.
-2. Se a decisão de produto estiver ambígua, pergunta ao desenvolvedor.
-3. O implementador corrige o problema.
-4. Os checks e as revisões afetados são repetidos.
-5. O resultado volta para sua validação.
+1. A avaliação humana do resultado entregue encerra aquela sprint sem aceite e inicia uma **nova sprint/change vinculada** à anterior, preservando o histórico e as evidências já produzidas.
+2. O agente identifica se há erro no código, na interpretação da regra ou no próprio exemplo.
+3. Se a decisão de produto estiver ambígua, pergunta ao desenvolvedor antes de começar a correção.
+4. O implementador corrige o problema na nova sprint, incluindo critérios de regressão vinculados à entrega anterior.
+5. Os checks e as revisões afetados são repetidos na nova sprint.
+6. O novo resultado volta para sua validação.
 
-A aprovação continua pendente enquanto o problema não estiver resolvido ou não houver uma decisão explícita sobre ele.
+A change anterior não é reaberta silenciosamente. Se ainda estava aguardando aceite, ela é preservada e resolvida como cancelada com motivo `superseded` (ou mantida apenas como cancelamento pendente e congelada para escrita até resolver efeitos/recuperação), sem promover a entrega não aceita à baseline. Se já estava aceita e arquivada, permanece intacta e a sucessora referencia o arquivo. A aprovação continua pendente enquanto o problema não estiver resolvido ou não houver uma decisão explícita sobre ele.
 
 ---
 

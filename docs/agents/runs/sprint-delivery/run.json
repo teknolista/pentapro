@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "run_id": "sprint-delivery",
+  "record_version": 7,
+  "objective": "Adapt PentaPRO workflow to explicit sprint-oriented delivery and save the six-task Pro5 convergence plan without implementing it",
+  "contracts": [
+    "pentapro/changes/sprint-delivery/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "1f56fd9d67fc94ead5d06a30fd72d5990bac0acd"
+  },
+  "orchestrator": "main-session",
+  "state": "SHIP",
+  "snapshot": {
+    "fingerprint": "74814ff884adfea472dfb9570a9775f0ff75a328305f1560407903363caa7b59",
+    "head": "1f56fd9d67fc94ead5d06a30fd72d5990bac0acd"
+  },
+  "gates": [
+    {
+      "id": "sprint-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidence": "pentapro/changes/archive/2026-12-19_sprint-delivery/change.md; docs/agents/runs/sprint-delivery/events.jsonl (sprint-spec-01/02 corrected; sprint-spec-03 PASS WITH NOTES, 0 blocking; N1-N3 editorial/record reconciliation applied)",
+      "reason": "Specification review complete with 0 blocking; change archived 2026-12-19 so change scope is empty. Reviewed contract snapshot fdffb753bc02651ce4c91dc514ebe656228dd1a3be09ad92c34cd911e50b84f5; subsequent contract edits were reviewer-requested editorial notes and status/evidence reconciliation with no normative requirement change."
+    },
+    {
+      "id": "sprint-implementation",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "d8fe3f733a382c1dc80927057026d016cdc63f495855454881b8908aaee3cc28",
+      "evidence": "pentapro/changes/archive/2026-12-19_sprint-delivery/proof.md; docs/agents/runs/sprint-delivery/verify-sprint-02.md",
+      "reason": "Implementation and final deterministic checks pass; final source differs from reviewed source 0240fbdb only by reviewer-requested REV-04R setup-sentence correction and baseline reconciliation entries in pentapro/ baseline records, with archive move outside source; verify.sh and all proof rows rerun rc 0."
+    },
+    {
+      "id": "sprint-verify",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "d8fe3f733a382c1dc80927057026d016cdc63f495855454881b8908aaee3cc28",
+      "evidence": "docs/agents/runs/sprint-delivery/verify-sprint-01.md; verify-sprint-02.md",
+      "reason": "sprint-verify-01 source PASS with B1 record reconciliation finding; after correction batch, sprint-verify-02 PASS with 0 findings on source 0240fbdb. Final source differs only by REV-04R wording correction and closure baseline records; deterministic verification rerun rc 0."
+    },
+    {
+      "id": "sprint-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "d8fe3f733a382c1dc80927057026d016cdc63f495855454881b8908aaee3cc28",
+      "evidence": "docs/agents/runs/sprint-delivery/review-sprint-01.md; review-sprint-02.md",
+      "reason": "sprint-review-01 found blocking REV-01..03 and notes REV-04..05, all corrected; sprint-review-02 reported no blocking findings on source 0240fbdb with one non-blocking wording residual REV-04R, corrected verbatim before closure and rechecked deterministically; no new semantic changes afterward."
+    },
+    {
+      "id": "sprint-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "74814ff884adfea472dfb9570a9775f0ff75a328305f1560407903363caa7b59",
+      "evidence": "Developer instruction 2026-12-19: “O trabalho segue o fluxo nativo e ao final deve acionar o `factory-shipper`.” Recorded in change.md/process.md as advance delivery authorization for this bounded change; final report presents result, evidence and limits. Snapshot reconciled after pre-commit trailing-newline fix in archived proof.md requested by sprint-ship-01 candidate whitespace gate.",
+      "reason": "Recorded advance delivery authorization and acceptance-gate waiver for this bounded change; no merge/tag/release/deploy/force-push/amend."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "SPR-T1",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/sprint-delivery/events.jsonl sprint-spec-03 PASS WITH NOTES"
+    },
+    {
+      "id": "SPR-T2",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "skills/software-factory, penta-pro, software-delivery, setup-pentapro guidance/templates/evals updated; docs/guides and README updated; proof SPR-R1/R2/R4/R5 checks pass"
+    },
+    {
+      "id": "SPR-T3",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/pentapro-unified-development-plan.md section 8 six-task Pro5 convergence plan; proof SPR-R6 command passes"
+    },
+    {
+      "id": "SPR-T4",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "plugin.json 3.7.0 + package_plugin.py --sync; README catalog; plugin-distribution history; .agents mirrors synced; proof SPR-R7 passes"
+    },
+    {
+      "id": "SPR-T5",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "bash scripts/verify.sh exit 0; all proof rows SPR-R1..R7 exit 0; whitespace/allowlist/profile checks pass"
+    },
+    {
+      "id": "SPR-T6",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/sprint-delivery/verify-sprint-01.md, review-sprint-01.md, verify-sprint-02.md, review-sprint-02.md; REV-01..05 and B1/N1-N4 resolved; REV-04R fixed before closure with verify.sh/proof rows rerun rc 0"
+    },
+    {
+      "id": "SPR-T6b",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "run.json gate sprint-accept basis all snapshot 7e11c6f2... with recorded developer wording and advance-delivery waiver reason"
+    },
+    {
+      "id": "SPR-T7",
+      "owner": "orchestrator",
+      "status": "running",
+      "evidence": "baseline PRODUCT/PROJECT/PRODUCTION/PROOF/PROCESS reconciled and change archived at pentapro/changes/archive/2026-12-19_sprint-delivery/; sprint-ship-01 stopped before commit on trailing blank line in archived proof.md; fixed with EOF/negative checks updated, snapshot reconciled, shipping redispatch pending"
+    }
+  ],
+  "operations": [],
+  "blockers": [],
+  "next_action": "Redispatch factory-shipper (sprint-ship-02) on reconciled snapshot source d8fe3f73... all 74814ff8... for commit/normal push; then confirm remote SHA/CI and bounded receipt closeout.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "51109da37913be5968fa6969cdfcd2e1c40e5c16f4e5f0c76f19bae944541135"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "74812ccac474108de99452eae9202709416ad71a35cb82c735025e394f997d8f"
+    },
+    {
+      "record_version": 3,
+      "state": "PLAN",
+      "orchestrator": "main-session",
+      "snapshot": "74812ccac474108de99452eae9202709416ad71a35cb82c735025e394f997d8f"
+    },
+    {
+      "record_version": 4,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "d0024434197568316e57eb09a449b771ebac0561a5399131f9f712c3d3ad315d"
+    },
+    {
+      "record_version": 5,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "c7f729f22a28ab45a672f23150b92117a7828281aefb444907f81c59ad973f9b"
+    },
+    {
+      "record_version": 6,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "7e11c6f2ff2291c736d9f29cde9f78204f65d639002894ec96109089b0ec4e8e"
+    },
+    {
+      "record_version": 7,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "74814ff884adfea472dfb9570a9775f0ff75a328305f1560407903363caa7b59"
+    }
+  ]
+}

@@ -113,3 +113,17 @@ I19 implements Option B/B4: editor launch and post-edit validation for `config e
 ## Pro5 utility identity rename (accepted 2026-12-18)
 
 The Rust utility and executable are officially named **Pro5** and invoked as `pro5`; the Cargo package and binary are `pro5`, the `openspec` shim resolves sibling `pro5` and keeps OpenSpec `2.4.1`, and CLI/help/usage/completion/feedback labels use Pro5/`pro5`. Skill ID/directory `pentapro-engine`, project/plugin `pentapro`, PentaPRO brand, `pentapro/` specification paths, `.pentapro*` state paths, `PENTAPRO_*` variables, `openspec` shim/compat namespace and historical records remain unchanged. The declared documentation limit is that generated capability-matrix/release-notes headings remain “PentaPRO Engine” pending a separately authorized renderer/history update. See the [accepted contract](../changes/archive/2026-12-18_pro5-cli-rename/change.md), [proof](../changes/archive/2026-12-18_pro5-cli-rename/proof.md) and [run record](../../docs/agents/runs/pro5-cli-rename/run.json).
+
+## Sprint-oriented delivery — accepted 2026-12-19
+
+The collection adds the developer-invoked sprint workflow while preserving `REQ-SDD-1`–`REQ-SDD-10` and all existing proportionate routes. Additive requirements/scenarios:
+
+- `SPR-R1` / `SC-SPR-1`: activation boundary and pre-start discovery; only consequential questions block start, routine choices remain delegated, and exploration/specification-only or direct small work does not activate a sprint.
+- `SPR-R2` / `SC-SPR-2`: post-start autonomy through specification review, implementation, verification, review and delivery preparation without per-task/slice/agent approval; explicit developer stops, mandatory gates and named critical blockers remain; non-trivial decisions are recorded.
+- `SPR-R3` / `SC-SPR-3`: original request, tasks, decisions, evidence, blockers and resumption stay in the existing six change files and run record (no sixth dimension), with a delivery package ready for human evaluation.
+- `SPR-R4` / `SC-SPR-4a`, `SC-SPR-4b`: corrections after human evaluation start a linked successor sprint; pre-acceptance predecessors are resolved as cancelled with `superseded` reason/link (or write-frozen cancellation-pending) without baseline promotion, while accepted/archived predecessors stay unchanged; active-work feedback remains governed by `REQ-SDD-6`.
+- `SPR-R5` / `SC-SPR-5`: `setup-pentapro` remains separate initial preparation and is never an internal sprint stage or fictional active change/baseline source; missing prerequisites are recorded in `process.md` and repaired under separately scoped setup.
+- `SPR-R6` / `SC-SPR-6`: the six-task Pro5 runtime-convergence plan is saved in `docs/pentapro-unified-development-plan.md` Section 8 as later-work guidance with scope/dependencies/acceptance/exclusions, PDP relation and justified exceptions; it authorizes no implementation.
+- `SPR-R7` / `SC-SPR-7`: affected skill/plugin versions, README/package metadata, guides, templates, evaluation cases, mirrors and profiles stay coherent and verified.
+
+See the [archived change](../changes/archive/2026-12-19_sprint-delivery/change.md) and [proof](../changes/archive/2026-12-19_sprint-delivery/proof.md).

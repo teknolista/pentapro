@@ -2,7 +2,7 @@
 
 Status: accepted scoped baseline, 2026-11-22.
 
-At the 2026-11-22 baseline, bundle 2.0.0 contained Setup PentaPRO 2.0.0, PentaPRO 4.0.0, Software Delivery 2.0.0, Software Factory 1.0.0 and UI Design 2.0.0. The current bundle is 3.6.x with 27 skills; the [collection catalog](../../README.md#available-skills) owns current versions and supported installation routes.
+At the 2026-11-22 baseline, bundle 2.0.0 contained Setup PentaPRO 2.0.0, PentaPRO 4.0.0, Software Delivery 2.0.0, Software Factory 1.0.0 and UI Design 2.0.0. The current bundle is 3.7.0 with 27 skills; the [collection catalog](../../README.md#available-skills) owns current versions and supported installation routes.
 
 Adopt updates deliberately at project scope. Preserve customized guidance/profiles, logs, historical records, active contracts and staged selections. Map prior work into native records with provenance rather than fabricating a baseline. No global tool uninstall, hooks, permission weakening or application deployment is part of this migration. See the [adoption guide](../../docs/guides/native-sdd-migration.md).
 
@@ -111,3 +111,7 @@ After authorized skill/agent/template changes, refresh ignored project-local cop
 ## Collection harness review follow-up sync — 2026-12-19
 
 The follow-up review re-confirmed the ignored project-local collection synchronization (`.agents/skills`, `.agents/plugin`, `.opencode/agents`, `.agents/agents`; 18/18 profiles current, three OpenCode model customizations preserved) and the pinned-oracle manual replay procedure for integration assets, completion registry and I3 fuzz fixtures. The preserved I18 event history cannot be summarized by the helper due to an attempt-sequence regression; it is historical accepted evidence and is not rewritten. See the [change](../changes/archive/2026-12-19_harness-review-followup/change.md) and [run record](../../docs/agents/runs/harness-review-followup/run.json).
+
+## Sprint-oriented delivery operation (2026-12-19)
+
+Bundle 3.7.0 distributes instruction, template, guide, plan and authored-evaluation updates for developer-invoked sprints: Software Factory 1.5.0, PentaPRO 4.2.0, Software Delivery 2.2.0 and Setup PentaPRO 2.10.0. Existing projects adopt changes by installing the updated skill package and/or reconciling setup guidance under their own authority; plugin updates never overwrite customized agents, model selectors, records or lessons. The setup instruction template adds only a short owner pointer and remains under its 19,500-byte guard. No runtime dependency, helper command, migration or external service is introduced; rollback is an ordinary source/package revert. The Pro5 convergence plan is documentation only and grants no implementation or release authority. See the [archived operating record](../changes/archive/2026-12-19_sprint-delivery/production.md).

@@ -1,6 +1,8 @@
 # Conduzir uma change com PentaPRO
 
-A sessão principal do ambiente de codificação atua como agente de exploração e orquestração. O desenvolvedor descreve o resultado desejado uma vez; o agente esclarece decisões relevantes e aciona os especialistas durante o trabalho. O processo usa especificações em Markdown e as ferramentas normais do projeto, sem um utilitário de SDD ou schemas configuráveis.
+A sessão principal do ambiente de codificação atua como agente de exploração e orquestração. O desenvolvedor descreve o resultado desejado uma vez; a fábrica faz descoberta focada, pergunta apenas decisões materiais antes de começar e então conduz uma sprint autônoma até entregar o resultado pronto para avaliação humana. O processo usa especificações em Markdown e as ferramentas normais do projeto, sem um utilitário de SDD ou schemas configuráveis.
+
+O fluxo de sprint se aplica quando o desenvolvedor aciona `software-factory` ou solicita explicitamente uma sprint autônoma PentaPRO. Ajustes locais pequenos, atualizações claras já decididas, pedidos apenas de exploração ou especificação e trabalhos delimitados de um único agente mantêm o caminho proporcional. O `setup-pentapro` continua sendo preparação inicial separada e nunca é uma etapa interna da sprint.
 
 ## 1. Preparar o projeto
 
@@ -37,17 +39,19 @@ Uma dimensão não afetada informa isso e aponta para a baseline. Não se invent
 
 ## 4. Implementar e revisar
 
+Suas perguntas de descoberta buscam apenas lacunas materiais de resultado, escopo, restrições, critérios observáveis e verificação; escolhas técnicas rotineiras ficam delegadas à execução. Depois que a descoberta estiver suficiente e a implementação autorizada, a sprint não deve pausar para aprovação por tarefa, fatia ou agente: o orquestrador registra decisões não triviais, replaneja internamente dentro do objetivo aprovado e só interrompe por instrução explícita do desenvolvedor, gate obrigatório do projeto ou impedimento crítico nomeado.
+
 O agente principal aciona a revisão da especificação antes da implementação dependente. Em seguida planeja incrementos, delega escopos delimitados e usa as skills especializadas pertinentes. Cada tarefa tem uma forma observável de verificar sua conclusão; testes e documentação acompanham o incremento responsável.
 
 A verificação liga critérios a evidências reais. A revisão independente examina o snapshot integrado e seus possíveis defeitos. Correções voltam ao implementador e invalidam as evidências afetadas. O fluxo não exige uma sequência de prompts do desenvolvedor, mas perguntas sobre decisões de produto, permissões ou conflitos relevantes continuam necessárias. Tentativas sem progresso são investigadas e limitadas, não repetidas indefinidamente.
 
 ## 5. Validar o resultado uma vez
 
-Quando as verificações exigidas passarem, o agente apresenta comportamento, evidências, limitações e efeitos de fechamento pendentes. Por padrão, a aprovação explícita desse resultado autoriza consolidação, arquivamento, commit e push normal da change. O agente informa esse escopo antes de pedir a aprovação.
+Quando as verificações exigidas passarem, o agente apresenta um pacote de entrega pronto para avaliação humana: solicitação original e escopo, comportamento alterado, decisões, caminhos afetados, status dos critérios, comandos/resultados exatos e snapshot, achados e correções de revisão, verificações não executadas, limitações e passos de validação. Por padrão, a aprovação explícita desse resultado autoriza consolidação, arquivamento, commit e push normal da change. O agente informa esse escopo antes de pedir a aprovação.
 
 Se desejar, o desenvolvedor pode pedir etapas separadas ou execução local sem publicação. Essas restrições prevalecem. Aprovar a definição do processo ou a proposta inicial não equivale a aceitar uma implementação ainda não entregue. Silêncio, tempo decorrido e parecer de um modelo não são aprovação humana.
 
-Feedback negativo retorna às decisões, tarefas e verificações afetadas. O agente só apresenta novamente o resultado quando houver evidência atualizada suficiente.
+Feedback durante a implementação ou verificação, antes da entrega estar pronta para avaliação, retorna às decisões, tarefas e verificações afetadas; o agente só reapresenta o resultado quando houver evidência atualizada suficiente. Depois que o resultado é entregue para avaliação humana, um pedido de correção inicia uma nova sprint/change vinculada à anterior, sem reabrir silenciosamente a change avaliada. Se a anterior já foi aceita e arquivada, ela permanece intacta e a sucessora referencia o arquivo; se ainda estava aguardando aceite, a change anterior é preservada e resolvida como cancelada com motivo `superseded` (ou mantida apenas como cancelamento pendente e congelada para escrita até resolver efeitos/recuperação), sem promoção da entrega não aceita à baseline.
 
 ## 6. Consolidar, arquivar e publicar
 

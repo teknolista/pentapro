@@ -2,6 +2,10 @@
 
 Link baseline process and owners. Mark unchanged dimensions with a baseline link where appropriate. Record the actual authority for implementation, developer acceptance, consolidation, archive, commit, push and any release separately; one explicit result approval covers consolidation/archive/commit/normal push by default unless the developer requested narrower gates.
 
+## Sprint state and resumption
+
+Keep the existing change as the sprint state home: original request, authority, predecessor/successor link when applicable, tasks, decisions, evidence locators, Sprint phase, last confirmed effect, blockers and exact resume action. Use the existing run record as an execution checkpoint/index for substantial or delegated runs; do not add a sixth dimension or competing state store.
+
 ## Tasks
 
 - [ ] 1.1 <outcome, owner, dependencies, observable completion check and evidence location>

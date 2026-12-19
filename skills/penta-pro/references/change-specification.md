@@ -2,6 +2,8 @@
 
 The project-root `pentapro/changes/` holds one directory per active change. Choose a unique descriptive name of two or three lowercase words separated by hyphens. Inspect active names and existing archives before creating a directory; never overwrite another change or treat a partial directory as an empty template. Use the [six change templates](../assets/change) as authoring guidance, creating `change.md`, `product.md`, `project.md`, `production.md`, `proof.md` and `process.md` in the selected active directory. Create no tool-specific metadata, schema or command dependency. The main session coordinates the lifecycle and delegates where supported; the specification owner writes content and reconciles the baseline.
 
+A developer-invoked sprint records its original request and, for corrections, predecessor change/archive link in `change.md`. Once discovery settles material scope and implementation is authorized, continue through the five pillars and tasks without per-slice approval; routine technical choices remain delegated and non-trivial decisions are recorded in PROJECT/PROCESS. On a correction request after human evaluation, preserve prior records and open a linked successor change; do not reopen or rewrite the evaluated change.
+
 ## Author and review
 
 1. Establish the project root, baseline revision and authoritative facts. Greenfield initialization supplies Pending root scaffolds, not accepted requirements. Brownfield work identifies prior requirements, affected IDs, actual behavior, compatibility and consumers. Investigate incomplete/conflicting evidence before claiming a baseline. Inspect other active changes for overlapping IDs or paths; coordinate ordering and recheck after another change lands.

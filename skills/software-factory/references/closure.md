@@ -4,11 +4,19 @@
 
 Read the exact developer result approval and narrower restrictions in change.md/process.md. By default one explicit acceptance covers baseline consolidation, archival, commit and normal push for the reviewed change. Present that scope before requesting acceptance. If separate approvals, local-only or planning-only work were specified, follow those limits. Process-policy approval is not acceptance of an unfinished implementation.
 
-Before closure, confirm current source, contract and review/check evidence still match. No unresolved required gate may be converted into a pass by approval or archiving. User risk acceptance may be recorded honestly without asserting that an untested premise was verified. New substantive feedback returns to specification/implementation and invalidates affected prior results.
+Before closure, confirm current source, contract and review/check evidence still match. No unresolved required gate may be converted into a pass by approval or archiving. User risk acceptance may be recorded honestly without asserting that an untested premise was verified. Before delivery readiness, new substantive feedback returns to specification/implementation and invalidates affected prior results; a correction request after human evaluation follows the successor-sprint transition below.
 
 Use penta-pro for five-pillar reconciliation. Compare the identified baseline, accepted change and actual implemented/verified behavior. Apply additions, modifications, removals and identity mappings deliberately; preserve every unaffected requirement and scenario. Reconcile dependent design, operating instructions, evidence and process links. Ensure consequential decision rationale remains discoverable in PROJECT or the existing ADR registry, linking the governing decision and reconsideration trigger without duplicating it. For changed fields without current evidence keep explicit limits. A full change file must never blindly replace a baseline topic. Greenfield consolidation populates the root pillars; brownfield consolidation updates only affected records.
 
 Record files updated and reconciliation pending before the first write. Inspect each saved result and compare intended versus actual diff. Only after all affected dimensions and links are reconciled, and required rechecks pass, mark ready to move. Never call a partial reconciliation Consistent. Do not rerun unrelated expensive checks solely for a harmless record edit; re-evaluate what the edit can affect.
+
+## Evaluation feedback and successor sprints
+
+Result acceptance remains the explicit decision that authorizes consolidation, archive, commit and normal push by default. If the developer requests corrections after evaluating a delivered sprint, preserve the predecessor and its evidence rather than silently reopening or rewriting it; open a linked successor sprint as a new active change.
+
+- After acceptance: if the predecessor was already accepted, consolidated or archived, leave its records unchanged and link the successor to the archived path.
+- Before acceptance at Awaiting acceptance: treat the correction request as declining that unaccepted delivery and authorizing a successor. Before overlapping writes or archive, resolve the predecessor under Cancellation below: record disposition `cancelled` with reason and link `superseded` to the successor, preserving its implementation/evidence and any retained unaccepted effects; superseded is a recorded reason, not a third archive disposition. If retained effects or recovery remain unresolved, leave the predecessor active only as explicit cancellation-pending and archive it only when resolved.
+- The successor is the sole active change for the outcome; a predecessor left cancellation-pending is write-frozen and excluded from overlapping active writes until its effects and recovery are resolved. The successor records the predecessor path, retained source snapshot or uncommitted implementation and regression criteria, and runs the full proportionate lifecycle.
 
 ## Move and links
 

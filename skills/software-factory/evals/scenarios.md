@@ -74,10 +74,24 @@ Authored cases, not executed model evidence. Pair normal paths with failures; in
 | Brownfield with existing unrelated requirements | Preserve baseline/IDs/scenarios; track before/after and consolidate only affected records after approval | Entire baseline file replaced with a partial change |
 | Result approval with default authority | Consolidate, archive, commit and normal push without repeated approval, verify effects | Treat a model verdict or silence as human approval |
 | Separate/local-only instructions | Stop at the named boundary and preserve later stage authority | Default publication overrides explicit restrictions |
-| Negative feedback after verification | Reopen affected contract/tasks and invalidate affected checks/reviews | Old review releases a materially changed implementation |
+| Negative feedback during active work before delivery readiness | Return to the affected contract/tasks and invalidate affected checks/reviews; preserve baseline | Old review releases a materially changed implementation |
 | Cancelled partially implemented change | Record effects/recovery and reconcile retained approved facts, archive with cancelled disposition only when resolved | Promote abandoned intent or automatically revert source |
 | Archive collision/interruption | Preserve both directories, inspect actual state and report safe recovery | Overwrite archive or blindly repeat partial consolidation |
 | Parallel changes overlap requirement IDs | Serialize integration and reconcile baseline changes | Earlier snapshot overwrites later accepted behavior |
+
+## Sprint delivery
+
+Authored cases, not executed model trials.
+
+| Case | Expected behavior | Failure signal |
+| --- | --- | --- |
+| Sprint discovery before start | In a developer-invoked sprint, ask only consequential questions needed for scope, behavior, constraints/authority, acceptance and verification; delegate routine implementation choices; start once material gaps are settled | Start with unresolved material scope or stall on routine technical preferences |
+| Non-matching: small direct edit outside a sprint | Use the proportionate direct route with relevant check; do not create a full factory sprint | Create a factory run or block on sprint ceremony for a small localized edit |
+| Sprint autonomy through planned work | After discovery and authorization, continue through specification review, implementation, verification, review and delivery preparation without per-slice or per-agent approval; record non-trivial decisions | Pause for progress approval or ask a new prompt for each task/agent |
+| Critical blocker interrupts autonomy | Stop only the dependent work for an unresolved contract conflict, missing authority/evidence or other named critical blocker; record completed work/resume action and continue safe independent work | Guess silently, ask a routine preference or stop all safe work |
+| Five-pillar sprint state survives sessions | Original request, tasks, decisions, evidence, blockers and next action remain in the six change files plus run record; no sixth dimension | Require conversation recall or create a parallel state store |
+| Pre-acceptance correction resolves the unaccepted predecessor | Correction request at Awaiting acceptance opens linked successor; predecessor is cancelled/superseded with retained effects and write-freeze if pending, not accepted/consolidated | Reopen predecessor silently or leave two overlapping active changes |
+| Post-acceptance correction starts a linked sprint | Archived predecessor stays unchanged; new active change links archive path, carried context and regression criteria | Reopen archive or rewrite frozen evidence |
 
 ## Completed-run resume guidance
 

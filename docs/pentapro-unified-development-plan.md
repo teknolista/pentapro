@@ -450,3 +450,53 @@ Cada item é uma proposta. A prioridade indica a ordem sugerida de estudo e impl
 - A ordem é uma recomendação; dependências reais, risco e capacidade do host podem justificar outra sequência.
 - Itens marcados como “implementado” referem-se ao contrato e à evidência registrados no repositório, não a garantia universal de comportamento em todos os modelos, hosts ou projetos.
 - O conteúdo original dos 13 documentos permanece no histórico Git; este plano não reescreve os fatos históricos, apenas decide o que segue aberto.
+
+## 8. Convergência dos scripts de runtime ao Pro5 (Tarefas 1–6)
+
+**Status:** proposta de trabalho para aplicação posterior, sem autorização de implementação, release ou remoção de scripts. Esta seção não autoriza implementação.
+
+**Relação com PDP-01–PDP-20:** estas seis tarefas detalham o caminho para tornar o Pro5 a ferramenta determinística principal dos fluxos de runtime do PentaPRO. Elas complementam os itens PDP já priorizados (especialmente PDP-02, PDP-04, PDP-08, PDP-10, PDP-18 e PDP-19) sem criar um roadmap concorrente nem reabrir entregas aceitas. A rota opcional com helpers Python e a operação somente com skills continuam válidas até que uma change futura seja especificada, aceita e publicada; a expressão “ferramenta única” vale para os fluxos de runtime que essa change substituir, não como promessa retroativa sobre scripts de manutenção, avaliação ou hosts.
+
+**Exceções justificadas ao port:** adaptadores específicos do host (`plugin/opencode.mjs`), workflows/ações de host (`skills/pr-quiz/assets/pr-quiz.yml`), infraestrutura de avaliação e fixtures (`evals/`), ferramentas de manutenção/CI da coleção (`scripts/`) e tooling de release/paridade do Engine (`scripts/engine/`) não são scripts de runtime do PentaPRO e permanecem fora da substituição, salvo decisão futura específica. Cada tarefa abaixo exige change nativa própria com spec review, verificação, revisão independente, aceite e evidência; a ordem é sequencial e as dependências indicadas bloqueiam a tarefa seguinte.
+
+#### Tarefa 1 — Primitivas nativas ausentes do Pro5
+
+- **Escopo:** completar as operações nativas que faltam para cobrir os helpers de runtime: expor `run scope` com hashes `all`/`source`/`change` e hashes de change ativa; validar recibos de fechamento em índice/commit (classificação de diff, schema, identidade, histórico append-only, gates/fingerprints preservados e publicação primária); comparar corpo de perfil de agente com template e reportar `metadata_customized`; mesclar templates Git (`.gitignore`/`.gitattributes`) preservando regras existentes; e oferecer diagnóstico equivalente para perfis de agente.
+- **Dependências:** nenhuma tarefa anterior; contratos aceitos I6–I8 e formatos v1 preservados.
+- **Aceitação/evidência:** comandos Pro5 com saída humana/JSON estável, códigos de saída documentados, testes de unidade e integração cobrindo equivalência com os helpers atuais (incluindo casos negativos e round-trip do fingerprint), e evidência registrada na change da tarefa.
+- **Exclusões:** alterar schemas v1 de `run.json`/`events.jsonl`/recibos, adicionar rede, daemon ou escrita global, ou remover os helpers Python nesta etapa.
+
+#### Tarefa 2 — Robustez e contrato de erro da CLI
+
+- **Escopo:** corrigir o panic de `pro5 task` sem argumentos (`parse_common(&args[1..])` em `src/plan.rs`) e auditar caminhos análogos de fatiamento/índice, argumentos ausentes, flags desconhecidas, entradas vazias/malformadas, ajuda e código de saída; garantir erros claros em stderr e JSON consistente quando `--json` se aplica.
+- **Dependências:** Tarefa 1 concluída; nenhuma mudança incompatível de superfície já aceita.
+- **Aceitação/evidência:** testes de regressão para cada caso encontrado (começando por `pro5 task` sem argumentos), suíte completa `cargo test --locked`, fmt/clippy e verificação de que nenhum pânico de slice/índice permanece nos parsers cobertos.
+- **Exclusões:** mudar a semântica de comandos compatíveis com OpenSpec 2.4.1, criar novos comandos além dos necessários à correção ou alterar dependências sem aprovação.
+
+#### Tarefa 3 — Migração dos helpers de runtime para comandos Pro5
+
+- **Escopo:** portar para o Pro5 a semântica dos helpers de runtime PentaPRO — `run_state.py`, `run_events.py`, `command_evidence.py`, `check_delivery_receipts.py`, `check_agent_profiles.py`, `merge_git_templates.py`, `init_pentapro.py`, `publish_quiz.py` e `prototype_tools.py` — reutilizando as famílias existentes (`run`, `events`, `receipt`, `task`, `tdd`, `delivery`, `host`, `setup`, `bundle`, `lessons`, `profile`, `metrics`) quando já cobrirem o comportamento, ou adicionando subcomandos/opções documentados quando houver lacuna real.
+- **Dependências:** Tarefas 1 e 2 concluídas; decisões de interface e compatibilidade documentadas em change própria.
+- **Aceitação/evidência:** matriz de paridade helper→comando com casos positivos/negativos, testes diferenciais contra os helpers atuais enquanto existirem, preservação dos formatos de arquivo e saída, e comandos exercitados pela entrada real em projetos descartáveis.
+- **Exclusões:** portar `plugin/opencode.mjs`, `assets/pr-quiz.yml`, `evals/` ou tooling de manutenção/CI/Engine; remover os scripts Python antes da aceitação da Tarefa 6.
+
+#### Tarefa 4 — Fiação das skills, templates e agentes ao Pro5
+
+- **Escopo:** substituir nas instruções vigentes das skills e templates as invocações obrigatórias a helpers Python pelos comandos Pro5 correspondentes (incluindo instalação, perfis, merge Git, recibos/fechamento, quiz e protótipos), mantendo contratos de fallback honestos quando o binário não estiver disponível e atualizando referências de papéis/agentes sem alterar preferências de modelo/esforço.
+- **Dependências:** Tarefa 3 concluída e comandos equivalentes aceitos; catálogo de skills/templates mapeado.
+- **Aceitação/evidência:** nenhuma instrução de runtime das skills exige Python quando o Pro5 cobre a operação; casos autorais de avaliação para uso normal, binário ausente e falha de operação; links/versões/empacotamento validados; perfis instalados preservados com metadados customizados.
+- **Exclusões:** mudar comportamento de skills fora do escopo, alterar configuração global/host, remover rotas opcionais antes da cutover ou editar registros históricos/arquivados.
+
+#### Tarefa 5 — Documentação, versões, inventário e empacotamento
+
+- **Escopo:** atualizar README, guias atuais, referências de skills, versões de skill/plugin, histórico de bundle, manifesto de inventário de scripts, casos de avaliação e metadados gerados para refletir os comandos Pro5 e a lista de exceções justificadas.
+- **Dependências:** Tarefas 3 e 4 concluídas; inventário de scripts e referências cruzadas mapeados.
+- **Aceitação/evidência:** `scripts/verify.sh`, validador de coleção, testes de empacotamento/perfis e checagens de links/versões/whitespace verdes; inventário sem entradas obsoletas; documentação atual sem instruções concorrentes.
+- **Exclusões:** alterar código Rust, dependências, workflows de CI ou conteúdo histórico; criar documentação além da necessária para ownership e operação.
+
+#### Tarefa 6 — Substituição final dos scripts de runtime e medição
+
+- **Escopo:** após paridade e fiação aceitas, remover do repositório os scripts de runtime PentaPRO substituídos (incluindo `run_state.py`, `run_events.py`, `command_evidence.py`, `check_delivery_receipts.py`, `check_agent_profiles.py`, `merge_git_templates.py`, `init_pentapro.py`, `publish_quiz.py` e `prototype_tools.py`, onde aplicável), manter apenas as exceções justificadas documentadas com dono e motivo, e medir a cutover com testes diferenciais, contagem de falhas/regressões e desempenho observado quando disponível.
+- **Dependências:** Tarefas 3, 4 e 5 concluídas e aceitas; nenhuma referência ativa restante aos scripts removidos.
+- **Aceitação/evidência:** busca no repositório confirma ausência de scripts de runtime PentaPRO substituídos e de referências ativas a eles; exceções listadas com justificativa; `bash scripts/verify.sh`, gates Cargo aplicáveis e testes de contrato/paridade aprovados; relatório de medição registra apenas métricas realmente observadas, com lacunas explícitas e sem promessa universal.
+- **Exclusões:** remover exceções justificadas (`plugin/opencode.mjs`, `assets/pr-quiz.yml`, `evals/`, `scripts/`, `scripts/engine/`), ferramentas de release/paridade, fixtures ou registros históricos; apagar helpers antes da aceitação da mudança de cutover; declarar ganhos sem medição.

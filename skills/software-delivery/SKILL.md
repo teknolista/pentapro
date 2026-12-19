@@ -3,12 +3,14 @@ name: software-delivery
 description: Coordinate software implementation across dependent tasks or increments. Use for an existing delivery plan, a cross-component change, or resuming multi-step implementation.
 license: MIT
 metadata:
-  version: "2.1.1"
+  version: "2.2.0"
 ---
 
 # Deliver a software change
 
 Turn an authorized outcome into working, verified software. Use the domain workflow directly for a localized change and its regression checks. Write artifacts in English and converse in the user's language.
+
+**Sprint execution.** In a developer-invoked factory sprint, use the reviewed active change as the governing contract from discovery through delivery preparation. Keep routine technical choices delegated within the authorized scope, record non-trivial decisions in the owning change record, and continue through planned tasks without pausing for progress approval. Escalate only a named blocker or mandatory project gate; a correction requested after human evaluation arrives as a new linked change.
 
 1. **Establish the contract.** Read the request, project guidance, and the affected implementation and callers. Locate the governing baseline and the specification-reviewed active change, retaining their acceptance criteria and IDs; the change remains distinct from result acceptance. Keep proposals separate. Without a formal specification, use the request, existing contracts, callers, tests, and decisions. Identify the target checkout and platforms. For a material behavior or boundary change, consequential uncertainty, or an explicit specification requirement, use [change contracts](references/change-contracts.md) before editing the affected behavior. Read its worked examples when implementing a specification-reviewed active change or promoting an experiment into maintained software. Use the porting or generated-source guidance when it applies. Resolve routine choices within delegation. A planning-only request ends with the plan.
 2. **Choose verifiable increments.** Reuse the authoritative plan or tracker. If none exists, keep a short plan in the conversation, or save one when durable coordination is needed and writing is authorized. Split by observable result across the necessary layers: each task should leave a usable behavior or a prerequisite whose dependent behavior and check are named. Each task names its outcome, owning paths, consumed/produced contracts, prerequisites, acceptance check, and evidence needed for completion. Start with a useful path through the real entry point. Shared schema and interface changes must agree before dependents begin. For refactors or substantial module design, read [code design](references/code-design.md).
