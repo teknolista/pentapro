@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "collection-harness-review",
-  "record_version": 4,
+  "record_version": 5,
   "objective": "Review Pro5 delivery, collection/harness consistency, script coverage and docs; fix findings; refresh installed collection; deliver",
   "contracts": [
     "pentapro/changes/archive/2026-12-19_collection-harness-review/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "eed9bb62abd5adccd9ece5bcd6dbf64aa85c6b22"
   },
   "orchestrator": "main-session",
-  "state": "SHIP",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "ca542c456b92aa7314fe64c89179b2ac47cd38c92de424b56e6c2516edddcf71",
-    "head": "eed9bb62abd5adccd9ece5bcd6dbf64aa85c6b22"
+    "head": "c1fcb4927283a1bdc65745a239c033c5e30d9ccd"
   },
   "gates": [
     {
@@ -103,8 +103,8 @@
     {
       "id": "RVW-T6",
       "owner": "orchestrator",
-      "status": "running",
-      "evidence": "verify-rvw-01.md; review-rvw-02.md; archived change; shipper pending"
+      "status": "done",
+      "evidence": "docs/agents/runs/collection-harness-review/verify-rvw-01.md; docs/agents/runs/collection-harness-review/review-rvw-02.md; commit c1fcb4927283a1bdc65745a239c033c5e30d9ccd; origin/main confirmed"
     }
   ],
   "operations": [
@@ -112,21 +112,21 @@
       "id": "rvw-commit",
       "kind": "commit",
       "authorization": "Developer request 2026-12-19: review/corrections + \"Não esqueça de acionar o factory shipper ao final.\"",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "c1fcb4927283a1bdc65745a239c033c5e30d9ccd",
+      "observation": "factory-shipper created reviewed commit c1fcb4927283a1bdc65745a239c033c5e30d9ccd with 27 paths; local HEAD matched"
     },
     {
       "id": "rvw-push",
       "kind": "push",
       "authorization": "Developer request 2026-12-19: normal branch push via factory-shipper",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "c1fcb4927283a1bdc65745a239c033c5e30d9ccd",
+      "observation": "git ls-remote origin refs/heads/main returned c1fcb4927283a1bdc65745a239c033c5e30d9ccd; branch main tracks origin/main; CI runs 50477271303 and 50477271237 triggered and in progress at return"
     }
   ],
   "blockers": [],
-  "next_action": "factory-shipper: commit reviewed snapshot and push current branch normally; record confirmed commit/ref/CI and perform bounded receipt closeout.",
+  "next_action": "Delivery complete; final administrative receipt closeout publishes run/events records. Freeze tracked records after closeout; no further writes for this delivery.",
   "history": [
     {
       "record_version": 1,
@@ -149,6 +149,12 @@
     {
       "record_version": 4,
       "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "ca542c456b92aa7314fe64c89179b2ac47cd38c92de424b56e6c2516edddcf71"
+    },
+    {
+      "record_version": 5,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "ca542c456b92aa7314fe64c89179b2ac47cd38c92de424b56e6c2516edddcf71"
     }
