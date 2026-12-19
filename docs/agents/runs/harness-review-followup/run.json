@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "harness-review-followup",
-  "record_version": 7,
+  "record_version": 8,
   "objective": "Review latest delivery and harness artifacts; correct residual inconsistencies; refresh installed collection; deliver via factory-shipper",
   "contracts": [
     "pentapro/changes/archive/2026-12-19_harness-review-followup/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "ebd1685ef3b4a9aee206d8b0821a6a5365164c5b"
   },
   "orchestrator": "main-session",
-  "state": "SHIP",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "4361116a38dfe6f012ba11cd8438da32a0653b671eeabb74f9aad0f58a6184b0",
-    "head": "ebd1685ef3b4a9aee206d8b0821a6a5365164c5b"
+    "head": "330221c00a41a2e485d22b1f812cb2e80c5daf9a"
   },
   "gates": [
     {
@@ -93,13 +93,30 @@
     {
       "id": "HRF-T6",
       "owner": "orchestrator",
-      "status": "running",
-      "evidence": null
+      "status": "done",
+      "evidence": "commit 330221c00a41a2e485d22b1f812cb2e80c5daf9a; git ls-remote origin refs/heads/main verified; docs/agents/runs/harness-review-followup/events.jsonl"
     }
   ],
-  "operations": [],
+  "operations": [
+    {
+      "id": "hrf-commit",
+      "kind": "commit",
+      "authorization": "Developer request 2026-12-19: corrections + final factory-shipper invocation",
+      "status": "confirmed",
+      "expected_revision": "330221c00a41a2e485d22b1f812cb2e80c5daf9a",
+      "observation": "factory-shipper created one reviewed commit with 18 intended paths; local HEAD matched."
+    },
+    {
+      "id": "hrf-push",
+      "kind": "push",
+      "authorization": "Developer request 2026-12-19: normal branch push via factory-shipper",
+      "status": "confirmed",
+      "expected_revision": "330221c00a41a2e485d22b1f812cb2e80c5daf9a",
+      "observation": "git ls-remote origin refs/heads/main returned 330221c00a41a2e485d22b1f812cb2e80c5daf9a; branch main tracks origin/main."
+    }
+  ],
   "blockers": [],
-  "next_action": "Dispatch factory-shipper for the reviewed commit and normal push.",
+  "next_action": "Delivery complete; bounded receipt-only closeout of run.json/events.jsonl follows, then freeze tracked records and observe hosted CI.",
   "history": [
     {
       "record_version": 1,
@@ -140,6 +157,12 @@
     {
       "record_version": 7,
       "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "4361116a38dfe6f012ba11cd8438da32a0653b671eeabb74f9aad0f58a6184b0"
+    },
+    {
+      "record_version": 8,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "4361116a38dfe6f012ba11cd8438da32a0653b671eeabb74f9aad0f58a6184b0"
     }
