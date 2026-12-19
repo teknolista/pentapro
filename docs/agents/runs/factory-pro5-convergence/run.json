@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "factory-pro5-convergence",
-  "record_version": 9,
+  "record_version": 10,
   "objective": "Converge PentaPRO runtime scripts to Pro5 1.1.0 across Section 8 Tasks 1-6, refresh skills/agents/docs/local install, remove replaced helpers and publish the reviewed result",
   "contracts": [
     "pentapro/changes/factory-pro5-convergence/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "1ee029be2fe28ce3d16d85da4524797a93766851"
   },
   "orchestrator": "main-session",
-  "state": "SHIP",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "d8896e6bb481ce844e090215ee795a0d1a257a405a034f0fb49088373d7a5c13",
-    "head": "1ee029be2fe28ce3d16d85da4524797a93766851"
+    "head": "3fac632d0f07986c96506184070f6e1bc24e8d9c"
   },
   "gates": [
     {
@@ -105,13 +105,38 @@
     {
       "id": "CONV-T8",
       "owner": "orchestrator",
-      "status": "running",
-      "evidence": null
+      "status": "done",
+      "evidence": "factory-shipper conv-ship-01 primary commit 3fac632d0f07986c96506184070f6e1bc24e8d9c pushed to origin/main and ls-remote confirmed; no tags/release; collection CI 50546682242 success; Pro5 CI 50546682262 observed in_progress; one bounded receipt-only closeout follows."
     }
   ],
-  "operations": [],
+  "operations": [
+    {
+      "id": "conv-commit",
+      "kind": "commit",
+      "authorization": "Recorded advance bounded delivery authorization for factory-pro5-convergence (conv-accept)",
+      "status": "confirmed",
+      "expected_revision": "3fac632d0f07986c96506184070f6e1bc24e8d9c",
+      "observation": "factory-shipper conv-ship-01 created reviewed primary commit 3fac632d0f07986c96506184070f6e1bc24e8d9c over base 1ee029be2fe28ce3d16d85da4524797a93766851 with 117 intended files; pre/post source 91ab99c8be138cbb53b6116b75bdc18393dbaff19c30dc5fe80d210a835a15e5 and all d8896e6bb481ce844e090215ee795a0d1a257a405a034f0fb49088373d7a5c13 unchanged; local HEAD matched."
+    },
+    {
+      "id": "conv-push",
+      "kind": "push",
+      "authorization": "Recorded advance bounded delivery authorization for factory-pro5-convergence (conv-accept)",
+      "status": "confirmed",
+      "expected_revision": "3fac632d0f07986c96506184070f6e1bc24e8d9c",
+      "observation": "git push origin 3fac632d0f07986c96506184070f6e1bc24e8d9c:refs/heads/main rc 0 with push.followTags=false; git ls-remote origin refs/heads/main returned exact SHA; no new tag/release; Validate skill collection run 50546682242 conclusion success; Validate Pro5 run 50546682262 observed in_progress."
+    },
+    {
+      "id": "conv-archive",
+      "kind": "archive",
+      "authorization": "Recorded advance bounded delivery authorization for factory-pro5-convergence (conv-accept)",
+      "status": "confirmed",
+      "expected_revision": null,
+      "observation": "Active directory moved to pentapro/changes/archive/2026-12-19_factory-pro5-convergence/; baseline pillars/process reconciled; scripts/verify.sh rc 0 (1069 Markdown, 2862 links/anchors, 27 version checks, 0 issues; 54 inventory files; 20 cases; 218 Python tests OK/14 skipped; Node 27+4); local source install verified: ~/.local/bin/pro5 1.1.0, openspec 2.4.1, compat 2.4.1, --help rc 0."
+    }
+  ],
   "blockers": [],
-  "next_action": "Dispatch factory-shipper conv-ship-01 for primary reviewed commit and normal branch push; confirm remote SHA/CI, complete DONE record/operations and one bounded receipt-only closeout.",
+  "next_action": "Publish one bounded receipt-only closeout of run.json/events.jsonl under the same authority, verify final remote SHA and freeze tracked records.",
   "history": [
     {
       "record_version": 1,
@@ -164,6 +189,12 @@
     {
       "record_version": 9,
       "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "d8896e6bb481ce844e090215ee795a0d1a257a405a034f0fb49088373d7a5c13"
+    },
+    {
+      "record_version": 10,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "d8896e6bb481ce844e090215ee795a0d1a257a405a034f0fb49088373d7a5c13"
     }
