@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "pro5-linux-installer",
-  "record_version": 7,
+  "record_version": 9,
   "objective": "Add and publish the Linux x86_64 Pro5 standalone installer, release packaging/workflow and README instructions, then install-test from GitHub",
   "contracts": [
     "pentapro/changes/pro5-linux-installer/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "59053e873a4a37f6dd3e013d6a4bd0f1a0565b2c"
   },
   "orchestrator": "main-session",
-  "state": "SHIP",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "d025be8b04d5e4361fec8e8c162c70e13ac484259cf1d5db01cadbc8bd1719db",
-    "head": "59053e873a4a37f6dd3e013d6a4bd0f1a0565b2c"
+    "head": "3981c4337037de8da1624ccd9d0706ee22027bbc"
   },
   "gates": [
     {
@@ -109,14 +109,14 @@
     {
       "id": "INS-T7",
       "owner": "orchestrator",
-      "status": "running",
-      "evidence": "Baseline PRODUCT/PROJECT/PRODUCTION/PROOF/PROCESS reconciled; change archived at pentapro/changes/archive/2026-12-19_pro5-linux-installer/; verify.sh rc 0 (1055 Markdown, 2871 links, 0 issues); factory-shipper delivery pending"
+      "status": "done",
+      "evidence": "Baseline pillars/process reconciled; change archived at pentapro/changes/archive/2026-12-19_pro5-linux-installer/; factory-shipper ins-ship-01 committed/pushed 3981c4337037de8da1624ccd9d0706ee22027bbc; remote ref verified; collection CI 50524555227 success; Pro5 CI 50524555316 observed in_progress."
     },
     {
       "id": "INS-T8",
       "owner": "orchestrator",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "Tag/release v1.0.0-test.1 prerelease workflow 50524973278 success; 8 assets downloaded and SHA256SUMS all OK; Pro5 CI 50524555316 success; local public curl|sh install twice: pro5 1.0.0, openspec 2.4.1, compat 2.4.1, --help rc 0; run record ins-release confirmed."
     }
   ],
   "operations": [
@@ -124,17 +124,17 @@
       "id": "ins-commit",
       "kind": "commit",
       "authorization": "Developer message 2026-12-19 authorizing publication of changes and Pro5 Linux installer strategy",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "3981c4337037de8da1624ccd9d0706ee22027bbc",
+      "observation": "factory-shipper created one reviewed commit with 25 intended paths (9 modified, 16 added); local HEAD matched 3981c4337037de8da1624ccd9d0706ee22027bbc."
     },
     {
       "id": "ins-push",
       "kind": "push",
       "authorization": "Developer message 2026-12-19 authorizing publication of changes to teknolista/pentapro",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "3981c4337037de8da1624ccd9d0706ee22027bbc",
+      "observation": "git push origin 3981c4337037de8da1624ccd9d0706ee22027bbc:refs/heads/main rc 0; git ls-remote origin refs/heads/main returned 3981c4337037de8da1624ccd9d0706ee22027bbc; collection CI 50524555227 success; Pro5 CI 50524555316 observed in_progress."
     },
     {
       "id": "ins-archive",
@@ -148,13 +148,13 @@
       "id": "ins-release",
       "kind": "release",
       "authorization": "Developer message 2026-12-19 authorizing downloadable Linux-only test installer from teknolista/pentapro (prerelease tag v1.0.0-test.1, no GA release)",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "3981c4337037de8da1624ccd9d0706ee22027bbc",
+      "observation": "Annotated tag v1.0.0-test.1 created at commit 3981c4337037de8da1624ccd9d0706ee22027bbc (tag object 23746ec1823a4e678b710342f01fae5d84c9f972) and pushed to origin; Release Pro5 (Linux) workflow run 50524973278 success (job linux-x64 3m31s, all steps passed); GitHub prerelease published 2026-12-19T18:44:10Z with 8 assets (archive 5,519,914 bytes, prefixed manifest/SBOM/licenses/notices, LICENSE, OPENSPEC-LICENSE, SHA256SUMS) verified by gh release download + sha256sum -c all OK; Pro5 CI run 50524555316 success on 3981c433; public README command installed pro5 1.0.0 and openspec 2.4.1 into /home/dever/.local/bin twice idempotently; pro5 compat openspec --version 2.4.1; pro5 --help exit 0."
     }
   ],
   "blockers": [],
-  "next_action": "Deliver reviewed change/archive/run records via factory-shipper under recorded authority; then tag v1.0.0-test.1 and run live release/install evidence.",
+  "next_action": "Publish one bounded receipt-only closeout commit/push of run.json/events.jsonl under the same authority, verify final remote SHA and freeze tracked records.",
   "history": [
     {
       "record_version": 1,
@@ -195,6 +195,18 @@
     {
       "record_version": 7,
       "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "d025be8b04d5e4361fec8e8c162c70e13ac484259cf1d5db01cadbc8bd1719db"
+    },
+    {
+      "record_version": 8,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "d025be8b04d5e4361fec8e8c162c70e13ac484259cf1d5db01cadbc8bd1719db"
+    },
+    {
+      "record_version": 9,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "d025be8b04d5e4361fec8e8c162c70e13ac484259cf1d5db01cadbc8bd1719db"
     }
