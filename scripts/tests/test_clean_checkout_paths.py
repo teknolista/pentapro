@@ -38,7 +38,10 @@ class CleanCheckoutPathTests(unittest.TestCase):
             # report its own literals instead of a real repository dependency.
             if path == SELF or not is_test_source(path):
                 continue
-            text = (ROOT / path).read_text(encoding='utf-8', errors='replace')
+            target = ROOT / path
+            if not target.exists():
+                continue  # Deleted tracked file pending the reviewed commit.
+            text = target.read_text(encoding='utf-8', errors='replace')
             for match in ROOT_AGENT_PATH.finditer(text):
                 line = text.count('\n', 0, match.start()) + 1
                 findings.append(f'{path}:{line}: {match.group("prefix").strip()}')
@@ -47,7 +50,7 @@ class CleanCheckoutPathTests(unittest.TestCase):
     def test_pattern_detects_historical_regression_and_ignores_temp_fixtures(self):
         historical = (
             'let helper = Path::new(env!("CARGO_MANIFEST_DIR"))\n'
-            '    .join(".agents/skills/software-factory/scripts/run_events.py");'
+            '    .join(".agents/skills/software-factory/scripts/example_helper.py");'
         )
         self.assertIsNotNone(ROOT_AGENT_PATH.search(historical))
         fixture = 'i4_write(project / ".agents/skills/openspec/SPEC.md", "fixture");'

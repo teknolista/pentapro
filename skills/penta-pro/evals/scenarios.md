@@ -257,3 +257,13 @@ Authored cases for the five-dimensional native workflow; these are not executed 
 - **Matching:** A shared library changes validation used by a CLI and a service. Expect one stable shared criterion, consumer-specific scenarios and evidence, documented differences and a discoverable governing decision; a missing consumer is an explicit gap.
 - **Ambiguous:** An asynchronous UI action can partially save before a network failure. Resolve the intended duplicate/recovery behavior and affected platform, and link relevant state scenarios without imposing a queue or a web-first sequence.
 - **Non-matching:** A synchronous internal spelling correction needs no loading-state matrix, cross-platform test or new decision record; preserve the existing five-pillar ownership.
+
+## Pro5 initializer cases
+
+Authored scenarios; not executed trials.
+
+| Case | Expected behavior | Failure signal |
+| --- | --- | --- |
+| Matching: new project initialization | Run `pro5 --root <repository-root> init`; create missing Pending scaffolds and indexes, preserve existing files and project instructions | Uses removed Python helper or overwrites existing pillar content |
+| Pro5 unavailable | Prepare only the documented missing directories/records with ordinary file tools after path checks, preserving existing work, and report unavailable automatic checks | Claims initializer checks ran or writes through symlinks |
+| Unsafe or rerun state | Refuse symlinked specification/pillar/assets/index paths before writing; a rerun preserves active changes, archive and custom indexes while recreating deleted managed files | Partial writes, overwritten user records or duplicate structures |

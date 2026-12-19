@@ -104,7 +104,7 @@ pub(crate) fn cli(args: &[String]) -> i32 {
     if let Some(code) = factory::help(
         args,
         "host",
-        "usage: pro5 host inventory|diagnose [--project <git-root>] [--json] [--strict]",
+        "usage: pro5 host inventory|diagnose|check [--project <git-root>] [--templates <dir>] [--host <name>] [--json] [--strict]",
         &[
             (
                 "inventory",
@@ -114,21 +114,25 @@ pub(crate) fn cli(args: &[String]) -> i32 {
                 "diagnose",
                 "report missing, duplicate, invalid and shadowed roles",
             ),
+            ("check", "compare installed factory profiles with templates"),
         ],
     ) {
         return code;
     }
-    let parsed = match Opts::parse(args, &["project"]) {
+    let parsed = match Opts::parse(args, &["project", "templates", "host"]) {
         Ok(parsed) => parsed,
         Err(message) => return factory::usage_fail(args, "host", &message),
     };
     let command = parsed.command();
     let action = parsed.words.get(1).map(String::as_str);
+    if action == Some("check") {
+        return crate::profile_check::run(&parsed);
+    }
     if !matches!(action, Some("inventory") | Some("diagnose")) {
         return factory::fail(
             &command,
             parsed.json,
-            error("usage_error", "usage: host inventory|diagnose"),
+            error("usage_error", "usage: host inventory|diagnose|check"),
         );
     }
     let result = (|| -> Result<(Value, Vec<String>)> {

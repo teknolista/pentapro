@@ -2,6 +2,7 @@ mod audit;
 mod bundle;
 mod closeout;
 mod compat;
+mod delivery_receipts;
 mod events;
 mod factory;
 mod host;
@@ -11,6 +12,9 @@ mod native;
 mod plan;
 mod platform;
 mod profile;
+mod profile_check;
+mod prototype;
+mod quiz;
 mod receipts;
 mod run_state;
 mod setup;
@@ -29,7 +33,7 @@ use std::path::PathBuf;
     name = "pro5",
     version,
     about = "Pro5 — local PentaPRO specification tools",
-    after_help = "Native project automation (I8):\n  pro5 host inventory|diagnose\n  pro5 setup plan|apply|recover\n  pro5 bundle inventory|verify\n  pro5 lessons check|candidates\n  pro5 profile resolve\n  pro5 metrics record|summarize\n\nRun 'pro5 <family> --help' for family usage."
+    after_help = "Native project automation:\n  pro5 run snapshot|scope|init|check|save|status|reconcile\n  pro5 events append|summary\n  pro5 receipt exec|verify\n  pro5 delivery receipt\n  pro5 host inventory|diagnose|check\n  pro5 setup plan|apply|recover|git-templates\n  pro5 bundle inventory|verify\n  pro5 lessons check|candidates\n  pro5 profile resolve\n  pro5 metrics record|summarize\n  pro5 prototype check|build\n  pro5 quiz publish\n\nRun 'pro5 <family> --help' for family usage."
 )]
 struct Cli {
     #[arg(long, global = true)]
@@ -100,11 +104,22 @@ fn main() {
     if args.first().is_some_and(|x| x == "tdd") {
         std::process::exit(tdd::cli(&args[1..]));
     }
+    if args.first().is_some_and(|x| x == "delivery")
+        && args.get(1).map(String::as_str) == Some("receipt")
+    {
+        std::process::exit(delivery_receipts::cli(&args[2..]));
+    }
     if args
         .first()
         .is_some_and(|x| matches!(x.as_str(), "change" | "closeout" | "delivery"))
     {
         std::process::exit(closeout::cli(&args));
+    }
+    if args.first().is_some_and(|x| x == "prototype") {
+        std::process::exit(prototype::cli(&args[1..]));
+    }
+    if args.first().is_some_and(|x| x == "quiz") {
+        std::process::exit(quiz::cli(&args[1..]));
     }
     if args.first().is_some_and(|x| x == "host") {
         std::process::exit(host::cli(&args));

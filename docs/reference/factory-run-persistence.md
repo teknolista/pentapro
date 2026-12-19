@@ -2,15 +2,15 @@
 
 ## Decision and scope
 
-The recurring failure is lost or stale execution context between agents/sessions, especially source changes after review and uncertain external effects. Software Factory owns one small durable record and its local validation helper; Setup PentaPRO prepares only the directory guide and selected-host pointers. Reuse existing equivalent project trackers and keep bounded single-agent edits proportionate. Requirements, lessons and execution state retain separate owners.
+The recurring failure is lost or stale execution context between agents/sessions, especially source changes after review and uncertain external effects. Software Factory owns one small durable record and the Pro5 `run`/`events`/`receipt` commands that validate it; Setup PentaPRO prepares only the directory guide and selected-host pointers. Reuse existing equivalent project trackers and keep bounded single-agent edits proportionate. Requirements, lessons and execution state retain separate owners.
 
 Current locations and format are defined in [run persistence](../../skills/software-factory/references/run-records.md). The former `.factory/runs/` proposal in the design guide is reconciled to `docs/agents/runs/<run-id>/run.json`. Record summaries and all persisted lessons are English even when specifications use Portuguese. Run records are not automatic sources of authority. Installation does not execute a run or register a new daemon/hook.
 
 ## Deterministic controls and limits
 
-The original stdlib Python helper captures the inventoried source fingerprint, refuses stale passed gates and unfinished required work before SHIP/DONE, checks project/run/branch identity, and preserves previous checkpoints with version comparison and an exclusive writer lock. Saves use an atomic replacement after file flush; this is not distributed consensus or a guarantee against power loss. Only metadata and a historical root prompt log are excluded from source hashing; Gitignored untracked outputs and external inputs require separate evidence.
+The original stdlib Python helper (replaced by Pro5 1.1.0 native commands after parity) captured the inventoried source fingerprint, refused stale passed gates and unfinished required work before SHIP/DONE, checked project/run/branch identity, and preserved previous checkpoints with version comparison and an exclusive writer lock. The Pro5 `run`/`events`/`delivery receipt` commands retain those semantics: saves use an atomic replacement after file flush; this is not distributed consensus or a guarantee against power loss. Only metadata and a historical root prompt log are excluded from source hashing; Gitignored untracked outputs and external inputs require separate evidence.
 
-A local passing record does not verify that a review happened, establish agent isolation, query remote publication or certify semantic correctness. Owning skills still execute acceptance and Git/operations gates. The helper does not execute commands embedded in JSON, alter Git/index/host configuration or access the network. It cannot prevent a writer that ignores the contract from fabricating evidence. Preserve those verification limits in every handoff.
+A local passing record does not verify that a review happened, establish agent isolation, query remote publication or certify semantic correctness. Owning skills still execute acceptance and Git/operations gates. The Pro5 record commands do not execute commands embedded in JSON, alter Git/index/host configuration or access the network. They cannot prevent a writer that ignores the contract from fabricating evidence. Preserve those verification limits in every handoff.
 
 ## Executed local controls (historical snapshot)
 

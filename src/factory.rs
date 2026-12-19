@@ -35,8 +35,11 @@ impl Opts {
                 "--strict" => parsed.strict = true,
                 "--project" => {
                     index += 1;
-                    parsed.project =
-                        PathBuf::from(args.get(index).ok_or("--project requires a value")?);
+                    let value = args
+                        .get(index)
+                        .filter(|value| !value.starts_with("--"))
+                        .ok_or("--project requires a value")?;
+                    parsed.project = PathBuf::from(value);
                 }
                 other if other.starts_with("--") => {
                     let name = &other[2..];
@@ -44,7 +47,10 @@ impl Opts {
                         return Err(format!("unexpected argument: {other}"));
                     }
                     index += 1;
-                    let value = args.get(index).ok_or(format!("{other} requires a value"))?;
+                    let value = args
+                        .get(index)
+                        .filter(|value| !value.starts_with("--"))
+                        .ok_or(format!("{other} requires a value"))?;
                     parsed.values.push((name.to_owned(), value.clone()));
                 }
                 other => parsed.words.push(other.to_owned()),
@@ -62,6 +68,14 @@ impl Opts {
             .iter()
             .find(|(key, _)| key == name)
             .map(|(_, value)| value.as_str())
+    }
+
+    pub(crate) fn all(&self, name: &str) -> Vec<&str> {
+        self.values
+            .iter()
+            .filter(|(key, _)| key == name)
+            .map(|(_, value)| value.as_str())
+            .collect()
     }
 
     pub(crate) fn required(&self, name: &str) -> Result<&str> {

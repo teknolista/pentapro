@@ -427,7 +427,7 @@ If the project already has a run record or tracker, use it and link the artifact
 
 ### Run manifest
 
-The [packaged helper](../../../skills/software-factory/scripts/run_state.py) initializes the complete versioned envelope and validates compare-and-save checkpoints. Use its [format version 1](../../../skills/software-factory/references/run-records.md#format-version-1) rather than the former design-only intent/repo/G0-G10 JSON shape. Record state, repository/branch/base commit, source fingerprint, canonical references, gates, tasks, authorized operations, blockers, next action and checkpoint history. Only the orchestrator writes; agents return evidence against the supplied record version and input snapshot. This is a local record contract with deterministic structural checks, not a general distributed workflow engine.
+The packaged Pro5 `run` commands initialize the complete versioned envelope and validate compare-and-save checkpoints (the original Python helper was replaced by Pro5 1.1.0). Use its [format version 1](../../../skills/software-factory/references/run-records.md#format-version-1) rather than the former design-only intent/repo/G0-G10 JSON shape. Record state, repository/branch/base commit, source fingerprint, canonical references, gates, tasks, authorized operations, blockers, next action and checkpoint history. Only the orchestrator writes; agents return evidence against the supplied record version and input snapshot. This is a local record contract with deterministic structural checks, not a general distributed workflow engine.
 
 ### Task packet
 

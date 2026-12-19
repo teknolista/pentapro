@@ -77,7 +77,7 @@ pub(crate) fn cli(args: &[String]) -> i32 {
     if let Some(code) = factory::help(
         args,
         "setup",
-        "usage: pro5 setup plan|apply|recover [--project <git-root>] [--json] [--strict]",
+        "usage: pro5 setup plan|apply|recover|git-templates [--project <git-root>] [--json] [--strict]",
         &[
             ("plan", "validate and canonicalize a strict setup plan"),
             (
@@ -85,6 +85,10 @@ pub(crate) fn cli(args: &[String]) -> i32 {
                 "apply an authorized plan with a recoverable journal",
             ),
             ("recover", "rollback or complete an interrupted transaction"),
+            (
+                "git-templates",
+                "merge bundled .gitignore/.gitattributes defaults preserving existing rules",
+            ),
         ],
     ) {
         return code;
@@ -98,6 +102,7 @@ pub(crate) fn cli(args: &[String]) -> i32 {
             "run",
             "transaction",
             "action",
+            "assets",
         ],
     ) {
         Ok(parsed) => parsed,
@@ -111,15 +116,238 @@ pub(crate) fn cli(args: &[String]) -> i32 {
             Some("plan") => plan_cli(&root, &parsed),
             Some("apply") => apply(&root, &parsed),
             Some("recover") => recover(&root, &parsed),
-            _ => Err(error("usage_error", "usage: setup plan|apply|recover")),
+            Some("git-templates") => git_templates_cli(&root, &parsed),
+            _ => Err(error(
+                "usage_error",
+                "usage: setup plan|apply|recover|git-templates",
+            )),
         }
     })();
     match result {
         Ok((data, messages)) => {
+            if action == Some("git-templates") && !parsed.json {
+                if let Some(outcomes) = data.get("outcomes").and_then(|value| value.as_array()) {
+                    for outcome in outcomes {
+                        if let Some(line) = outcome.as_str() {
+                            println!("{line}");
+                        }
+                    }
+                }
+                return 0;
+            }
             factory::emit(&command, parsed.json, data, &messages, parsed.strict)
         }
         Err(e) => factory::fail(&command, parsed.json, e),
     }
+}
+
+fn python_splitlines(text: &str) -> Vec<String> {
+    let mut lines = Vec::new();
+    let mut current = String::new();
+    let mut chars = text.chars().peekable();
+    while let Some(ch) = chars.next() {
+        if ch == '\r' {
+            if chars.peek() == Some(&'\n') {
+                chars.next();
+            }
+            lines.push(std::mem::take(&mut current));
+        } else if ch == '\n' {
+            lines.push(std::mem::take(&mut current));
+        } else {
+            current.push(ch);
+        }
+    }
+    if !current.is_empty() {
+        lines.push(current);
+    }
+    lines
+}
+
+fn merged_git_bytes(template: &[u8], existing: Option<&[u8]>) -> Result<Vec<u8>> {
+    let Some(existing) = existing else {
+        return Ok(template.to_vec());
+    };
+    let bom: &[u8] = if existing.starts_with(b"\xef\xbb\xbf") {
+        b"\xef\xbb\xbf"
+    } else {
+        b""
+    };
+    let body = &existing[bom.len()..];
+    let existing_text = std::str::from_utf8(body)
+        .map_err(|_| error("invalid_content", "Existing Git template is not UTF-8"))?;
+    let template_text = std::str::from_utf8(template)
+        .map_err(|_| error("invalid_content", "Bundled Git template is not UTF-8"))?;
+    let mut seen: std::collections::BTreeSet<String> =
+        python_splitlines(existing_text).into_iter().collect();
+    let mut missing = Vec::new();
+    for line in python_splitlines(template_text) {
+        if !line.is_empty() && seen.insert(line.clone()) {
+            missing.push(line);
+        }
+    }
+    if missing.is_empty() {
+        return Ok(existing.to_vec());
+    }
+    let newline: &[u8] = if body.windows(2).any(|pair| pair == b"\r\n") {
+        b"\r\n"
+    } else {
+        b"\n"
+    };
+    let mut result = bom.to_vec();
+    for line in &missing {
+        result.extend_from_slice(line.as_bytes());
+        result.extend_from_slice(newline);
+    }
+    if !body.is_empty() {
+        result.extend_from_slice(newline);
+    }
+    result.extend_from_slice(body);
+    Ok(result)
+}
+
+fn snapshot_template(path: &Path) -> Result<Option<(Vec<u8>, Option<fs::Permissions>)>> {
+    match fs::symlink_metadata(path) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(closeout::io_error(path, e)),
+        Ok(metadata) => {
+            if metadata.file_type().is_symlink()
+                || !metadata.is_file()
+                || !crate::platform::single_link_path(path, &metadata)
+                    .map_err(|e| error("unsafe_path", e.0))?
+            {
+                return Err(error(
+                    "unsafe_path",
+                    format!(
+                        "Refusing symlink, hard-linked or non-regular target: {}",
+                        path.display()
+                    ),
+                ));
+            }
+            let bytes = fs::read(path).map_err(|e| closeout::io_error(path, e))?;
+            Ok(Some((bytes, Some(metadata.permissions()))))
+        }
+    }
+}
+
+fn git_templates_cli(root: &Path, parsed: &Opts) -> Result<(Json, Vec<String>)> {
+    let assets = if let Some(path) = parsed.get("assets") {
+        PathBuf::from(path)
+    } else {
+        [
+            root.join("skills/setup-pentapro/assets"),
+            root.join(".agents/skills/setup-pentapro/assets"),
+        ]
+        .into_iter()
+        .find(|candidate| candidate.is_dir())
+        .ok_or_else(|| {
+            error(
+                "usage_error",
+                "template assets directory not found; pass --assets",
+            )
+        })?
+    };
+    let templates = [
+        (
+            "gitignore",
+            assets.join("gitignore"),
+            root.join(".gitignore"),
+        ),
+        (
+            "gitattributes",
+            assets.join("gitattributes"),
+            root.join(".gitattributes"),
+        ),
+    ];
+    let mut prepared = Vec::new();
+    for (name, template_path, target) in templates {
+        let template =
+            fs::read(&template_path).map_err(|e| closeout::io_error(&template_path, e))?;
+        let before = snapshot_template(&target)?;
+        let after = merged_git_bytes(
+            &template,
+            before.as_ref().map(|(bytes, _)| bytes.as_slice()),
+        )?;
+        prepared.push((name, target, before, after));
+    }
+    let mut outcomes = Vec::new();
+    let mut changed = false;
+    for (name, target, before, after) in prepared {
+        let current = snapshot_template(&target)?;
+        if current.as_ref().map(|(bytes, _)| bytes.as_slice())
+            != before.as_ref().map(|(bytes, _)| bytes.as_slice())
+        {
+            return Err(error(
+                "conflict",
+                format!(
+                    "Target changed during merge; inspect and rerun: {}",
+                    target.display()
+                ),
+            ));
+        }
+        let before_bytes = before.as_ref().map(|(bytes, _)| bytes.as_slice());
+        if Some(after.as_slice()) == before_bytes {
+            outcomes.push(format!("unchanged .{name}"));
+            continue;
+        }
+        changed = true;
+        if before.is_none() {
+            let mut file = fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&target)
+                .map_err(|e| closeout::io_error(&target, e))?;
+            use std::io::Write;
+            file.write_all(&after)
+                .map_err(|e| closeout::io_error(&target, e))?;
+        } else {
+            let staged = root.join(format!(
+                ".pro5-git-template-{}-{}",
+                std::process::id(),
+                time_util::Timestamp::now().seconds
+            ));
+            {
+                use std::io::Write;
+                let mut file = fs::OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .open(&staged)
+                    .map_err(|e| closeout::io_error(&staged, e))?;
+                file.write_all(&after)
+                    .map_err(|e| closeout::io_error(&staged, e))?;
+            }
+            if let Some((_, Some(permissions))) = &before {
+                let _ = fs::set_permissions(&staged, permissions.clone());
+            }
+            if snapshot_template(&target)?.map(|(bytes, _)| bytes)
+                != before_bytes.map(|b| b.to_vec())
+            {
+                let _ = fs::remove_file(&staged);
+                return Err(error(
+                    "conflict",
+                    format!(
+                        "Target changed during merge; inspect and rerun: {}",
+                        target.display()
+                    ),
+                ));
+            }
+            if let Err(e) = fs::rename(&staged, &target) {
+                let _ = fs::remove_file(&staged);
+                return Err(closeout::io_error(&target, e));
+            }
+        }
+        outcomes.push(format!(
+            "{} .{name}",
+            if before.is_none() {
+                "created"
+            } else {
+                "merged"
+            }
+        ));
+    }
+    Ok((
+        json!({"root": root.to_string_lossy(), "outcomes": outcomes, "changed": changed}),
+        Vec::new(),
+    ))
 }
 
 fn plan_cli(root: &Path, parsed: &Opts) -> Result<(Json, Vec<String>)> {

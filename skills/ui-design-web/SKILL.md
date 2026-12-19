@@ -3,7 +3,7 @@ name: ui-design-web
 description: Design, specify, prototype, refine, review, or implement browser-based screens and flows. Use for HTML, CSS and web frameworks; native Android and terminal interfaces have separate owners.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Web UI design

@@ -196,3 +196,13 @@ Authored scenarios; helper tests and model trials are distinct evidence.
 | Interrupted or failed recording | Before managed dispatch, hold dispatch; after observed effects reconcile actual state and retry recording only. Preserve malformed/truncated ledger for explicit recovery. |
 | Existing customized setup | Merge compatible guidance without replacing custom model/effort, lessons, histories, unrelated work or index selections; no fake historical backfill. |
 | Efficiency review | Required independence and verified outcomes assessed alongside retries/waits/cost; no zero-finding review labeled waste solely from event counts. |
+
+## Pro5 setup command cases
+
+Authored scenarios; not executed trials.
+
+| Case | Expected behavior | Failure signal |
+| --- | --- | --- |
+| Matching: Git defaults and profile check | Run `pro5 setup git-templates --project <root> --assets <skill>/assets` and `pro5 host check --project <root> --templates <skill>/assets/agents --json`; preserve project rules and report `metadata_customized` separately from body drift | Uses removed Python helpers, drops project rules or treats metadata customization as workflow drift |
+| Pro5 unavailable | Perform the documented manual merge/comparison only when explicitly safe, report unavailable automatic checks, and leave custom profiles intact | Claims checks ran or overwrites customized profiles |
+| Unsafe target or invalid profile | Refuse symlink/hard-link/non-regular targets; report exit 1/2 and a bounded reason without modifying the project | Follows symlinks, partially writes the first Git file or replaces custom profiles |

@@ -1,4 +1,4 @@
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::fs;
 #[cfg(unix)]
 #[cfg(target_os = "linux")]
@@ -84,40 +84,6 @@ fn ok(dir: &Path, args: &[&str]) -> Value {
     json(&output)
 }
 
-fn python_snapshot(dir: &Path) -> Value {
-    let helper =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("skills/software-factory/scripts/run_state.py");
-    let output = Command::new("python3")
-        .arg(helper)
-        .args(["snapshot", "--project"])
-        .arg(dir)
-        .output()
-        .unwrap();
-    assert!(
-        output.status.success(),
-        "python helper failed: {}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    serde_json::from_slice(&output.stdout).unwrap()
-}
-
-fn python_scope(dir: &Path) -> Value {
-    let helper =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("skills/software-factory/scripts/run_state.py");
-    let output = Command::new("python3")
-        .arg(helper)
-        .args(["scope", "--project"])
-        .arg(dir)
-        .output()
-        .unwrap();
-    assert!(
-        output.status.success(),
-        "python helper failed: {}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    serde_json::from_slice(&output.stdout).unwrap()
-}
-
 #[test]
 fn scoped_gates_keep_code_evidence_after_a_contract_only_edit() {
     let temp = Temp::new();
@@ -138,7 +104,7 @@ fn scoped_gates_keep_code_evidence_after_a_contract_only_edit() {
         ],
     );
     let record_path = temp.0.join("docs/agents/runs/scoped-run/run.json");
-    let scope = python_scope(&temp.0);
+    let scope = ok(&temp.0, &["run", "scope", "--json"])["data"].clone();
     let mut record: Value = serde_json::from_slice(&fs::read(&record_path).unwrap()).unwrap();
     record["gates"] = serde_json::json!([
         {"id": "code-review", "kind": "review", "required": true, "status": "passed",
@@ -184,7 +150,7 @@ fn scoped_gates_keep_code_evidence_after_a_contract_only_edit() {
 }
 
 #[test]
-fn snapshot_matches_python_and_accepts_detached_head() {
+fn snapshot_excludes_records_and_logs_and_accepts_detached_head() {
     let temp = Temp::new();
     temp.seed();
     fs::create_dir_all(temp.0.join("nested/deep")).unwrap();
@@ -194,13 +160,36 @@ fn snapshot_matches_python_and_accepts_detached_head() {
     fs::write(temp.0.join("AGENTS.log"), "ignored\n").unwrap();
 
     let native = ok(&temp.0, &["run", "snapshot", "--json"]);
-    let python = python_snapshot(&temp.0);
-    assert_eq!(native["data"]["fingerprint"], python["fingerprint"]);
-    assert_eq!(native["data"]["head"], python["head"]);
+    let fingerprint = native["data"]["fingerprint"].as_str().unwrap().to_owned();
+    assert_eq!(fingerprint.len(), 64);
+    assert!(
+        fingerprint
+            .bytes()
+            .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+    );
+    let head = native["data"]["head"].as_str().unwrap().to_owned();
+    assert_eq!(head.len(), 40);
+
+    // Run metadata and root logs are excluded; ordinary source changes are not.
+    fs::write(
+        temp.0.join("docs/agents/runs/example/run.json"),
+        "{\"changed\":true}\n",
+    )
+    .unwrap();
+    fs::write(temp.0.join("AGENTS.log"), "changed\n").unwrap();
+    let ignored = ok(&temp.0, &["run", "snapshot", "--json"]);
+    assert_eq!(ignored["data"]["fingerprint"], fingerprint.as_str());
+    fs::write(temp.0.join("nested/deep/file.txt"), "changed\n").unwrap();
+    let changed = ok(&temp.0, &["run", "snapshot", "--json"]);
+    assert_ne!(changed["data"]["fingerprint"], fingerprint.as_str());
 
     temp.git(&["checkout", "-q", "--detach", "HEAD"]);
     let detached = ok(&temp.0, &["run", "snapshot", "--json"]);
-    assert_eq!(detached["data"]["head"], python["head"]);
+    assert_eq!(detached["data"]["head"], head.as_str());
+    assert_eq!(
+        detached["data"]["fingerprint"],
+        changed["data"]["fingerprint"]
+    );
 }
 
 #[test]
@@ -344,35 +333,51 @@ fn init_refuses_existing_run() {
     assert_eq!(error["error"]["code"], "already_exists");
 }
 
-#[cfg(not(windows))]
 #[test]
-fn init_bytes_match_python_helper() {
+fn init_writes_stable_documented_format() {
     let temp = Temp::new();
     temp.seed();
-    let helper =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("skills/software-factory/scripts/run_state.py");
-    let python = Command::new("python3")
-        .arg(&helper)
-        .args([
+    let initialized = ok(
+        &temp.0,
+        &[
+            "run",
             "init",
-            "--project",
-            temp.0.to_str().unwrap(),
             "--run-id",
             "diff-run",
             "--objective",
-            "Differential run record",
+            "Deterministic run record",
             "--contract",
             "README.md",
-        ])
+            "--json",
+        ],
+    );
+    let record_path = temp.0.join("docs/agents/runs/diff-run/run.json");
+    let first = fs::read(&record_path).unwrap();
+    assert!(first.ends_with(b"\n"));
+    let record: Value = serde_json::from_slice(&first).unwrap();
+    assert_eq!(record["schema_version"], 1);
+    assert_eq!(record["run_id"], "diff-run");
+    assert_eq!(record["record_version"], 1);
+    assert_eq!(record["state"], "INTAKE");
+    assert_eq!(record["objective"], "Deterministic run record");
+    assert_eq!(record["contracts"], json!(["README.md"]));
+    let branch = Command::new("git")
+        .args(["symbolic-ref", "--short", "HEAD"])
+        .current_dir(&temp.0)
         .output()
         .unwrap();
-    assert!(
-        python.status.success(),
-        "python init failed: {}",
-        String::from_utf8_lossy(&python.stderr)
+    assert_eq!(
+        record["repository"]["branch"].as_str().unwrap(),
+        String::from_utf8_lossy(&branch.stdout).trim()
     );
-    let record = temp.0.join("docs/agents/runs/diff-run/run.json");
-    let expected = fs::read(&record).unwrap();
+    assert_eq!(record["orchestrator"], "main-session");
+    assert_eq!(record["history"].as_array().unwrap().len(), 1);
+    assert_eq!(record["history"][0]["state"], "INTAKE");
+    assert_eq!(
+        initialized["data"]["path"],
+        record_path.to_string_lossy().as_ref()
+    );
+
     fs::remove_dir_all(temp.0.join("docs/agents/runs/diff-run")).unwrap();
     ok(
         &temp.0,
@@ -382,17 +387,14 @@ fn init_bytes_match_python_helper() {
             "--run-id",
             "diff-run",
             "--objective",
-            "Differential run record",
+            "Deterministic run record",
             "--contract",
             "README.md",
             "--json",
         ],
     );
-    let actual = fs::read(&record).unwrap();
-    assert_eq!(
-        String::from_utf8_lossy(&actual),
-        String::from_utf8_lossy(&expected)
-    );
+    let second = fs::read(&record_path).unwrap();
+    assert_eq!(first, second);
 }
 
 #[test]
@@ -468,7 +470,7 @@ fn reconcile_reports_a_malformed_plan() {
 
 #[cfg(target_os = "linux")]
 #[test]
-fn fingerprint_edge_cases_match_python() {
+fn fingerprint_edge_cases_are_stable() {
     let temp = Temp::new();
     temp.seed();
     std::os::unix::fs::symlink("README.md", temp.0.join("link.md")).unwrap();
@@ -479,18 +481,28 @@ fn fingerprint_edge_cases_match_python() {
     temp.git(&["add", "-A"]);
     temp.git(&["commit", "-qm", "edges"]);
     let native = ok(&temp.0, &["run", "snapshot", "--json"]);
-    let python = python_snapshot(&temp.0);
-    assert_eq!(native["data"]["fingerprint"], python["fingerprint"]);
-    assert_eq!(native["data"]["head"], python["head"]);
+    assert_eq!(
+        native["data"]["fingerprint"],
+        "6aa0e6d46907549514540ebdfc74ef1349a65bd0a6c655df12ee08de406bbaa8"
+    );
+    let expected_head = Command::new("git")
+        .args(["rev-parse", "HEAD"])
+        .current_dir(&temp.0)
+        .output()
+        .unwrap();
+    assert_eq!(
+        native["data"]["head"],
+        String::from_utf8_lossy(&expected_head.stdout).trim()
+    );
 }
 
 #[cfg(not(windows))]
 #[test]
-fn fingerprint_ascii_metacharacter_paths_match_python() {
+fn fingerprint_ascii_metacharacter_paths_are_stable() {
     let temp = Temp::new();
     temp.seed();
-    // Every ASCII JSON metacharacter and a valid non-ASCII name must hash like
-    // the Python helper's `json.dumps(ensure_ascii=True)` canonicalization.
+    // Every ASCII JSON metacharacter, DEL/control and valid non-ASCII name in
+    // the recorded fixture must retain the canonical unevolved fingerprint.
     for name in [
         "a\"b.txt",
         "back\\slash.txt",
@@ -507,9 +519,19 @@ fn fingerprint_ascii_metacharacter_paths_match_python() {
     temp.git(&["add", "-A"]);
     temp.git(&["commit", "-qm", "metacharacter names"]);
     let native = ok(&temp.0, &["run", "snapshot", "--json"]);
-    let python = python_snapshot(&temp.0);
-    assert_eq!(native["data"]["fingerprint"], python["fingerprint"]);
-    assert_eq!(native["data"]["head"], python["head"]);
+    assert_eq!(
+        native["data"]["fingerprint"],
+        "22b827053b1b6ba64e93678518480c65c11a4f14382c62ebcef7d9019e487cc1"
+    );
+    let expected_head = Command::new("git")
+        .args(["rev-parse", "HEAD"])
+        .current_dir(&temp.0)
+        .output()
+        .unwrap();
+    assert_eq!(
+        native["data"]["head"],
+        String::from_utf8_lossy(&expected_head.stdout).trim()
+    );
 }
 
 #[test]

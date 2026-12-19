@@ -49,11 +49,12 @@ class PluginPackagingTests(unittest.TestCase):
                     self.assertTrue((output / 'skills/setup-pentapro/assets/agents' / ('factory-' + role) / host_profile).is_file())
             self.assertTrue((output / 'skills/setup-pentapro/assets/lessons-learned.md').is_file())
             self.assertTrue((output / 'bundle-files.json').is_file())
-            self.assertEqual((output / 'skills/software-factory/scripts/run_state.py').read_bytes(), (ROOT / 'skills/software-factory/scripts/run_state.py').read_bytes())
             self.assertTrue((output / 'skills/software-factory/references/run-records.md').is_file())
-            self.assertEqual((output / 'skills/software-factory/scripts/run_events.py').read_bytes(), (ROOT / 'skills/software-factory/scripts/run_events.py').read_bytes())
             self.assertTrue((output / 'skills/software-factory/references/invocation-events.md').is_file())
             self.assertTrue((output / 'skills/setup-pentapro/assets/runs-readme.md').is_file())
+            self.assertTrue((output / 'skills/pr-quiz/scripts/tests/workflow.cjs').is_file())
+            for package_name in ('software-factory', 'setup-pentapro', 'penta-pro', 'ui-design-web'):
+                self.assertFalse((output / 'skills' / package_name / 'scripts').exists())
             self.assertFalse((output / 'docs/agents/runs').exists())
 
     def test_refuses_existing_destination_without_modifying_it(self):

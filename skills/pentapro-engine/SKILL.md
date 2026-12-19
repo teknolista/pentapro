@@ -3,7 +3,7 @@ name: pentapro-engine
 description: Implement, test, verify, measure or release Pro5, the PentaPRO Engine Rust CLI. Use for changes in src/, test/, scripts/engine/, the parity ledger, the OpenSpec compatibility facade, platform portability or the engine CI and release tooling; use software-factory for the change lifecycle, peer-review for independent assessment and cybersec for security audits.
 license: MIT
 metadata:
-  version: "1.5.0"
+  version: "1.6.0"
 ---
 
 # Develop Pro5 (PentaPRO Engine)
@@ -17,7 +17,7 @@ Read the repository `AGENTS.md`, the active change under `pentapro/changes/`, th
 - `src/main.rs` routes families before the clap parser: `compat`, `audit`, `archive recover`, `change|closeout|delivery`, `host`, `setup`, `bundle`, `lessons`, `profile`, `metrics`.
 - `src/compat/` owns the OpenSpec facade: `list_cmd`, `show_cmd`, `validate_cmd`, `delta`, `archive_cmd`, `txn`, `status_cmd`, `instructions_cmd`, `lifecycle_cmd`, `project_config`, `presets`, `preset_cmd`, `preset_edit`, `preset_download`, `references`, `schema_cmd`, `context_cmd`, `feedback_cmd`, `config_cmd`, `config_edit`, `global_config`, `network`, `telemetry`, `tips`, `version_check`, `root`, `store`, `env`, `legacy_cmd`, `version`, integration modules (`integrations/global_skills.rs`, `skills.rs`, `scope_config.rs`, `init.rs`, `update.rs`, `legacy.rs`, `plan.rs`) and `src/bin/openspec.rs` for the sibling shim.
 - `src/platform.rs` owns every platform difference; do not add unconditional Unix imports elsewhere.
-- `src/factory.rs` owns the shared native envelope; `src/host.rs`, `setup.rs`, `bundle.rs`, `lessons.rs`, `profile.rs`, `metrics.rs`, `plan.rs`, `events.rs`, `receipts.rs`, `tdd.rs`, `closeout/` implement the factory families.
+- `src/factory.rs` owns the shared native envelope; `src/host.rs`, `setup.rs`, `bundle.rs`, `lessons.rs`, `profile.rs`, `profile_check.rs`, `metrics.rs`, `plan.rs`, `events.rs`, `receipts.rs`, `delivery_receipts.rs`, `run_state.rs`, `native.rs`, `quiz.rs`, `prototype.rs`, `tdd.rs`, `closeout/` implement the native and factory families.
 - `scripts/engine/` owns release manifest/SBOM, advisory review, parity-overlay merge, completion-registry generation, capability/release-note projection and performance tooling; the repository `scripts/engine/README.md` documents their invocation.
 
 ## 2. Keep parity mechanically honest
@@ -45,7 +45,7 @@ Read the repository `AGENTS.md`, the active change under `pentapro/changes/`, th
 
 ## 5. Respect the release gate
 
-`Cargo.toml`, `Cargo.lock` and `pro5 --version` report a candidate `1.0.0` only after parity, cross-platform, distribution, licence, performance, verification and review gates pass. A candidate is not a release: tag, release, deployment and registry publication stay separately authorized. The facade keeps reporting the pinned OpenSpec target (2.4.1 since I14).
+`Cargo.toml`, `Cargo.lock` and `pro5 --version` report the current `1.1.0` runtime version after the accepted 1.0 candidate baseline plus the native runtime convergence families; any future version advance still requires parity, cross-platform, distribution, licence, performance, verification and review gates. A versioned source build is not a release: tag, release, deployment and registry publication stay separately authorized. The facade keeps reporting the pinned OpenSpec target (2.4.1 since I14).
 
 ## 6. Definition of done
 

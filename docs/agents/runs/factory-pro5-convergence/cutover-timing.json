@@ -1,0 +1,10 @@
+{
+  "operation": "run snapshot against a disposable 2-file Git repository",
+  "iterations_each": 25,
+  "python_helper_ms_median": 175.102,
+  "pro5_1_1_0_ms_median": 19.550,
+  "python_helper_ms_mean": 178.793,
+  "pro5_1_1_0_ms_mean": 20.000,
+  "outputs_equal": true,
+  "limits": "Single local Linux x86_64 measurement; subprocess startup dominates; measured before helper deletion; no universal performance claim."
+}

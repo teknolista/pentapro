@@ -23,7 +23,7 @@ Use this checklist before claiming a host/project is ready for PentaPRO skills o
 | H-08 | Git safety | No destructive git operations without explicit authority; branch/remote identity confirmed. | Delivery | `git status -sb`, remote, branch policy. |
 | H-09 | MCP/externals | Required MCP servers/tools available; known gaps recorded (e.g., GitHub MCP may lack Actions runs). | MCP-dependent tasks | Tool probe result, fallback (`gh`, browser, etc.). |
 | H-10 | Validation | Collection/project checks pass in the target environment (or gaps recorded). | Maintenance | Commands run, outputs, skipped checks. |
-| H-11 | Factory run records | `docs/agents/runs/` writable when needed; run/events helpers available or approved equivalent. | Factory runs | Path check, helper dry-run/check, permissions. |
+| H-11 | Factory run records | `docs/agents/runs/` writable when needed; Pro5 `run`/`events` commands available or an approved equivalent. | Factory runs | Path check, `pro5 run check`, permissions. |
 | H-12 | Publication path | If publishing: auth, remote ref verification, CI visibility, and closeout path understood. | Delivery | `gh auth status`/git remote, CI access, receipt closeout plan. |
 
 ## Known host caveats (record date when revalidating)

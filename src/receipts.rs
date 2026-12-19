@@ -730,6 +730,18 @@ pub fn cli(args: &[String]) -> i32 {
 }
 
 pub fn cli_os(args: &[OsString]) -> i32 {
+    if args
+        .first()
+        .is_some_and(|value| value == "--help" || value == "-h")
+    {
+        println!(
+            "usage: pro5 receipt exec --repo <path> --receipt <new-file> --timeout <seconds> [--json] -- <command> [args...]"
+        );
+        println!(
+            "       pro5 receipt verify --receipt <file> [--repo <path>] [--expect-exit <n>] [--expect-fingerprint <sha256>] [--expect-head <sha>] [--expect-sha256 <sha256>] [--json]"
+        );
+        return 0;
+    }
     let command = args.first().and_then(|value| value.to_str()).unwrap_or("");
     if !["exec", "verify"].contains(&command) {
         eprintln!("receipt: unknown command");
@@ -758,7 +770,10 @@ pub fn cli_os(args: &[OsString]) -> i32 {
             }
             "--repo" => {
                 index += 1;
-                let Some(value) = args.get(index) else {
+                let Some(value) = args
+                    .get(index)
+                    .filter(|value| !value.to_string_lossy().starts_with("--"))
+                else {
                     eprintln!("receipt: --repo requires a value");
                     return 2;
                 };
@@ -766,18 +781,36 @@ pub fn cli_os(args: &[OsString]) -> i32 {
             }
             "--receipt" => {
                 index += 1;
-                receipt = args.get(index).map(PathBuf::from);
+                match args
+                    .get(index)
+                    .filter(|value| !value.to_string_lossy().starts_with("--"))
+                {
+                    Some(value) => receipt = Some(PathBuf::from(value)),
+                    None => {
+                        eprintln!("receipt: --receipt requires a value");
+                        return 2;
+                    }
+                }
             }
             "--timeout" => {
                 index += 1;
-                timeout = args
+                let Some(value) = args
                     .get(index)
+                    .filter(|value| !value.to_string_lossy().starts_with("--"))
                     .and_then(|value| value.to_str())
-                    .and_then(|value| value.parse::<f64>().ok());
+                else {
+                    eprintln!("receipt: --timeout requires a value");
+                    return 2;
+                };
+                timeout = value.parse::<f64>().ok();
             }
             "--expect-exit" => {
                 index += 1;
-                let Some(value) = args.get(index).and_then(|value| value.to_str()) else {
+                let Some(value) = args
+                    .get(index)
+                    .filter(|value| !value.to_string_lossy().starts_with("--"))
+                    .and_then(|value| value.to_str())
+                else {
                     eprintln!("receipt: --expect-exit requires a value");
                     return 2;
                 };
@@ -791,24 +824,39 @@ pub fn cli_os(args: &[OsString]) -> i32 {
             }
             "--expect-fingerprint" => {
                 index += 1;
-                expect_fingerprint = args
+                let Some(value) = args
                     .get(index)
+                    .filter(|value| !value.to_string_lossy().starts_with("--"))
                     .and_then(|value| value.to_str())
-                    .map(str::to_owned);
+                else {
+                    eprintln!("receipt: --expect-fingerprint requires a value");
+                    return 2;
+                };
+                expect_fingerprint = Some(value.to_owned());
             }
             "--expect-head" => {
                 index += 1;
-                expect_head = args
+                let Some(value) = args
                     .get(index)
+                    .filter(|value| !value.to_string_lossy().starts_with("--"))
                     .and_then(|value| value.to_str())
-                    .map(str::to_owned);
+                else {
+                    eprintln!("receipt: --expect-head requires a value");
+                    return 2;
+                };
+                expect_head = Some(value.to_owned());
             }
             "--expect-sha256" => {
                 index += 1;
-                expect_sha = args
+                let Some(value) = args
                     .get(index)
+                    .filter(|value| !value.to_string_lossy().starts_with("--"))
                     .and_then(|value| value.to_str())
-                    .map(str::to_owned);
+                else {
+                    eprintln!("receipt: --expect-sha256 requires a value");
+                    return 2;
+                };
+                expect_sha = Some(value.to_owned());
             }
             "--json" => json = true,
             other => {

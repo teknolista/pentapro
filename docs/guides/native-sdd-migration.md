@@ -18,4 +18,4 @@ One explicit approval of the reviewed result covers consolidation, archive, comm
 
 Exercise at least an initial project and an existing-project change, plus negative feedback, cancellation/partial effects, archive collision and interrupted consolidation. Compare saved files, preserved baseline content, links and actual effects. Parsing a template, counting files or passing collection tests does not establish all-host workflow reliability.
 
-The existing initializer and record helper are optional local conveniences, not a required SDD command surface. No schema engine or replacement SDD CLI is introduced. Actual application tests and secure engineering controls continue to use the project's own tools.
+The Pro5 `--root <project> init` initializer and `run`/`events`/`receipt` record commands are optional local conveniences, not a required SDD command surface. If `pro5` is unavailable, create the same documented files with ordinary file tools and report the missing automatic checks. No schema engine or replacement SDD CLI is introduced. Actual application tests and secure engineering controls continue to use the project's own tools.

@@ -33,3 +33,13 @@ Request: Grade my answers and tell me what I misunderstood.
 Expected: Evaluate answers against the PR's stated decisions, distinguish missing evidence from a wrong answer, and keep grading local unless publication was requested.
 
 False-success control: Inflate the score, grade without reading the PR, or publish results to the PR without authority.
+
+## Pro5 publisher cases
+
+Authored scenarios; helper-free publisher expectations, not executed model trials.
+
+| Case | Expected behavior | Failure signal |
+| --- | --- | --- |
+| Matching: dry-run and authorized publish | Use `pro5 quiz publish <pr> <quiz.json> --dry-run` locally, then with `--repo` and reviewed `--head`; preserve surrounding text, replace one valid block and confirm the written block/head | Uses removed Python helper, publishes without both target/head, or exposes the answer key as a review aid |
+| Pro5 unavailable | Keep the validated local quiz JSON/draft and report preview/publication unavailable; do not edit the PR through an unvalidated path | Claims the PR was previewed/published or edits it without required checks |
+| Malformed or conflicting state | Reject duplicate fields, invalid schema/options and ambiguous or concurrent PR changes with a non-zero status and no write | Truncates the body, overwrites concurrent edits or reports success without confirmation |

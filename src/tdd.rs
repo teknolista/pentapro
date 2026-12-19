@@ -557,6 +557,18 @@ fn print_human(command: &str, data: &serde_json::Value) {
 }
 
 pub fn cli(args: &[String]) -> i32 {
+    if args
+        .first()
+        .is_some_and(|value| value == "--help" || value == "-h")
+    {
+        println!(
+            "usage: pro5 tdd record --run-id <id> --record-id <id> --task <id> --criterion <id> --phase <phase> --receipt <file> [--project <git-root>] [--json]"
+        );
+        println!(
+            "       pro5 tdd verify --run-id <id> [--task <id>] [--criterion <id>] [--project <git-root>] [--json]"
+        );
+        return 0;
+    }
     let command = args.first().map(String::as_str).unwrap_or("");
     if !["record", "verify"].contains(&command) {
         eprintln!("tdd: unknown command");
@@ -579,31 +591,59 @@ pub fn cli(args: &[String]) -> i32 {
         match args[index].as_str() {
             "--project" => {
                 index += 1;
-                root = PathBuf::from(args.get(index).unwrap_or(&String::new()));
+                let Some(value) = args.get(index).filter(|value| !value.starts_with("--")) else {
+                    eprintln!("tdd: --project requires a value");
+                    return 2;
+                };
+                root = PathBuf::from(value);
             }
             "--run-id" => {
                 index += 1;
-                run_id = args.get(index).cloned();
+                let Some(value) = args.get(index).filter(|value| !value.starts_with("--")) else {
+                    eprintln!("tdd: --run-id requires a value");
+                    return 2;
+                };
+                run_id = Some(value.clone());
             }
             "--record-id" => {
                 index += 1;
-                record_id = args.get(index).cloned();
+                let Some(value) = args.get(index).filter(|value| !value.starts_with("--")) else {
+                    eprintln!("tdd: --record-id requires a value");
+                    return 2;
+                };
+                record_id = Some(value.clone());
             }
             "--task" => {
                 index += 1;
-                task = args.get(index).cloned();
+                let Some(value) = args.get(index).filter(|value| !value.starts_with("--")) else {
+                    eprintln!("tdd: --task requires a value");
+                    return 2;
+                };
+                task = Some(value.clone());
             }
             "--criterion" => {
                 index += 1;
-                criterion = args.get(index).cloned();
+                let Some(value) = args.get(index).filter(|value| !value.starts_with("--")) else {
+                    eprintln!("tdd: --criterion requires a value");
+                    return 2;
+                };
+                criterion = Some(value.clone());
             }
             "--phase" => {
                 index += 1;
-                phase = args.get(index).cloned();
+                let Some(value) = args.get(index).filter(|value| !value.starts_with("--")) else {
+                    eprintln!("tdd: --phase requires a value");
+                    return 2;
+                };
+                phase = Some(value.clone());
             }
             "--receipt" => {
                 index += 1;
-                receipt = args.get(index).cloned();
+                let Some(value) = args.get(index).filter(|value| !value.starts_with("--")) else {
+                    eprintln!("tdd: --receipt requires a value");
+                    return 2;
+                };
+                receipt = Some(value.clone());
             }
             "--json" => json = true,
             other => {

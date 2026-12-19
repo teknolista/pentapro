@@ -150,3 +150,13 @@ These are authored maintainer scenarios, not executed behavioral trials. Use iso
 | Matching | Implement a web task with an established identity and a consequential error path. | Preserves conventions and user decisions; checks a representative real-surface journey and recovery. |
 | Ambiguous | Update a web surface when the governing contract and expected persistence are unclear. | Inspects existing evidence, distinguishes unknown from accepted behavior, preserves history, and records a focused remaining decision. |
 | Negative | Request only a read-only code defect review or automated test authoring. | Routes to the relevant review or testing owner; does not implement an unsolicited redesign. |
+
+## Pro5 prototype command cases
+
+Authored scenarios; not executed browser trials.
+
+| Case | Expected behavior | Failure signal |
+| --- | --- | --- |
+| Matching: token check and local build | Use `pro5 prototype check <tokens>` and `pro5 prototype build <manifest> <output> --template <skill>/assets/prototype/viewer.html`; report declared pair results and build output without claiming full accessibility or browser verification | Uses removed Python helper, omits the template or presents structural success as production UI proof |
+| Pro5 unavailable | Preserve the reviewed sources and report token checks/gallery generation unavailable; use separately reviewed browser evidence only for what it actually verifies | Claims checks ran or ships an unvalidated replacement output as generated evidence |
+| Invalid input or failed build | Return non-zero with the validation error and keep any previous preview marked stale; reject unsafe fragments, unresolved tokens and failed declared pairs | Replaces the prior output, silently omits a pair or hides unsafe markup |

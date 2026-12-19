@@ -3,7 +3,7 @@ name: ui-design-android
 description: Design, specify, refine, review, or implement native Android screens and flows, including Compose and Views. Browser and terminal interfaces have separate owners.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Android UI design

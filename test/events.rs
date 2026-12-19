@@ -282,7 +282,7 @@ fn truncated_and_malformed_event_history_use_normative_codes() {
 }
 
 #[test]
-fn summary_usage_skips_explicit_null_like_python() {
+fn summary_usage_skips_explicit_null_and_merges_last_values() {
     let temp = Temp::new();
     temp.seed();
     let snapshot = init(&temp);
@@ -294,7 +294,7 @@ fn summary_usage_skips_explicit_null_like_python() {
             "run_id": "events-run",
             "event_type": "dispatch_requested",
             "occurred_at": "2026-12-06T21:00:00+00:00",
-            "role": "factory_implementer",
+            "role": "factory_spec",
             "task_id": "usage",
             "attempt": 1,
             "reason": "usage",
@@ -332,52 +332,18 @@ fn summary_usage_skips_explicit_null_like_python() {
             "usage": {"input_tokens": null},
         }),
     ];
-    let helper =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("skills/software-factory/scripts/run_events.py");
     for (index, event) in events.iter().enumerate() {
-        let input = temp.0.join(format!("usage-{index}.json"));
-        fs::write(&input, serde_json::to_vec(event).unwrap()).unwrap();
-        let python = Command::new("python3")
-            .arg(&helper)
-            .args([
-                "append",
-                "--project",
-                temp.0.to_str().unwrap(),
-                "--run-id",
-                "events-run",
-                "--input",
-                input.to_str().unwrap(),
-            ])
-            .output()
-            .unwrap();
+        let appended = append(&temp, &format!("usage-{index}.json"), event.clone());
         assert!(
-            python.status.success(),
+            appended.status.success(),
             "{}",
-            String::from_utf8_lossy(&python.stderr)
+            String::from_utf8_lossy(&appended.stderr)
         );
     }
     let native = ok(
         &temp.0,
         &["events", "summary", "--run-id", "events-run", "--json"],
     );
-    let python = Command::new("python3")
-        .arg(&helper)
-        .args([
-            "summary",
-            "--project",
-            temp.0.to_str().unwrap(),
-            "--run-id",
-            "events-run",
-        ])
-        .output()
-        .unwrap();
-    assert!(
-        python.status.success(),
-        "{}",
-        String::from_utf8_lossy(&python.stderr)
-    );
-    let expected: Value = serde_json::from_slice(&python.stdout).unwrap();
-    assert_eq!(native["data"], expected);
     assert_eq!(
         native["data"]["invocations"][0]["usage"]["input_tokens"],
         10
@@ -390,45 +356,34 @@ fn summary_usage_skips_explicit_null_like_python() {
         native["data"]["invocations"][0]["usage"]["cost_usd"],
         Value::Null
     );
+    assert_eq!(native["data"]["outcomes"], json!({"result_accepted": 1}));
+    assert_eq!(native["data"]["invocations"][0]["duration_seconds"], 1.0);
 }
 
 #[test]
-fn event_bytes_match_python_helper() {
+fn event_file_is_canonical_append_only_jsonl() {
     let temp = Temp::new();
     temp.seed();
     let snapshot = init(&temp);
     let event = request(&snapshot);
-    let input = temp.0.join("event.json");
-    fs::write(&input, serde_json::to_vec(&event).unwrap()).unwrap();
-    let helper =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("skills/software-factory/scripts/run_events.py");
-    let python = Command::new("python3")
-        .arg(&helper)
-        .args([
-            "append",
-            "--project",
-            temp.0.to_str().unwrap(),
-            "--run-id",
-            "events-run",
-            "--input",
-            input.to_str().unwrap(),
-        ])
-        .output()
-        .unwrap();
-    assert!(
-        python.status.success(),
-        "{}",
-        String::from_utf8_lossy(&python.stderr)
-    );
+    assert!(append(&temp, "native.json", event.clone()).status.success());
     let events = temp.0.join("docs/agents/runs/events-run/events.jsonl");
-    let expected = fs::read(&events).unwrap();
-    fs::remove_file(&events).unwrap();
-    assert!(append(&temp, "native.json", event).status.success());
-    let actual = fs::read(&events).unwrap();
+    let actual = fs::read_to_string(&events).unwrap();
+    assert!(actual.ends_with('\n'));
+    assert_eq!(actual.lines().count(), 1);
     assert_eq!(
-        String::from_utf8_lossy(&actual),
-        String::from_utf8_lossy(&expected)
+        actual,
+        format!("{}\n", serde_json::to_string(&event).unwrap())
     );
+    let before = fs::read(&events).unwrap();
+    let duplicate = append(&temp, "native.json", event.clone());
+    assert!(duplicate.status.success());
+    assert_eq!(fs::read(&events).unwrap(), before);
+    let mut conflict = event;
+    conflict["reason"] = json!("changed");
+    let failing = append(&temp, "conflict.json", conflict);
+    assert!(!failing.status.success());
+    assert_eq!(fs::read(&events).unwrap(), before);
 }
 
 fn assert_plain(output: &Output, needles: &[&str]) {
@@ -497,7 +452,7 @@ fn human_output_reports_append_and_summary() {
 }
 
 #[test]
-fn float_usage_bytes_match_python_helper() {
+fn float_usage_round_trips_as_python_compatible_number() {
     let temp = Temp::new();
     temp.seed();
     let snapshot = init(&temp);
@@ -507,29 +462,6 @@ fn float_usage_bytes_match_python_helper() {
     );
     let input = temp.0.join("float.json");
     fs::write(&input, raw).unwrap();
-    let helper =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("skills/software-factory/scripts/run_events.py");
-    let python = Command::new("python3")
-        .arg(&helper)
-        .args([
-            "append",
-            "--project",
-            temp.0.to_str().unwrap(),
-            "--run-id",
-            "events-run",
-            "--input",
-            input.to_str().unwrap(),
-        ])
-        .output()
-        .unwrap();
-    assert!(
-        python.status.success(),
-        "{}",
-        String::from_utf8_lossy(&python.stderr)
-    );
-    let events = temp.0.join("docs/agents/runs/events-run/events.jsonl");
-    let expected = fs::read(&events).unwrap();
-    fs::remove_file(&events).unwrap();
     let native = run(
         &temp.0,
         &[
@@ -547,9 +479,9 @@ fn float_usage_bytes_match_python_helper() {
         "{}",
         String::from_utf8_lossy(&native.stderr)
     );
-    let actual = fs::read(&events).unwrap();
-    assert_eq!(
-        String::from_utf8_lossy(&actual),
-        String::from_utf8_lossy(&expected)
-    );
+    let actual =
+        fs::read_to_string(temp.0.join("docs/agents/runs/events-run/events.jsonl")).unwrap();
+    assert!(actual.ends_with('\n'));
+    assert!(actual.contains(r#""usage":{"cost_usd":100.0,"input_tokens":1}"#));
+    assert!(!actual.contains("1e2"));
 }

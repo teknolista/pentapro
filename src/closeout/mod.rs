@@ -1139,30 +1139,45 @@ fn parse_args(args: &[String]) -> std::result::Result<Args, String> {
             "--project" => {
                 index += 1;
                 parsed.project = Some(PathBuf::from(
-                    args.get(index).ok_or("--project requires a value")?,
+                    args.get(index)
+                        .filter(|value| !value.starts_with("--"))
+                        .ok_or("--project requires a value")?,
                 ));
             }
             "--run-id" => {
                 index += 1;
-                parsed.run_id = Some(args.get(index).ok_or("--run-id requires a value")?.clone());
+                parsed.run_id = Some(
+                    args.get(index)
+                        .filter(|value| !value.starts_with("--"))
+                        .ok_or("--run-id requires a value")?
+                        .clone(),
+                );
             }
             "--input" => {
                 index += 1;
                 parsed.input = Some(PathBuf::from(
-                    args.get(index).ok_or("--input requires a value")?,
+                    args.get(index)
+                        .filter(|value| !value.starts_with("--"))
+                        .ok_or("--input requires a value")?,
                 ));
             }
             "--transaction" => {
                 index += 1;
                 parsed.transaction = Some(
                     args.get(index)
+                        .filter(|value| !value.starts_with("--"))
                         .ok_or("--transaction requires a value")?
                         .clone(),
                 );
             }
             "--action" => {
                 index += 1;
-                parsed.action = Some(args.get(index).ok_or("--action requires a value")?.clone());
+                parsed.action = Some(
+                    args.get(index)
+                        .filter(|value| !value.starts_with("--"))
+                        .ok_or("--action requires a value")?
+                        .clone(),
+                );
             }
             value => return Err(format!("unexpected argument: {value}")),
         }
@@ -1172,6 +1187,25 @@ fn parse_args(args: &[String]) -> std::result::Result<Args, String> {
 }
 
 pub fn cli(args: &[String]) -> i32 {
+    if args
+        .iter()
+        .skip(1)
+        .any(|value| value == "--help" || value == "-h")
+    {
+        println!(
+            "usage: pro5 change approve|consolidate|archive|cancel --run-id <id> --input <file> [--project <git-root>] [--json]"
+        );
+        println!(
+            "       pro5 closeout status|reconcile --run-id <id> [--project <git-root>] [--json]"
+        );
+        println!(
+            "       pro5 closeout recover --run-id <id> --transaction <id> --action <rollback|complete> [--project <git-root>] [--json]"
+        );
+        println!(
+            "       pro5 delivery plan|record|verify --run-id <id> [--input <file>] [--project <git-root>] [--json]"
+        );
+        return 0;
+    }
     let parsed = match parse_args(args) {
         Ok(parsed) => parsed,
         Err(message) => return usage_error(args, &message),

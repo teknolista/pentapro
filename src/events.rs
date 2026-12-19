@@ -198,7 +198,10 @@ fn validate_shape(event: &Value, run_id: &str) -> Result<()> {
     Ok(())
 }
 
-fn validate_history(events: &[Value], run_id: &str) -> Result<HashMap<String, Vec<Value>>> {
+pub(crate) fn validate_history(
+    events: &[Value],
+    run_id: &str,
+) -> Result<HashMap<String, Vec<Value>>> {
     let mut ids = HashSet::new();
     let mut invocations: HashMap<String, Vec<Value>> = HashMap::new();
     let mut attempts: HashMap<String, u64> = HashMap::new();
@@ -250,7 +253,7 @@ fn validate_history(events: &[Value], run_id: &str) -> Result<HashMap<String, Ve
     Ok(invocations)
 }
 
-fn run_target(project: &Path, run_id: &str) -> Result<PathBuf> {
+fn run_target(project: &Path, run_id: &str, require_branch: bool) -> Result<PathBuf> {
     let root = project_root(project)?;
     let target = record_path(&root, run_id)?;
     let record = read_record(&target)?;
@@ -262,12 +265,14 @@ fn run_target(project: &Path, run_id: &str) -> Result<PathBuf> {
             "Record project/run identity mismatch",
         ));
     }
-    let branch_name = branch(&root)?;
-    if text(repository.get("branch")) != Some(branch_name.as_str()) {
-        return Err(error(
-            "invalid_content",
-            "Branch changed; reconcile execution identity",
-        ));
+    if require_branch {
+        let branch_name = branch(&root)?;
+        if text(repository.get("branch")) != Some(branch_name.as_str()) {
+            return Err(error(
+                "invalid_content",
+                "Branch changed; reconcile execution identity",
+            ));
+        }
     }
     Ok(target)
 }
@@ -331,10 +336,10 @@ fn read_events(path: &Path, run_id: &str) -> Result<Vec<Value>> {
 }
 
 pub fn append(project: &Path, run_id: &str, event: Value) -> Result<serde_json::Value> {
-    let target = run_target(project, run_id)?;
+    let target = run_target(project, run_id, true)?;
     let path = target.parent().unwrap().join("events.jsonl");
     let _lock = Lock::acquire(&target)?;
-    run_target(project, run_id)?;
+    run_target(project, run_id, true)?;
     let events = read_events(&path, run_id)?;
     validate_shape(&event, run_id)?;
     let existing = events
@@ -373,14 +378,23 @@ pub fn append(project: &Path, run_id: &str, event: Value) -> Result<serde_json::
 }
 
 pub fn summary(project: &Path, run_id: &str) -> Result<serde_json::Value> {
-    let target = run_target(project, run_id)?;
-    let _lock = Lock::acquire(&target)?;
+    let target = run_target(project, run_id, false)?;
     let events = read_events(&target.parent().unwrap().join("events.jsonl"), run_id)?;
     let invocations = validate_history(&events, run_id)?;
+    let mut order: Vec<String> = Vec::new();
+    let mut seen = HashSet::new();
+    for event in &events {
+        if let Some(id) = text(event.get("invocation_id"))
+            && seen.insert(id.to_owned())
+        {
+            order.push(id.to_owned());
+        }
+    }
     let mut roles: BTreeMap<String, u64> = BTreeMap::new();
     let mut outcomes: BTreeMap<String, u64> = BTreeMap::new();
     let mut items = Vec::new();
-    for (invocation, series) in &invocations {
+    for invocation in &order {
+        let series = invocations.get(invocation).unwrap();
         let request = &series[0];
         let last = series.last().unwrap();
         let role = text(request.get("role")).unwrap_or("");
@@ -459,11 +473,6 @@ pub fn summary(project: &Path, run_id: &str) -> Result<serde_json::Value> {
             "usage": usage,
         }));
     }
-    items.sort_by(|a, b| {
-        a.get("invocation_id")
-            .and_then(serde_json::Value::as_str)
-            .cmp(&b.get("invocation_id").and_then(serde_json::Value::as_str))
-    });
     let open_count = items
         .iter()
         .filter(|item| item.get("open").and_then(serde_json::Value::as_bool) == Some(true))
@@ -592,6 +601,16 @@ fn print_human(command: &str, data: &serde_json::Value) {
 }
 
 pub fn cli(args: &[String]) -> i32 {
+    if args
+        .first()
+        .is_some_and(|value| value == "--help" || value == "-h")
+    {
+        println!(
+            "usage: pro5 events append --run-id <id> --input <event.json> [--project <git-root>] [--json]"
+        );
+        println!("       pro5 events summary --run-id <id> [--project <git-root>] [--json]");
+        return 0;
+    }
     let command = args.first().map(String::as_str).unwrap_or("");
     if !["append", "summary"].contains(&command) {
         eprintln!("events: unknown command");
@@ -610,7 +629,7 @@ pub fn cli(args: &[String]) -> i32 {
         match args[index].as_str() {
             "--project" => {
                 index += 1;
-                match args.get(index) {
+                match args.get(index).filter(|value| !value.starts_with("--")) {
                     Some(value) => project = PathBuf::from(value),
                     None => {
                         eprintln!("events: --project requires a value");
@@ -620,11 +639,23 @@ pub fn cli(args: &[String]) -> i32 {
             }
             "--run-id" => {
                 index += 1;
-                run_id = args.get(index).cloned();
+                match args.get(index).filter(|value| !value.starts_with("--")) {
+                    Some(value) => run_id = Some(value.clone()),
+                    None => {
+                        eprintln!("events: --run-id requires a value");
+                        return 2;
+                    }
+                }
             }
             "--input" => {
                 index += 1;
-                input = args.get(index).map(PathBuf::from);
+                match args.get(index).filter(|value| !value.starts_with("--")) {
+                    Some(value) => input = Some(PathBuf::from(value)),
+                    None => {
+                        eprintln!("events: --input requires a value");
+                        return 2;
+                    }
+                }
             }
             "--json" => json = true,
             other => {
@@ -654,7 +685,13 @@ pub fn cli(args: &[String]) -> i32 {
             };
             append(&project, &run_id, event)
         }
-        "summary" => summary(&project, &run_id),
+        "summary" => {
+            if input.is_some() {
+                eprintln!("events: --input is only for append");
+                return 1;
+            }
+            summary(&project, &run_id)
+        }
         _ => unreachable!(),
     };
     match result {

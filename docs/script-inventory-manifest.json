@@ -95,10 +95,6 @@
     "classification": "test",
     "test_status": "see docs/reference/factory-script-inventory.md"
   },
-  "scripts/tests/test_agent_profiles.py": {
-    "classification": "test",
-    "test_status": "see docs/reference/factory-script-inventory.md"
-  },
   "scripts/tests/test_capability_matrix.py": {
     "classification": "test",
     "test_status": "see docs/reference/factory-script-inventory.md"
@@ -112,14 +108,6 @@
     "test_status": "self-checking test artifact"
   },
   "scripts/tests/test_clean_checkout_paths.py": {
-    "classification": "test",
-    "test_status": "see docs/reference/factory-script-inventory.md"
-  },
-  "scripts/tests/test_command_evidence.py": {
-    "classification": "test",
-    "test_status": "see docs/reference/factory-script-inventory.md"
-  },
-  "scripts/tests/test_delivery_receipts.py": {
     "classification": "test",
     "test_status": "see docs/reference/factory-script-inventory.md"
   },
@@ -139,15 +127,7 @@
     "classification": "test",
     "test_status": "see docs/reference/factory-script-inventory.md"
   },
-  "scripts/tests/test_factory_events.py": {
-    "classification": "test",
-    "test_status": "see docs/reference/factory-script-inventory.md"
-  },
   "scripts/tests/test_factory_journey.py": {
-    "classification": "test",
-    "test_status": "see docs/reference/factory-script-inventory.md"
-  },
-  "scripts/tests/test_factory_runs.py": {
     "classification": "test",
     "test_status": "see docs/reference/factory-script-inventory.md"
   },
@@ -207,10 +187,6 @@
     "classification": "test",
     "test_status": "see docs/reference/factory-script-inventory.md"
   },
-  "scripts/tests/test_setup_pentapro_git_templates.py": {
-    "classification": "test",
-    "test_status": "see docs/reference/factory-script-inventory.md"
-  },
   "scripts/tests/test_setup_pentapro_template.py": {
     "classification": "test",
     "test_status": "see docs/reference/factory-script-inventory.md"
@@ -227,55 +203,7 @@
     "classification": "check",
     "test_status": "orchestrates existing validated checks; CI equivalent"
   },
-  "skills/penta-pro/scripts/init_pentapro.py": {
-    "classification": "helper",
-    "test_status": "see docs/reference/factory-script-inventory.md"
-  },
-  "skills/penta-pro/scripts/tests/test_init_pentapro.py": {
-    "classification": "test",
-    "test_status": "see docs/reference/factory-script-inventory.md"
-  },
-  "skills/pr-quiz/scripts/publish_quiz.py": {
-    "classification": "helper",
-    "test_status": "see docs/reference/factory-script-inventory.md"
-  },
-  "skills/pr-quiz/scripts/tests/test_publish_quiz.py": {
-    "classification": "test",
-    "test_status": "see docs/reference/factory-script-inventory.md"
-  },
   "skills/pr-quiz/scripts/tests/workflow.cjs": {
-    "classification": "test",
-    "test_status": "see docs/reference/factory-script-inventory.md"
-  },
-  "skills/setup-pentapro/scripts/check_agent_profiles.py": {
-    "classification": "check",
-    "test_status": "see docs/reference/factory-script-inventory.md"
-  },
-  "skills/setup-pentapro/scripts/merge_git_templates.py": {
-    "classification": "helper",
-    "test_status": "see docs/reference/factory-script-inventory.md"
-  },
-  "skills/software-factory/scripts/check_delivery_receipts.py": {
-    "classification": "check",
-    "test_status": "see docs/reference/factory-script-inventory.md"
-  },
-  "skills/software-factory/scripts/command_evidence.py": {
-    "classification": "helper",
-    "test_status": "see docs/reference/factory-script-inventory.md"
-  },
-  "skills/software-factory/scripts/run_events.py": {
-    "classification": "helper",
-    "test_status": "see docs/reference/factory-script-inventory.md"
-  },
-  "skills/software-factory/scripts/run_state.py": {
-    "classification": "helper",
-    "test_status": "see docs/reference/factory-script-inventory.md"
-  },
-  "skills/ui-design-web/scripts/prototype_tools.py": {
-    "classification": "helper",
-    "test_status": "see docs/reference/factory-script-inventory.md"
-  },
-  "skills/ui-design-web/scripts/tests/test_prototype_tools.py": {
     "classification": "test",
     "test_status": "see docs/reference/factory-script-inventory.md"
   },

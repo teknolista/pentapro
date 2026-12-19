@@ -1,6 +1,6 @@
 [package]
 name = "pro5"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2024"
 rust-version = "1.100"
 license = "MIT"
@@ -139,3 +139,15 @@ path = "test/i18.rs"
 [[test]]
 name = "i19"
 path = "test/i19.rs"
+
+[[test]]
+name = "factory_primitives"
+path = "test/factory_primitives.rs"
+
+[[test]]
+name = "cli_robustness"
+path = "test/cli_robustness.rs"
+
+[[test]]
+name = "helper_parity"
+path = "test/helper_parity.rs"

@@ -1095,11 +1095,32 @@ fn parse_common(
 }
 
 pub fn cli(args: &[String]) -> i32 {
-    let command = args.first().map(String::as_str).unwrap_or("");
+    if args
+        .first()
+        .is_some_and(|value| value == "--help" || value == "-h")
+    {
+        println!(
+            "usage: pro5 task <init|plan|validate|show|next|status|evidence|check|recover> [--run-id <id>] [--project <git-root>] [--json]"
+        );
+        println!("Run 'pro5 task' without arguments for usage errors without a panic.");
+        return 0;
+    }
+    let json_requested = args.iter().any(|argument| argument == "--json");
+    let Some(command) = args.first().map(String::as_str) else {
+        eprintln!("task: missing command");
+        return 2;
+    };
     let (project, run_id, json, mut rest) = match parse_common(&args[1..]) {
         Ok(value) => value,
         Err(message) => {
-            eprintln!("task: {message}");
+            if json_requested {
+                eprintln!(
+                    "{}",
+                    json!({"schema_version": 1, "command": "task", "error": {"code": "usage_error", "message": message}})
+                );
+            } else {
+                eprintln!("task: {message}");
+            }
             return 2;
         }
     };

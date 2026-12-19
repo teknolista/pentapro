@@ -167,6 +167,14 @@ fn in_agents(relative: &[u8]) -> bool {
 }
 
 pub(crate) fn fingerprint(project: &Path) -> Result<Snapshot> {
+    Ok(scan(project)?.0)
+}
+
+pub(crate) fn scopes(project: &Path) -> Result<(Snapshot, Vec<(String, String)>)> {
+    scan(project)
+}
+
+fn scan(project: &Path) -> Result<(Snapshot, Vec<(String, String)>)> {
     let root = project_root(project)?;
     let listing = git(
         &root,
@@ -188,6 +196,7 @@ pub(crate) fn fingerprint(project: &Path) -> Result<Snapshot> {
     let mut all = Sha256::new();
     let mut source = Sha256::new();
     let mut change = Sha256::new();
+    let mut contracts: Vec<(String, String)> = Vec::new();
     for raw in paths {
         if excluded(&raw) {
             continue;
@@ -262,6 +271,7 @@ pub(crate) fn fingerprint(project: &Path) -> Result<Snapshot> {
         if in_changes(&raw) {
             if !in_archive(&raw) {
                 change.update(item.as_bytes());
+                contracts.push((String::from_utf8_lossy(&raw).into_owned(), hex(digest)));
             }
         } else if !in_agents(&raw) {
             source.update(item.as_bytes());
@@ -275,12 +285,15 @@ pub(crate) fn fingerprint(project: &Path) -> Result<Snapshot> {
     if !is_head(&head) {
         return Err(error("invalid_content", "Invalid HEAD"));
     }
-    Ok(Snapshot {
-        fingerprint: hex(all.finalize().as_slice()),
-        source: hex(source.finalize().as_slice()),
-        change: hex(change.finalize().as_slice()),
-        head,
-    })
+    Ok((
+        Snapshot {
+            fingerprint: hex(all.finalize().as_slice()),
+            source: hex(source.finalize().as_slice()),
+            change: hex(change.finalize().as_slice()),
+            head,
+        },
+        contracts,
+    ))
 }
 
 fn hex(bytes: &[u8]) -> String {
@@ -963,6 +976,12 @@ fn save(project: &Path, run_id: &str, candidate: Value, expected: u64) -> Result
     let _lock = Lock::acquire(&target)?;
     let old = read_record(&target)?;
     validate(&old, None)?;
+    if old.get("record_version").and_then(Value::as_u64) != Some(expected) {
+        return Err(error(
+            "run_version_conflict",
+            "Concurrent record update; reread latest state",
+        ));
+    }
     let repository = old.get("repository").unwrap();
     let root_text = root.to_string_lossy().into_owned();
     if text(repository.get("root")) != Some(root_text.as_str()) {
@@ -973,24 +992,6 @@ fn save(project: &Path, run_id: &str, candidate: Value, expected: u64) -> Result
         return Err(error(
             "run_branch_mismatch",
             "Branch changed; reconcile execution identity",
-        ));
-    }
-    let current = fingerprint(&root)?;
-    let candidate_snapshot = candidate
-        .get("snapshot")
-        .ok_or_else(|| error("run_snapshot_stale", "Candidate snapshot missing"))?;
-    if text(candidate_snapshot.get("fingerprint")) != Some(current.fingerprint.as_str())
-        || text(candidate_snapshot.get("head")) != Some(current.head.as_str())
-    {
-        return Err(error(
-            "run_snapshot_stale",
-            "Record snapshot differs from actual project; reconcile before continuing",
-        ));
-    }
-    if old.get("record_version").and_then(Value::as_u64) != Some(expected) {
-        return Err(error(
-            "run_version_conflict",
-            "Concurrent record update; reread latest state",
         ));
     }
     for key in ["schema_version", "run_id", "repository", "orchestrator"] {
@@ -1011,6 +1012,18 @@ fn save(project: &Path, run_id: &str, candidate: Value, expected: u64) -> Result
         candidate.get("history") == old.get("history"),
         "Candidate must preserve version and history; helper advances them",
     )?;
+    let current = fingerprint(&root)?;
+    let candidate_snapshot = candidate
+        .get("snapshot")
+        .ok_or_else(|| error("run_snapshot_stale", "Candidate snapshot missing"))?;
+    if text(candidate_snapshot.get("fingerprint")) != Some(current.fingerprint.as_str())
+        || text(candidate_snapshot.get("head")) != Some(current.head.as_str())
+    {
+        return Err(error(
+            "run_snapshot_stale",
+            "Record snapshot differs from actual project; reconcile before continuing",
+        ));
+    }
     let mut candidate = candidate;
     let next = expected + 1;
     if let Value::Object(items) = &mut candidate {
@@ -1227,7 +1240,17 @@ struct Args {
 
 fn parse_args(args: &[String]) -> std::result::Result<Args, String> {
     let command = args.first().ok_or("missing run command")?.clone();
-    if !["snapshot", "init", "check", "save", "status", "reconcile"].contains(&command.as_str()) {
+    if ![
+        "snapshot",
+        "scope",
+        "init",
+        "check",
+        "save",
+        "status",
+        "reconcile",
+    ]
+    .contains(&command.as_str())
+    {
         return Err(format!("unknown run command: {command}"));
     }
     let mut parsed = Args {
@@ -1248,47 +1271,60 @@ fn parse_args(args: &[String]) -> std::result::Result<Args, String> {
             "--json" => parsed.json = true,
             "--project" => {
                 index += 1;
-                parsed.project =
-                    PathBuf::from(args.get(index).ok_or("--project requires a value")?);
+                let value = args
+                    .get(index)
+                    .filter(|value| !value.starts_with("--"))
+                    .ok_or("--project requires a value")?;
+                parsed.project = PathBuf::from(value);
             }
             "--run-id" => {
                 index += 1;
-                parsed.run_id = Some(args.get(index).ok_or("--run-id requires a value")?.clone());
+                let value = args
+                    .get(index)
+                    .filter(|value| !value.starts_with("--"))
+                    .ok_or("--run-id requires a value")?;
+                parsed.run_id = Some(value.clone());
             }
             "--objective" => {
                 index += 1;
-                parsed.objective = Some(
-                    args.get(index)
-                        .ok_or("--objective requires a value")?
-                        .clone(),
-                );
+                let value = args
+                    .get(index)
+                    .filter(|value| !value.starts_with("--"))
+                    .ok_or("--objective requires a value")?;
+                parsed.objective = Some(value.clone());
             }
             "--contract" => {
                 index += 1;
-                parsed.contracts.push(
-                    args.get(index)
-                        .ok_or("--contract requires a value")?
-                        .clone(),
-                );
+                let value = args
+                    .get(index)
+                    .filter(|value| !value.starts_with("--"))
+                    .ok_or("--contract requires a value")?;
+                parsed.contracts.push(value.clone());
             }
             "--orchestrator" => {
                 index += 1;
-                parsed.orchestrator = args
+                let value = args
                     .get(index)
-                    .ok_or("--orchestrator requires a value")?
-                    .clone();
+                    .filter(|value| !value.starts_with("--"))
+                    .ok_or("--orchestrator requires a value")?;
+                parsed.orchestrator = value.clone();
             }
             "--input" => {
                 index += 1;
-                parsed.input = Some(PathBuf::from(
-                    args.get(index).ok_or("--input requires a value")?,
-                ));
+                let value = args
+                    .get(index)
+                    .filter(|value| !value.starts_with("--"))
+                    .ok_or("--input requires a value")?;
+                parsed.input = Some(PathBuf::from(value));
             }
             "--expect-version" => {
                 index += 1;
+                let value = args
+                    .get(index)
+                    .filter(|value| !value.starts_with("--"))
+                    .ok_or("--expect-version requires a value")?;
                 parsed.expect_version = Some(
-                    args.get(index)
-                        .ok_or("--expect-version requires a value")?
+                    value
                         .parse()
                         .map_err(|_| "--expect-version must be a positive integer")?,
                 );
@@ -1334,6 +1370,22 @@ fn print_human(command: &str, data: &serde_json::Value, findings: bool) {
             human_value(data.get("fingerprint")),
             human_value(data.get("head"))
         ),
+        "run scope" => {
+            println!(
+                "Scope: source {} change {} all {} at HEAD {}",
+                human_value(data.get("source")),
+                human_value(data.get("change")),
+                human_value(data.get("all")),
+                human_value(data.get("head"))
+            );
+            println!(
+                "Contracts: {}",
+                data.get("contracts")
+                    .and_then(|value| value.as_object())
+                    .map(|items| items.len().to_string())
+                    .unwrap_or_else(|| "0".to_owned())
+            );
+        }
         "run init" => print_record("Initialized", data),
         "run check" => print_record("Checked", data),
         "run save" => print_record("Saved", data),
@@ -1449,6 +1501,18 @@ fn fail(command: &str, json: bool, error: Error) -> i32 {
 }
 
 pub fn cli(args: &[String]) -> i32 {
+    if args
+        .first()
+        .is_some_and(|value| value == "--help" || value == "-h")
+    {
+        println!(
+            "usage: pro5 run snapshot|scope|init|check|save|status|reconcile [--project <git-root>] [--run-id <id>] [--objective <text>] [--contract <ref>]... [--input <file>] [--expect-version <n>] [--json]"
+        );
+        println!(
+            "Run records are stored at docs/agents/runs/<run-id>/run.json; --json wraps data in a schema_version 1 envelope."
+        );
+        return 0;
+    }
     let parsed = match parse_args(args) {
         Ok(parsed) => parsed,
         Err(message) => {
@@ -1484,6 +1548,20 @@ pub fn cli(args: &[String]) -> i32 {
         "snapshot" => {
             let snapshot = fingerprint(&parsed.project)?;
             Ok(json!({"fingerprint": snapshot.fingerprint, "head": snapshot.head}))
+        }
+        "scope" => {
+            let (snapshot, contracts) = scopes(&parsed.project)?;
+            let mut map = serde_json::Map::new();
+            map.insert("source".into(), json!(snapshot.source));
+            map.insert("change".into(), json!(snapshot.change));
+            map.insert("all".into(), json!(snapshot.fingerprint));
+            map.insert("head".into(), json!(snapshot.head));
+            let contracts = contracts
+                .into_iter()
+                .map(|(k, v)| (k, json!(v)))
+                .collect::<serde_json::Map<_, _>>();
+            map.insert("contracts".into(), serde_json::Value::Object(contracts));
+            Ok(serde_json::Value::Object(map))
         }
         "init" => {
             let run_id = parsed

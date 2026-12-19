@@ -240,68 +240,38 @@ fn existing_receipt_is_never_overwritten() {
 }
 
 #[test]
-fn receipt_fields_match_python_helper() {
+fn receipt_fields_follow_v1_contract() {
     let temp = Temp::new();
     temp.seed();
-    let helper = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("skills/software-factory/scripts/command_evidence.py");
-    let python_receipt = temp.0.join(".git/python-receipt.json");
-    let python = Command::new("python3")
-        .arg(&helper)
-        .args([
-            "--repo",
-            temp.0.to_str().unwrap(),
-            "--receipt",
-            python_receipt.to_str().unwrap(),
-            "--timeout",
-            "5",
-            "--",
-            "sh",
-            "-c",
-            "exit 0",
-        ])
-        .output()
-        .unwrap();
-    assert!(
-        python.status.success(),
-        "{}",
-        String::from_utf8_lossy(&python.stderr)
-    );
-    let native_receipt = temp.0.join(".git/native-receipt.json");
-    let native = run(
-        &temp.0,
-        &[
-            "receipt",
-            "exec",
-            "--repo",
-            temp.0.to_str().unwrap(),
-            "--receipt",
-            native_receipt.to_str().unwrap(),
-            "--timeout",
-            "5",
-            "--",
-            "sh",
-            "-c",
-            "exit 0",
-        ],
-    );
+    let native = exec(&temp, ".git/native-receipt.json", &["sh", "-c", "exit 0"]);
     assert_eq!(native.status.code(), Some(0));
-    let python: Value = serde_json::from_slice(&fs::read(&python_receipt).unwrap()).unwrap();
-    let native: Value = serde_json::from_slice(&fs::read(&native_receipt).unwrap()).unwrap();
-    for key in [
-        "version",
-        "exit_code",
-        "timed_out",
-        "interruption_signal",
-        "command",
-        "git",
-    ] {
-        assert_eq!(python[key], native[key], "field {key}");
-    }
+    let receipt: Value =
+        serde_json::from_slice(&fs::read(temp.0.join(".git/native-receipt.json")).unwrap())
+            .unwrap();
+    assert_eq!(receipt["version"], 1);
+    assert_eq!(receipt["exit_code"], 0);
+    assert_eq!(receipt["timed_out"], false);
+    assert_eq!(receipt["interruption_signal"], Value::Null);
+    assert_eq!(receipt["command"]["argument_count"], 3);
+    let hash = receipt["command"]["argv_sha256"].as_str().unwrap();
+    assert_eq!(hash.len(), 64);
+    assert!(
+        hash.bytes()
+            .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+    );
+    assert!(receipt["duration_seconds"].as_f64().unwrap() >= 0.0);
+    let snapshot = run(&temp.0, &["run", "snapshot", "--json"]);
+    assert!(snapshot.status.success());
+    let snapshot: Value = serde_json::from_slice(&snapshot.stdout).unwrap();
+    assert_eq!(
+        receipt["git"]["fingerprint"],
+        snapshot["data"]["fingerprint"]
+    );
+    assert_eq!(receipt["git"]["head"], snapshot["data"]["head"]);
 }
 
 #[test]
-fn argv_with_json_metacharacters_matches_python() {
+fn argv_with_json_metacharacters_is_hashed_canonically() {
     let temp = Temp::new();
     temp.seed();
     let metacharacters = ["/bin/echo", "a\"b", "back\\slash", "tab\tchar"];
@@ -312,35 +282,13 @@ fn argv_with_json_metacharacters_matches_python() {
         "{}",
         String::from_utf8_lossy(&native.stderr)
     );
-    let python_receipt = temp.0.join(".git/python-metachar.json");
-    let helper = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("skills/software-factory/scripts/command_evidence.py");
-    let python = Command::new("python3")
-        .arg(&helper)
-        .args([
-            "--repo",
-            temp.0.to_str().unwrap(),
-            "--receipt",
-            python_receipt.to_str().unwrap(),
-            "--timeout",
-            "5",
-            "--",
-        ])
-        .args(metacharacters)
-        .output()
-        .unwrap();
-    assert!(
-        python.status.success(),
-        "{}",
-        String::from_utf8_lossy(&python.stderr)
-    );
     let native: Value =
         serde_json::from_slice(&fs::read(temp.0.join(".git/native-metachar.json")).unwrap())
             .unwrap();
-    let python: Value = serde_json::from_slice(&fs::read(&python_receipt).unwrap()).unwrap();
+    assert_eq!(native["command"]["argument_count"], 4);
     assert_eq!(
         native["command"]["argv_sha256"],
-        python["command"]["argv_sha256"]
+        "ed53cb67c7f45058963a4451856135e598033a268d8d5d1a1d76866a554db07d"
     );
 }
 
@@ -434,7 +382,7 @@ fn malformed_non_ascii_receipt_timestamp_returns_error() {
 
 #[cfg(unix)]
 #[test]
-fn relative_pre_spawn_and_non_utf8_argv_match_python() {
+fn relative_repo_pre_spawn_and_non_utf8_argv_are_stable() {
     let temp = Temp::new();
     temp.seed();
     // Relative receipt path is accepted.
@@ -501,7 +449,7 @@ fn relative_pre_spawn_and_non_utf8_argv_match_python() {
     );
     assert_eq!(missing_parent.status.code(), Some(2));
 
-    // Non-UTF-8 argv hashes like Python's surrogateescape.
+    // Non-UTF-8 argv uses a surrogate-escape-compatible canonical hash.
     use std::ffi::OsString;
     use std::os::unix::ffi::OsStringExt;
     let bad = OsString::from_vec(b"arg-\xff".to_vec());
@@ -524,7 +472,7 @@ fn relative_pre_spawn_and_non_utf8_argv_match_python() {
             OsString::from("sh"),
             OsString::from("-c"),
             OsString::from("exit 0"),
-            bad.clone(),
+            bad,
         ])
         .output()
         .unwrap();
@@ -533,36 +481,11 @@ fn relative_pre_spawn_and_non_utf8_argv_match_python() {
         "{}",
         String::from_utf8_lossy(&native.stderr)
     );
-    let python_receipt = temp.0.join(".git/python-bad.json");
-    let helper = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("skills/software-factory/scripts/command_evidence.py");
-    let python = Command::new("python3")
-        .arg(&helper)
-        .args([
-            "--repo",
-            temp.0.to_str().unwrap(),
-            "--receipt",
-            python_receipt.to_str().unwrap(),
-            "--timeout",
-            "5",
-            "--",
-            "sh",
-            "-c",
-            "exit 0",
-        ])
-        .arg(bad)
-        .output()
-        .unwrap();
-    assert!(
-        python.status.success(),
-        "{}",
-        String::from_utf8_lossy(&python.stderr)
-    );
     let native: Value = serde_json::from_slice(&fs::read(&native_receipt).unwrap()).unwrap();
-    let python: Value = serde_json::from_slice(&fs::read(&python_receipt).unwrap()).unwrap();
+    assert_eq!(native["command"]["argument_count"], 4);
     assert_eq!(
         native["command"]["argv_sha256"],
-        python["command"]["argv_sha256"]
+        "1f03e5da94b588b077214b8c2c6390bf48fd760fdf57c169be9aa1aa9080ad4e"
     );
 }
 

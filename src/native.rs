@@ -204,12 +204,12 @@ fn init(root: &Path) -> Result<Value> {
         "pentapro/changes",
         "pentapro/changes/archive",
     ];
-    let mut items: Vec<(String,String)> = manifest::TOPICS.iter().map(|(p,purpose)| { let (pillar,file)=p.split_once('/').expect("manifest"); let stem=file.strip_suffix(".md").expect("manifest"); (format!("pentapro/{p}"),format!("# {} · {}\n\nPurpose: {purpose}\n\nStatus: Pending project-specific specification.\n",pillar.to_uppercase(),title(stem))) }).collect();
+    let mut items: Vec<(String,String)> = manifest::TOPICS.iter().map(|(p,purpose)| { let (pillar,file)=p.split_once('/').expect("manifest"); let stem=file.strip_suffix(".md").expect("manifest"); (format!("pentapro/{p}"),format!("# {} · {}\n\nPurpose: {purpose}\n\nStatus: Pending project-specific specification. Record confirmed facts, proposals, open decisions and their sources separately. Link canonical IDs and relevant assets instead of copying another record.\n",pillar.to_uppercase(),title(stem))) }).collect();
     items.extend([
-      ("pentapro/README.md".into(), "# PentaPRO specification\n\nRead [PROCESS](process/index.md) for scope, and [changes](changes/) for active work.\n".into()),
-      ("pentapro/assets/README.md".into(), "# Specification assets\n\nRecord supporting asset sources and rights. See the [specification](../README.md).\n".into()),
-      ("pentapro/changes/README.md".into(), "# Active changes\n\nRecord active changes here; completed changes belong in [archive](archive/).\n".into()),
-      ("pentapro/changes/archive/README.md".into(), "# Archived changes\n\nKeep completed or cancelled changes with their date. See [active changes](../).\n".into())]);
+      ("pentapro/README.md".into(), "# PentaPRO specification\n\nRead [PROCESS](process/index.md) for current scope and next action. The five pillars own the maintained software specification. Use [PRODUCT](product/overview.md), [PROJECT](project/architecture.md), [PRODUCTION](production/environments.md), [PROOF](proof/traceability.md), and [PROCESS](process/index.md). Put supporting images, icons, styles and other binary resources in [assets](assets/), with source, rights and revision recorded in the owning pillar. Keep active change records in [changes](changes/) and preserve completed or cancelled changes in [archive](changes/archive/). Reconcile affected canonical records and evidence for the tested revision.\n".into()),
+      ("pentapro/assets/README.md".into(), "# Specification assets\n\nStore supporting images, icons, fonts, styles, diagrams, media and other resources here. Link each resource from its owning pillar record and record its source, usage rights, format and revision. Never store secrets.\n".into()),
+      ("pentapro/changes/README.md".into(), "# Active changes\n\nKeep each active change in a uniquely named directory of two or three lowercase words separated by hyphens. Preserve existing changes and their records. Completed or cancelled changes belong in [archive](archive/).\n".into()),
+      ("pentapro/changes/archive/README.md".into(), "# Archived changes\n\nStore completed or cancelled changes in directories named `YYYY-MM-DD_<name>`, using the archive date. Preserve existing archives; do not overwrite an existing destination.\n".into())]);
     items.sort_by(|a, b| a.0.cmp(&b.0));
     for d in dirs {
         safe_dir(&root.join(d))?;

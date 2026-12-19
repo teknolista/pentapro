@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "run_id": "factory-pro5-convergence",
+  "record_version": 9,
+  "objective": "Converge PentaPRO runtime scripts to Pro5 1.1.0 across Section 8 Tasks 1-6, refresh skills/agents/docs/local install, remove replaced helpers and publish the reviewed result",
+  "contracts": [
+    "pentapro/changes/factory-pro5-convergence/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "1ee029be2fe28ce3d16d85da4524797a93766851"
+  },
+  "orchestrator": "main-session",
+  "state": "SHIP",
+  "snapshot": {
+    "fingerprint": "d8896e6bb481ce844e090215ee795a0d1a257a405a034f0fb49088373d7a5c13",
+    "head": "1ee029be2fe28ce3d16d85da4524797a93766851"
+  },
+  "gates": [
+    {
+      "id": "conv-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "snapshot": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidence": "docs/agents/runs/factory-pro5-convergence/spec-review-conv-01.md; verify-conv-01.md; review-conv-01.md; verify-conv-02.md; review-conv-02.md; events.jsonl",
+      "reason": "conv-spec-01 NOT READY corrected; conv-spec-02/03/04/05 PASS WITH NOTES (0 blocking) on reviewed contract eb15eda6...; contract archived during accepted consolidation so active change scope is empty; closure wording/baseline edits applied without normative change.",
+      "basis": "change"
+    },
+    {
+      "id": "conv-verify",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "snapshot": "91ab99c8be138cbb53b6116b75bdc18393dbaff19c30dc5fe80d210a835a15e5",
+      "evidence": "docs/agents/runs/factory-pro5-convergence/verify-conv-01.md; verify-conv-02.md; events.jsonl conv-verify-01..04",
+      "reason": "conv-verify-01 FAIL B1 corrected; conv-verify-02 FAIL scanner/TOML defects and snapshot drift corrected; conv-verify-03 PASS and conv-verify-04 PASS WITH NOTES (0 blocking) on frozen code snapshot d6386d08...; final source differs only closure/baseline/archive documentation rechecked with scripts/verify.sh rc 0 and link validator 0 issues.",
+      "basis": "source"
+    },
+    {
+      "id": "conv-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "snapshot": "91ab99c8be138cbb53b6116b75bdc18393dbaff19c30dc5fe80d210a835a15e5",
+      "evidence": "docs/agents/runs/factory-pro5-convergence/review-conv-01.md; review-conv-02.md; events.jsonl conv-review-01..04",
+      "reason": "conv-review-01 NOT READY R-01-R-04 corrected; conv-review-02 NOT READY B-R-04/B-TOML-01 corrected; conv-review-03 NOT READY B-TOML-02/B-R-05 corrected; conv-review-04 PASS (no defects) on frozen code snapshot d6386d08...; final source differs only closure/baseline/archive documentation rechecked with scripts/verify.sh rc 0 and link validator 0 issues.",
+      "basis": "source"
+    },
+    {
+      "id": "conv-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "snapshot": "d8896e6bb481ce844e090215ee795a0d1a257a405a034f0fb49088373d7a5c13",
+      "evidence": "docs/agents/runs/factory-pro5-convergence/run.json; events.jsonl; pentapro/changes/archive/2026-12-19_factory-pro5-convergence/change.md",
+      "reason": "Recorded advance bounded delivery authorization for this convergence sprint: native factory flow, baseline consolidation/archive, post-acceptance local source build/install, factory-shipper primary commit plus normal branch push, and one bounded receipt-only closeout; excludes new GitHub tag/release (including v1.1.0-test.1 pending separate authorization), GA release, merge, deploy, force-push, history rewrite, new dependencies and non-Linux installers. Final report presents result/evidence/limits.",
+      "basis": "all"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "CONV-T1",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/factory-pro5-convergence/proof.md CONV-R1; test/factory_primitives.rs"
+    },
+    {
+      "id": "CONV-T2",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/factory-pro5-convergence/proof.md CONV-R2; test/cli_robustness.rs"
+    },
+    {
+      "id": "CONV-T3",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/factory-pro5-convergence/proof.md CONV-R3; test/helper_parity.rs"
+    },
+    {
+      "id": "CONV-T4",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/factory-pro5-convergence/proof.md CONV-R4; skills/*/evals, local mirrors"
+    },
+    {
+      "id": "CONV-T5",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/factory-pro5-convergence/proof.md CONV-R5; scripts/verify.sh"
+    },
+    {
+      "id": "CONV-T6",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/factory-pro5-convergence/proof.md CONV-R6"
+    },
+    {
+      "id": "CONV-T7",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "Final frozen gates conv-spec-05 PASS WITH NOTES, conv-verify-04 PASS WITH NOTES (0 blocking), conv-review-04 PASS; baseline pillars reconciled; change archived at pentapro/changes/archive/2026-12-19_factory-pro5-convergence/; local source install verified: cargo install --path . --locked --force --root ~/.local; ~/.local/bin/pro5 1.1.0, openspec 2.4.1, pro5 compat openspec --version 2.4.1, --help rc 0; scripts/verify.sh rc 0 (1069 Markdown, 2862 links/anchors, 0 issues)."
+    },
+    {
+      "id": "CONV-T8",
+      "owner": "orchestrator",
+      "status": "running",
+      "evidence": null
+    }
+  ],
+  "operations": [],
+  "blockers": [],
+  "next_action": "Dispatch factory-shipper conv-ship-01 for primary reviewed commit and normal branch push; confirm remote SHA/CI, complete DONE record/operations and one bounded receipt-only closeout.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "1bfa881cf367040261b0685bfd84ea6e75a011973d7f798fdd67583fe4ddee07"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "1bfa881cf367040261b0685bfd84ea6e75a011973d7f798fdd67583fe4ddee07"
+    },
+    {
+      "record_version": 3,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "3b91eb0477a7c97140e1bae3abdd4a9edff08b7efd87c028b3b85209444480ab"
+    },
+    {
+      "record_version": 4,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "e374e89c0a3f5933b34ba5f350e4c8b178b6f84c57aa0ad43a977ab81b4da5b8"
+    },
+    {
+      "record_version": 5,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "bb724167555a0824d3612c7d1341c00da7c4503865cda5aaede34da52c5ab991"
+    },
+    {
+      "record_version": 6,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "ab869151c004b627e5e229e374262601046be8172ef99699ee734e479754ddbc"
+    },
+    {
+      "record_version": 7,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "0cb8d48f047747818cc9ab399b91575ca779097b0e4486bd3ccccb64941f7483"
+    },
+    {
+      "record_version": 8,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "da0bbfc0eb7174f1d4823f4130791af3c0080c1977e500ca291109c345fcdb23"
+    },
+    {
+      "record_version": 9,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "d8896e6bb481ce844e090215ee795a0d1a257a405a034f0fb49088373d7a5c13"
+    }
+  ]
+}

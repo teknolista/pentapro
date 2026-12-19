@@ -26,24 +26,24 @@ A request records the intent before the dispatch tool is called. `dispatched` re
 
 ## Payload and measurements
 
-All events carry schema_version=1, event_id, invocation_id, run_id, event_type and occurred_at as a timezone-aware ISO 8601 observed timestamp. Each dispatch_requested also carries role, task_id, positive attempt, concise reason, expected_outcome and input_snapshot (the source fingerprint). dispatched includes the observed agent_id. Terminal events include outcome. Optional evidence locators, output_snapshot, parent_invocation_id, model_requested/effort_requested and model_observed/effort_observed preserve their distinct meanings. Optional usage contains input_tokens, output_tokens and cost_usd; unknown values are null, never invented zeros. See the helper's validation errors for malformed or unsupported payloads; use only this version's documented fields.
+All events carry schema_version=1, event_id, invocation_id, run_id, event_type and occurred_at as a timezone-aware ISO 8601 observed timestamp. Each dispatch_requested also carries role, task_id, positive attempt, concise reason, expected_outcome and input_snapshot (the source fingerprint). dispatched includes the observed agent_id. Terminal events include outcome. Optional evidence locators, output_snapshot, parent_invocation_id, model_requested/effort_requested and model_observed/effort_observed preserve their distinct meanings. Optional usage contains input_tokens, output_tokens and cost_usd; unknown values are null, never invented zeros. Use the reported `pro5 events` validation error to correct malformed or unsupported payloads; use only this version's documented fields.
 
-Use English summaries and stable task/role/invocation IDs. Keep reasons short and specific: what expertise or required independence is needed, what input is handed off and what observable result is expected. Store sanitized references rather than raw prompts, full tool traces, credentials or unnecessary personal data. Redaction depends on the recording owner; the helper is not a secret detector or authenticity verifier.
+Use English summaries and stable task/role/invocation IDs. Keep reasons short and specific: what expertise or required independence is needed, what input is handed off and what observable result is expected. Store sanitized references rather than raw prompts, full tool traces, credentials or unnecessary personal data. Redaction depends on the recording owner; the commands are not secret detectors or authenticity verifiers.
 
 Within an invocation, timestamps must not go backward. Parallel invocations may append in a different chronological order. Record actual observed model/effort and usage only when the host exposes them; configured/requested values do not prove runtime selection. Invocation elapsed time is available only with suitable observed dispatch/terminal timestamps. Sums of overlapping invocation durations are not project wall time, CPU time or proof of savings. Waiting, rework and cost comparisons require comparable tasks and evidence.
 
 ## Append and summary
 
-The package-local [event helper](../scripts/run_events.py) requires Python 3.12+ and Git, uses the existing run identity and does not create a run implicitly. Resolve the installed package path; the target is the actual project checkout, never the plugin cache. Inspect event contents before submission.
+The Pro5 `events` commands require an installed `pro5` binary and Git, use the existing run identity and do not create a run implicitly. The target is the actual project checkout, never the plugin cache. Inspect event contents before submission. If `pro5` is unavailable, preserve the sanitized event JSON and report the missing automatic persistence; do not invent a recorded event.
 
 ```sh
-python3 /installed/software-factory/scripts/run_events.py append --project /actual/project --run-id actual-run --input /temporary/sanitized-event.json
-python3 /installed/software-factory/scripts/run_events.py summary --project /actual/project --run-id actual-run
+pro5 events append --project /actual/project --run-id actual-run --input /temporary/sanitized-event.json --json
+pro5 events summary --project /actual/project --run-id actual-run --json
 ```
 
-Replace all placeholders. The helper validates only the selected run/history, never enumerates other runs. It serializes recording using per-run locking, rejects unsafe paths/files and malformed/truncated histories without truncation or automatic repair, and detects invalid ordering or conflicting identities. A successful local append proves only local persistence of the submitted observation. It does not prove that the described agent/check actually ran. No Git index/configuration changes, source renormalization, network access or execution of event text is performed.
+Replace all placeholders. `--json` wraps successful data in a `schema_version` 1 envelope. The commands validate only the selected run/history, never enumerate other runs. Append serializes recording using the per-run `.run.lock`, rejects unsafe paths/files and malformed or truncated histories without truncation or automatic repair, and detects invalid ordering or conflicting identities. A successful local append proves only local persistence of the submitted observation; it does not prove that the described agent/check actually ran. No Git index/configuration changes, source renormalization, network access or execution of event text is performed.
 
-Append-only events preserve prior facts. The summary is derived, not another authoritative record; it exposes counts, open/terminal status, attempts and available measurements. The packaged Python `run_events.py` summary is read-only and may be run after the recorded branch is merged or deleted, so a completed run remains auditable; `append` still refuses a branch mismatch and requires the recorded identity. The Engine twin retains its accepted branch requirement; this tolerance applies to the Python helper. Read only the current run during ordinary work. Cross-run aggregation is a separate explicit audit and must be bounded to the requested scope. A large current-run ledger may eventually warrant an indexed design, but do not add compaction/sharding without observed need and a compatible migration.
+Append-only events preserve prior facts. The summary is derived, not another authoritative record; it exposes counts, open/terminal status, attempts and available measurements. The Pro5 summary is read-only, creates no lock and may be run after the recorded branch is merged or deleted, so a completed run remains auditable; `append` still refuses a branch mismatch and requires the recorded identity. Read only the current run during ordinary work. Cross-run aggregation is a separate explicit audit and must be bounded to the requested scope. A large current-run ledger may eventually warrant an indexed design, but do not add compaction/sharding without observed need and a compatible migration.
 
 ## Recording failures and retention
 
@@ -53,7 +53,7 @@ Choose the project's retention and sanitized Git versioning policy explicitly. N
 
 ## Using the evidence
 
-At change completion, the retrospective can inspect repeated assignments, rework, handoff waits, overlapping scope and available cost per verified result. Required independent checks retain their purpose even with no findings; fewer calls alone is not greater efficiency. Link useful observations into proposed lessons with context, cause confidence, correction, limits and a next experiment. A successful helper test or synthetic pilot does not establish a universal process improvement.
+At change completion, the retrospective can inspect repeated assignments, rework, handoff waits, overlapping scope and available cost per verified result. Required independent checks retain their purpose even with no findings; fewer calls alone is not greater efficiency. Link useful observations into proposed lessons with context, cause confidence, correction, limits and a next experiment. A successful command test or synthetic pilot does not establish a universal process improvement.
 
 ## Final receipt boundary
 
