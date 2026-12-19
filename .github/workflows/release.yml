@@ -1,0 +1,121 @@
+name: Release Pro5 (Linux)
+
+"on":
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  linux-x64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Select Rust toolchain
+        run: |
+          rustup toolchain install 1.100.0 --profile minimal --component rustfmt --component clippy
+          rustup default 1.100.0
+          rustup target add x86_64-pc-windows-msvc
+      - name: Install validation dependency
+        run: |
+          python3 -m pip install -r scripts/requirements-validation.txt
+      - name: Validate release tag
+        run: |
+          python3 scripts/engine/package_release.py --check-tag "$GITHUB_REF_NAME"
+      - name: Check formatting
+        run: cargo fmt --all --check
+      - name: Check lints
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Test CLI
+        run: cargo test --locked
+      - name: Strict parity gate
+        run: PENTAPRO_PARITY_STRICT=1 cargo test --locked --test parity
+      - name: Windows target checks
+        run: |
+          cargo check --locked --tests --target x86_64-pc-windows-msvc
+          cargo clippy --locked --all-targets --target x86_64-pc-windows-msvc -- -D warnings
+      - name: Test installer and release tooling
+        run: |
+          python3 -m unittest scripts/tests/test_package_release.py
+          python3 -m unittest scripts/tests/test_install_sh.py
+          python3 -m unittest scripts/tests/test_release_distribution.py
+      - name: Build release artifact
+        run: |
+          cargo build --release --locked
+          ls -l target/release/pro5 target/release/openspec
+      - name: Generate release metadata
+        run: |
+          python3 scripts/engine/release_manifest.py --output dist/meta --binary target/release/pro5
+      - name: Package Linux x64 release assets
+        run: |
+          python3 scripts/engine/package_release.py \
+            --metadata dist/meta \
+            --binary target/release/pro5 \
+            --shim target/release/openspec \
+            --asset pro5-linux-x64.tar.gz \
+            --prefix pro5-linux-x64 \
+            --output dist/release
+          ls -l dist/release
+          cat dist/release/SHA256SUMS
+      - name: Smoke-test installer
+        run: |
+          set -eu
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist/release >/tmp/release-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if curl -fsS http://127.0.0.1:8765/SHA256SUMS >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          [ "$ready" -eq 1 ]
+          smoke_dir="$RUNNER_TEMP/pro5-smoke-install"
+          rm -rf "$smoke_dir"
+          PRO5_DOWNLOAD_URL=http://127.0.0.1:8765 PRO5_INSTALL_DIR="$smoke_dir" sh scripts/install/install.sh
+          "$smoke_dir/pro5" --version
+          "$smoke_dir/openspec" --version
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          tag="$GITHUB_REF_NAME"
+          prerelease=""
+          case "$tag" in
+            *-*) prerelease="--prerelease" ;;
+          esac
+          if gh release view "$tag" >/dev/null 2>&1; then
+            is_draft=$(gh release view "$tag" --json isDraft --jq '.isDraft')
+            if [ "$is_draft" != "true" ]; then
+              echo "release $tag is already published; refusing to overwrite" >&2
+              exit 1
+            fi
+          else
+            gh release create "$tag" --verify-tag --draft $prerelease --title "Pro5 $tag" --generate-notes
+          fi
+          names=$(awk '{print $2}' dist/release/SHA256SUMS)
+          printf '%s\n' "$names" | while IFS= read -r file; do
+            [ -n "$file" ] || continue
+            gh release upload "$tag" "dist/release/$file" --clobber
+          done
+          gh release upload "$tag" dist/release/SHA256SUMS --clobber
+          expected=$(printf '%s\n' "$names" "SHA256SUMS" | LC_ALL=C sort)
+          actual=$(gh release view "$tag" --json assets --jq '.assets[].name' | LC_ALL=C sort)
+          if [ "$actual" != "$expected" ]; then
+            echo "uploaded release assets do not match packaged assets" >&2
+            exit 1
+          fi
+          gh release edit "$tag" --draft=false $prerelease

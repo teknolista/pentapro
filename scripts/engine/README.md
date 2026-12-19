@@ -17,6 +17,17 @@ written. An unknown or missing dependency licence fails the run; record an
 explicit developer disposition before release. Publishing, tagging and
 uploading remain separate authority.
 
+`package_release.py` turns `release_manifest.py` metadata plus the built `pro5` and `openspec` binaries into deterministic Linux release assets and validates release tags against `Cargo.toml` (`v<version>` or `v<version>-<prerelease>`):
+
+```sh
+python3 scripts/engine/package_release.py --check-tag v1.0.0-test.1
+python3 scripts/engine/package_release.py --metadata dist/meta \
+  --binary target/release/pro5 --shim target/release/openspec \
+  --asset pro5-linux-x64.tar.gz --prefix pro5-linux-x64 --output dist/release
+```
+
+Outputs: a deterministic `pro5-linux-x64.tar.gz` (regular `pro5` + `openspec`, mode 0755), verbatim target-prefixed copies of the metadata (`manifest.json`, `sbom.cdx.json`, `dependency-licenses.json`, `THIRD-PARTY-NOTICES.md`; optional `LICENSE`/`OPENSPEC-LICENSE`) and a sorted `SHA256SUMS` covering every asset except itself. Metadata is copied verbatim: internal manifest references keep `release_manifest.py`'s local names (for example `sbom.cdx.json`) while published names are bound by `SHA256SUMS`. `--check-tag` exits 0 for a matching tag and 1 for malformed or mismatched tags. The tag-triggered Linux release workflow builds and publishes these assets; tag, release and upload authority remain separate.
+
 `capability_matrix.py` projects the parity ledger into `capability-matrix.md`
 and `release-notes-draft.md`. It is deterministic; `--check` fails when the
 committed artifacts are stale. Pass `--commit <sha>` so the generated header

@@ -59,6 +59,10 @@
     "classification": "helper",
     "test_status": "direct: scripts/tests/test_parity_merge.py"
   },
+  "scripts/engine/package_release.py": {
+    "classification": "helper",
+    "test_status": "direct: scripts/tests/test_package_release.py; README/workflow checks in scripts/tests/test_release_distribution.py"
+  },
   "scripts/engine/perf.py": {
     "classification": "helper",
     "test_status": "direct: scripts/tests/test_perf.py"
@@ -74,6 +78,10 @@
   "scripts/eval_outcomes.py": {
     "classification": "helper",
     "test_status": "see docs/reference/factory-script-inventory.md"
+  },
+  "scripts/install/install.sh": {
+    "classification": "helper",
+    "test_status": "direct: scripts/tests/test_install_sh.py; release smoke in .github/workflows/release.yml"
   },
   "scripts/package_plugin.py": {
     "classification": "helper",
@@ -92,10 +100,6 @@
     "test_status": "see docs/reference/factory-script-inventory.md"
   },
   "scripts/tests/test_capability_matrix.py": {
-    "classification": "test",
-    "test_status": "see docs/reference/factory-script-inventory.md"
-  },
-  "scripts/tests/test_parity_merge.py": {
     "classification": "test",
     "test_status": "see docs/reference/factory-script-inventory.md"
   },
@@ -147,6 +151,10 @@
     "classification": "test",
     "test_status": "see docs/reference/factory-script-inventory.md"
   },
+  "scripts/tests/test_install_sh.py": {
+    "classification": "test",
+    "test_status": "see docs/reference/factory-script-inventory.md"
+  },
   "scripts/tests/test_instruction_ownership.py": {
     "classification": "test",
     "test_status": "see docs/reference/factory-script-inventory.md"
@@ -167,11 +175,23 @@
     "classification": "test",
     "test_status": "see docs/reference/factory-script-inventory.md"
   },
+  "scripts/tests/test_package_release.py": {
+    "classification": "test",
+    "test_status": "see docs/reference/factory-script-inventory.md"
+  },
+  "scripts/tests/test_parity_merge.py": {
+    "classification": "test",
+    "test_status": "see docs/reference/factory-script-inventory.md"
+  },
   "scripts/tests/test_perf.py": {
     "classification": "test",
     "test_status": "see docs/reference/factory-script-inventory.md"
   },
   "scripts/tests/test_receipt_oracle.py": {
+    "classification": "test",
+    "test_status": "see docs/reference/factory-script-inventory.md"
+  },
+  "scripts/tests/test_release_distribution.py": {
     "classification": "test",
     "test_status": "see docs/reference/factory-script-inventory.md"
   },

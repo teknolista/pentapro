@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "run_id": "pro5-linux-installer",
+  "record_version": 7,
+  "objective": "Add and publish the Linux x86_64 Pro5 standalone installer, release packaging/workflow and README instructions, then install-test from GitHub",
+  "contracts": [
+    "pentapro/changes/pro5-linux-installer/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "59053e873a4a37f6dd3e013d6a4bd0f1a0565b2c"
+  },
+  "orchestrator": "main-session",
+  "state": "SHIP",
+  "snapshot": {
+    "fingerprint": "d025be8b04d5e4361fec8e8c162c70e13ac484259cf1d5db01cadbc8bd1719db",
+    "head": "59053e873a4a37f6dd3e013d6a4bd0f1a0565b2c"
+  },
+  "gates": [
+    {
+      "id": "ins-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidence": "docs/agents/runs/pro5-linux-installer/events.jsonl ins-spec-01/02; delta spec review ins-spec-02 PASS WITH NOTES (0 blocking)",
+      "reason": "Reviewed contract snapshot 5ec54bf5... (ins-spec-02 PASS WITH NOTES, 0 blocking); subsequent proof/process/change evidence and archive bookkeeping edits only, with no normative requirement change; archived change scope hashes the archived six records."
+    },
+    {
+      "id": "ins-implementation",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "c78de02d2ceeee271fc8a5f6a083504d9eeff04f6b286edebbe4867bb67ac09b",
+      "evidence": "pentapro/changes/archive/2026-12-19_pro5-linux-installer/proof.md; docs/agents/runs/pro5-linux-installer/events.jsonl; ins-verify-02 PASS",
+      "reason": "Implementation/correction/note-cleanup complete and verified on code snapshot 39278a07/b28724c9; final source snapshot differs only by accepted baseline pillar/process documentation reconciliation after acceptance (and run-excluded records), no Rust/Cargo/runtime changes."
+    },
+    {
+      "id": "ins-verify",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "c78de02d2ceeee271fc8a5f6a083504d9eeff04f6b286edebbe4867bb67ac09b",
+      "evidence": "docs/agents/runs/pro5-linux-installer/verify-ins-02.md; events.jsonl ins-verify-01/02",
+      "reason": "ins-verify-01 FAIL B1/B2 corrected; ins-verify-02 PASS on code snapshot 39278a07; post-review document/control-cleanup verified via focused 35 tests and verify.sh rc 0; final source differs only accepted baseline closure docs."
+    },
+    {
+      "id": "ins-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "c78de02d2ceeee271fc8a5f6a083504d9eeff04f6b286edebbe4867bb67ac09b",
+      "evidence": "docs/agents/runs/pro5-linux-installer/review-ins-02.md; events.jsonl ins-review-01/02",
+      "reason": "ins-review-01 NOT READY B1/N1-N4 corrected; ins-review-02 PASS WITH NOTES (0 blocking) on code snapshot 39278a07; non-blocking notes applied/recorded; final source differs only accepted baseline closure docs."
+    },
+    {
+      "id": "ins-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "d025be8b04d5e4361fec8e8c162c70e13ac484259cf1d5db01cadbc8bd1719db",
+      "evidence": "Developer message 2026-12-19: \"Ok, autorizo a publicação das alterações. Prossiga com sua estratégia para o instalador do Pro5, vamos instalá-lo a partir do repositório de pentapro na conta de teknolista, como normalmente os projetos no GitHub disponibilizam instaladores. Vamos disponibilizar instaladores para Linux apenas, para fazermos testes. Quando pronto, faça um teste instalando aqui neste computador. É preciso ajustar o README instruindo como fazer a instalação, assim como OpenSpec diz no README dele.\"",
+      "reason": "Explicit advance bounded delivery authorization: consolidate, archive, commit and normal push, publish test prerelease v1.0.0-test.1 Linux x64 assets, install/test locally; excludes GA 1.0 release, merge, deploy, force-push, rewriting history, signing or non-Linux channels."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "INS-T1",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "ins-spec-01 NOT READY corrected; ins-spec-02 PASS WITH NOTES (0 blocking); events.jsonl"
+    },
+    {
+      "id": "INS-T2",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "baseline-red 17 failures; test_install_sh.py 17 OK; install.sh implemented; proof.md executed evidence"
+    },
+    {
+      "id": "INS-T3",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "baseline-red 5 errors; test_package_release.py 5 OK; package_release.py + engine README + inventory updated; proof.md"
+    },
+    {
+      "id": "INS-T4",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "baseline-red 3 failures/1 error; test_release_distribution.py 4 OK; release.yml + README/Contents/limits updated; proof.md"
+    },
+    {
+      "id": "INS-T5",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "bash scripts/verify.sh rc 0 (303 Python OK/14 skipped; 72 inventory; 0 link issues); cargo fmt/clippy/test/strict parity/Windows-target check+clippy rc 0; local packaging+loopback install smoke; proof.md"
+    },
+    {
+      "id": "INS-T6",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "ins-verify-01 FAIL and ins-review-01 NOT READY corrected; ins-verify-02 PASS; ins-review-02 PASS WITH NOTES (0 blocking); reports verify-ins-02.md/review-ins-02.md"
+    },
+    {
+      "id": "INS-T7",
+      "owner": "orchestrator",
+      "status": "running",
+      "evidence": "Baseline PRODUCT/PROJECT/PRODUCTION/PROOF/PROCESS reconciled; change archived at pentapro/changes/archive/2026-12-19_pro5-linux-installer/; verify.sh rc 0 (1055 Markdown, 2871 links, 0 issues); factory-shipper delivery pending"
+    },
+    {
+      "id": "INS-T8",
+      "owner": "orchestrator",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "operations": [
+    {
+      "id": "ins-commit",
+      "kind": "commit",
+      "authorization": "Developer message 2026-12-19 authorizing publication of changes and Pro5 Linux installer strategy",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "ins-push",
+      "kind": "push",
+      "authorization": "Developer message 2026-12-19 authorizing publication of changes to teknolista/pentapro",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "ins-archive",
+      "kind": "archive",
+      "authorization": "Developer message 2026-12-19 combined with advance bounded delivery authorization for this change",
+      "status": "confirmed",
+      "expected_revision": null,
+      "observation": "Active directory moved to pentapro/changes/archive/2026-12-19_pro5-linux-installer/; source absent, destination complete; baseline links validated by scripts/verify.sh rc 0 (1055 Markdown, 2871 links/anchors, 0 issues)."
+    },
+    {
+      "id": "ins-release",
+      "kind": "release",
+      "authorization": "Developer message 2026-12-19 authorizing downloadable Linux-only test installer from teknolista/pentapro (prerelease tag v1.0.0-test.1, no GA release)",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Deliver reviewed change/archive/run records via factory-shipper under recorded authority; then tag v1.0.0-test.1 and run live release/install evidence.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "7811f9107d78ca756f05153240242787d3048faad32acf3c6273006cf88f6341"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "7811f9107d78ca756f05153240242787d3048faad32acf3c6273006cf88f6341"
+    },
+    {
+      "record_version": 3,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "9cc281d43597f00b5bce3807ef9ea7f9798beb3c231acc61ad36297386a0a0ca"
+    },
+    {
+      "record_version": 4,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "9cc281d43597f00b5bce3807ef9ea7f9798beb3c231acc61ad36297386a0a0ca"
+    },
+    {
+      "record_version": 5,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "ba9102dd4882f16999c055a1cb542d57801bd0f67a6ef87c5c19ee7dd98d3782"
+    },
+    {
+      "record_version": 6,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "25c16974ce9c4764410fc0a97f8b41a3bb983eabbbcbc6414aa50e50d528d7b0"
+    },
+    {
+      "record_version": 7,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "d025be8b04d5e4361fec8e8c162c70e13ac484259cf1d5db01cadbc8bd1719db"
+    }
+  ]
+}
