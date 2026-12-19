@@ -127,3 +127,14 @@ The collection adds the developer-invoked sprint workflow while preserving `REQ-
 - `SPR-R7` / `SC-SPR-7`: affected skill/plugin versions, README/package metadata, guides, templates, evaluation cases, mirrors and profiles stay coherent and verified.
 
 See the [archived change](../changes/archive/2026-12-19_sprint-delivery/change.md) and [proof](../changes/archive/2026-12-19_sprint-delivery/proof.md).
+
+## Sprint review follow-up — accepted 2026-12-19
+
+The accepted sprint workflow receives additive refinements `SFR-R1`–`SFR-R4` while preserving `REQ-SDD-*` and `SPR-R1`–`SPR-R7`:
+
+- `SFR-R1`: sprint readiness/discovery includes affected users/consumers, constraints/dependencies/risks, authority plus delegated decision boundaries and observable acceptance/verification; canonical readiness checklist updated in `skills/penta-pro/assets/process.md` (template version 4.2.1); routine choices stay delegated.
+- `SFR-R2`: structured decision-record fields added to the change `project.md` template; observable scenarios may use Given/When/Then or equivalent structured examples without mandating one format; routine choices need not expand structured records.
+- `SFR-R3`: test-first when requested/required/risk-warranted records the expected failing check/reason before the fix and forbids weakening/skipping/removing tests to pass; reviewer guidance applies an adversarial lens for false-green checks, weakened tests, boundary/failure cases and base-versus-changed behavior when regression is suspected, with invalidating evidence blocking.
+- `SFR-R4`: software-factory evaluations record one executed sprint validation example with precise CI timing/limits; versions `software-factory` 1.5.1 / `penta-pro` 4.2.1 / `software-delivery` 2.2.1 and plugin bundle 3.7.1 stay synchronized; current guides summarize the refinements.
+
+Risk classification, sandbox/credential isolation, periodic metrics, dedicated new roles, cross-model/host behavioral trials and Pro5 Tasks 1–6 remain future propositions/out of scope for this refinement. See [archived change](../changes/archive/2026-12-19_sprint-followup/change.md) and [proof](../changes/archive/2026-12-19_sprint-followup/proof.md).

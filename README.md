@@ -258,7 +258,7 @@ The Codex catalog advertises a plugin; availability alone does not establish ins
 | Skill | Version | Purpose |
 | --- | --- | --- |
 | [Setup PentaPRO](#setup-pentapro) | 2.10.0 | Set up project instruction files, README and license choices, tracker and domain guidance, project-local factory agents, native change records and a PentaPRO handoff. |
-| [PentaPRO](#pentapro) | 4.2.0 | Explore, create, resume, update, or review software specifications across PRODUCT, PROJECT, PRODUCTION, PROOF, and PROCESS. |
+| [PentaPRO](#pentapro) | 4.2.1 | Explore, create, resume, update, or review software specifications across PRODUCT, PROJECT, PRODUCTION, PROOF, and PROCESS. |
 | [Peer Review](#peer-review) | 1.11.0 | Review backend, frontend, Android, and test code for substantiated defects and meaningful regression protection. |
 | [Cybersecurity](#cybersecurity) | 1.6.1 | Model threats, assess security controls, and verify authorized hardening across web/API, desktop/mobile, DevOps, cloud, and IT projects. |
 | [UI Design Web](#ui-design-web) | 1.0.0 | Design, review and implement browser screens and flows. |
@@ -268,8 +268,8 @@ The Codex catalog advertises a plugin; availability alone does not establish ins
 | [Behavior Testing](#behavior-testing) | 1.3.1 | Author behavior and regression tests or use a requested test-first workflow outside native Android. |
 | [HTTP API](#http-api) | 1.2.0 | Implement HTTP API changes and verify compatibility, authorization, and write effects. |
 | [MCP Server](#mcp-server) | 1.2.1 | Implement and verify Model Context Protocol server capabilities and transport boundaries. |
-| [Software Delivery](#software-delivery) | 2.2.0 | Coordinate dependent implementation tasks and verify their integrated result against the agreed change. |
-| [Software Factory](skills/software-factory/SKILL.md) | 1.5.0 | Coordinate a developer-invoked PentaPRO sprint from discovery and specification through implementation, independent review, authorized delivery and retrospective. |
+| [Software Delivery](#software-delivery) | 2.2.1 | Coordinate dependent implementation tasks and verify their integrated result against the agreed change. |
+| [Software Factory](skills/software-factory/SKILL.md) | 1.5.1 | Coordinate a developer-invoked PentaPRO sprint from discovery and specification through implementation, independent review, authorized delivery and retrospective. |
 | [Production Operations](#production-operations) | 1.0.2 | Plan and configure hosted backends, deploy verified artifacts, and operate or recover the service. |
 | [Technical Research](#technical-research) | 1.2.1 | Resolve technical uncertainty with traceable evidence. |
 | [PentaPRO Engine](skills/pentapro-engine/SKILL.md) | 1.5.0 | Implement, test, measure and release Pro5 with its parity, platform and evidence rules. |

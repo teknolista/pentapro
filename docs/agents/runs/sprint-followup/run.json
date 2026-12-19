@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "run_id": "sprint-followup",
+  "record_version": 6,
+  "objective": "Close valid sprint-workflow review observations with a successor change and publish via factory-shipper",
+  "contracts": [
+    "pentapro/changes/sprint-followup/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "2f8d2fe64d125bc41307e9bbd6a592b0b9581ff6"
+  },
+  "orchestrator": "main-session",
+  "state": "SHIP",
+  "snapshot": {
+    "fingerprint": "c46946d991ecbcc8c1baecc03019850764fc8b0a8b90439828a70d3bd496f312",
+    "head": "2f8d2fe64d125bc41307e9bbd6a592b0b9581ff6"
+  },
+  "gates": [
+    {
+      "id": "follow-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidence": "pentapro/changes/archive/2026-12-19_sprint-followup/change.md; events.jsonl (follow-spec-01/02 corrected; follow-spec-03 PASS WITH NOTES, 0 blocking)",
+      "reason": "Specification review complete with 0 blocking; change archived so change scope empty. Reviewed contract hash 4fb446b8...; subsequent proof/record edits were reviewer-requested FR-02..06 proof strengthening, status/evidence reconciliation and archive move, with no normative requirement change."
+    },
+    {
+      "id": "follow-implementation",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "bc0093a37a5e645d2fc886cb45deedfc030fcf1206b5a03e6f80802861637d94",
+      "evidence": "pentapro/changes/archive/2026-12-19_sprint-followup/proof.md; docs/agents/runs/sprint-followup/verify-follow-02.md",
+      "reason": "Implementation complete and all proof rows/verify.sh green. Final source differs from reviewed source 888248b3 only by baseline reconciliation records under pentapro/ during closure; reviewed skill/guide/metadata/evals source unchanged."
+    },
+    {
+      "id": "follow-verify",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "bc0093a37a5e645d2fc886cb45deedfc030fcf1206b5a03e6f80802861637d94",
+      "evidence": "docs/agents/runs/sprint-followup/verify-follow-01.md; verify-follow-02.md",
+      "reason": "follow-verify-01 PASS 0 blocking; after FR-01..05 correction, follow-verify-02 PASS with 0 findings on source 888248b3. Final source differs only baseline closure records; deterministic verify.sh and proof rows rerun rc 0."
+    },
+    {
+      "id": "follow-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "bc0093a37a5e645d2fc886cb45deedfc030fcf1206b5a03e6f80802861637d94",
+      "evidence": "docs/agents/runs/sprint-followup/review-follow-01.md; review-follow-02.md",
+      "reason": "follow-review-01 blocking FR-01 and notes FR-02..05 corrected in one batch; follow-review-02 reported no blocking findings (non-blocking FR-06 staged-inventory proof gap fixed index-aware after review and proof rows rerun green). Final source differs only baseline closure records."
+    },
+    {
+      "id": "followup-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "c46946d991ecbcc8c1baecc03019850764fc8b0a8b90439828a70d3bd496f312",
+      "evidence": "Developer instruction 2026-12-19: “Caso esteja de acordo com algo a ser corrigido, resolva agora então. Em seguida, considere aprovado todo o conjunto que você implementou e arquive a change. Ao final, acione o factory-shipper para publicarmos no repositório.”",
+      "reason": "Recorded advance authorization, result approval and delivery scope for this bounded successor change; no merge/tag/release/deploy/force-push/amend."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "SFR-T1",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "events.jsonl follow-spec-01/02/03; follow-spec-03 PASS WITH NOTES 0 blocking"
+    },
+    {
+      "id": "SFR-T2",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "skills/README/guides/plugin metadata refinements applied; proof rows rc 0; correction batch FR-01..05 applied"
+    },
+    {
+      "id": "SFR-T3",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "bash scripts/verify.sh rc 0 (1043 Markdown, 2838 links/anchors, 27 versions, 0 issues; 67 inventory; 20 cases; 277 tests OK/14 skipped; 14+26+15; Node 27+4)"
+    },
+    {
+      "id": "SFR-T4",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "follow-verify-01 PASS; follow-review-01 FR-01..05 corrected; follow-verify-02 PASS 0 findings; follow-review-02 no blocking; FR-06 proof inventory fixed; reports under docs/agents/runs/sprint-followup/"
+    },
+    {
+      "id": "SFR-T5",
+      "owner": "orchestrator",
+      "status": "running",
+      "evidence": "baseline PRODUCT/PROJECT/PRODUCTION/PROOF/PROCESS reconciled and change archived at pentapro/changes/archive/2026-12-19_sprint-followup/; factory-shipper publication/CI/receipts pending"
+    }
+  ],
+  "operations": [],
+  "blockers": [],
+  "next_action": "Dispatch factory-shipper to review/commit/push reviewed snapshot; verify remote SHA/CI and complete bounded receipt closeout.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "b8ad308c75eb61d7a64db6af221a5c3c8656fa0a6330a9dc779a92319e08e40c"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "a859b413c895eb2b3d1862f4c4c54679b1cab4acdc55e82289eda0156c256d9d"
+    },
+    {
+      "record_version": 3,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "ed17af0aa98134cee2e39582337728df34a99a807bfe798ee0f2a4d5ace1af1b"
+    },
+    {
+      "record_version": 4,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "04d599b15e5a79cce43dc446d0c9fad5899fe8bcbbf6d1aefc8a429f2c8f1be8"
+    },
+    {
+      "record_version": 5,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "68b6d9ae3ef4df20afc1ec986f999ace9254f80c73889a80a95a3cbbafda2d2c"
+    },
+    {
+      "record_version": 6,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "c46946d991ecbcc8c1baecc03019850764fc8b0a8b90439828a70d3bd496f312"
+    }
+  ]
+}

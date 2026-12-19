@@ -6,7 +6,7 @@
 
 | Field | Value |
 | --- | --- |
-| Template version | 4.2.0 |
+| Template version | 4.2.1 |
 | Product name and one-sentence purpose | [FILL IN] |
 | Document owner and decision-makers | [FILL IN] |
 | Specification version, updated date, and document status | [FILL IN: Draft / Reviewed / Accepted / Superseded] |
@@ -99,13 +99,15 @@ Record whether specification readiness is required for the entire selected scope
 
 Assess these conditions for the selected increment. When the entire selected scope must be specified first, assess all of it before handing off implementation. Retain unresolved items with owners and scope.
 
-- Outcome, users, selected scope, exclusions, and evidence/hypotheses are explicit.
+- Outcome, affected users/consumers, selected scope, exclusions, and evidence/hypotheses are explicit.
+- Material constraints, dependencies and risks are identified with owners, assumptions or validation plans.
 - Behavior, permissions, important failures, quality constraints, and observable acceptance criteria are sufficient for implementation.
 - Necessary design, contracts, dependencies, feasibility, privacy/safety concerns, and operational constraints are resolved or covered by explicitly authorized assumptions with validation plans.
 - Required checks are feasible; environments, access, representative data, and responsible roles are available when needed. A missing prerequisite for the next work is a blocker; future release evidence may remain planned.
 - Blocking questions/conflicts are resolved; deferrals have no hidden dependency in this increment.
 - Material prerequisites resolve to usable records with adequate detail and applicable status. If a prerequisite changes, reassess dependent checks, tasks, and gates.
 - Ownership, handoff, and exception or escalation rules are known. Identify who can authorize execution and record actual authorization separately. An implementer can proceed without guessing consequential product decisions once authorized.
+- Authority includes what the agent may decide autonomously and which decisions require developer/user input; record delegated decision boundaries.
 
 Mark `Blocked` if any unmet condition prevents this increment; record what would unblock it, who owns the resolution, and any project-defined response expectation. Do not label routine choices within delegated authority as blockers, and do not convert a count or percentage of completed sections into readiness.
 
