@@ -441,6 +441,8 @@ Dated persistence/publication notes below describe each entry's original observa
 - Cause and confidence (confirmed or hypothesis): confirmed; parser-derived span starts were mixed with remaining line/byte text heuristics, and semantic checks validated only edited config keys or preset shape rather than moved-value equality. High confidence from minimal engine/YAML reproductions.
 - Correction and observed result: top-level spans/keys now derive from parsed `MarkedYamlOwned` node spans with byte-offset conversion; collection ends recurse to parsed leaf content ends preserving `#`/trailing blank lines; root flow mappings fail closed by parsed span start/end; metadata annotations fail closed; moved spans are collected in source order with CRLF normalization, non-last newline guard and parsed original-vs-preset equality before writes; add/extract raw-byte and parsed-equality tests cover adversarial shapes. Both round-9 gates passed with notes and no blocking findings.
 - Proposed prevention and applicability limits: for byte-preserving YAML editors, derive ranges/keys from the parser AST, avoid text-shape comment/item heuristics, verify semantic payload equality before writes, and include oracle-differential adversarial fixtures for scalar styles, EOF/chomping, flow properties, key spellings, line endings and symlinks. Applies to local structured-text edits; full differential and native-platform behavior still require separate evidence.
+- Status: validated in context
+- Next verification or supersession reference: apply parser-derived spans and moved-payload equality to the next byte-preserving structured-text editor change and rerun oracle-differential adversarial fixtures; native platform behavior and a full differential remain separate evidence.
 
 ## LL-037 — Assert exact raw payloads and effects, not flexible substrings, at contract gates
 
@@ -452,6 +454,8 @@ Dated persistence/publication notes below describe each entry's original observa
 - Cause and confidence (confirmed or hypothesis): confirmed; parsed JSON comparisons and `contains(...) || contains(...)` assertions did not pin key order, absence of fields, exact bytes/modes or unchanged pre-existing filesystem entries. High confidence from round reports and added raw-order/edge tests.
 - Correction and observed result: pinned payload structs/serializers preserve key order; tests assert raw field order and absent `role`, exact messages, unchanged symlink/target/config bytes, no escaped writes, exact preset endings and parsed moved-value equality; evidence wording was reconciled when claims exceeded tests.
 - Proposed prevention and applicability limits: for contract-locked CLI output and filesystem mutations, add raw-output/key-order and before/after filesystem assertions (including symlinks, EOF and line endings), avoid permissive disjunctions, and state executed coverage precisely. Applies to deterministic local checks; host/model and platform claims still need their own runs.
+- Status: validated in context
+- Next verification or supersession reference: use exact raw payload/key-order and before/after filesystem assertions at the next contract gate; host/model and platform claims still require their own runs.
 
 ## LL-038 — Test permission-aware cleanup and exact parser/regex edges with adversarial fixtures
 
@@ -463,6 +467,8 @@ Dated persistence/publication notes below describe each entry's original observa
 - Cause and confidence (confirmed or hypothesis): confirmed; happy-path fixtures used writable directories, newline-terminated comment lines, and valid null spellings without decoy lines or exact regex edge matrices. High confidence from minimal reproductions against the identity-verified oracle reconstruction.
 - Correction and observed result: undo of created/copied schema dirs now makes them owner-writable before deletion while final removal stays strict; `file_start_len`/suffix trimming model the pinned `FILE_START` semantics; explicit-null detection uses parsed top-level `MarkedYamlOwned` spans; preserved metadata comment lines are always newline-terminated. Added non-default/read-only mode, 46+ header, decoy-null, and EOF-comment tests; final round-13 verify/review both passed with notes and no blocking findings.
 - Proposed prevention and applicability limits: whenever a helper is strengthened (comparison, permissions, parsing), add fixtures that exercise the new dimension at its failure boundary (read-only files/dirs, EOF without newline, decoys inside scalar/nested contexts, exact regex whitespace/termination cases); mirror pinned regex/heuristics with explicit adversarial matrices. Applies to local deterministic editors and filesystem rollback; platform/runtime and full differential claims still require separate evidence.
+- Status: validated in context
+- Next verification or supersession reference: reuse the adversarial fixture dimensions (read-only modes, EOF/no-newline, decoy nulls, exact regex edges) when the next helper is hardened; platform/runtime and full differential evidence remain separate.
 
 ## LL-039 — Re-derive oracle allowlists and put managed-path guards in the shared write path
 
@@ -622,3 +628,29 @@ Dated persistence/publication notes below describe each entry's original observa
 - Proposed prevention and applicability limits: before claiming a missing test or preservation guarantee, search existing test owners, identify the exact unprotected property, and prove the assertion fails when that property is removed. Applies to harness/test-contract reviews; does not replace full CI or host trials.
 - Status: validated in context
 - Next verification or supersession reference: rerun `test_agent_profiles.py` and the pre/post OpenCode metadata check in `collection-harness-review`; reuse this check on future profile-sync reviews.
+
+## LL-051 — Partition validator findings by the documented legacy boundary, not only the newest entry
+
+- ID and date: LL-051, 2026-12-19.
+- Source role and task: orchestrator with factory-spec, `harness-review-followup` collection review after `collection-harness-review`.
+- Project, environment and snapshot: PentaPRO collection at `ebd1685…`, Linux local checks; change contract after `hrf-spec-01` corrections.
+- Trigger and observation: the prior 2026-12-19 proof validated only the newly added `LL-050` and described "zero schema findings", while `pro5 lessons check` reported six findings for post-boundary `LL-036`–`LL-038` (each missing `Status` and `Next`). The checker exits 0 despite findings, so a newest-entry spot check can look clean while the record violates its own `LL-031+` policy.
+- Evidence reference and gaps: the lessons boundary note in `docs/agents/lessons-learned.md`; the checker JSON on `ebd1685`; the `harness-review-followup` proof. Local static evidence only.
+- Cause and confidence (confirmed or hypothesis): confirmed for this record; validation was scoped to the new entry and did not partition the checker's findings by the documented legacy boundary, and exit status alone did not indicate findings.
+- Correction and observed result: appended the missing fields to `LL-036`–`LL-038` after confirming their recorded final gates supported `validated in context`; the filtered check now requires zero findings after `LL-030` while `LL-001`–`LL-030` stay byte-unchanged.
+- Proposed prevention and applicability limits: when a validator reports per-item findings and a legacy boundary exists, join findings to the governed IDs, require zero findings in the governed zone, and treat exit 0 as insufficient. Applies to schema-validated records with frozen legacy zones; it does not prove the semantic truth of an entry.
+- Status: validated in context
+- Next verification or supersession reference: reuse the boundary-partition assertion at the next lessons-record update and keep legacy findings informational.
+
+## LL-052 — Execute every proof command verbatim before accepting a contract
+
+- ID and date: LL-052, 2026-12-19.
+- Source role and task: orchestrator with factory-spec `hrf-spec-01`, `harness-review-followup` specification review.
+- Project, environment and snapshot: PentaPRO collection at `ebd1685…` with the active contract, Linux local checks.
+- Trigger and observation: the first contract draft cited commands that were not runnable or not discriminating on the declared baseline: `pro5` was absent from `PATH`, `diff -rq skills .agents/skills` failed only on derived `__pycache__`, `run_events.py summary` lacked `--project`, a fixed lesson range would silently exclude future entries, and recorded counts came from an earlier snapshot. No blocking finding resulted, but the criteria could not be reproduced as written.
+- Evidence reference and gaps: the `hrf-spec-01` report in the factory conversation; baseline command output in the run record and proof. Host `PATH` and working-tree artifacts vary.
+- Cause and confidence (confirmed or hypothesis): confirmed for the recorded environment; proof commands were authored from intent rather than executed verbatim against the baseline, and stable predicates were not preferred over index ranges.
+- Correction and observed result: proof now cites runnable commands (`cargo run --locked -- lessons check …`, `run_events.py --project . summary …`, `diff -rq -x __pycache__ …`), a filtered lessons assertion, an open-ended post-boundary range, and counts re-derived from final output.
+- Proposed prevention and applicability limits: before accepting a contract, execute each proof command verbatim in the declared environment, confirm it discriminates the intended condition, exclude derived artifacts and prefer stable predicates over index ranges. Applies to maintenance contracts and check lists; it does not replace full CI or host trials.
+- Status: validated in context
+- Next verification or supersession reference: rerun the corrected commands after implementation and confirm each fails on the wrong behavior; carry the rule into the next contract.

@@ -9,7 +9,7 @@
   },
   "evals/check_receipts.py": {
     "classification": "check",
-    "test_status": "see docs/reference/factory-script-inventory.md"
+    "test_status": "direct: scripts/tests/test_receipt_oracle.py; isolated grading via scripts/tests/test_run_skill_evals.py"
   },
   "evals/fixtures/receipts/receipts.py": {
     "classification": "fixture-or-overlay",
@@ -69,7 +69,7 @@
   },
   "scripts/eval_isolation.py": {
     "classification": "helper",
-    "test_status": "see docs/reference/factory-script-inventory.md"
+    "test_status": "direct: scripts/tests/test_eval_isolation.py; containment controls in scripts/tests/test_run_skill_evals.py"
   },
   "scripts/eval_outcomes.py": {
     "classification": "helper",

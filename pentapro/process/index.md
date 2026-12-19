@@ -85,3 +85,7 @@ The developer accepted the reviewed [pro5-cli-rename change](../changes/archive/
 ## Collection and harness review — 2026-12-19
 
 The developer requested a review of the delivered Pro5 rename, skills/agents/subagents/factory harness, script coverage and all documentation/artifacts, with correction authority and final `factory-shipper` invocation. The reviewed [collection-harness-review](../changes/archive/2026-12-19_collection-harness-review/change.md) passed spec review (`rvw-spec-03`), independent verification (`rvw-verify-01`) and re-review (`rvw-review-02`) with 0 blocking findings; it added generator/profile tests, synchronized inventory/docs/root orientation, recorded LL-050, and refreshed the ignored local PentaPRO collection while preserving OpenCode metadata. Publication receipts are recorded in the [run record](../../docs/agents/runs/collection-harness-review/run.json).
+
+## Harness review follow-up — 2026-12-19
+
+The developer requested a second collection/harness review with correction authority and final `factory-shipper` delivery. The reviewed [harness-review-followup](../changes/archive/2026-12-19_harness-review-followup/change.md) reconciled action-pin labels, post-boundary lesson fields (plus `LL-051`/`LL-052`), inventory test owners and the review index after `hrf-spec-01/02/03` (PASS WITH NOTES, 0 blocking), `hrf-verify-01` (PASS WITH NOTES) and `hrf-review-01` (no blocking findings). Publication receipts are recorded in the [run record](../../docs/agents/runs/harness-review-followup/run.json).

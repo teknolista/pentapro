@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "run_id": "harness-review-followup",
+  "record_version": 7,
+  "objective": "Review latest delivery and harness artifacts; correct residual inconsistencies; refresh installed collection; deliver via factory-shipper",
+  "contracts": [
+    "pentapro/changes/archive/2026-12-19_harness-review-followup/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "ebd1685ef3b4a9aee206d8b0821a6a5365164c5b"
+  },
+  "orchestrator": "main-session",
+  "state": "SHIP",
+  "snapshot": {
+    "fingerprint": "4361116a38dfe6f012ba11cd8438da32a0653b671eeabb74f9aad0f58a6184b0",
+    "head": "ebd1685ef3b4a9aee206d8b0821a6a5365164c5b"
+  },
+  "gates": [
+    {
+      "id": "hrf-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidence": "docs/agents/runs/harness-review-followup/run.json; hrf-spec-01/02/03 reports in conversation",
+      "reason": "hrf-spec-01/02/03 PASS WITH NOTES (0 blocking); change accepted and archived 2026-12-19, so the change scope now reflects no active change files."
+    },
+    {
+      "id": "hrf-implementation",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "84d187bc22df5ac3b5732b117d6399c8ae0688c426897ab61339531aa8e55058",
+      "evidence": "pentapro/changes/archive/2026-12-19_harness-review-followup/proof.md",
+      "reason": "Corrections implemented; final collection and Cargo gates green. Evidence was executed on source 0737298f; the final source differs only in acceptance/archive bookkeeping (baseline pillar records, review index, change status and archive move), with no product or harness implementation change."
+    },
+    {
+      "id": "hrf-verify",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "84d187bc22df5ac3b5732b117d6399c8ae0688c426897ab61339531aa8e55058",
+      "evidence": "docs/agents/runs/harness-review-followup/verify-hrf-01.md",
+      "reason": "hrf-verify-01 PASS WITH NOTES, 0 blocking; all HRF-R1..R5 criteria evidenced. Evidence was executed on source 0737298f; the final source differs only in acceptance/archive bookkeeping (baseline pillar records, review index, change status and archive move), with no product or harness implementation change."
+    },
+    {
+      "id": "hrf-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "84d187bc22df5ac3b5732b117d6399c8ae0688c426897ab61339531aa8e55058",
+      "evidence": "docs/agents/runs/harness-review-followup/review-hrf-01.md",
+      "reason": "hrf-review-01: no blocking findings; RV-01 corrected, RV-02 reconciled in the run record, RV-03 resolved by the archive status update. Evidence was executed on source 0737298f; the final source differs only in acceptance/archive bookkeeping (baseline pillar records, review index, change status and archive move), with no product or harness implementation change."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "HRF-T1",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "hrf-spec-01 + hrf-spec-02 + hrf-spec-03 (PASS WITH NOTES, 0 blocking)"
+    },
+    {
+      "id": "HRF-T2",
+      "owner": "orchestrator (lessons append) + factory-implementer (other corrections)",
+      "status": "done",
+      "evidence": "pentapro/changes/harness-review-followup/proof.md; docs/agents/runs/harness-review-followup/events.jsonl"
+    },
+    {
+      "id": "HRF-T3",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/harness-review-followup/proof.md; docs/agents/runs/harness-review-followup/events.jsonl"
+    },
+    {
+      "id": "HRF-T4",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/harness-review-followup/proof.md; docs/agents/runs/harness-review-followup/events.jsonl"
+    },
+    {
+      "id": "HRF-T5",
+      "owner": "factory-verifier + factory-reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/harness-review-followup/verify-hrf-01.md; docs/agents/runs/harness-review-followup/review-hrf-01.md"
+    },
+    {
+      "id": "HRF-T6",
+      "owner": "orchestrator",
+      "status": "running",
+      "evidence": null
+    }
+  ],
+  "operations": [],
+  "blockers": [],
+  "next_action": "Dispatch factory-shipper for the reviewed commit and normal push.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "a0c7cd48766e8f0f02d993a8ca156b1cfb078644a9ac7cc62f77f9392d6d2a6f"
+    },
+    {
+      "record_version": 2,
+      "state": "PLAN",
+      "orchestrator": "main-session",
+      "snapshot": "da6e442c1c65c5fc782852a2b5c591fa0c1d8c0808826a0ac8f095f5e8a0d91d"
+    },
+    {
+      "record_version": 3,
+      "state": "PLAN",
+      "orchestrator": "main-session",
+      "snapshot": "329e16eba01d4a19649674e65c3053ec0afdb5d7f135f2c2818b80937e841055"
+    },
+    {
+      "record_version": 4,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "5d4ab6012c55c760057c064f632e1d2c4e068dad4004e4c2f9a7fb85d6812cc9"
+    },
+    {
+      "record_version": 5,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "5d4ab6012c55c760057c064f632e1d2c4e068dad4004e4c2f9a7fb85d6812cc9"
+    },
+    {
+      "record_version": 6,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "4361116a38dfe6f012ba11cd8438da32a0653b671eeabb74f9aad0f58a6184b0"
+    },
+    {
+      "record_version": 7,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "4361116a38dfe6f012ba11cd8438da32a0653b671eeabb74f9aad0f58a6184b0"
+    }
+  ]
+}
