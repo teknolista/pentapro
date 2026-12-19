@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "sprint-followup",
-  "record_version": 6,
+  "record_version": 7,
   "objective": "Close valid sprint-workflow review observations with a successor change and publish via factory-shipper",
   "contracts": [
     "pentapro/changes/sprint-followup/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "2f8d2fe64d125bc41307e9bbd6a592b0b9581ff6"
   },
   "orchestrator": "main-session",
-  "state": "SHIP",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "c46946d991ecbcc8c1baecc03019850764fc8b0a8b90439828a70d3bd496f312",
-    "head": "2f8d2fe64d125bc41307e9bbd6a592b0b9581ff6"
+    "head": "4752945ce7ff95786596a5e280ee40a80d7854d9"
   },
   "gates": [
     {
@@ -97,13 +97,30 @@
     {
       "id": "SFR-T5",
       "owner": "orchestrator",
-      "status": "running",
-      "evidence": "baseline PRODUCT/PROJECT/PRODUCTION/PROOF/PROCESS reconciled and change archived at pentapro/changes/archive/2026-12-19_sprint-followup/; factory-shipper publication/CI/receipts pending"
+      "status": "done",
+      "evidence": "baseline records reconciled and change archived; factory-shipper follow-ship-01 committed/pushed 4752945ce7ff95786596a5e280ee40a80d7854d9; remote ref verified; collection CI 50511374655 success; bounded receipt closeout follows"
     }
   ],
-  "operations": [],
+  "operations": [
+    {
+      "id": "follow-commit",
+      "kind": "commit",
+      "authorization": "Developer instruction 2026-12-19: resolve valid corrections, approve/archive and invoke factory-shipper to publish",
+      "status": "confirmed",
+      "expected_revision": "4752945ce7ff95786596a5e280ee40a80d7854d9",
+      "observation": "factory-shipper created one reviewed commit with 37 intended paths (24 modified, 13 new archived change/report/run files); local HEAD matched."
+    },
+    {
+      "id": "follow-push",
+      "kind": "push",
+      "authorization": "Developer instruction 2026-12-19: native factory-shipper publication on repository",
+      "status": "confirmed",
+      "expected_revision": "4752945ce7ff95786596a5e280ee40a80d7854d9",
+      "observation": "git push origin 4752945ce7ff95786596a5e280ee40a80d7854d9:refs/heads/main rc 0; git ls-remote origin refs/heads/main returned 4752945ce7ff95786596a5e280ee40a80d7854d9."
+    }
+  ],
   "blockers": [],
-  "next_action": "Dispatch factory-shipper to review/commit/push reviewed snapshot; verify remote SHA/CI and complete bounded receipt closeout.",
+  "next_action": "Delivery complete; publish one bounded receipt-only closeout of run.json/events.jsonl under same authority, confirm final remote SHA, freeze tracked records and report CI.",
   "history": [
     {
       "record_version": 1,
@@ -138,6 +155,12 @@
     {
       "record_version": 6,
       "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "c46946d991ecbcc8c1baecc03019850764fc8b0a8b90439828a70d3bd496f312"
+    },
+    {
+      "record_version": 7,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "c46946d991ecbcc8c1baecc03019850764fc8b0a8b90439828a70d3bd496f312"
     }
