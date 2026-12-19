@@ -89,3 +89,7 @@ The developer requested a review of the delivered Pro5 rename, skills/agents/sub
 ## Harness review follow-up — 2026-12-19
 
 The developer requested a second collection/harness review with correction authority and final `factory-shipper` delivery. The reviewed [harness-review-followup](../changes/archive/2026-12-19_harness-review-followup/change.md) reconciled action-pin labels, post-boundary lesson fields (plus `LL-051`/`LL-052`), inventory test owners and the review index after `hrf-spec-01/02/03` (PASS WITH NOTES, 0 blocking), `hrf-verify-01` (PASS WITH NOTES) and `hrf-review-01` (no blocking findings). Publication receipts are recorded in the [run record](../../docs/agents/runs/harness-review-followup/run.json).
+
+## Harness review second pass — 2026-12-19
+
+The developer requested a second review of the delivered collection/harness with correction authority and final `factory-shipper` delivery. The reviewed [harness-review-second-pass](../changes/archive/2026-12-19_harness-review-second-pass/change.md) added current-schema lessons `LL-053` and `LL-054`, dated the README maintenance pointer to the 2026-12-19 reviews, and recorded the second-pass entry in the review history index after `hr2-spec-01..04`, `hr2-verify-01/02` (PASS WITH NOTES) and `hr2-review-01/02` (blocking HR2-REV-01 corrected; no blocking findings after re-review). The run records the developer's advance authorization as acceptance gate `hr2-accept`; publication receipts are recorded in the [run record](../../docs/agents/runs/harness-review-second-pass/run.json).

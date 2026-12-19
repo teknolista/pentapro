@@ -654,3 +654,29 @@ Dated persistence/publication notes below describe each entry's original observa
 - Proposed prevention and applicability limits: before accepting a contract, execute each proof command verbatim in the declared environment, confirm it discriminates the intended condition, exclude derived artifacts and prefer stable predicates over index ranges. Applies to maintenance contracts and check lists; it does not replace full CI or host trials.
 - Status: validated in context
 - Next verification or supersession reference: rerun the corrected commands after implementation and confirm each fails on the wrong behavior; carry the rule into the next contract.
+
+## LL-053 — Record developer acceptance as a run-record gate when using an advance delivery waiver
+
+- ID and date: LL-053, 2026-12-19.
+- Source role and task: orchestrator second-pass review of `harness-review-followup` after the 2026-12-19 collection delivery.
+- Project, environment and snapshot: PentaPRO collection at `41ce17b…`, Linux local checks; completed run records `docs/agents/runs/harness-review-followup/run.json` v8 and sibling `docs/agents/runs/collection-harness-review/run.json`.
+- Trigger and observation: `harness-review-followup` recorded the developer's advance delivery authorization in `change.md`/`process.md` and in its run `operations[]` authorization strings, but its `run.json` gates were `hrf-spec`, `hrf-implementation`, `hrf-verify` and `hrf-review`, with no acceptance-type gate, while sibling runs record one (`rvw-accept`, `i19-accept`). The delivery was authorized, but the acceptance basis was not represented as a run-record gate.
+- Evidence reference and gaps: `docs/agents/runs/harness-review-followup/run.json`; `docs/agents/runs/collection-harness-review/run.json` (`rvw-accept`); `skills/software-factory/references/run-records.md`; the second-pass proof. Local static evidence only.
+- Cause and confidence (confirmed or hypothesis): confirmed for this run; the helper schema does not require an acceptance gate, so validation passed while the waiver appeared only in prose and `operations[]` authorization strings, not as a gate.
+- Correction and observed result: the completed run is frozen evidence and is not rewritten; this lesson records the practice, and the `harness-review-second-pass` run records its own `hr2-accept` gate (kind `review`, required, basis `all`, evidence quoting the 2026-12-19 developer request, reason noting the advance-delivery waiver) before SHIP/DONE.
+- Proposed prevention and applicability limits: before advancing a run to SHIP/DONE, verify the acceptance authority is represented as a run-record gate alongside the spec/verification/review gates; quote the actual wording and grant scope and never invent approval. The helper cannot authenticate an approval; the gate only makes the recorded acceptance visible. Applies to factory runs using advance authorization or a separate acceptance step.
+- Status: proposed
+- Next verification or supersession reference: confirm on the next factory run that its `run.json` includes the acceptance gate with the recorded authorization wording before SHIP/DONE.
+
+## LL-054 — Keep proof snippets link-inert and re-run collection validation after contract edits
+
+- ID and date: LL-054, 2026-12-19.
+- Source role and task: orchestrator with factory-spec `hr2-spec-02`, `harness-review-second-pass` delta specification review.
+- Project, environment and snapshot: PentaPRO collection at `41ce17b…` with the active second-pass contract, Linux local checks.
+- Trigger and observation: `proof.md` embedded a literal Markdown link to the archive change record `pentapro/changes/archive/2026-12-19_collection-harness-review/change.md` inside an inline code span to describe a grep check. `python3 scripts/validate_collection.py` exited 1 with `missing or outside collection` because the validator resolves that syntax relative to the proof file's directory; the stated zero-issue check could not pass with the contract present.
+- Evidence reference and gaps: the `hr2-spec-02` report in the factory conversation; `validate_collection.py` output (1022 Markdown, 1 issue before the fix; 0 issues after). Collection-validator behavior only; not a statement about CommonMark rendering across hosts.
+- Cause and confidence (confirmed or hypothesis): confirmed for this validator; proof snippets were authored for readability without anticipating that a code span would be parsed as a link. High confidence from the failing validator line and the corrected 0-issue output.
+- Correction and observed result: replaced the link-shaped grep with bracket-free fixed-string checks for the archive paths, made the README link targets explicit in `project.md`, and reran `validate_collection.py` to 0 issues.
+- Proposed prevention and applicability limits: after every contract or documentation edit, run the collection validator; in change-record proof/process tables prefer plain paths or bracket-free fixed-string checks, and never embed link syntax that resolves relative to the change directory unless the target exists from there. Applies to collection Markdown maintenance, not a substitute for full `verify.sh` or hosted checks.
+- Status: validated in context
+- Next verification or supersession reference: rerun `validate_collection.py` to 0 issues after each contract edit in this and future maintenance changes.

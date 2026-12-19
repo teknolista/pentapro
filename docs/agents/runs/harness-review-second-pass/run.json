@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "run_id": "harness-review-second-pass",
+  "record_version": 7,
+  "objective": "Second-pass review of delivered collection/harness: record acceptance-gate lesson, sync README/review index, verify, archive and ship via factory-shipper",
+  "contracts": [
+    "pentapro/changes/harness-review-second-pass/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "41ce17b135496aec58c3049a30050c36f9a1c627"
+  },
+  "orchestrator": "main-session",
+  "state": "SHIP",
+  "snapshot": {
+    "fingerprint": "58b3a933653dbdccb648f71699ae775c0c27d21f77b356362c0b80f9eb6b2ea0",
+    "head": "41ce17b135496aec58c3049a30050c36f9a1c627"
+  },
+  "gates": [
+    {
+      "id": "hr2-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidence": "pentapro/changes/archive/2026-12-19_harness-review-second-pass/change.md; docs/agents/runs/harness-review-second-pass/events.jsonl (hr2-spec-01/02 NOT PASS corrected; hr2-spec-03/04 PASS WITH NOTES)",
+      "reason": "Spec review complete with 0 blocking. Change archived 2026-12-19, so the change scope reflects no active change files; post-review contract edits were reviewer-requested HR2-REV-01..08 wording/scope corrections reviewed in hr2-spec-04 and hr2-review-02."
+    },
+    {
+      "id": "hr2-implementation",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "8b67a12bd59178d3c0653eb0c9f09e7e573225dcf2f9b1cfb4dc85d5caf1f82f",
+      "evidence": "pentapro/changes/archive/2026-12-19_harness-review-second-pass/proof.md",
+      "reason": "Corrections implemented and locally verified; final source differs from verified source d7ade575 only in reviewer-requested closure docs (LL-053 wording, README qualification, docs/reviews.md final report links, baseline pillar records, archive move) with verify.sh, validate_collection and Cargo gates re-run green."
+    },
+    {
+      "id": "hr2-verify",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "8b67a12bd59178d3c0653eb0c9f09e7e573225dcf2f9b1cfb4dc85d5caf1f82f",
+      "evidence": "docs/agents/runs/harness-review-second-pass/verify-hr2-02.md",
+      "reason": "hr2-verify-02 PASS WITH NOTES, 0 blocking on source d7ade575; final source differs only closure/reviewer-requested documentation edits, rechecked by verify.sh/validate_collection."
+    },
+    {
+      "id": "hr2-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "8b67a12bd59178d3c0653eb0c9f09e7e573225dcf2f9b1cfb4dc85d5caf1f82f",
+      "evidence": "docs/agents/runs/harness-review-second-pass/review-hr2-02.md",
+      "reason": "hr2-review-02 reported no blocking findings on source d7ade575 (HR2-REV-01 resolved; HR2-REV-07/08 applied at closure); final source differs only those requested closure edits."
+    },
+    {
+      "id": "hr2-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "58b3a933653dbdccb648f71699ae775c0c27d21f77b356362c0b80f9eb6b2ea0",
+      "evidence": "Developer request 2026-12-19: second-pass review, corrections, installed collection update, and factory-shipper invocation at the end.",
+      "reason": "Recorded advance delivery authorization and acceptance-gate waiver for this bounded maintenance change; final report presents result and limits; no merge/tag/release/deploy/force-push/amend."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "HR2-T1",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "hr2-spec-01/02/03/04 in events.jsonl; contract at change snapshot f12ef8356695c5d15120997d8bd66d5dc545ed5e50a4ff07f78a41d3295b03cb"
+    },
+    {
+      "id": "HR2-T2",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/harness-review-second-pass/proof.md; docs/agents/runs/harness-review-second-pass/verify-hr2-01.md; review-hr2-01.md"
+    },
+    {
+      "id": "HR2-T3",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/harness-review-second-pass/proof.md; docs/agents/runs/harness-review-second-pass/verify-hr2-01.md; review-hr2-01.md"
+    },
+    {
+      "id": "HR2-T4",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "pentapro/changes/harness-review-second-pass/proof.md; docs/agents/runs/harness-review-second-pass/verify-hr2-01.md; review-hr2-01.md"
+    },
+    {
+      "id": "HR2-T5",
+      "owner": "factory-verifier + factory-reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/harness-review-second-pass/verify-hr2-02.md; review-hr2-02.md"
+    },
+    {
+      "id": "HR2-T5b",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "run.json gate hr2-accept; Developer request 2026-12-19 recorded with advance-delivery waiver"
+    },
+    {
+      "id": "HR2-T6",
+      "owner": "orchestrator",
+      "status": "running",
+      "evidence": null
+    }
+  ],
+  "operations": [],
+  "blockers": [],
+  "next_action": "Dispatch factory-shipper hr2-ship-01 for the reviewed commit and normal push.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "c3e1de7934e4d99333385b6c84173225fe15d2eff857943f669630a3db3ecbb2"
+    },
+    {
+      "record_version": 2,
+      "state": "PLAN",
+      "orchestrator": "main-session",
+      "snapshot": "70b52e7e5983ea57c65ab27ce5dad335aba5ad353b196c895f4d1fa1dedfac41"
+    },
+    {
+      "record_version": 3,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "7550dd530f2e25b5241fde0279239499d49f7789ad131e4498660349694b4e98"
+    },
+    {
+      "record_version": 4,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "7ae06f905435b23314bbe17a351050d7498bf7ceecf915020cfa496be8b1f293"
+    },
+    {
+      "record_version": 5,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "82b84afd62fc6a68adce7d0e300d8c0f65f748babe0f6fcf3d2fb670a127b59c"
+    },
+    {
+      "record_version": 6,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "7cb0014aef2cb3e40742129d2c0e9d6d7624b075e09c66206197cfff278441db"
+    },
+    {
+      "record_version": 7,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "58b3a933653dbdccb648f71699ae775c0c27d21f77b356362c0b80f9eb6b2ea0"
+    }
+  ]
+}
