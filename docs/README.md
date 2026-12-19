@@ -36,7 +36,6 @@ those owners.
 Historical records are preserved for provenance and audit; they are not current runtime guidance.
 
 - [Review history index](reviews.md) — entry point for dated review reports.
-- [Software-factory improvements proposal (2026-12-14)](pentapro-software-factory-improvements.md) — historical Portuguese proposal preserved as received; current guidance and dispositions are owned by the unified plan, workflow skills and routing map.
 - [Reviews](history/reviews/) — maintenance, harness, collection and skill assessments.
 - [Audits](history/audits/) — conformance and traceability audits.
 - [Design records](history/design/) — earlier factory design and comparison documents.
