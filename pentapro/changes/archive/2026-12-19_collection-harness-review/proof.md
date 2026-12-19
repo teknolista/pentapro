@@ -1,0 +1,36 @@
+# PROOF — Collection, harness and script coverage review
+
+## Criteria-to-check mapping
+
+| Criterion | Checks |
+| --- | --- |
+| RVW-R1 Pro5 review | Inspect commit range `069d5a5..eed9bb6`, archived Pro5 contract/proof/run record, current docs references; hosted CI run list for `e628be2` and `eed9bb6` all successful. |
+| RVW-R2 harness/profiles | Existing `scripts/tests/test_agent_profiles.py` extended for exact six tracked profiles/no-skip/extra rejection; `python3 -m unittest scripts/tests/test_agent_profiles.py scripts/tests/test_factory_agents.py`; `python3 skills/setup-pentapro/scripts/check_agent_profiles.py --project .` 18/18 current; pre/post OpenCode model metadata comparison; root AGENTS inspection. |
+| RVW-R3 script coverage | New `scripts/tests/test_script_generators.py`; `python3 scripts/check_script_inventory.py`; full `scripts/tests`; inspect remaining accepted limits. |
+| RVW-R4 docs/artifacts | `python3 scripts/validate_collection.py`; `python3 scripts/package_plugin.py --check`; `python3 scripts/run_skill_evals.py --check-cases`; `bash scripts/verify.sh`; targeted grep/allowlist audit for current docs (`README.md`, `docs/README.md`, `docs/reference/plugin-distribution.md`, `docs/agents/lessons-learned.md`, `docs/pentapro-unified-development-plan.md`, root guidance); `cargo run --locked -- lessons check --lessons docs/agents/lessons-learned.md --json` (clean-tree safe) confirms new LL-050 schema valid; link/version/whitespace checks. |
+| RVW-R5 installed sync/delivery | `diff -rq` canonical vs installed skills/plugin (excluding local pycache); exact pre/post `.opencode` metadata comparison and `.agents/agents`/`.opencode` workflow diff; profile check; independent verifier/reviewer; `factory-shipper` commit/push and receipt closeout verification; explicit developer advance-authorization quote and waiver recorded for delivery without a separate acceptance pause. |
+
+## Executed evidence
+
+- Baseline: `main` `eed9bb62abd5adccd9ece5bcd6dbf64aa85c6b22`; hosted CI runs 50405052555/50405174544 (Validate Pro5) and 50405051577/50405174551 (Validate skill collection) all `success`; Pro5 archived contract/proof/run record inspected; no runtime discrepancy found.
+- Spec review: `rvw-spec-01` NOT PASS (B1–B3, N1–N4) corrected; `rvw-spec-02` NOT PASS (write-scope residual, notes) corrected (supplemental report `spec-review-rvw-02.md`); `rvw-spec-03` PASS WITH NOTES (0 blocking). Reports: `spec-review-rvw-01.md`, `spec-review-rvw-02.md`, `spec-review-rvw-03.md`; events record all three invocations.
+- Implementation verification snapshot: source `9e4724635c259c755cdb7b02075cc64bfdb738f7aa9e912dcdf05ec5c9ea4779`.
+- Executed commands on that snapshot:
+  - `python3 -m unittest scripts/tests/test_script_generators.py scripts/tests/test_agent_profiles.py scripts/tests/test_factory_agents.py scripts/tests/test_instruction_ownership.py` — 25 tests OK (including new generator tests and exact tracked Copilot profile test).
+  - `python3 scripts/check_script_inventory.py` — exit 0, 67 in-scope files classified.
+  - `python3 scripts/validate_collection.py` — exit 0, 1004 Markdown, 2763 local links/anchors, 27 version checks, 0 issues.
+  - `python3 scripts/package_plugin.py --check` — exit 0.
+  - `cargo run --locked -- lessons check --lessons docs/agents/lessons-learned.md --json` — 50 entries, LL-050 present with zero schema findings.
+  - `bash scripts/verify.sh` — exit 0: plugin metadata checked; 1004 Markdown, 2763 links/anchors, 27 version checks, 0 issues; 67 in-scope files; 20 evaluation cases; 277 Python tests OK (14 skipped); 14 + 26 + 15 other Python tests OK; 27 Node quiz tests OK; 4 OpenCode plugin tests OK.
+  - `cargo fmt --all --check` — exit 0; `cargo clippy --locked --all-targets -- -D warnings` — exit 0; `cargo test --locked` — 30 groups / 1131 passed / 0 failed; `PENTAPRO_PARITY_STRICT=1 cargo test --locked --test parity` — 10 passed; Windows-target `cargo check --locked --tests --target x86_64-pc-windows-msvc` and `cargo clippy --locked --all-targets --target x86_64-pc-windows-msvc -- -D warnings` — exit 0; `git diff --check` clean.
+  - Targeted current-doc stale-term audit — no obsolete executable/version hits except preserved historical bundle heading `plugin-distribution.md:160` (3.6.11 historical entry).
+- Installed collection sync: `.agents/skills/` matches canonical `skills/` and `.agents/plugin/` matches `plugin/` (diff excluding local pycache empty); ignored `.opencode/agents` and `.agents/agents` refreshed from templates; pre/post `.opencode` frontmatter identical with custom model values preserved for `factory-implementer`, `factory-verifier`, `factory-shipper` (`opencode-go/deepseek-v4.1-flash#high`); `check_agent_profiles.py --project .` reports `current`, 18 profiles, exactly those three `metadata_customized=true`; tracked `.github/agents/*.agent.md` remains canonical and passed new exact-set test.
+- New test file `scripts/tests/test_script_generators.py` covers registry generator missing-oracle exit 2/no output, synthetic module deterministic write, `--check` match/mismatch/missing-output, and `--record` identity fields/tree hash; I3 fixture generator missing-arg and wrong-upstream-revision refusals.
+- Documentation updates: `AGENTS.md` (Pro5 orientation and local installed-collection sync), `README.md` (Pro5 rename link and latest-change note), `docs/README.md` labels, `docs/reference/plugin-distribution.md` current bundle 3.6.12, `docs/pentapro-unified-development-plan.md` current software-factory 1.4.2 label, `docs/agents/lessons-learned.md` wording + LL-050, `docs/reference/factory-script-inventory.md`/`docs/script-inventory-manifest.json` coverage updates.
+
+## Acceptance and delivery
+
+- Developer request 2026-12-19 explicitly instructed review corrections, refresh of the project-local PentaPRO collection, and invocation of `factory-shipper` at the end; recorded as advance delivery authorization/acceptance-gate waiver for this bounded maintenance change (final report still presents results and limits).
+- Independent verification `rvw-verify-01` PASS WITH NOTES (0 blocking; `verify-rvw-01.md`); independent review `rvw-review-01` changes requested (F1 README evidence attribution blocking; F2 `python3` profile command; F3 scope/checkbox; F4 supplemental spec-02 report; `review-rvw-01.md`), all corrected and re-reviewed as `rvw-review-02` PASS WITH NOTES (0 blocking; `review-rvw-02.md`). Reviewer reran full `verify.sh` on the corrected snapshot: 1007 Markdown, 2766 links/anchors, 27 version checks, 0 issues; 67 inventory files; 20 evaluation cases; 277 Python OK/14 skipped; 27+4 Node tests OK; focused profile/generator/instruction tests 25 OK; installed sync and 18/18 profiles confirmed.
+- Baseline closure: `pentapro/proof/verification.md`, `pentapro/process/index.md` and `pentapro/production/operations.md` reconciled; change archived at `pentapro/changes/archive/2026-12-19_collection-harness-review/`; local installed collection remains synchronized. Delivery via `factory-shipper` and receipt closeout follows.
+- Limits: native Windows/macOS runtime and host/model trials are not claimed; real pinned-oracle generator replay remains manual; pre-sync ignored-file hashes are not reconstructible from VCS.

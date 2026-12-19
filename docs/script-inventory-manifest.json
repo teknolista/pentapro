@@ -183,6 +183,10 @@
     "classification": "test",
     "test_status": "see docs/reference/factory-script-inventory.md"
   },
+  "scripts/tests/test_script_generators.py": {
+    "classification": "test",
+    "test_status": "see docs/reference/factory-script-inventory.md"
+  },
   "scripts/tests/test_setup_pentapro_git_templates.py": {
     "classification": "test",
     "test_status": "see docs/reference/factory-script-inventory.md"

@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "run_id": "collection-harness-review",
+  "record_version": 4,
+  "objective": "Review Pro5 delivery, collection/harness consistency, script coverage and docs; fix findings; refresh installed collection; deliver",
+  "contracts": [
+    "pentapro/changes/archive/2026-12-19_collection-harness-review/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "eed9bb62abd5adccd9ece5bcd6dbf64aa85c6b22"
+  },
+  "orchestrator": "main-session",
+  "state": "SHIP",
+  "snapshot": {
+    "fingerprint": "ca542c456b92aa7314fe64c89179b2ac47cd38c92de424b56e6c2516edddcf71",
+    "head": "eed9bb62abd5adccd9ece5bcd6dbf64aa85c6b22"
+  },
+  "gates": [
+    {
+      "id": "rvw-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidence": "docs/agents/runs/collection-harness-review/spec-review-rvw-03.md",
+      "reason": "rvw-spec-01/02 NOT PASS corrected; rvw-spec-03 PASS WITH NOTES (0 blocking); active change archived 2026-12-19 so change scope reflects no active change files."
+    },
+    {
+      "id": "rvw-implementation",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "8d23b35262ebb36fd41d68c4e1d2ddbbb1f1236116c9687235dc053883d81bb9",
+      "evidence": "pentapro/changes/archive/2026-12-19_collection-harness-review/proof.md",
+      "reason": "Evidence bound to verified source 9e472463 and reviewed docs-fix source 1d419a9d; final source 8d23b35262ebb36fd41d68c4e1d2ddbbb1f1236116c9687235dc053883d81bb9 differs only acceptance baseline closure docs (proof/verification, process/index, production/operations, archived change records), with validate_collection/package_plugin checks passing and rvw-review-02 PASS WITH NOTES (0 blocking)."
+    },
+    {
+      "id": "rvw-verify",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "8d23b35262ebb36fd41d68c4e1d2ddbbb1f1236116c9687235dc053883d81bb9",
+      "evidence": "docs/agents/runs/collection-harness-review/verify-rvw-01.md",
+      "reason": "Evidence bound to verified source 9e472463 and reviewed docs-fix source 1d419a9d; final source 8d23b35262ebb36fd41d68c4e1d2ddbbb1f1236116c9687235dc053883d81bb9 differs only acceptance baseline closure docs (proof/verification, process/index, production/operations, archived change records), with validate_collection/package_plugin checks passing and rvw-review-02 PASS WITH NOTES (0 blocking)."
+    },
+    {
+      "id": "rvw-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "8d23b35262ebb36fd41d68c4e1d2ddbbb1f1236116c9687235dc053883d81bb9",
+      "evidence": "docs/agents/runs/collection-harness-review/review-rvw-02.md",
+      "reason": "Evidence bound to verified source 9e472463 and reviewed docs-fix source 1d419a9d; final source 8d23b35262ebb36fd41d68c4e1d2ddbbb1f1236116c9687235dc053883d81bb9 differs only acceptance baseline closure docs (proof/verification, process/index, production/operations, archived change records), with validate_collection/package_plugin checks passing and rvw-review-02 PASS WITH NOTES (0 blocking)."
+    },
+    {
+      "id": "rvw-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "ca542c456b92aa7314fe64c89179b2ac47cd38c92de424b56e6c2516edddcf71",
+      "evidence": "Developer request 2026-12-19: review corrections and invoke factory-shipper at the end",
+      "reason": "Recorded advance delivery authorization/acceptance-gate waiver for this bounded maintenance change; final report presents changes/checks/limits; no merge/tag/release/deploy/force-push/amend."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "RVW-T1",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/collection-harness-review/spec-review-rvw-03.md"
+    },
+    {
+      "id": "RVW-T2",
+      "owner": "implementer",
+      "status": "done",
+      "evidence": "pentapro/changes/archive/2026-12-19_collection-harness-review/proof.md"
+    },
+    {
+      "id": "RVW-T3",
+      "owner": "implementer",
+      "status": "done",
+      "evidence": "pentapro/changes/archive/2026-12-19_collection-harness-review/proof.md"
+    },
+    {
+      "id": "RVW-T4",
+      "owner": "verifier",
+      "status": "done",
+      "evidence": "pentapro/changes/archive/2026-12-19_collection-harness-review/proof.md"
+    },
+    {
+      "id": "RVW-T5",
+      "owner": "implementer",
+      "status": "done",
+      "evidence": "pentapro/changes/archive/2026-12-19_collection-harness-review/proof.md"
+    },
+    {
+      "id": "RVW-T6",
+      "owner": "orchestrator",
+      "status": "running",
+      "evidence": "verify-rvw-01.md; review-rvw-02.md; archived change; shipper pending"
+    }
+  ],
+  "operations": [
+    {
+      "id": "rvw-commit",
+      "kind": "commit",
+      "authorization": "Developer request 2026-12-19: review/corrections + \"Não esqueça de acionar o factory shipper ao final.\"",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "rvw-push",
+      "kind": "push",
+      "authorization": "Developer request 2026-12-19: normal branch push via factory-shipper",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "factory-shipper: commit reviewed snapshot and push current branch normally; record confirmed commit/ref/CI and perform bounded receipt closeout.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "82fbd0d56d9d7db0d94bea51f3bce018c4de633c30ced95b0c23050ee499ca2b"
+    },
+    {
+      "record_version": 2,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "af41de145ce2c8166526b391154da38cb7f424d05b40d7ed6b8695d9db037eb0"
+    },
+    {
+      "record_version": 3,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "c1e7e120bcc919ccd9bf0946d20de9c35086fb7f9484f851bff4971f756c2a1b"
+    },
+    {
+      "record_version": 4,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "ca542c456b92aa7314fe64c89179b2ac47cd38c92de424b56e6c2516edddcf71"
+    }
+  ]
+}

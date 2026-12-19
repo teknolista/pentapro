@@ -4,7 +4,7 @@ The main session/orchestrator maintains this project record. Factory agents retu
 
 ## Format compliance note (2026-12-09)
 
-Pro5's read-only `pro5 lessons check` validates this record against the current lesson field schema. Entries written before that schema use older label sets and prose status values; the Engine reports them as legacy findings (for example missing applicability-limits fields and non-enum status text) and never rewrites them. The [entry format](#entry-format) below is authoritative for new entries: use every field and one status value (`proposed`, `in test`, `validated in context`, `superseded` or `discarded`). Treat findings reported on legacy entries as a known historical gap, not as permission to rewrite accepted history.
+The read-only `pro5 lessons check` validates this record against the current lesson field schema. Entries written before that schema use older label sets and prose status values; the Engine reports them as legacy findings (for example missing applicability-limits fields and non-enum status text) and never rewrites them. The [entry format](#entry-format) below is authoritative for new entries: use every field and one status value (`proposed`, `in test`, `validated in context`, `superseded` or `discarded`). Treat findings reported on legacy entries as a known historical gap, not as permission to rewrite accepted history.
 
 ## Validity and implementability review
 
@@ -608,3 +608,17 @@ Dated persistence/publication notes below describe each entry's original observa
 - Proposed prevention and applicability limits: before claiming platform verification, inspect the hosted workflow jobs for the published revision; design fixtures for the declared runner images (portable shells/tools or Rust std APIs, platform-gated assertions and temp isolation for OS-specific home/config variables); apply this to CI-backed cross-platform test suites, not as a substitute for native runtime observation. Local target compilation remains compile evidence only.
 - Status: validated in context
 - Next verification or supersession reference: confirm the corrected commit's Linux, Windows and macOS workflow jobs in `engine-ci-portability-2026-12-18`, and carry the portability/isolation checklist into the next Engine change.
+
+
+## LL-050 — Check existing test owners and discriminating assertions before declaring coverage or preservation gaps
+
+- ID and date: LL-050, 2026-12-19.
+- Source role and task: orchestrator with factory-spec `rvw-spec-01`, `collection-harness-review`.
+- Project, environment and snapshot: PentaPRO collection at `eed9bb62…`; Linux local checks.
+- Trigger and observation: the contract claimed tracked `.github/agents` profiles had no automated consistency test and that `check_agent_profiles.py` proved metadata preservation; review found `scripts/tests/test_agent_profiles.py` already checks tracked profiles through the shared helper, while exact six-file/no-skip coverage was missing and `check_agent_profiles.py` still reports `current` when custom metadata is removed (only `metadata_customized` changes).
+- Evidence reference and gaps: [spec review](runs/collection-harness-review/spec-review-rvw-01.md), [final review](runs/collection-harness-review/spec-review-rvw-03.md) and local profile tests; local Linux evidence only.
+- Cause and confidence (confirmed or hypothesis): confirmed; the existing owner tested body/metadata through the helper but did not constrain the exact tracked file set or verify custom metadata values directly. High confidence for this repository.
+- Correction and observed result: contract corrected to extend the existing owner for exact tracked-file/no-extra/no-skip coverage and to compare pre/post `.opencode` metadata values; new generator tests target the genuinely untested scripts.
+- Proposed prevention and applicability limits: before claiming a missing test or preservation guarantee, search existing test owners, identify the exact unprotected property, and prove the assertion fails when that property is removed. Applies to harness/test-contract reviews; does not replace full CI or host trials.
+- Status: validated in context
+- Next verification or supersession reference: rerun `test_agent_profiles.py` and the pre/post OpenCode metadata check in `collection-harness-review`; reuse this check on future profile-sync reviews.

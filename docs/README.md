@@ -7,7 +7,7 @@ those owners.
 
 ## Current documentation
 
-- [Unified development plan](pentapro-unified-development-plan.md) — the prioritized remaining proposals after the delivered Engine, skills and agents; the single planning entry point.
+- [Unified development plan](pentapro-unified-development-plan.md) — the prioritized remaining proposals after the delivered Pro5 engine, skills and agents; the single planning entry point.
 - [Skill routing map](reference/SKILL-ROUTING.md) — which skill owns each requested outcome and where the boundaries are.
 - [Skill evaluation procedure](reference/SKILL-EVALUATION.md) — how to run matching, ambiguous and non-matching trials.
 - [Evaluation coverage](reference/evaluation-coverage.md) — authored briefs and registered executable cases per skill.
@@ -26,8 +26,8 @@ those owners.
 
 ## Engine
 
-- [Engine baseline](../pentapro/README.md) — the accepted five-pillar baseline for the collection.
-- [Engine roadmap](../pentapro/process/engine-roadmap.md) — the living increment sequence (I1–I19).
+- [Pro5 (Engine) baseline](../pentapro/README.md) — the accepted five-pillar baseline for the collection.
+- [Pro5 (Engine) roadmap](../pentapro/process/engine-roadmap.md) — the living increment sequence (I1–I19) and accepted identity rename.
 - [Consolidated parity ledger](../pentapro/proof/parity-ledger.json) — machine-readable parity status for the pinned OpenSpec target.
 - [I1–I3 conformance audit](history/audits/engine-conformance-i1-i3.md) — historical static file/status review.
 

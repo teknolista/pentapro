@@ -131,6 +131,21 @@ class ProfileCheckTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'unknown host'):
             profiles.check(self.project, ['unknown'])
 
+    def test_tracked_github_copilot_profiles_are_exact_six_canonical_files(self):
+        directory, _, suffix = profiles.HOSTS['github-copilot']
+        tracked = set(
+            subprocess.check_output(['git', 'ls-files', '--', directory], cwd=ROOT, text=True).splitlines()
+        )
+        expected = {f'{directory}/{role}{suffix}' for role in profiles.ROLES}
+        self.assertEqual(tracked, expected)
+        actual = {p.relative_to(ROOT).as_posix() for p in (ROOT / directory).iterdir() if p.is_file()}
+        self.assertEqual(actual, expected)
+        result, code = profiles.check(ROOT, ['github-copilot'])
+        self.assertEqual(code, 0, result)
+        self.assertEqual(len(result['profiles']), len(profiles.ROLES))
+        self.assertTrue(all(row['status'] == 'current' for row in result['profiles']))
+        self.assertFalse(any(row['metadata_customized'] for row in result['profiles']))
+
     def test_tracked_checkout_roles_match_the_packaged_body_and_settings(self):
         for host in ('codex', 'github-copilot'):
             directory = profiles.HOSTS[host][0]

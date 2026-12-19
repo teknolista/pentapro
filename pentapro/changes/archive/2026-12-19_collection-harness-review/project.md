@@ -1,0 +1,21 @@
+# PROJECT — Collection, harness and script coverage review
+
+## Findings and design
+
+- **Generator coverage gap:** `scripts/engine/generate_completion_registry.mjs` has only historical replay evidence; `test/fixtures/generate-i3-fuzz.mjs` has no direct test. Add `scripts/tests/test_script_generators.py` using Node and temporary synthetic fixtures (oracle package.json with `name`/`version`/`type: module`; isolated Git identity via `-c user.name/user.email` and `commit.gpgsign=false`):
+  - registry generator: missing module exits 2 without writing output; a temporary ESM oracle module with `dist/core/completions/command-registry.js` yields deterministic pretty JSON on write, passes `--check`, fails `--check` after mutation with exit 1, and `--record` writes deterministic schema/version/commit/tree-hash/node/registry-hash fields using a temporary Git checkout.
+  - I3 fixture generator: no-argument invocation fails with a clear error; a temporary Git repository with an unexpected commit fails before importing the oracle with `unexpected upstream revision` and does not write the output.
+  - Record fields `node_version` and temp commit SHA are fixture/runtime-dependent and are asserted structurally/against computed values; `--check` missing-output failure is also covered.
+- **Tracked profile drift gap:** `scripts/tests/test_agent_profiles.py:test_tracked_checkout_roles_match_the_packaged_body_and_settings` already checks tracked `.github/agents` metadata/body through `check_agent_profiles.py`, but its `if not tracked: continue` can skip and it does not reject extra/missing exact-set drift. Extend that existing owner (no duplicate test in `test_factory_agents.py`) to require the exact six tracked Copilot files and no-skip behavior.
+- **Orientation/docs:** root `AGENTS.md` still speaks generically of the Rust Engine and does not state the local installed-collection sync expectation. Update it to name Pro5 and remind maintainers to sync ignored project-local `.agents/skills`, `.agents/plugin`, and host agents from canonical sources after authorized changes. Update README with the Pro5 rename link/current state; update docs index labels, plugin-distribution exact current bundle version (`3.6.12`), lessons wording and add the reviewed technical lesson (LL-050, current schema); keep historical sections unchanged. Reconcile current stale plan label `software-factory 1.4.1` if appropriate.
+- **Inventory:** add the new test to `docs/script-inventory-manifest.json` and document it (and updated generator coverage) in `docs/reference/factory-script-inventory.md`; preserve accepted manual/oracle limits for `test/differential.py`, the generator real replay and optional MCP smoke.
+- **Tracked vs ignored collection:** `.github/agents/*.agent.md` is tracked collection source and must match templates; `.agents/skills/`, `.agents/plugin/`, `.opencode/agents/`, and `.agents/agents/` are ignored local installs. Copy canonical `skills/`/`plugin/` and refresh ignored workflow bodies; preserve exact `.opencode/agents` metadata customizations in three files (model values), comparing pre/post frontmatter; verify 18/18 current with the explicit `check_agent_profiles.py --project .` command. Ignored local state is not committed.
+- **No source/runtime change:** no Cargo/src/test Rust/parity ledger/workflow changes; no new runtime dependency. Existing `scripts/verify.sh` does not run Cargo; run collection gates plus Cargo validation where proportionate to confirm the repository baseline remains green.
+
+## Risks and mitigations
+
+- Synthetic fixture tests must not depend on untracked `.agents/` or live network; use temp directories and Node built-ins only.
+- Adding a test file requires manifest/inventory updates or `scripts/check_script_inventory.py` fails.
+- Preserve ignored host profile metadata customizations while refreshing workflow bodies; compare pre/post `.opencode` frontmatter model values directly, verify `metadata_customized` flags for the three expected profiles, and run `check_agent_profiles.py --project .`.
+- Keep historical run/archive artifacts untouched; only current docs and this change's records change.
+- No instruction duplication that violates `test_instruction_ownership.py`; run full collection suite.
