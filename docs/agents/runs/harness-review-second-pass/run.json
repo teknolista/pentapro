@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "harness-review-second-pass",
-  "record_version": 7,
+  "record_version": 8,
   "objective": "Second-pass review of delivered collection/harness: record acceptance-gate lesson, sync README/review index, verify, archive and ship via factory-shipper",
   "contracts": [
     "pentapro/changes/harness-review-second-pass/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "41ce17b135496aec58c3049a30050c36f9a1c627"
   },
   "orchestrator": "main-session",
-  "state": "SHIP",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "58b3a933653dbdccb648f71699ae775c0c27d21f77b356362c0b80f9eb6b2ea0",
-    "head": "41ce17b135496aec58c3049a30050c36f9a1c627"
+    "head": "bc61422ca0b23f433d0cfc96aeab077a559737d1"
   },
   "gates": [
     {
@@ -109,13 +109,30 @@
     {
       "id": "HR2-T6",
       "owner": "orchestrator",
-      "status": "running",
-      "evidence": null
+      "status": "done",
+      "evidence": "commit bc61422ca0b23f433d0cfc96aeab077a559737d1; git ls-remote origin refs/heads/main verified; docs/agents/runs/harness-review-second-pass/events.jsonl; baseline pillars reconciled and change archived at pentapro/changes/archive/2026-12-19_harness-review-second-pass/"
     }
   ],
-  "operations": [],
+  "operations": [
+    {
+      "id": "hr2-commit",
+      "kind": "commit",
+      "authorization": "Developer request 2026-12-19: second-pass review, corrections, installed collection update, and final factory-shipper invocation",
+      "status": "confirmed",
+      "expected_revision": "bc61422ca0b23f433d0cfc96aeab077a559737d1",
+      "observation": "factory-shipper created one reviewed commit with 17 intended paths (5 modified, 12 added); local HEAD matched."
+    },
+    {
+      "id": "hr2-push",
+      "kind": "push",
+      "authorization": "Developer request 2026-12-19: normal branch push via factory-shipper",
+      "status": "confirmed",
+      "expected_revision": "bc61422ca0b23f433d0cfc96aeab077a559737d1",
+      "observation": "git ls-remote origin refs/heads/main returned bc61422ca0b23f433d0cfc96aeab077a559737d1; branch main tracks origin/main."
+    }
+  ],
   "blockers": [],
-  "next_action": "Dispatch factory-shipper hr2-ship-01 for the reviewed commit and normal push.",
+  "next_action": "Delivery complete; bounded receipt-only closeout of run.json/events.jsonl follows, then freeze tracked records and observe hosted CI.",
   "history": [
     {
       "record_version": 1,
@@ -156,6 +173,12 @@
     {
       "record_version": 7,
       "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "58b3a933653dbdccb648f71699ae775c0c27d21f77b356362c0b80f9eb6b2ea0"
+    },
+    {
+      "record_version": 8,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "58b3a933653dbdccb648f71699ae775c0c27d21f77b356362c0b80f9eb6b2ea0"
     }
