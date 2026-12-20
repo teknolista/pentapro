@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "harness-final-review",
-  "record_version": 7,
+  "record_version": 8,
   "objective": "Review harness artifacts and test coverage, restore profile invariants, synchronize Setup PentaPRO templates/review docs/host evidence, refresh installed collection and local Pro5, then archive and ship via factory-shipper",
   "contracts": [
     "pentapro/changes/harness-final-review/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "4e9ff916d9c872e052e1f9ad4dfbf8de527298c6"
   },
   "orchestrator": "main-session",
-  "state": "SHIP",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "d2a6870e17ed800483e6e43906c333998bc530769b976785866921aac0539fbd",
-    "head": "4e9ff916d9c872e052e1f9ad4dfbf8de527298c6"
+    "head": "91250fbcd4f1b4fb527c4e38b2fb965e40658c52"
   },
   "gates": [
     {
@@ -93,8 +93,8 @@
     {
       "id": "HFR-T6",
       "owner": "orchestrator + factory-shipper",
-      "status": "running",
-      "evidence": "Baseline pillars reconciled, archive at pentapro/changes/archive/2026-12-20_harness-final-review/, final verify.sh rc 0; factory-shipper publication/receipt closeout pending"
+      "status": "done",
+      "evidence": "factory-shipper hfr-ship-01 primary commit 91250fbcd4f1b4fb527c4e38b2fb965e40658c52 pushed to origin/main and ls-remote confirmed; Validate Pro5 50578663092 success (Linux/macOS/Windows); Validate skill collection 50578663184 success; archived/baseline reconciled; bounded receipt-only closeout follows in this run; no tags/release."
     }
   ],
   "operations": [
@@ -110,21 +110,21 @@
       "id": "hfr-commit",
       "kind": "commit",
       "authorization": "Developer request 2026-12-20 (Portuguese): review recent modifications/skills/agents/subagents/software-factory harness/scripts/tests/project artifacts, apply corrections, refresh project-installed PentaPRO collection and local Pro5 version, invoke factory-shipper at the end; recorded excerpts in process.md/acceptance gate hfr-accept.",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "91250fbcd4f1b4fb527c4e38b2fb965e40658c52",
+      "observation": "factory-shipper hfr-ship-01 created one reviewed primary commit 91250fbcd4f1b4fb527c4e38b2fb965e40658c52 over base 4e9ff916d9c872e052e1f9ad4dfbf8de527298c6 with 36 intended paths (22 modified + 14 new); staged bytes matched reviewed tree; local HEAD matched; no tag/release."
     },
     {
       "id": "hfr-push",
       "kind": "push",
       "authorization": "Developer request 2026-12-20 (Portuguese): review recent modifications/skills/agents/subagents/software-factory harness/scripts/tests/project artifacts, apply corrections, refresh project-installed PentaPRO collection and local Pro5 version, invoke factory-shipper at the end; recorded excerpts in process.md/acceptance gate hfr-accept.",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "91250fbcd4f1b4fb527c4e38b2fb965e40658c52",
+      "observation": "git push --no-tags origin 91250fbcd4f1b4fb527c4e38b2fb965e40658c52:refs/heads/main rc 0; git ls-remote origin refs/heads/main returned exact SHA; Validate Pro5 run 50578663092 conclusion success (Linux/macOS/Windows); Validate skill collection run 50578663184 conclusion success; no tag/release/merge/deploy/force-push."
     }
   ],
   "blockers": [],
-  "next_action": "Publish archived snapshot via factory-shipper under recorded authority; record primary commit/push/CI observations and perform bounded receipt-only closeout.",
+  "next_action": "Delivery complete at primary 91250fbcd4f1b4fb527c4e38b2fb965e40658c52 with hosted CI green; bounded receipt-only closeout publishes final run.json/events.jsonl and freezes tracked delivery records; no further action, tag or release.",
   "history": [
     {
       "record_version": 1,
@@ -165,6 +165,12 @@
     {
       "record_version": 7,
       "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "d2a6870e17ed800483e6e43906c333998bc530769b976785866921aac0539fbd"
+    },
+    {
+      "record_version": 8,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "d2a6870e17ed800483e6e43906c333998bc530769b976785866921aac0539fbd"
     }
