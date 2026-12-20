@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "factory-readiness-followup",
-  "record_version": 8,
+  "record_version": 9,
   "objective": "Evaluate review findings, fix confirmed factory/Pro5/docs readiness gaps, archive the change and publish via factory-shipper",
   "contracts": [
     "pentapro/changes/factory-readiness-followup/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "132b5ed81956686a6745d1c89caf1bdb02e21375"
   },
   "orchestrator": "main-session",
-  "state": "SHIP",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "fee1458990e42c46ef18dd865cd1c78b0966601f6d5a01f5c8da8647e3e5f54d",
-    "head": "132b5ed81956686a6745d1c89caf1bdb02e21375"
+    "head": "4c6f34ae47e419a9d6044bd5bb3cd86ba21bac68"
   },
   "gates": [
     {
@@ -105,8 +105,8 @@
     {
       "id": "FRF-T8",
       "owner": "orchestrator + factory-verifier + factory-reviewer",
-      "status": "running",
-      "evidence": "spec/verify/review/acceptance/archive/consolidation complete; primary publication and bounded receipt closeout pending via factory-shipper"
+      "status": "done",
+      "evidence": "spec/verify/review/acceptance/archive/consolidation complete; factory-shipper frf-ship-01 primary commit 4c6f34ae47e419a9d6044bd5bb3cd86ba21bac68 pushed/confirmed at origin main; bounded receipt-only closeout follows in same run (frozen after push)"
     }
   ],
   "operations": [
@@ -122,21 +122,21 @@
       "id": "frf-commit",
       "kind": "commit",
       "authorization": "Developer request 2026-12-20 advance bounded delivery authorization (frf-accept)",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "4c6f34ae47e419a9d6044bd5bb3cd86ba21bac68",
+      "observation": "factory-shipper frf-ship-01 created one reviewed primary commit 4c6f34ae47e419a9d6044bd5bb3cd86ba21bac68 (fix(factory): complete readiness follow-up and archive change) over base 132b5ed81956686a6745d1c89caf1bdb02e21375 with 62 intended files; reviewed snapshot fee1458990... unchanged; staged bytes/whitespace clean; no tag/release."
     },
     {
       "id": "frf-push",
       "kind": "push",
       "authorization": "Developer request 2026-12-20 advance bounded delivery authorization (frf-accept)",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "4c6f34ae47e419a9d6044bd5bb3cd86ba21bac68",
+      "observation": "git push origin 4c6f34ae47e419a9d6044bd5bb3cd86ba21bac68:refs/heads/main fast-forward rc 0; git ls-remote origin refs/heads/main returned exact SHA; local origin/main matched; CI workflows queued at return: Validate Pro5 50689917879, Validate skill collection 50689917900."
     }
   ],
   "blockers": [],
-  "next_action": "Publish archived snapshot via factory-shipper under recorded authority; record confirmed primary SHA/push/CI, finish task T8 and DONE, then one bounded receipt-only closeout.",
+  "next_action": "Delivery complete at primary 4c6f34ae47e419a9d6044bd5bb3cd86ba21bac68 pushed to origin main; bounded receipt-only closeout publishes final run.json/events.jsonl and freezes tracked delivery records; no further action, tag or release.",
   "history": [
     {
       "record_version": 1,
@@ -183,6 +183,12 @@
     {
       "record_version": 8,
       "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "fee1458990e42c46ef18dd865cd1c78b0966601f6d5a01f5c8da8647e3e5f54d"
+    },
+    {
+      "record_version": 9,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "fee1458990e42c46ef18dd865cd1c78b0966601f6d5a01f5c8da8647e3e5f54d"
     }
