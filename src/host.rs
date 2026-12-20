@@ -38,6 +38,7 @@ struct Meta {
     description: Option<String>,
     model: Option<String>,
     mode: Option<String>,
+    subagent: Option<String>,
     effort: Option<String>,
     tools: Option<Vec<String>>,
     permission: Option<Vec<String>>,
@@ -261,6 +262,7 @@ fn scan(root: &Path, findings: &mut Vec<Finding>) -> Result<Vec<HostReport>> {
                             "model": meta.model,
                             "model_reasoning_effort": meta.effort,
                             "mode": meta.mode,
+                            "subagent": meta.subagent,
                             "tools": meta.tools,
                             "permission": meta.permission,
                         },
@@ -377,6 +379,7 @@ fn parse_markdown(text: &str) -> std::result::Result<Meta, String> {
             }
             "model" => meta.model = if multiline { None } else { yaml_scalar(value) },
             "mode" => meta.mode = if multiline { None } else { yaml_scalar(value) },
+            "subagent" => meta.subagent = if multiline { None } else { yaml_scalar(value) },
             "model_reasoning_effort" => {
                 meta.effort = if multiline { None } else { yaml_scalar(value) };
             }
@@ -703,11 +706,13 @@ mod tests {
 
     #[test]
     fn markdown_scalars_and_body_hash() {
-        let text = "---\nname: factory_spec\nmodel: gpt-x\nmodel_reasoning_effort: high\ntools:\n  - Read\n  - Write\npermission:\n  edit: allow\nnested:\n  a: 1\n---\nbody\n";
+        let text = "---\nname: factory_spec\nmodel: gpt-x\nmodel_reasoning_effort: high\nsubagent: true\ntools:\n  - Read\n  - Write\npermission:\n  edit: allow\nnested:\n  a: 1\n---\nbody\n";
         let meta = parse_markdown(text).expect("parse");
         assert_eq!(meta.name.as_deref(), Some("factory_spec"));
         assert_eq!(meta.model.as_deref(), Some("gpt-x"));
         assert_eq!(meta.effort.as_deref(), Some("high"));
+        assert_eq!(meta.subagent.as_deref(), Some("true"));
+        assert!(meta.unknown_keys.is_empty());
         assert_eq!(meta.tools.unwrap(), vec!["Read", "Write"]);
         assert_eq!(meta.permission.unwrap(), vec!["edit"]);
         assert_eq!(meta.instructions.as_ref().unwrap().0, 5);

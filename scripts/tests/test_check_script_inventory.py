@@ -71,6 +71,27 @@ class ScriptInventoryTests(unittest.TestCase):
             self.assertNotEqual(r.returncode, 0)
             self.assertIn("docs/helper.py", r.stderr)
 
+    def test_missing_referenced_test_path_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            (tmp / "scripts").mkdir()
+            (tmp / "docs").mkdir()
+            (tmp / "scripts" / "check_script_inventory.py").write_text(SCRIPT.read_text())
+            (tmp / "docs" / "script-inventory-manifest.json").write_text(json.dumps({
+                "scripts/check_script_inventory.py": {
+                    "classification": "helper",
+                    "test_status": "direct: scripts/tests/test_missing.py",
+                },
+            }))
+            r = subprocess.run(
+                [sys.executable, str(tmp / "scripts" / "check_script_inventory.py")],
+                cwd=tmp,
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("references missing path scripts/tests/test_missing.py", r.stderr)
+
     def test_archived_change_probes_are_excluded(self):
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)

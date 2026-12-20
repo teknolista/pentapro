@@ -67,6 +67,92 @@ fn no_panic(out: &Output) {
 }
 
 #[test]
+fn root_help_lists_every_routed_family() {
+    let temp = Temp::new();
+    let out = run(&temp.0, &["--help"]);
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let help = String::from_utf8_lossy(&out.stdout);
+    for line in [
+        "pro5 run snapshot|scope|init|check|save|status|reconcile",
+        "pro5 events append|summary",
+        "pro5 receipt exec|verify",
+        "pro5 task init|plan|validate|show|next|status|evidence|check|recover",
+        "pro5 tdd record|verify",
+        "pro5 change approve|consolidate|archive|cancel",
+        "pro5 closeout status|reconcile|recover",
+        "pro5 delivery plan|record|verify|receipt",
+        "pro5 host inventory|diagnose|check",
+        "pro5 setup plan|apply|recover|git-templates",
+        "pro5 bundle inventory|verify",
+        "pro5 lessons check|candidates",
+        "pro5 profile resolve",
+        "pro5 metrics record|summarize",
+        "pro5 prototype check|build",
+        "pro5 quiz publish",
+        "pro5 audit report",
+    ] {
+        assert!(help.contains(line), "root help missing {line:?}:\n{help}");
+    }
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn stdout_write_failure_reports_operational_error_without_panic() {
+    let temp = Temp::new();
+    let full = fs::OpenOptions::new()
+        .write(true)
+        .open("/dev/full")
+        .expect("open /dev/full");
+    let out = Command::new(env!("CARGO_BIN_EXE_pro5"))
+        .current_dir(&temp.0)
+        .args([
+            "host",
+            "inventory",
+            "--project",
+            temp.0.to_str().unwrap(),
+            "--json",
+        ])
+        .stdout(std::process::Stdio::from(full))
+        .stderr(std::process::Stdio::piped())
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(1));
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(err.contains("io_error"), "{err}");
+    assert!(!err.to_lowercase().contains("panicked"), "{err}");
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn stderr_write_failure_reports_operational_error_without_panic() {
+    let temp = Temp::new();
+    let full = fs::OpenOptions::new()
+        .write(true)
+        .open("/dev/full")
+        .expect("open /dev/full");
+    let out = Command::new(env!("CARGO_BIN_EXE_pro5"))
+        .current_dir(&temp.0)
+        .args([
+            "host",
+            "inventory",
+            "--project",
+            temp.0.to_str().unwrap(),
+            "--bogus",
+            "--json",
+        ])
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::from(full))
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(1));
+    assert!(out.stdout.is_empty());
+}
+
+#[test]
 fn task_without_arguments_or_flags_reports_usage_without_panic() {
     let temp = Temp::new();
     for args in [

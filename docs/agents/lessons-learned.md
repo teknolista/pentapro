@@ -745,3 +745,70 @@ Dated persistence/publication notes below describe each entry's original observa
 - Proposed prevention and applicability limits: pair every run checkpoint/state update with active-change phase, next-action and checkbox edits and inspect stale prose before dispatching review. Applies to active factory-change records; it does not replace run-record schema checks or evidence validation.
 - Status: validated in context
 - Next verification or supersession reference: compare active change prose with `run.json` state/tasks and run `pro5 run check` before the next review dispatch.
+
+## LL-060 — Validate pinned external oracle identity before mutating generated output
+
+- ID and date: LL-060, 2026-12-20.
+- Source role and task: orchestrator with factory review responses, `factory-readiness-followup` asset capture safety task.
+- Project, environment and snapshot: PentaPRO collection at `132b5ed81956686a6745d1c89caf1bdb02e21375`, Linux local checks; `scripts/capture_integrations_assets.py` and its tests.
+- Trigger and observation: the capture helper checked `git rev-parse HEAD` against the pinned OpenSpec commit only when `--record` was supplied, and only after deleting/recreating `--out`. Without `--record` a different checkout could produce assets labeled with the pinned commit; with `--record` a wrong commit was refused after output was destroyed.
+- Evidence reference and gaps: attached read-only review finding F-01; baseline source inspection; new tests for wrong-commit refusal with/without `--record`, generation-failure preservation, valid capture and recorded identity in `scripts/tests/test_capture_integrations_assets.py`.
+- Cause and confidence (confirmed or hypothesis): confirmed; identity validation was coupled to the optional record argument and ordered after destructive output handling, and subprocess failures were uncaught.
+- Correction and observed result: `capture_integrations_assets.py` now resolves and validates the commit before any output mutation, catches capture failures cleanly, stages generation in a sibling temporary tree and replaces `--out` with restore-on-failure; focused capture tests pass (10/10).
+- Proposed prevention and applicability limits: for generators consuming a pinned external oracle, validate identity before side effects, stage output off-target and publish only on success, and test refusal/preservation paths with fixtures. Applies to maintainer capture/generator helpers; it does not replace a real pinned-oracle replay or Rust manifest/hash checks.
+- Status: validated in context
+- Next verification or supersession reference: rerun the capture test suite and the Rust integration asset tests after any generator or asset-manifest change; verify no wrong-commit invocation can create or replace `--out`.
+
+## LL-061 — Preserve frozen completed run and change records when reviews note stale historical prose
+
+- ID and date: LL-061, 2026-12-20.
+- Source role and task: orchestrator evaluating attached read-only review responses for `factory-readiness-followup`.
+- Project, environment and snapshot: PentaPRO collection at `132b5ed81956686a6745d1c89caf1bdb02e21375`, Linux local checks; archived changes and run records from 2026-12-19/20.
+- Trigger and observation: multiple review responses requested or noted stale `next_action` prose, unchecked archived checklists, missing durable final gate reports for an older convergence run, a non-terminal historical CI observation, mischaracterized historical verify framing and missing historical lesson dispositions. Editing those records would rewrite frozen evidence and fabricating post-hoc reviewer reports would invent provenance.
+- Evidence reference and gaps: `skills/software-factory/references/closure.md` and `run-records.md` completed-record rules; archived `factory-pro5-convergence`/`harness-final-review` records cited in the attached responses; this change's disposition table.
+- Cause and confidence (confirmed or hypothesis): confirmed policy conflict; the hand-written success-path prose of earlier records is not automatically updated and the repository explicitly freezes completed archival evidence.
+- Correction and observed result: historical archives/run records/events/lessons remained byte-unchanged; the successor change records the review disposition, explains why post-hoc reports/events are not created, and applies durable prevention to current guidance ("synchronize active-change prose before review" and reading frozen records as historical checkpoints).
+- Proposed prevention and applicability limits: at acceptance, reconcile current owners and future run records; never rewrite a frozen record or invent missing evidence solely to satisfy a later review. Applies to completed factory artifacts; a genuinely authorized historical correction would need explicit separate scope and honest provenance.
+- Status: validated in context
+- Next verification or supersession reference: inspect the archived disposition table and confirm prior run/change files are unchanged by this change; apply the current-prose sync check before each future review dispatch.
+
+## LL-062 — Convert stdout and stderr write failures into the documented operational exit class
+
+- ID and date: LL-062, 2026-12-20.
+- Source role and task: orchestrator with factory review responses, `factory-readiness-followup` Pro5 CLI robustness task.
+- Project, environment and snapshot: Pro5 `1.1.0` source at `132b5ed81956686a6745d1c89caf1bdb02e21375`, Linux local checks; `src/main.rs`, `test/cli_robustness.rs`.
+- Trigger and observation: `pro5 host inventory --project . --json > /dev/full` panicked while printing to stdout and exited 101, violating the documented exit-1 operational-error contract for output failures such as a full disk or closed pipe.
+- Evidence reference and gaps: attached review finding F-03 and reproduced panic output; new Linux-only test in `test/cli_robustness.rs`; README exit-code contract.
+- Cause and confidence (confirmed or hypothesis): confirmed; Rust `println!` panics on write failure and `main` did not classify or catch stdout/stderr print panics.
+- Correction and observed result: `main` installs a panic hook that recognizes print-to-stdout/stderr write failures, records the output-error class, writes a concise `io_error` stderr line and exits 1; genuine internal panics retain their normal diagnostics/exit path. Focused `cli_robustness` tests pass including `/dev/full`.
+- Proposed prevention and applicability limits: CLI write failures on stdout/stderr should map to the documented operational error class, with a platform-gated regression using a full device or failing writer; do not swallow unrelated panics. Applies to Pro5's synchronous CLI output; pipe/disk failure semantics on Windows and broken-pipe edge cases remain separate platform evidence.
+- Status: validated in context
+- Next verification or supersession reference: rerun the `cli_robustness` suite after output/dispatch changes and confirm `/dev/full` exits 1 without panic text; add platform-specific evidence if Windows behavior is claimed.
+
+
+## LL-063 — Validate contract SHAs, write-scope closure and proof placeholders before specification review
+
+- ID and date: LL-063, 2026-12-20.
+- Source role and task: orchestrator evaluating `frf-spec-01` NOT READY and `frf-spec-02` delta review in `factory-readiness-followup`.
+- Project, environment and snapshot: PentaPRO collection at `132b5ed81956686a6745d1c89caf1bdb02e21375`, Linux local checks; active change contract and run record.
+- Trigger and observation: `frf-spec-01` found a mistyped full baseline SHA (B-01), an explicit write scope missing owners required by the contract's own proof (B-02), an imprecise verify/CI parity assertion (B-03), and concurrent implementation before the spec verdict (B-04). The delta review also noted proof text/counts lagged the live run record and referenced an as-yet-unwritten verification report.
+- Evidence reference and gaps: `docs/agents/runs/factory-readiness-followup/spec-review-frf-01.md` and the delta `frf-spec-02` result; corrected contract files and run record.
+- Cause and confidence (confirmed or hypothesis): confirmed; SHAs and owner lists were hand-transcribed without mechanical checks against Git and the final requirement-to-owner map, and proof/runtime counts were edited during review.
+- Correction and observed result: corrected the baseline SHA, expanded the explicit write scope to all owners/closure files, defined exact parity assertions, disclosed the concurrent timing and retained-edit reconciliation, froze contract/proof before delta review, and updated run checkpoints with task checkboxes; `frf-spec-02` returned PASS WITH NOTES with 0 blocking.
+- Proposed prevention and applicability limits: before requesting spec review, mechanically verify every full SHA with `git rev-parse`, compare the union of acceptance/proof/test owners against the declared write scope, execute/validate proof commands and label planned reports, and pair run checkpoints with task prose. Applies to contract authoring; it does not replace semantic review or independent verification.
+- Status: validated in context
+- Next verification or supersession reference: apply the pre-review checklist on the next change contract and confirm no contract edits occur during review except recorded notes.
+
+
+## LL-064 — Pair preservation and parity safeguards with negative controls at the exact protected boundary
+
+- ID and date: LL-064, 2026-12-20.
+- Source role and task: orchestrator after `frf-review-01` isolated probes in `factory-readiness-followup`.
+- Project, environment and snapshot: PentaPRO collection at `132b5ed81956686a6745d1c89caf1bdb02e21375` plus retained readiness edits; Linux local checks.
+- Trigger and observation: raw substring assertions in `test_verify_sh.py` stayed green after commenting out `set -euo pipefail`, `cd`, or a CI validation command, and the capture failure test used a node-capture failure that occurred before staging was created, so it did not exercise the staging rollback boundary.
+- Evidence reference and gaps: `docs/agents/runs/factory-readiness-followup/review-frf-01.md` F-01/F-02; isolated `/tmp` mutation probes; updated `scripts/tests/test_verify_sh.py` and `scripts/tests/test_capture_integrations_assets.py`.
+- Cause and confidence (confirmed or hypothesis): confirmed; tests asserted presence anywhere in raw text rather than active non-comment lines, and preservation tests triggered failure before the guarded side-effect boundary.
+- Correction and observed result: verify/CI tests parse active non-comment shell/workflow lines, compare the exact ordered preamble prefix and commands, and include comment/prefix/reorder mutation controls; capture tests inject failure after Node capture during staging, cover record failure with and without prior output and symlinked oracle-dist refusal, and all pass while mutation probes fail as expected.
+- Proposed prevention and applicability limits: for every preservation or parity claim, ask whether the smallest realistic mutation that disables the safeguard makes the test fail, and place failure injection after the effect boundary. Applies to test/control design; does not replace pinned-oracle replay or hosted/native platform evidence.
+- Status: validated in context
+- Next verification or supersession reference: rerun the mutation controls when `verify.sh`, `validate.yml` or capture publication assumptions change; inspect negative control output in future review.

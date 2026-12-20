@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -17,6 +18,9 @@ ALLOWED = {"test", "fixture-or-overlay", "helper", "check", "optional-smoke", "o
 SUFFIXES = {".py", ".mjs", ".cjs", ".js", ".ts", ".sh"}
 EXCLUDED_PARTS = {".git", "target", "node_modules", "__pycache__", ".agents", ".opencode", ".codex"}
 EXCLUDED_PREFIXES = ("pentapro/changes/archive/",)
+REFERENCED_PATH = re.compile(
+    r"(?<![\w/.-])((?:scripts|test|evals|skills|src)/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*\.(?:py|mjs|cjs|js|ts|sh|rs))\b"
+)
 
 
 def in_scope(root: Path) -> set[str]:
@@ -61,8 +65,13 @@ def main() -> int:
         cls = meta.get("classification")
         if cls not in ALLOWED:
             bad.append(f"{f}: invalid classification {cls!r}")
-        if not isinstance(meta.get("test_status"), str) or not meta["test_status"].strip():
+        status = meta.get("test_status")
+        if not isinstance(status, str) or not status.strip():
             bad.append(f"{f}: missing test_status")
+            continue
+        for reference in sorted(set(REFERENCED_PATH.findall(status))):
+            if not (ROOT / reference).is_file():
+                bad.append(f"{f}: test_status references missing path {reference}")
     if missing or bad:
         for m in missing:
             print(f"FAIL: in-scope file missing from manifest: {m}", file=sys.stderr)

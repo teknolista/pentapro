@@ -39,7 +39,7 @@ For a first project pilot, follow the [pilot setup](../../README.md#start-a-pilo
 | Hosted backend deployment plan, infrastructure/pipeline configuration, authorized rollout, live verification or operational recovery | [Production Operations](../../skills/production-operations/SKILL.md) | Target identity, deployed revision and operational effects |
 | Pro5 (PentaPRO Engine skill) source, tests, parity ledger, platform portability, CI or release evidence | [PentaPRO Engine](../../skills/pentapro-engine/SKILL.md) | Engine invariants only; lifecycle stays with Software Factory, assessment with Peer Review and security with Cybersecurity |
 
-The earlier closure round added four portable owners and brought the collection to **21**. Production Operations brought it to **22**, Setup PentaPRO to **23**, and Software Factory to the then **24**. See [upstream dispositions](../history/reviews/COLLECTION-REVIEW.md).
+The earlier closure round added four portable owners and brought the collection to **21**. Production Operations brought it to **22**, Setup PentaPRO to **23**, and Software Factory to the then-current **24** (historical count). See [upstream dispositions](../history/reviews/COLLECTION-REVIEW.md).
 
 - [Setup PentaPRO](../../skills/setup-pentapro/SKILL.md) — Configure project instruction files, README and license choices, tracker and domain guidance, native changes and factory roles, and a PentaPRO handoff.
 

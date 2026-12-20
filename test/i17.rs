@@ -4888,10 +4888,11 @@ fn update_switch_hosted_copilot_confirmation_paths() {
     let config_before = fs::read(&config_path).unwrap();
     let out = temp
         .pty_builder(temp.project(), &["compat", "openspec", "update"])
-        .timed_input(vec![
-            (Duration::from_millis(400), b"2\n".to_vec()),
-            (Duration::from_millis(600), vec![0x03]),
-        ])
+        .expect_input("2. Switch to global", b"2\n".to_vec())
+        .expect_input(
+            "Turn off hosted Copilot for this repo to switch to global skills?",
+            vec![0x03],
+        )
         .run();
     let output = combined_pty(&out);
     assert!(!out.status.success(), "{output}");

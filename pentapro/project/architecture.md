@@ -13,12 +13,12 @@ Decisions DEC-SDD-1 through DEC-SDD-6, alternatives and risks are preserved in t
 
 ## Rust Engine boundary
 
-The optional Rust Engine lives alongside the skill collection at repository root, with the Pro5 executable `pro5`. Native CLI services, filesystem controls and presentation do not make existing skills or factory operation depend on the binary. The [accepted I1 architecture](../changes/archive/2026-11-26_engine-foundation/project.md) records the JSON contract, guarded filesystem scope and limitations; OpenSpec compatibility remains future work. The statement above that no replacement SDD utility is required remains true for the skills-only route.
+The optional Rust Engine lives alongside the skill collection at repository root, with the Pro5 executable `pro5`. Native CLI services, filesystem controls and presentation do not make existing skills or factory operation depend on the binary. The [accepted I1 architecture](../changes/archive/2026-11-26_engine-foundation/project.md) records the JSON contract, guarded filesystem scope and limitations; OpenSpec compatibility was added by the I2+ adapters below. The statement above that no replacement SDD utility is required remains true for the skills-only route.
 
 
 ## OpenSpec read adapter I2
 
-The Rust CLI has a separate read-only compatibility adapter and spec parser. Its limited root preflight, external directory-link behavior, pinned upstream semantics and intended refusal boundaries are in the [accepted architecture](../changes/archive/2026-11-27_openspec-reading/project.md) and [behavior contract](../changes/archive/2026-11-27_openspec-reading/product.md). Native I1 behavior and the skills-only route remain independent.
+The Rust CLI has a separate read-only OpenSpec compatibility adapter and spec parser added by I2; the earlier statement that OpenSpec compatibility remained future work described the I1 boundary. Its limited root preflight, external directory-link behavior, pinned upstream semantics and intended refusal boundaries are in the [accepted architecture](../changes/archive/2026-11-27_openspec-reading/project.md) and [behavior contract](../changes/archive/2026-11-27_openspec-reading/product.md). Native I1 behavior and the skills-only route remain independent.
 
 
 ## OpenSpec validation adapter I3
@@ -138,7 +138,12 @@ The archived [harness-final-review change](../changes/archive/2026-12-20_harness
 
 - `scripts/tests/test_factory_agents.py` owns `github_copilot_profile_mismatches` (exact tracked set plus canonical bytes, rejecting unexpected files/directories/symlinks with mutation and nested-directory negative controls); `test/factory_primitives.rs` owns `tracked_copilot_profiles_are_current_against_shipped_templates` running real-checkout `pro5 host check --host github-copilot`.
 - `skills/setup-pentapro/assets/runs-readme.md` and `continuous-improvement.md` match current project guidance except for the repository-specific CI sentence deliberately kept only in `docs/agents/runs/README.md`.
-- Setup PentaPRO `2.11.1` and plugin bundle `3.8.1` are synchronized across skill/plugin/package/generated metadata, README, operations baseline, `docs/reference/plugin-distribution.md` intro/chronology/validation status, `docs/reviews.md`, runtime-parity reference and host-readiness dated evidence.
+- At this accepted snapshot, Setup PentaPRO `2.11.1` and plugin bundle `3.8.1` were synchronized across skill/plugin/package/generated metadata, README, operations baseline, `docs/reference/plugin-distribution.md` intro/chronology/validation status, `docs/reviews.md`, runtime-parity reference and host-readiness dated evidence; the later readiness follow-up advances current versions.
 - Local derived state is refreshed under the project-policy boundary: ignored `.agents/skills`/`.agents/plugin` match canonical source, `.github/agents`/`.agents/agents`/`.opencode/agents` bodies align with preserved OpenCode model metadata, and `~/.local/bin/pro5`/`openspec` match a fresh release build installed with `--no-track`.
 
 No runtime crate, daemon, network behavior or architecture boundary changed. Closure evidence and publication receipts live in the [run record](../../docs/agents/runs/harness-final-review/run.json).
+
+
+## Factory readiness follow-up corrections (accepted 2026-12-20)
+
+The archived [factory-readiness-followup change](../changes/archive/2026-12-20_factory-readiness-followup/change.md) refines existing boundaries without adding crates, modules, daemons or compatibility surfaces: `src/main.rs` root help includes all 17 custom families and runtime print failures emit `io_error` exit 1 while genuine panics resume normal behavior; `src/host.rs` recognizes Antigravity `subagent` metadata; `scripts/capture_integrations_assets.py` validates pinned identity before side effects and stages/restores output with clean exit-2 failures; collection skills document optional Pro5 closeout/TDD/audit surfaces and task-ledger authority without making the native six-file lifecycle depend on Engine records; `pentapro-engine` uses `--locked` and distinguishes push/PR native CI from release-workflow cross-target Windows checks; test PTY support adds marker-synchronized input; inventory checker validates referenced test paths; `verify.sh` gains structural/CI-parity mutation tests. Current versions at closure: Setup PentaPRO `2.11.2`, Software Factory `1.6.1`, Behavior Testing `1.3.2`, PentaPRO Engine `1.6.1`, plugin bundle `3.8.2`; generated metadata, README, plugin history and baseline owners are synchronized while historical snapshots remain dated.

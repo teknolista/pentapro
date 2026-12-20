@@ -798,6 +798,56 @@ fn tracked_copilot_profiles_are_current_against_shipped_templates() {
 }
 
 #[test]
+fn host_inventory_recognizes_canonical_antigravity_metadata() {
+    let temp = Temp::new();
+    let templates =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("skills/setup-pentapro/assets/agents");
+    let roles = [
+        "factory-spec",
+        "factory-implementer",
+        "factory-verifier",
+        "factory-reviewer",
+        "factory-retrospective",
+        "factory-shipper",
+    ];
+    temp.write(".agents/agents/.keep", "");
+    for role in roles {
+        let text = fs::read_to_string(templates.join(role).join("antigravity.md")).unwrap();
+        temp.write(&format!(".agents/agents/{role}.md"), &text);
+    }
+    let out = run(
+        &temp.0,
+        &[
+            "host",
+            "inventory",
+            "--project",
+            temp.0.to_str().unwrap(),
+            "--json",
+        ],
+    );
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let value: Value = serde_json::from_slice(&out.stdout).unwrap();
+    let antigravity = value["data"]["hosts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|host| host["host"] == "antigravity")
+        .unwrap();
+    let profiles = antigravity["profiles"].as_array().unwrap();
+    assert_eq!(profiles.len(), 6);
+    for profile in profiles {
+        assert_eq!(profile["status"], "valid");
+        assert_eq!(profile["unknown_key_count"], 0, "{profile}");
+        assert_eq!(profile["declared"]["subagent"], "true");
+    }
+}
+
+#[test]
 fn host_check_validates_toml_tables_and_rejects_unterminated_profiles() {
     let temp = Temp::new();
     let templates =

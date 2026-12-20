@@ -3,7 +3,7 @@ name: behavior-testing
 description: Author automated behavior tests outside native Android. Use when tests are the primary deliverable or test-first implementation is requested.
 license: MIT
 metadata:
-  version: "1.3.1"
+  version: "1.3.2"
 ---
 
 # Test observable behavior
@@ -12,7 +12,7 @@ For regression checks that accompany an ordinary product change, use the impleme
 
 1. Find the expected outcome in the accepted requirement, public contract, or reproduced defect. Read the existing runner, test discovery, fixtures, and CI commands. Use the smallest boundary that still exercises the failure mode. A unit test can cover pure behavior, while an integration test can cover an actual transaction or adapter. Use a browser or native app harness for behavior that depends on that runtime.
 2. Choose inputs and expected results independently of the code under test. Include the boundary, failure, or concurrency case that would catch the relevant regression. Reuse existing fixtures and runners. Substitute external dependencies where needed for isolation or determinism, and exercise the real boundary when a substitute could hide the defect. Verify observable output and effects.
-3. For test-first work or a regression with a reproducible baseline, run the focused check before the fix. Confirm discovery and the intended assertion failure. Setup errors, compilation failures, skipped tests, and unrelated failures do not establish a regression or a valid red phase. If source already contains a fix, preserve it. Where material, use an isolated baseline or a reversible fault probe to check sensitivity. Label existing-behavior tests and unavailable baseline evidence accurately.
+3. For test-first work or a regression with a reproducible baseline, run the focused check before the fix. Confirm discovery and the intended assertion failure. Setup errors, compilation failures, skipped tests, and unrelated failures do not establish a regression or a valid red phase. If source already contains a fix, preserve it. Where material, use an isolated baseline or a reversible fault probe to check sensitivity. Label existing-behavior tests and unavailable baseline evidence accurately. When the project already uses a Pro5 1.1.0 run plan, optional `pro5 tdd record`/`pro5 tdd verify` can bind red/green/refactor phases to command receipts and reject environment-class failures; otherwise preserve the same observations manually and report the missing automatic checks.
 4. When implementation is authorized, implement the smallest complete behavior and rerun the focused check. Write only the minimal code needed to make the failing assertion pass; avoid adding unrequested capabilities. If the implementation is trivial or hardcoded, triangulate with a second distinct test case. Refactor within scope when it improves the result and rerun affected checks. Run the appropriate broader suite and required gates where safe and available. Report inherited, introduced, and unclassified failures separately.
 5. For test-only work, preserve product code and explain any failure that requires a separate fix. For browser journeys, use the running app and user-facing interactions. Wait for the observable state under test instead of relying on arbitrary sleeps or global network quiet. Capture focused trace, DOM, or screenshot evidence only as needed. Exercise keyboard, viewport, and recovery behavior where the contract depends on them.
 

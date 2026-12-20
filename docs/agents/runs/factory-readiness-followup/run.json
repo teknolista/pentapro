@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "run_id": "factory-readiness-followup",
+  "record_version": 8,
+  "objective": "Evaluate review findings, fix confirmed factory/Pro5/docs readiness gaps, archive the change and publish via factory-shipper",
+  "contracts": [
+    "pentapro/changes/factory-readiness-followup/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "132b5ed81956686a6745d1c89caf1bdb02e21375"
+  },
+  "orchestrator": "main-session",
+  "state": "SHIP",
+  "snapshot": {
+    "fingerprint": "fee1458990e42c46ef18dd865cd1c78b0966601f6d5a01f5c8da8647e3e5f54d",
+    "head": "132b5ed81956686a6745d1c89caf1bdb02e21375"
+  },
+  "gates": [
+    {
+      "id": "frf-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidence": "docs/agents/runs/factory-readiness-followup/spec-review-frf-01.md; spec-review-frf-02.md; events.jsonl",
+      "reason": "frf-spec-01 NOT READY corrected (B-01..B-04/N-01..N-07); frf-spec-02 PASS WITH NOTES (0 blocking); contract archived so active change scope is empty; post-spec verifier/reviewer synchronization limited to proof/count/evidence wording and explicit Clap-core output scope exception."
+    },
+    {
+      "id": "frf-verify",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "a5c30763829b60d820ccf3c26a6cb21b5a2636e04496efc0e3ddd7c7df4d9f2d",
+      "evidence": "docs/agents/runs/factory-readiness-followup/verify-frf-01.md; verify-frf-02.md; verify-frf-03.md; events.jsonl",
+      "reason": "frf-verify-01 PASS no blocking (notes corrected); frf-verify-02 PASS no blocking (F-01..F-03 resolved); frf-verify-03 PASS (FR2-01/FR2-02 resolved); closure documentation/baseline/archive edits after round 3 rechecked by final scripts/verify.sh rc 0 and link validator; no functional source code changes after round 3."
+    },
+    {
+      "id": "frf-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "a5c30763829b60d820ccf3c26a6cb21b5a2636e04496efc0e3ddd7c7df4d9f2d",
+      "evidence": "docs/agents/runs/factory-readiness-followup/review-frf-01.md; review-frf-02.md; review-frf-03.md; events.jsonl",
+      "reason": "frf-review-01 no blocking (F-01..F-03 corrected); frf-review-02 no blocking (FR2-01/FR2-02 corrected); frf-review-03 no blocking (FR2-01/FR2-02 resolved, no regression); closure-only docs/baseline/archive edits rechecked by final scripts/verify.sh rc 0."
+    },
+    {
+      "id": "frf-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "fee1458990e42c46ef18dd865cd1c78b0966601f6d5a01f5c8da8647e3e5f54d",
+      "evidence": "docs/agents/runs/factory-readiness-followup/run.json; events.jsonl; pentapro/changes/archive/2026-12-20_factory-readiness-followup/change.md",
+      "reason": "Developer request 2026-12-20 (Portuguese): evaluate attached read-only responses, fix confirmed pending items, “considere aprovado todo o conjunto que você implementou e arquive a change. Ao final, acione o factory-shipper para publicarmos no repositório.” Authorizes corrections, consolidation/archive, normal branch commit/push via factory-shipper and one bounded receipt-only closeout; excludes tag/release/deploy/merge/force-push/history rewrite."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FRF-T1",
+      "owner": "orchestrator + factory-spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/factory-readiness-followup/spec-review-frf-01.md; spec-review-frf-02.md; corrected contract"
+    },
+    {
+      "id": "FRF-T2",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "capture helper + 10 tests (staging/symlink/rollback/pre-try exit2); inventory path validation"
+    },
+    {
+      "id": "FRF-T3",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "17-family root help; Antigravity metadata zero unknown; runtime stdout/stderr /dev/full exit1 io_error + Clap-core exception documented; PTY marker sync 10x+6 concurrent foreground passes"
+    },
+    {
+      "id": "FRF-T4",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "software-factory 1.6.1; behavior-testing 1.3.2; pentapro-engine 1.6.1; setup-pentapro 2.11.2; plugin 3.8.2 generated/readme/history synced"
+    },
+    {
+      "id": "FRF-T5",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "README/docs/reference/baseline/THIRD-PARTY-NOTICES sync; validate_collection 0 issues; docs links valid"
+    },
+    {
+      "id": "FRF-T6",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "verify/inventory active-line+order+mutation controls; 55 manifest files; inventory doc; LL-060..LL-064"
+    },
+    {
+      "id": "FRF-T7",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "cargo fmt/clippy/test 33 groups/1165 passed; parity 10; Windows target rc0; verify.sh final rc0 1109 md/2994 links/235 Python OK/14 skipped/Node 27+4; host check 18/18 current; mirrors synced; local hashes 7dab0825.../f3ab226f..., crates metadata unchanged"
+    },
+    {
+      "id": "FRF-T8",
+      "owner": "orchestrator + factory-verifier + factory-reviewer",
+      "status": "running",
+      "evidence": "spec/verify/review/acceptance/archive/consolidation complete; primary publication and bounded receipt closeout pending via factory-shipper"
+    }
+  ],
+  "operations": [
+    {
+      "id": "frf-archive",
+      "kind": "archive",
+      "authorization": "Developer request 2026-12-20 advance bounded delivery authorization (frf-accept)",
+      "status": "confirmed",
+      "expected_revision": null,
+      "observation": "Active directory moved to pentapro/changes/archive/2026-12-20_factory-readiness-followup/; baseline pillars/product/project/production/proof/process and archive index reconciled; final scripts/verify.sh rc 0 (1109 Markdown/2994 links/27 versions/0 issues; 55 inventory; 20 cases; 235 Python OK/14 skipped; Node 27+4); proof link repaired."
+    },
+    {
+      "id": "frf-commit",
+      "kind": "commit",
+      "authorization": "Developer request 2026-12-20 advance bounded delivery authorization (frf-accept)",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "frf-push",
+      "kind": "push",
+      "authorization": "Developer request 2026-12-20 advance bounded delivery authorization (frf-accept)",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Publish archived snapshot via factory-shipper under recorded authority; record confirmed primary SHA/push/CI, finish task T8 and DONE, then one bounded receipt-only closeout.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "dedd00f8706b8a14cb44351ebd784edef92dd7f5dac8f38a6e2d44ee753a4010"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "2d4b6a02abeab36ca04e28237266e8555f6c9e6f8071d14d99e96707ed7ba6f4"
+    },
+    {
+      "record_version": 3,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "904028e82c644ea0a3dd331b916c5aaf93ddb0b851d360c815c6c2a19ce5653b"
+    },
+    {
+      "record_version": 4,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "f944bb5c95512208aed06a02acb2b309798022667b9c060cfdb5426d7e00e61f"
+    },
+    {
+      "record_version": 5,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "c27b53c88e2216125ad02bb6eae05c6bc6a7d02f5e9c0709aee5432e4f86c910"
+    },
+    {
+      "record_version": 6,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "ada38f20e94447262f46e3d059304a84e0d9f64d663133a0662f9472c3f3f7e5"
+    },
+    {
+      "record_version": 7,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "696ea191dfa3c975880820d0610db38b1e7309797112806712d73903a2bf1204"
+    },
+    {
+      "record_version": 8,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "fee1458990e42c46ef18dd865cd1c78b0966601f6d5a01f5c8da8647e3e5f54d"
+    }
+  ]
+}

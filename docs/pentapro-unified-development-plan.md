@@ -63,9 +63,9 @@ Cada item é uma proposta. A prioridade indica a ordem sugerida de estudo e impl
 
 #### PDP-01 — Release 1.0, distribuição verificável e expansão de plataformas
 
-**Origem:** especificação inicial do Engine (8.1, 8.2, 8.4 e 10.1), I10 (candidato 1.0), TSF-01 (paridade de interfaces), matriz de plataformas.
+**Origem:** especificação inicial do Engine (8.1, 8.2, 8.4 e 10.1), I10 (candidato histórico 1.0), convergência de runtime 1.1.0, TSF-01 (paridade de interfaces), matriz de plataformas.
 
-**Objetivo:** transformar o candidato `1.0.0` em release autorizada e distribuível, com evidência verificável por alvo.
+**Objetivo:** transformar o candidato atual (série `1.1.0`, a partir do candidato histórico `1.0.0` do I10) em release autorizada e distribuível, com evidência verificável por alvo.
 
 **Escopo remanescente:**
 - autorização explícita de tag/release; o plano não a concede;

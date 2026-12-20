@@ -47,6 +47,7 @@ Historical records are preserved for provenance and audit; they are not current 
 ## Agents
 
 - [Agents directory](agents/) — project instruction records, lessons and factory execution records.
+- [Domain guidance](agents/domain.md) — project domain terminology and guidance.
 - [Run records](agents/runs/README.md) — execution-record contract and retention guidance.
 - [Continuous improvement](agents/continuous-improvement.md) — PDSA protocol for factory roles.
 - [Lessons learned](agents/lessons-learned.md) — the living project lessons record.

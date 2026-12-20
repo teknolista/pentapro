@@ -3,7 +3,7 @@ name: pentapro-engine
 description: Implement, test, verify, measure or release Pro5, the PentaPRO Engine Rust CLI. Use for changes in src/, test/, scripts/engine/, the parity ledger, the OpenSpec compatibility facade, platform portability or the engine CI and release tooling; use software-factory for the change lifecycle, peer-review for independent assessment and cybersec for security audits.
 license: MIT
 metadata:
-  version: "1.6.0"
+  version: "1.6.1"
 ---
 
 # Develop Pro5 (PentaPRO Engine)
@@ -31,7 +31,7 @@ Read the repository `AGENTS.md`, the active change under `pentapro/changes/`, th
 ## 3. Test on the platform that can see the code
 
 - **Declare every integration test** in `Cargo.toml` as `[[test]]`. An undeclared `test/*.rs` compiles nowhere and never runs.
-- A file gated with `#![cfg(windows)]` is invisible to Linux clippy. Run the target lint before shipping: `cargo clippy --all-targets --target x86_64-pc-windows-msvc -- -D warnings`, and `cargo check --tests --target x86_64-pc-windows-msvc`.
+- A file gated with `#![cfg(windows)]` is invisible to Linux clippy. The push/PR engine workflow exercises Linux x86_64, macOS arm64 and Windows natively; the cross-target compile/lint (`cargo check --locked --tests --target x86_64-pc-windows-msvc` and `cargo clippy --locked --all-targets --target x86_64-pc-windows-msvc -- -D warnings`) runs in the tag-triggered release workflow. Run the target checks before shipping.
 - POSIX-only suites are gated off Windows on purpose; Windows coverage comes from `test/windows_journeys.rs`. A journey test must be executed at least once before it can be cited as evidence.
 - Keep fixtures portable to the declared CI runner images and inspect hosted CI before claiming platform verification: do not assume shells or utilities the runners lack (for example `zsh` or GNU-only flags such as `touch -d`); use available shells/tools or Rust std APIs, gate platform-specific assertions, isolate `HOME`/`XDG_*`/Windows AppData in temp fixtures, and treat local target compile/clippy as compile evidence rather than native runtime.
 - The differential harness (`test/differential.py`) needs a pinned OpenSpec checkout; when the oracle is absent, record the harness as not re-executed instead of implying a pass.
@@ -51,10 +51,10 @@ Read the repository `AGENTS.md`, the active change under `pentapro/changes/`, th
 
 ```sh
 cargo fmt --all --check
-cargo clippy --all-targets -- -D warnings
-cargo clippy --all-targets --target x86_64-pc-windows-msvc -- -D warnings
-cargo test
-PENTAPRO_PARITY_STRICT=1 cargo test --test parity
+cargo clippy --locked --all-targets -- -D warnings
+cargo clippy --locked --all-targets --target x86_64-pc-windows-msvc -- -D warnings
+cargo test --locked
+PENTAPRO_PARITY_STRICT=1 cargo test --locked --test parity
 bash scripts/verify.sh
 ```
 

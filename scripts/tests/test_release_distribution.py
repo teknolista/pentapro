@@ -30,6 +30,13 @@ class ReleaseDistributionTests(unittest.TestCase):
         text, section = self.readme_section()
         command = f"curl -fsSL {RAW_PREFIX}scripts/install/install.sh | sh"
         self.assertIn(command, section)
+        warning = section.index("> [!WARNING]")
+        command_index = section.index(command)
+        self.assertLess(warning, command_index, "version warning must precede the install command")
+        warning_text = section[warning:command_index]
+        self.assertIn("Pro5 **1.0.0**", warning_text)
+        self.assertIn("Pro5 **1.1.0**", warning_text)
+        self.assertIn("v1.0.0-test.1", warning_text)
         self.assertTrue(INSTALLER.is_file(), "README raw URL must map to scripts/install/install.sh")
         self.assertIn("[Install Pro5 on Linux (test installer)](#install-pro5-on-linux-test-installer)", text)
         heading_index = text.index("### Install Pro5 on Linux (test installer)")
@@ -171,6 +178,23 @@ class ReleaseDistributionTests(unittest.TestCase):
         self.assertIn("gh release view", publish[publish.index("verify", 0) if "verify" in publish else 0:])
         self.assertIn('case "$tag"', publish)
         self.assertIn("--prerelease", publish)
+
+    def test_readme_onboarding_and_distribution_notes(self):
+        text = README.read_text(encoding="utf-8")
+        quick = text[text.index("## Quick start"):text.index("## Choose a workflow")]
+        self.assertIn("Rust 1.100.0", quick)
+        self.assertIn("Node.js 22.20", quick)
+        self.assertIn("cargo install --path . --locked", quick)
+        self.assertIn("fresh host session", quick)
+        locations = text[text.index("### Native skill locations"):text.index("### Required capabilities")]
+        for row in ("| OpenCode |", "| Antigravity CLI |"):
+            self.assertIn(row, locations)
+        self.assertIn("Claude Code and Cursor have no native PentaPRO plugin export", text)
+        self.assertIn("Copyright © 2026", text)
+        self.assertNotIn("Copyleft © 2026", text)
+        self.assertIn(".github/workflows/release.yml", text[text.index("## Repository structure"):])
+        plugin_doc = (ROOT / "docs" / "reference" / "plugin-distribution.md").read_text(encoding="utf-8")
+        self.assertIn("Claude Code and Cursor have no native plugin export", plugin_doc)
 
     def test_workflow_smoke_uses_local_fixture_server(self):
         workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))

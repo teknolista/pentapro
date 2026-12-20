@@ -36,6 +36,9 @@ The offline compatibility adapter (`pro5 compat openspec …`) supports `list --
 
 ### Install Pro5 on Linux (test installer)
 
+> [!WARNING]
+> The published test release installed by this one-liner is Pro5 **1.0.0** (`v1.0.0-test.1`). The current documented runtime commands require Pro5 **1.1.0**, which is available through the source build above until a new release is separately authorized. Do not use this installer when you need the 1.1.0 convergence families; build the source with `cargo install --path . --locked` instead.
+
 Linux x86_64 (glibc) only, test-only pre-release channel:
 
 ```sh
@@ -81,7 +84,7 @@ pro5 metrics summarize --run <run-id> --json
 
 ### Pro5 runtime commands (convergence Tasks 1–6)
 
-Pro5 1.1.0 replaces the former Python runtime helpers with native commands. Run them against the actual target Git root; `--json` wraps successful data in the `schema_version` 1 envelope (with the documented exception below) and errors on stderr with stable codes. `pro5 <family> --help` documents usage; exit 2 reports usage/configuration errors and exit 1 reports operational or validation errors unless a command documents otherwise. Use these commands from installed skills or a source build; if `pro5` is unavailable, skills preserve their inputs and report the missing automatic checks rather than using an unvalidated Python fallback.
+Pro5 1.1.0 replaces the former Python runtime helpers with native commands. Run them against the actual target Git root; `--json` wraps successful data in the `schema_version` 1 envelope (with the documented exception below) and errors on stderr with stable codes. `pro5 <family> --help` documents usage; exit 2 reports usage/configuration errors and exit 1 reports operational or validation errors unless a command documents otherwise. For the custom runtime/automation families, stdout/stderr write failures (for example a full disk) are reported as `io_error` with exit 1 instead of a Rust panic; top-level Clap core `--help`/`--version`/top-level usage output retains Clap's behavior. Use these commands from installed skills or a source build; if `pro5` is unavailable, skills preserve their inputs and report the missing automatic checks rather than using an unvalidated Python fallback.
 
 | Area | Native commands | Replaced runtime helper |
 | --- | --- | --- |
@@ -96,6 +99,18 @@ Pro5 1.1.0 replaces the former Python runtime helpers with native commands. Run 
 | Local prototype | `pro5 prototype check <tokens...>`, `pro5 prototype build <manifest> <output> --template <viewer.html>` | `prototype_tools.py` |
 
 `run` preserves the format-v1 `run.json`, append-only `events.jsonl` and receipt files; `events summary` is read-only, lock-free and tolerant of branch drift, while `append` keeps the recorded run identity. `setup git-templates` preserves existing rules, BOM/CRLF bytes and project precedence while refusing unsafe targets; `host check` reports `metadata_customized` separately from workflow-body drift and compares against the selected skill's `assets/agents` templates. `delivery receipt --validate` exits 2 unless the comparison is a valid receipt-only closeout; `--github-output` prints only `receipts_only=true|false`. `quiz publish` rejects duplicate JSON fields and malformed questions before any GitHub call; `prototype` enforces the bounded local-input policy and keeps prior output on failure. Compatibility note: `pro5 host check --json` preserves the former helper's raw result object (`status`, `hosts`, `profiles`, and optional `project`/`reason`) directly on stdout instead of the envelope, and its project/template/host configuration errors print that raw JSON object to stdout with exit 2. Runtime-family usage errors honor `--json` with a `schema_version` 1 error object on stderr and exit 2; `--help`/`-h` at family or action positions prints usage on stdout and exits 0, while child arguments after `receipt exec --` belong exclusively to the child. Leading `--project` is accepted only for families whose parsers support it and is rejected as a usage error for `quiz`/`receipt`/`audit`; non-runtime routes (`compat`, `archive recover`, top-level commands) retain their baseline behavior. See [Pro5 runtime helper parity](docs/reference/pro5-runtime-parity.md) for preserved contracts, test owners, declared residual limits and historical differential/timing evidence.
+
+### Pro5 planning, closeout and audit families
+
+Pro5 also exposes optional planning, transactional closeout and read-only audit commands. They are available for projects that adopt their Engine-owned records; the native six-file change lifecycle does not require them.
+
+| Area | Commands | Effect |
+| --- | --- | --- |
+| Task plans | `pro5 task init|plan|validate|show|next|status|evidence|check|recover` | Run-local `plan.json` tasks, DAG eligibility, evidence locators and locking; optional for projects that keep tasks in that store. |
+| TDD evidence | `pro5 tdd record|verify` | Append receipt-backed red/green/refactor phase evidence and verify missing or environment-class phases for an Engine run plan. |
+| Change closeout | `pro5 change approve|consolidate|archive|cancel`, `pro5 closeout status|reconcile|recover` | Approval-bound, loss-aware transactional consolidation/archive and recovery for Engine-owned approval/staged-plan records. |
+| Delivery ledger | `pro5 delivery plan|record|verify`, `pro5 delivery receipt` | Read-only delivery plan, append-only delivery ledger verification and receipt-only closeout classification/validation. |
+| Audit | `pro5 audit report --run <run-id>` | Read-only composition of one run record, gates/tasks, invocation events and optional metrics ledger. |
 
 Justified port exceptions remain outside the replacement: the OpenCode adapter `plugin/opencode.mjs`, the PR-quiz host workflow `skills/pr-quiz/assets/pr-quiz.yml` (its `workflow.cjs` test remains), evaluation infrastructure under `evals/`, collection maintenance/CI tooling under `scripts/`, and Engine release/parity tooling under `scripts/engine/`. See the [unified development plan](docs/pentapro-unified-development-plan.md#8-convergência-dos-scripts-de-runtime-ao-pro5-tarefas-16) for the recorded historical task scope and criteria, the [archived convergence proof](pentapro/changes/archive/2026-12-19_factory-pro5-convergence/proof.md) for accepted evidence, and the [Pro5 runtime helper parity matrix](docs/reference/pro5-runtime-parity.md) for current reference limits.
 
@@ -158,6 +173,8 @@ agy plugin install https://github.com/teknolista/pentapro
 ```
 
 OpenCode native discovery was not established in the recorded V2 probe; use the project-scoped skills CLI fallback when the plugin is absent from its registry. See [discovery evidence and limitations](docs/reference/plugin-distribution.md).
+
+Claude Code and Cursor have no native PentaPRO plugin export in this repository: `.claude-plugin/marketplace.json` is a compatibility catalog used by the Codex marketplace recipe, not a functional Claude plugin. On those hosts use the skills CLI or manual skill installation and the Setup PentaPRO role templates.
 
 Check the installed CLI's help before using these commands on older versions. These use a repository source, not a published npm package or an official marketplace listing. Remote installation requires the committed manifests to be available on GitHub. Updating local files in this checkout does not publish them. Host update/removal commands and policy vary; see [plugin operations](docs/reference/plugin-distribution.md).
 
@@ -223,6 +240,7 @@ The Codex catalog advertises a plugin; availability alone does not establish ins
   - [Install Pro5 on Linux (test installer)](#install-pro5-on-linux-test-installer)
   - [Pro5 automation families (I8)](#pro5-automation-families-i8)
   - [Pro5 runtime commands (convergence Tasks 1–6)](#pro5-runtime-commands-convergence-tasks-16)
+  - [Pro5 planning, closeout and audit families](#pro5-planning-closeout-and-audit-families)
   - [Pro5 differential harness (manual)](#pro5-differential-harness-manual)
 - [Install PentaPRO](#install-pentapro)
   - [1. Choose the installation scope](#1-choose-the-installation-scope)
@@ -300,7 +318,7 @@ The Codex catalog advertises a plugin; availability alone does not establish ins
 
 | Skill | Version | Purpose |
 | --- | --- | --- |
-| [Setup PentaPRO](#setup-pentapro) | 2.11.1 | Set up project instruction files, README and license choices, tracker and domain guidance, project-local factory agents, native change records and a PentaPRO handoff. |
+| [Setup PentaPRO](#setup-pentapro) | 2.11.2 | Set up project instruction files, README and license choices, tracker and domain guidance, project-local factory agents, native change records and a PentaPRO handoff. |
 | [PentaPRO](#pentapro) | 4.3.0 | Explore, create, resume, update, or review software specifications across PRODUCT, PROJECT, PRODUCTION, PROOF, and PROCESS. |
 | [Peer Review](#peer-review) | 1.11.0 | Review backend, frontend, Android, and test code for substantiated defects and meaningful regression protection. |
 | [Cybersecurity](#cybersecurity) | 1.6.1 | Model threats, assess security controls, and verify authorized hardening across web/API, desktop/mobile, DevOps, cloud, and IT projects. |
@@ -308,14 +326,14 @@ The Codex catalog advertises a plugin; availability alone does not establish ins
 | [UI Design Android](#ui-design-android) | 1.0.1 | Design, review and implement native Android screens and flows. |
 | [UI Design Terminal](#ui-design-terminal) | 1.0.0 | Design, review and implement CLI/TUI interaction and readable output. |
 | [Diagnose Defect](#diagnose-defect) | 1.1.1 | Reproduce unclear failures, distinguish causes, and verify authorized fixes. |
-| [Behavior Testing](#behavior-testing) | 1.3.1 | Author behavior and regression tests or use a requested test-first workflow outside native Android. |
+| [Behavior Testing](#behavior-testing) | 1.3.2 | Author behavior and regression tests or use a requested test-first workflow outside native Android. |
 | [HTTP API](#http-api) | 1.2.0 | Implement HTTP API changes and verify compatibility, authorization, and write effects. |
 | [MCP Server](#mcp-server) | 1.2.1 | Implement and verify Model Context Protocol server capabilities and transport boundaries. |
 | [Software Delivery](#software-delivery) | 2.2.1 | Coordinate dependent implementation tasks and verify their integrated result against the agreed change. |
-| [Software Factory](skills/software-factory/SKILL.md) | 1.6.0 | Coordinate a developer-invoked PentaPRO sprint from discovery and specification through implementation, independent review, authorized delivery and retrospective. |
+| [Software Factory](skills/software-factory/SKILL.md) | 1.6.1 | Coordinate a developer-invoked PentaPRO sprint from discovery and specification through implementation, independent review, authorized delivery and retrospective. |
 | [Production Operations](#production-operations) | 1.0.2 | Plan and configure hosted backends, deploy verified artifacts, and operate or recover the service. |
 | [Technical Research](#technical-research) | 1.2.1 | Resolve technical uncertainty with traceable evidence. |
-| [PentaPRO Engine](skills/pentapro-engine/SKILL.md) | 1.6.0 | Implement, test, measure and release Pro5 with its parity, platform and evidence rules. |
+| [PentaPRO Engine](skills/pentapro-engine/SKILL.md) | 1.6.1 | Implement, test, measure and release Pro5 with its parity, platform and evidence rules. |
 | [Git Ship](#git-ship) | 2.2.1 | Review, commit, publish or prepare the PR for the authorized Git snapshot. |
 | [Agent Instructions](#agent-instructions) | 1.2.2 | Maintain portable software-development agent guidance. |
 | [Android modules](skills/android-module-structure/SKILL.md) | 1.4.1 | Implement native Gradle/module configuration; specification belongs to PentaPRO. |
@@ -334,7 +352,9 @@ The current collection contains **27 skills**. It is a curated adaptation, not a
 
 ## Quick start
 
-In a new project, use the [installation prerequisites](#install-with-the-skills-cli), install `setup-pentapro` first, then the working skills you need. This example installs the setup skill and PentaPRO for Codex from the published collection.
+Prerequisites for this quick start: Git; Node.js 22.20 or later with npm/npx for the skills CLI (the collection's own checks use Node.js 24); Python 3.12+ only when you run the collection maintenance checks; and Rust 1.100.0 with Cargo when you want the current Pro5 1.1.0 runtime commands. Install the pinned Rust toolchain with `rustup toolchain install 1.100.0 --profile minimal`. The published Linux test installer currently installs Pro5 1.0.0; build the source for 1.1.0 runtime features.
+
+In a new project, install `setup-pentapro` first, then the working skills you need. This example installs the setup skill and PentaPRO for Codex from the published collection.
 
 ```sh
 npx skills@latest add teknolista/pentapro --skill setup-pentapro -a codex
@@ -347,7 +367,17 @@ Open a Codex session in that project, select `$setup-pentapro`, and ask:
 
 Setup configures project instruction files and the relevant tracker and domain guidance. It uses the supplied purpose or discovers it from the repository. Choose whether to replace, complement or skip an existing README, select the language for the generated README and choose a license when the project lacks one.
 
-Full setup also prepares native change/archive directories and six factory roles for the selected host (Codex, Claude Code, Cursor, GitHub Copilot, Antigravity or OpenCode) in the project when the installed tools support a safe project-scoped setup. Roles use the current session model with its available reasoning effort; no specific model is required and templates carry no model selection. Developers may change their project-local settings for their host. Role-level selection and actual support depend on the host. A direct request to invoke a factory role without further detail requests its defined workflow in the current project and session; for the shipper, that includes git-ship review, commit and normal push, subject to scope, checks and host permissions. The setup reports unavailable prerequisites and preserves existing role files. See [factory setup](skills/setup-pentapro/references/factory-setup.md). A new Codex session may be needed to discover roles and skills.
+Full setup also prepares native change/archive directories and six factory roles for the selected host (Codex, Claude Code, Cursor, GitHub Copilot, Antigravity or OpenCode) in the project when the installed tools support a safe project-scoped setup. Roles use the current session model with its available reasoning effort; no specific model is required and templates carry no model selection. Developers may change their project-local settings for their host. Role-level selection and actual support depend on the host. A direct request to invoke a factory role without further detail requests its defined workflow in the current project and session; for the shipper, that includes git-ship review, commit and normal push, subject to scope, checks and host permissions. The setup reports unavailable prerequisites and preserves existing role files. See [factory setup](skills/setup-pentapro/references/factory-setup.md). **Start a fresh host session after setup** so newly created project skills and agent roles are discovered before you invoke them.
+
+For the optional Pro5 runtime automation (`run`, `events`, `receipt`, `host check` and the other families below), build and install the current 1.1.0 source from a checkout of this repository:
+
+```sh
+git clone https://github.com/teknolista/pentapro.git
+cd pentapro
+cargo install --path . --locked
+```
+
+If you only need specification and skill workflows, Pro5 is optional; skills preserve their work and report missing automatic checks when the binary is absent.
 
 For specification work, introduce the software, its users, the problem and the first useful outcome.
 
@@ -476,6 +506,8 @@ Copy the complete skill directory, retaining its internal paths. Use the locatio
 | Gemini CLI | `.gemini/skills/<name>/` or `.agents/skills/<name>/` | `~/.gemini/skills/<name>/` or `~/.agents/skills/<name>/` | [Agent skills](https://geminicli.com/docs/cli/skills/) |
 | GitHub Copilot | `.github/skills/<name>/`, `.claude/skills/<name>/`, or `.agents/skills/<name>/` | `~/.copilot/skills/<name>/` or `~/.agents/skills/<name>/` | [Create agent skills](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills) |
 | Cursor | `.agents/skills/<name>/` or `.cursor/skills/<name>/` | `~/.agents/skills/<name>/` or `~/.cursor/skills/<name>/` | [Agent Skills](https://cursor.com/docs/skills) |
+| OpenCode | `.agents/skills/<name>/` or `.opencode/skills/<name>/` | `~/.config/opencode/skills/<name>/` | [OpenCode plugins and skills](https://opencode.ai/docs/plugins/) |
+| Antigravity CLI | `.agents/skills/<name>/` | `~/.gemini/config/skills/<name>/` | [Antigravity plugins and skills](https://antigravity.google/docs/plugins) |
 
 Invocation and consent differ by host. For example, Codex documents `$name`, Claude Code and Cursor support `/name`, and Gemini CLI exposes skill discovery/activation controls. Confirm discovery using the host's skill list or explicit invocation. Avoid installing duplicate copies with the same name just to cover several paths.
 
@@ -620,7 +652,7 @@ The workflow is model-neutral. Use a host that can load the complete skill folde
 | --- | --- |
 | [Entrypoint](skills/penta-pro/SKILL.md) | Scope, interview workflow, document maintenance, readiness, and handoff. |
 | [Template index](skills/penta-pro/assets/penta-pro-template.md) | Authoring guidance and links to the five pillar templates. |
-| [Initializer](skills/penta-pro/SKILL.md) | `pro5 --root <repository-root> init` creates the five-pillar specification in a repository root, preserving existing files; native tests cover the scaffold and safety refusals. |
+| [Scaffold guidance](skills/penta-pro/SKILL.md) | `pro5 --root <repository-root> init` creates the five-pillar specification in a repository root, preserving existing files; native tests cover the scaffold and safety refusals. |
 | [Document maintenance](skills/penta-pro/references/document-maintenance.md) | Canonical ownership, coordinated updates, resumption, and migration. |
 | [Focused discovery](skills/penta-pro/references/discovery.md) | Conditional techniques for unclear intent, dependent questions, alternatives, and consequential missing information. |
 | [Specification review](skills/penta-pro/references/specification-review.md) | Artifact-based comprehension, cross-pillar checks, finding resolution and readiness handoff. |
@@ -984,6 +1016,7 @@ pentapro/
 ├── docs/                       Current reference/guides, historical records and docs/agents/ evidence
 ├── .github/workflows/validate.yml
 ├── .github/workflows/engine.yml
+├── .github/workflows/release.yml
 ├── evals/
 ├── scripts/                   Collection validation, evaluation and local helpers
 │   └── engine/                Engine release, advisory, parity and performance tooling
@@ -1089,11 +1122,11 @@ To reproduce the local collection checks, use a POSIX development environment wi
 bash scripts/verify.sh
 ```
 
-The script runs the package metadata check, collection validator, script inventory, evaluation cases, factory journey, Python suites, Node checks and a whitespace check against `HEAD`. It uses only existing checks; it does not add coverage or replace host/model trials.
+The script runs the package metadata check, collection validator, script inventory, evaluation cases, factory journey, Python suites, Node checks and a whitespace check against `HEAD`. It uses only existing checks; it does not add coverage or replace host/model trials. CI additionally asserts that a clean checkout has no untracked `.agents/skills` installation before running the offline suites; that check is environment-specific and is not part of the local script.
 
 These are collection-maintenance prerequisites, not requirements for reading or installing each skill manually. Model trials and the optional MCP SDK smoke test have separate setup and evidence limits in the [evaluation procedure](docs/reference/SKILL-EVALUATION.md).
 
-See the [2026-11-26 maintenance review](docs/history/reviews/maintenance-review-2026-11-26.md), [factory-quality implementation assessment](docs/history/reviews/factory-quality-maintenance.md), [script inventory](docs/reference/factory-script-inventory.md) and [review history index](docs/reviews.md) for dated maintenance evidence and historical report scope. The latest maintenance reviews are indexed in the [review history](docs/reviews.md), including the 2026-12-19 collection/harness reviews, sprint follow-up, Pro5 installer/convergence and review reconciliation, and the 2026-12-20 final harness review. Engine evidence is owned by the archived change records and their run directories under `docs/agents/runs/`; the latest accepted increment is [I19](pentapro/changes/archive/2026-12-18_openspec-config-editor/change.md) with its [run record](docs/agents/runs/engine-i19-config-editor/run.json), [verification](docs/agents/runs/engine-i19-config-editor/verify-i19-02.md) and [review](docs/agents/runs/engine-i19-config-editor/review-i19-02.md); the archived [Pro5 identity rename](pentapro/changes/archive/2026-12-18_pro5-cli-rename/change.md) has its own [run record](docs/agents/runs/pro5-cli-rename/run.json), [verification](docs/agents/runs/pro5-cli-rename/verify-pro5-01.md) and [review](docs/agents/runs/pro5-cli-rename/review-pro5-01.md), and `.github/workflows/engine.yml` runs the three-target Rust checks on pushes and pull requests.
+See the [2026-11-26 maintenance review](docs/history/reviews/maintenance-review-2026-11-26.md), [factory-quality implementation assessment](docs/history/reviews/factory-quality-maintenance.md), [script inventory](docs/reference/factory-script-inventory.md) and [review history index](docs/reviews.md) for dated maintenance evidence and historical report scope. The latest maintenance reviews are indexed in the [review history](docs/reviews.md), including the 2026-12-19 collection/harness reviews, sprint follow-up, Pro5 installer/convergence and review reconciliation, the 2026-12-20 final harness review and the 2026-12-20 factory readiness follow-up. Engine evidence is owned by the archived change records and their run directories under `docs/agents/runs/`; the latest accepted increment is [I19](pentapro/changes/archive/2026-12-18_openspec-config-editor/change.md) with its [run record](docs/agents/runs/engine-i19-config-editor/run.json), [verification](docs/agents/runs/engine-i19-config-editor/verify-i19-02.md) and [review](docs/agents/runs/engine-i19-config-editor/review-i19-02.md); the archived [Pro5 identity rename](pentapro/changes/archive/2026-12-18_pro5-cli-rename/change.md) has its own [run record](docs/agents/runs/pro5-cli-rename/run.json), [verification](docs/agents/runs/pro5-cli-rename/verify-pro5-01.md) and [review](docs/agents/runs/pro5-cli-rename/review-pro5-01.md), and `.github/workflows/engine.yml` runs the three-target Rust checks on pushes and pull requests.
 
 Use the [evaluation procedure and synthetic Codex trials](docs/reference/SKILL-EVALUATION.md) to decide whether to add, revise, or retire a skill. The [review-report follow-up](docs/history/reviews/review-followup-2026-11-22.md) records the latest bounded corrections, fresh checks and limits. The [native SDD maintenance review](docs/history/reviews/native-sdd-review.md) preserves its migration checks and limits. The [earlier maintenance follow-up](docs/history/reviews/maintenance-final-follow-up-2026-11-21.md) preserves its evaluated snapshot. The [earlier closing maintenance audit](docs/history/reviews/maintenance-review-2026-11-21.md) records its evaluated snapshot; historical reports and exported PDFs retain their original snapshot and do not establish current behavior. The [software factory assessment](docs/history/reviews/SKILL-ASSESSMENT.md) and [collection review](docs/history/reviews/COLLECTION-REVIEW.md) retain earlier source decisions and validation limits. The [final maintenance review](docs/history/reviews/FINAL-SKILL-REVIEW.md) records the later per-package assessment and distribution review.
 
@@ -1139,7 +1172,7 @@ The source research for [PentaPRO](skills/penta-pro/references/sources.md), [Pee
 ---
 
 <p align="center"><small>
-Copyleft © 2026 <a href="https://x.com/teknolista">Raul Bras</a> 🇧🇷 Published under the MIT license. <br>
+Copyright © 2026 <a href="https://x.com/teknolista">Raul Bras</a> 🇧🇷 Published under the MIT license. <br>
 Made in Brazil, in the Land of Oz (SP) , with 🌭 🍕 and AI 🤖.
 </small></p>
 

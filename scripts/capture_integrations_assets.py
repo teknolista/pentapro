@@ -15,6 +15,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 PINNED_COMMIT = "288182470c89874d098609396b98ce129ff4d4ab"
@@ -100,14 +101,27 @@ def tree_hash(root: Path) -> str:
     digest = hashlib.sha256()
     for path in sorted(root.rglob("*")):
         if path.is_symlink():
-            raise SystemExit(f"symlink in oracle build: {path}")
+            raise ValueError(f"symlink in oracle build: {path}")
         if path.is_file():
             digest.update(str(path.relative_to(root)).encode("utf-8"))
             digest.update(b"\0")
             digest.update(bytes.fromhex(sha256(path)))
         elif not path.is_dir():
-            raise SystemExit(f"non-regular oracle build path: {path}")
+            raise ValueError(f"non-regular oracle build path: {path}")
     return digest.hexdigest()
+
+
+def oracle_commit(oracle: Path) -> str | None:
+    result = subprocess.run(
+        ["git", "-C", str(oracle), "rev-parse", "HEAD"],
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        detail = result.stderr.strip() or "git rev-parse HEAD failed"
+        print(f"cannot identify oracle commit under {oracle}: {detail}", file=sys.stderr)
+        return None
+    return result.stdout.strip()
 
 
 def main() -> int:
@@ -128,112 +142,155 @@ def main() -> int:
         print(f"oracle build missing under {oracle}", file=sys.stderr)
         return 2
 
+    commit = oracle_commit(oracle)
+    if commit is None:
+        return 2
+    if commit != PINNED_COMMIT:
+        print(f"oracle commit {commit} is not {PINNED_COMMIT}", file=sys.stderr)
+        return 2
+
     script = NODE_CAPTURE.replace("PINNED", PINNED_COMMIT).replace("ORACLE", str(oracle))
-    captured = json.loads(
-        subprocess.run(
+    try:
+        completed = subprocess.run(
             ["node", "--input-type=module", "-e", script],
             cwd=oracle,
             check=True,
             capture_output=True,
             text=True,
-        ).stdout
-    )
+        )
+    except subprocess.CalledProcessError as error:
+        detail = (error.stderr or error.stdout or str(error)).strip()
+        print(f"oracle capture failed: {detail}", file=sys.stderr)
+        return 2
+    try:
+        captured = json.loads(completed.stdout)
+    except json.JSONDecodeError as error:
+        print(f"oracle capture returned invalid JSON: {error}", file=sys.stderr)
+        return 2
 
-    if out.exists():
-        shutil.rmtree(out)
-    out.mkdir(parents=True)
+    try:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        staging = Path(tempfile.mkdtemp(prefix=f".{out.name}.capture-", dir=out.parent))
+    except OSError as error:
+        print(f"capture staging failed: {error}", file=sys.stderr)
+        return 2
+    try:
+        try:
+            staged = staging / "assets"
+            staged.mkdir()
 
-    def write_text(rel: str, text: str) -> None:
-        target = out / rel
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(text, encoding="utf-8", newline="\n")
-
-    catalog = {
-        "commit": PINNED_COMMIT,
-        "count": len(captured["tools"]),
-        "aliases": captured["aliases"],
-        "retired": captured["retired"],
-        "skillNames": captured["skillNames"],
-        "skillTemplates": captured["skillTemplates"],
-        "tools": captured["tools"],
-    }
-    write_text("tool-catalog.json", json.dumps(catalog, indent=2) + "\n")
-    write_text("adapters.json", json.dumps(captured["adapters"], indent=2) + "\n")
-    write_text("current-commands.json", json.dumps(captured["currentCommands"], indent=2) + "\n")
-    write_text("config-template.yaml", captured["configTemplate"])
-    write_text("global-default.json", '{"featureFlags":{},"profile":"core"}\n')
-    write_text("copilot/setup-steps.yml", captured["copilot"]["setupSteps"])
-    write_text("copilot/openspec.agent.md", captured["copilot"]["agent"])
-
-    # Skills: the published text in the checkout's skills/ directory (after
-    # stripVolatileFrontmatter), not the TypeScript template source.
-    for skill_dir in sorted((oracle / "skills").iterdir()):
-        if not skill_dir.is_dir():
-            continue
-        for root, _dirs, files in os.walk(skill_dir):
-            for name in sorted(files):
-                source = Path(root) / name
-                rel = source.relative_to(oracle / "skills")
-                target = out / "skills" / rel
+            def write_text(rel: str, text: str) -> None:
+                target = staged / rel
                 target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(source, target)
+                target.write_text(text, encoding="utf-8", newline="\n")
 
-    # Built-in spec-driven schema and templates.
-    schema_dir = oracle / "schemas"
-    for root, _dirs, files in os.walk(schema_dir):
-        for name in sorted(files):
-            source = Path(root) / name
-            rel = source.relative_to(schema_dir)
-            target = out / "schemas" / rel
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(source, target)
+            catalog = {
+                "commit": PINNED_COMMIT,
+                "count": len(captured["tools"]),
+                "aliases": captured["aliases"],
+                "retired": captured["retired"],
+                "skillNames": captured["skillNames"],
+                "skillTemplates": captured["skillTemplates"],
+                "tools": captured["tools"],
+            }
+            write_text("tool-catalog.json", json.dumps(catalog, indent=2) + "\n")
+            write_text("adapters.json", json.dumps(captured["adapters"], indent=2) + "\n")
+            write_text("current-commands.json", json.dumps(captured["currentCommands"], indent=2) + "\n")
+            write_text("config-template.yaml", captured["configTemplate"])
+            write_text("global-default.json", '{"featureFlags":{},"profile":"core"}\n')
+            write_text("copilot/setup-steps.yml", captured["copilot"]["setupSteps"])
+            write_text("copilot/openspec.agent.md", captured["copilot"]["agent"])
 
-    # Released generated fingerprints and paths, extracted from the pinned TS.
-    fp_source = (oracle / "src/core/shared/released-generated-fingerprints.ts").read_text(encoding="utf-8")
-    for export_name, filename in (
-        ("RELEASED_GENERATED_FINGERPRINTS", "released-fingerprints.txt"),
-        ("RELEASED_GENERATED_PATHS", "released-paths.txt"),
-    ):
-        start = fp_source.index(f"export const {export_name}")
-        body = fp_source[fp_source.index("[", start) + 1 : fp_source.index("];", start)]
-        entries = [line.strip().strip(",").strip("'").strip('"') for line in body.splitlines() if line.strip()]
-        entries = [entry for entry in entries if entry and not entry.startswith("//")]
-        write_text(filename, "\n".join(entries) + "\n")
+            # Skills: the published text in the checkout's skills/ directory (after
+            # stripVolatileFrontmatter), not the TypeScript template source.
+            for skill_dir in sorted((oracle / "skills").iterdir()):
+                if not skill_dir.is_dir():
+                    continue
+                for root, _dirs, files in os.walk(skill_dir):
+                    for name in sorted(files):
+                        source = Path(root) / name
+                        rel = source.relative_to(oracle / "skills")
+                        target = staged / "skills" / rel
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copyfile(source, target)
 
-    manifest = {}
-    for path in sorted(out.rglob("*")):
-        if path.is_file():
-            manifest[path.relative_to(out).as_posix()] = sha256(path)
-    write_text("manifest.json", json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+            # Built-in spec-driven schema and templates.
+            schema_dir = oracle / "schemas"
+            for root, _dirs, files in os.walk(schema_dir):
+                for name in sorted(files):
+                    source = Path(root) / name
+                    rel = source.relative_to(schema_dir)
+                    target = staged / "schemas" / rel
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(source, target)
 
-    if args.record is not None:
-        commit = subprocess.run(
-            ["git", "-C", str(oracle), "rev-parse", "HEAD"],
-            check=True,
-            capture_output=True,
-            text=True,
-        ).stdout.strip()
-        if commit != PINNED_COMMIT:
-            print(f"oracle commit {commit} is not {PINNED_COMMIT}", file=sys.stderr)
+            # Released generated fingerprints and paths, extracted from the pinned TS.
+            fp_source = (oracle / "src/core/shared/released-generated-fingerprints.ts").read_text(encoding="utf-8")
+            for export_name, filename in (
+                ("RELEASED_GENERATED_FINGERPRINTS", "released-fingerprints.txt"),
+                ("RELEASED_GENERATED_PATHS", "released-paths.txt"),
+            ):
+                start = fp_source.index(f"export const {export_name}")
+                body = fp_source[fp_source.index("[", start) + 1 : fp_source.index("];", start)]
+                entries = [line.strip().strip(",").strip("'").strip('"') for line in body.splitlines() if line.strip()]
+                entries = [entry for entry in entries if entry and not entry.startswith("//")]
+                write_text(filename, "\n".join(entries) + "\n")
+
+            manifest = {}
+            for path in sorted(staged.rglob("*")):
+                if path.is_file():
+                    manifest[path.relative_to(staged).as_posix()] = sha256(path)
+            write_text("manifest.json", json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+            record_value = None
+            if args.record is not None:
+                package = json.loads((oracle / "package.json").read_text(encoding="utf-8"))
+                try:
+                    node_version = subprocess.run(
+                        ["node", "--version"], check=True, capture_output=True, text=True
+                    ).stdout.strip()
+                except subprocess.CalledProcessError as error:
+                    print(f"node --version failed: {error}", file=sys.stderr)
+                    return 2
+                record_value = {
+                    "schema_version": 1,
+                    "package": package.get("name"),
+                    "version": package.get("version"),
+                    "commit": commit,
+                    "dist_tree_sha256": tree_hash(oracle / "dist"),
+                    "node_version": node_version,
+                    "manifest_sha256": sha256(staged / "manifest.json"),
+                }
+
+        except Exception as error:
+            print(f"capture staging failed: {error}", file=sys.stderr)
             return 2
-        package = json.loads((oracle / "package.json").read_text(encoding="utf-8"))
-        record = {
-            "schema_version": 1,
-            "package": package.get("name"),
-            "version": package.get("version"),
-            "commit": commit,
-            "dist_tree_sha256": tree_hash(oracle / "dist"),
-            "node_version": subprocess.run(
-                ["node", "--version"], check=True, capture_output=True, text=True
-            ).stdout.strip(),
-            "manifest_sha256": sha256(out / "manifest.json"),
-        }
-        args.record.parent.mkdir(parents=True, exist_ok=True)
-        args.record.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
-        print(f"recorded build identity in {args.record}")
 
-    print(f"captured {len(manifest)} assets from {oracle} into {out}")
-    return 0
+        backup = None
+        try:
+            if out.exists():
+                backup = staging / "previous"
+                out.rename(backup)
+            staged.rename(out)
+            if args.record is not None:
+                args.record.parent.mkdir(parents=True, exist_ok=True)
+                args.record.write_text(
+                    json.dumps(record_value, indent=2) + "\n", encoding="utf-8"
+                )
+        except OSError as error:
+            if out.exists() and not staged.exists():
+                shutil.rmtree(out, ignore_errors=True)
+            if backup is not None and backup.exists():
+                backup.rename(out)
+            print(f"failed to publish capture output: {error}", file=sys.stderr)
+            return 2
+
+        if args.record is not None:
+            print(f"recorded build identity in {args.record}")
+
+        print(f"captured {len(manifest)} assets from {oracle} into {out}")
+        return 0
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
 
 
 if __name__ == "__main__":

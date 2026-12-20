@@ -19,6 +19,8 @@ Lifecycle vocabulary: Draft → Spec reviewed → Implementing → Verifying →
 
 A sprint corresponds to one active change from discovery through delivery ready for human evaluation: the six files carry discovery, specification, tasks, authority, blockers, evidence and resumption, while the existing run record checkpoints substantial execution without becoming a sixth dimension or competing contract. Correction requests after human evaluation create a linked successor change; the predecessor keeps its recorded disposition, and `superseded` may be recorded as a cancellation reason/link without adding a third archive disposition.
 
+Task-ledger authority: `process.md` numbered checkbox tasks are the authoritative change task list. `run.json.tasks` indexes/summarizes execution progress without replacing those checkboxes; an Engine `plan.json` managed by `pro5 task` is optional run-local planning state and may replace them only by an explicit project decision, never by silent drift.
+
 For initial changes no accepted baseline exists: record that explicitly, capture repository revision/observed source and keep root scaffolds Pending until accepted consolidation. Existing-project changes reuse baseline IDs and include behavior to preserve. Pure tooling/refactor/documentation changes say which dimensions are unchanged rather than inventing product requirements.
 
 Fresh changes need full required records but only relevant depth. Save incrementally so interruption preserves useful specification. Do not invent research, sign-off, execution evidence or unavailable model metadata. Keep artifacts in English, preserving required localized product copy and identifiers. Keep credentials and personal data out of all records.

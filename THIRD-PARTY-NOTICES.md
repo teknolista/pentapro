@@ -15,6 +15,8 @@ This repository's newly written instructions and templates were informed by the 
 | [Awesome Skills Code Review](https://github.com/awesome-skills/code-review-skill/blob/main/LICENSE) | Copyright (c) 2025 awesome-skills | MIT |
 | [pstack in cursor/plugins](https://github.com/cursor/plugins/blob/2776ddd2355d6d6c8747d3964600f28daf62f049/pstack/LICENSE) | Copyright (c) 2026 Lauren Tan | MIT |
 
+Rust crate licenses for the distributed Pro5 binaries are enumerated from `Cargo.lock` by `scripts/engine/release_manifest.py` into release artifacts (`dependency-licenses.json`, CycloneDX SBOM and a generated `THIRD-PARTY-NOTICES.md`); this root notice covers the research and imported skill material above.
+
 The PERFECT gist by keskinonur was consulted conceptually. No explicit license was visible in the inspected gist, and its text is not reproduced in this package.
 
 BMAD's upstream notice reserves its trademarks; attribution here grants no trademark rights or affiliation. The source repository also credits community contributors. Refer to its original license and contributor/trademark notices for that work.

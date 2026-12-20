@@ -27,13 +27,16 @@ use clap::{Parser, Subcommand};
 use serde_json::json;
 use std::io::IsTerminal;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+static OUTPUT_WRITE_PANIC: AtomicBool = AtomicBool::new(false);
 
 #[derive(Parser)]
 #[command(
     name = "pro5",
     version,
     about = "Pro5 — local PentaPRO specification tools",
-    after_help = "Native project automation:\n  pro5 run snapshot|scope|init|check|save|status|reconcile\n  pro5 events append|summary\n  pro5 receipt exec|verify\n  pro5 delivery receipt\n  pro5 host inventory|diagnose|check\n  pro5 setup plan|apply|recover|git-templates\n  pro5 bundle inventory|verify\n  pro5 lessons check|candidates\n  pro5 profile resolve\n  pro5 metrics record|summarize\n  pro5 prototype check|build\n  pro5 quiz publish\n\nRun 'pro5 <family> --help' for family usage."
+    after_help = "Native project automation:\n  pro5 run snapshot|scope|init|check|save|status|reconcile\n  pro5 events append|summary\n  pro5 receipt exec|verify\n  pro5 task init|plan|validate|show|next|status|evidence|check|recover\n  pro5 tdd record|verify\n  pro5 change approve|consolidate|archive|cancel\n  pro5 closeout status|reconcile|recover\n  pro5 delivery plan|record|verify|receipt\n  pro5 host inventory|diagnose|check\n  pro5 setup plan|apply|recover|git-templates\n  pro5 bundle inventory|verify\n  pro5 lessons check|candidates\n  pro5 profile resolve\n  pro5 metrics record|summarize\n  pro5 prototype check|build\n  pro5 quiz publish\n  pro5 audit report\n\nRun 'pro5 <family> --help' for family usage."
 )]
 struct Cli {
     #[arg(long, global = true)]
@@ -52,6 +55,36 @@ enum Command {
     Validate { name: Option<String> },
 }
 fn main() {
+    let default_hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        let message = info
+            .payload()
+            .downcast_ref::<String>()
+            .map(String::as_str)
+            .or_else(|| info.payload().downcast_ref::<&str>().copied())
+            .unwrap_or("");
+        if message.contains("failed printing to stdout")
+            || message.contains("failed printing to stderr")
+        {
+            OUTPUT_WRITE_PANIC.store(true, Ordering::SeqCst);
+            use std::io::Write;
+            let _ = writeln!(std::io::stderr(), "io_error: failed to write output");
+        } else {
+            default_hook(info);
+        }
+    }));
+    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(run_cli)) {
+        Ok(()) => {}
+        Err(payload) => {
+            if OUTPUT_WRITE_PANIC.load(Ordering::SeqCst) {
+                std::process::exit(1);
+            }
+            std::panic::resume_unwind(payload);
+        }
+    }
+}
+
+fn run_cli() {
     let raw: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
     let mut leading_raw = Vec::new();
     let mut leading_json = false;

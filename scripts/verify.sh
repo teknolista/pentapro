@@ -5,6 +5,8 @@ cd "$(dirname "$0")/.."
 
 export PYTHONDONTWRITEBYTECODE=1
 
+# CI additionally asserts a clean checkout has no untracked .agents/skills install
+# (`test ! -e .agents/skills`), which does not hold in a developer checkout.
 python3 scripts/package_plugin.py --check
 python3 scripts/validate_collection.py
 python3 scripts/check_script_inventory.py

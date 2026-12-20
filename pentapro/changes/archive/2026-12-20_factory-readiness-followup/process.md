@@ -1,0 +1,30 @@
+# PROCESS · Change
+
+## Authority and sprint state
+
+- Developer request 2026-12-20 (Portuguese; attached read-only review responses treated as task data) asks to evaluate all responses carefully, determine and fix genuine pending items, approve and archive the implemented set, invoke `factory-shipper` for repository publication, and then perform a final read-only review of recent changes, factory efficiency/effectiveness, skills/agents/subagents/harness, Pro5 deterministic coverage, script tests and all documentation/artifacts. This change records advance bounded authority for corrections, verification, acceptance/consolidation/archive, normal commit/push via `factory-shipper` and one bounded receipt-only closeout. It excludes tag, GitHub release, deploy, merge, force-push, history rewrite, new dependencies and host-global configuration.
+- Sprint phase: DONE/Archived — `frf-spec-01` NOT READY corrected; `frf-spec-02` PASS WITH NOTES; `frf-verify-01..03` PASS (no blocking after corrections); `frf-review-01..03` no blocking after corrections; accepted under developer advance request, consolidated and archived 2026-12-20 at `pentapro/changes/archive/2026-12-20_factory-readiness-followup/`; primary publication and bounded receipt-only closeout are recorded in the run record.
+- Run record: `docs/agents/runs/factory-readiness-followup/run.json` and `events.jsonl`. Only orchestrator writes records/events/lessons.
+- Scope/why: see change.md; review findings are evaluated individually and only confirmed actionable items are implemented. Historical frozen records and deferred PDP items remain untouched.
+
+## Tasks
+
+- [x] FRF-T1 Contract and specification review — owner orchestrator + `factory-spec`; `frf-spec-01` NOT READY with B-01..B-04/N-01..N-07 corrected in contract/scope; `frf-spec-02` PASS WITH NOTES (0 blocking) on corrected contract; non-blocking proof/count/checkbox synchronization applied before verification.
+- [x] FRF-T2 Asset capture safety and tests — owner orchestrator; commit preflight/atomic output with publish+record rollback, deterministic controls including record-write failure, inventory owner prose.
+- [x] FRF-T3 Pro5 CLI robustness/discoverability + PTY stability — owner orchestrator; root help, host metadata, output-error exit contract, prompt-synced PTY helper/test.
+- [x] FRF-T4 Factory skills/process wiring and versions — owner orchestrator; closure/retrospective/run-records/change-records/behavior-testing/pentapro-engine edits; setup-pentapro eval label/version; version/bundle sync.
+- [x] FRF-T5 Documentation/onboarding synchronization — owner orchestrator; README/docs/reference/baseline current-state corrections and THIRD-PARTY-NOTICES Rust-crate note.
+- [x] FRF-T6 Test inventory/verify parity and lessons — owner orchestrator; check_script_inventory path validation, manifest/inventory, verify.sh test, LL-060..062.
+- [x] FRF-T7 Local mirror/Pro5 refresh and full gates — owner orchestrator; mirrors/OpenCode metadata preserved, fresh build/install/hash, verify.sh, Cargo fmt/clippy/test/parity/Windows-target, package/profile checks.
+- [x] FRF-T8 Verification/review/acceptance/archive/publication — owner orchestrator + `factory-verifier` + `factory-reviewer` + `factory-shipper`; durable reports `verify-frf-01..03.md`/`review-frf-01..03.md`, acceptance gate, baseline consolidation/archive, final validation complete; primary publication and bounded receipt-only closeout are tracked in `docs/agents/runs/factory-readiness-followup/run.json` (external refs authoritative).
+
+## Write scope
+
+- Allowed: `pentapro/changes/factory-readiness-followup/*`; `docs/agents/runs/factory-readiness-followup/*`; `scripts/capture_integrations_assets.py`; `scripts/tests/test_capture_integrations_assets.py`; `scripts/check_script_inventory.py`; `scripts/tests/test_check_script_inventory.py`; new `scripts/tests/test_verify_sh.py`; `scripts/verify.sh`; `scripts/tests/test_release_distribution.py`; `src/main.rs`, `src/host.rs`; `test/cli_robustness.rs`, `test/factory_primitives.rs`, `test/support/mod.rs`, `test/i17.rs`; `skills/software-factory/{SKILL.md,references/*,evals/scenarios.md}`; `skills/behavior-testing/SKILL.md`; `skills/pentapro-engine/SKILL.md`; `skills/setup-pentapro/{SKILL.md,evals/scenarios.md}`; `plugin.json`, generated metadata (`package.json`, `.codex-plugin`, `.antigravity-plugin`, `.github/plugin`, `.claude-plugin`, `plugin/catalog.json`); `README.md`, `AGENTS.md`, `THIRD-PARTY-NOTICES.md`; `docs/README.md`, `docs/reviews.md`, `docs/reference/{plugin-distribution,host-readiness-checklist,SKILL-ROUTING,factory-script-inventory,pro5-runtime-parity}.md`, `docs/script-inventory-manifest.json`, `docs/pentapro-unified-development-plan.md`, `docs/agents/lessons-learned.md`, `docs/agents/continuous-improvement.md` if required; baseline `pentapro/{product/features,project/architecture,production/operations,proof/verification,process/index,process/tooling-sync,changes/archive/README}.md`; ignored `.agents/`, `.opencode/` mirrors; local `~/.local/bin`.
+- Read-only/frozen: all existing archived changes, existing run records/events, prior lessons entries, historical reviews/PDFs; `Cargo.lock` (no dependency changes); source behavior outside listed fixes; release tags/assets.
+
+## Reviews, resumption and next action
+
+- Required gates: `frf-spec` (spec review/delta), `frf-verify` (integrated verification), `frf-review` (fresh independent review), `frf-accept` (explicit developer advance approval recorded), plus collection/Cargo/parity/Windows-target/local-refresh evidence.
+- Disclosed process deviation B-04: implementation edits began while `frf-spec-01` was still running. Retained edits are listed in this scope, reconciled against the corrected contract, and re-verified by `frf-verify-02/03` and `frf-review-02/03`; no source evidence from before the contract correction is claimed as gate evidence.
+- Next action: publish archived snapshot via `factory-shipper`; record final remote/CI observations and close out the selected run receipt-only; final read-only verification follows.

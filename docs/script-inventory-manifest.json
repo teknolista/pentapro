@@ -1,11 +1,11 @@
 {
   "evals/check_factory_journey.py": {
     "classification": "check",
-    "test_status": "see docs/reference/factory-script-inventory.md"
+    "test_status": "direct: scripts/tests/test_factory_journey.py (PTY/seeded controls)"
   },
   "evals/check_mcp_sdk.py": {
     "classification": "optional-smoke",
-    "test_status": "see docs/reference/factory-script-inventory.md"
+    "test_status": "optional smoke: scripts/tests/test_optional_mcp_smoke.py (SDK-dependent)"
   },
   "evals/check_receipts.py": {
     "classification": "check",
@@ -33,11 +33,11 @@
   },
   "plugin/opencode.mjs": {
     "classification": "helper",
-    "test_status": "see docs/reference/factory-script-inventory.md"
+    "test_status": "direct: scripts/tests/test_opencode_plugin.mjs"
   },
   "scripts/capture_integrations_assets.py": {
     "classification": "helper",
-    "test_status": "asset manifest verified by src/compat/integrations/assets.rs"
+    "test_status": "direct: scripts/tests/test_capture_integrations_assets.py; asset manifest verified by src/compat/integrations/assets.rs"
   },
   "scripts/check_script_inventory.py": {
     "classification": "helper",
@@ -53,7 +53,7 @@
   },
   "scripts/engine/generate_completion_registry.mjs": {
     "classification": "helper",
-    "test_status": "build-time/manual replay against a recorded OpenSpec 2.4.1 dist; `test/parity.rs` checks the embedded registry surfaces"
+    "test_status": "direct: scripts/tests/test_script_generators.py (synthetic CLI controls); manual replay against a recorded OpenSpec 2.4.1 dist; test/parity.rs checks the embedded registry surfaces"
   },
   "scripts/engine/merge_parity_overlay.py": {
     "classification": "helper",
@@ -77,7 +77,7 @@
   },
   "scripts/eval_outcomes.py": {
     "classification": "helper",
-    "test_status": "see docs/reference/factory-script-inventory.md"
+    "test_status": "direct: scripts/tests/test_eval_outcomes.py; scripts/tests/test_run_skill_evals.py"
   },
   "scripts/install/install.sh": {
     "classification": "helper",
@@ -85,11 +85,11 @@
   },
   "scripts/package_plugin.py": {
     "classification": "helper",
-    "test_status": "see docs/reference/factory-script-inventory.md"
+    "test_status": "direct: scripts/tests/test_package_plugin.py"
   },
   "scripts/run_skill_evals.py": {
     "classification": "helper",
-    "test_status": "see docs/reference/factory-script-inventory.md"
+    "test_status": "direct: scripts/tests/test_run_skill_evals.py"
   },
   "scripts/tests/test_advisory_review.py": {
     "classification": "test",
@@ -101,7 +101,7 @@
   },
   "scripts/tests/test_capture_integrations_assets.py": {
     "classification": "test",
-    "test_status": "Test artifact / runner; recursive testing is unnecessary"
+    "test_status": "Test artifact / runner; direct capture CLI, commit preflight, atomic output and recorded-identity controls"
   },
   "scripts/tests/test_check_script_inventory.py": {
     "classification": "test",
@@ -195,13 +195,17 @@
     "classification": "test",
     "test_status": "see docs/reference/factory-script-inventory.md"
   },
+  "scripts/tests/test_verify_sh.py": {
+    "classification": "test",
+    "test_status": "Test artifact / runner; structural and CI-parity checks for scripts/verify.sh"
+  },
   "scripts/validate_collection.py": {
     "classification": "helper",
-    "test_status": "see docs/reference/factory-script-inventory.md"
+    "test_status": "direct: scripts/tests/test_validate_collection.py"
   },
   "scripts/verify.sh": {
     "classification": "check",
-    "test_status": "orchestrates existing validated checks; CI equivalent"
+    "test_status": "orchestrates existing validated checks; structural/CI parity test: scripts/tests/test_verify_sh.py"
   },
   "skills/pr-quiz/scripts/tests/workflow.cjs": {
     "classification": "test",
@@ -209,10 +213,10 @@
   },
   "test/differential.py": {
     "classification": "helper",
-    "test_status": "see docs/reference/factory-script-inventory.md"
+    "test_status": "direct: scripts/tests/test_differential_preflight.py (preflight identity/refusal controls); full comparison manual against pinned OpenSpec checkout"
   },
   "test/fixtures/generate-i3-fuzz.mjs": {
     "classification": "fixture-or-overlay",
-    "test_status": "see docs/reference/factory-script-inventory.md"
+    "test_status": "direct: scripts/tests/test_script_generators.py (argument/revision refusal); real replay requires pinned OpenSpec checkout"
   }
 }
