@@ -53,41 +53,130 @@ enum Command {
 }
 fn main() {
     let raw: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
-    if raw.first().and_then(|value| value.to_str()) == Some("receipt") {
-        std::process::exit(receipts::cli_os(&raw[1..]));
-    }
-    let mut args: Vec<String> = raw
-        .iter()
-        .map(|value| value.to_string_lossy().into_owned())
-        .collect();
-    // Normalize leading global options for the native run-scoped commands.
-    let mut leading = Vec::new();
-    loop {
-        match args.first().map(String::as_str) {
-            Some("--json") => {
-                leading.push(args.remove(0));
+    let mut leading_raw = Vec::new();
+    let mut leading_json = false;
+    let mut leading_project = false;
+    let mut leading_end = 0;
+    while let Some(flag) = raw.get(leading_end).and_then(|value| value.to_str()) {
+        match flag {
+            "--json" => {
+                leading_json = true;
+                leading_raw.push(raw[leading_end].clone());
+                leading_end += 1;
             }
-            Some("--project") if args.len() >= 2 => {
-                leading.push(args.remove(0));
-                leading.push(args.remove(0));
+            "--project" if raw.len() > leading_end + 1 => {
+                leading_project = true;
+                leading_raw.push(raw[leading_end].clone());
+                leading_raw.push(raw[leading_end + 1].clone());
+                leading_end += 2;
             }
             _ => break,
         }
     }
-    if !leading.is_empty()
-        && args.first().is_some_and(|value| {
+    if raw.get(leading_end).and_then(|value| value.to_str()) == Some("receipt") {
+        let rest = &raw[leading_end + 1..];
+        let split = rest
+            .iter()
+            .position(|value| value.to_str() == Some("--"))
+            .unwrap_or(rest.len());
+        let option_json = leading_json
+            || rest[..split]
+                .iter()
+                .any(|value| value.to_str() == Some("--json"));
+        let option_help = rest[..split]
+            .iter()
+            .any(|value| matches!(value.to_str(), Some("--help" | "-h")));
+        if leading_project && !option_help {
+            let code = factory::fail(
+                "receipt",
+                option_json,
+                run_state::error("usage_error", "--project is not supported for receipt"),
+            );
+            std::process::exit(code);
+        }
+        let mut normalized = Vec::with_capacity(rest.len() + leading_raw.len());
+        normalized.extend_from_slice(&rest[..split]);
+        normalized.extend(leading_raw.iter().cloned());
+        normalized.extend_from_slice(&rest[split..]);
+        std::process::exit(receipts::cli_os(&normalized));
+    }
+    let mut args: Vec<String> = raw[leading_end..]
+        .iter()
+        .map(|value| value.to_string_lossy().into_owned())
+        .collect();
+    let leading: Vec<String> = raw[..leading_end]
+        .iter()
+        .map(|value| value.to_string_lossy().into_owned())
+        .collect();
+    if !leading.is_empty() {
+        let family = args.first().map(String::as_str);
+        let runtime_family = family.is_some_and(|value| {
             [
-                "run", "events", "receipt", "task", "tdd", "change", "closeout", "delivery",
-                "host", "setup", "bundle", "lessons", "profile", "metrics",
+                "run",
+                "events",
+                "receipt",
+                "task",
+                "tdd",
+                "change",
+                "closeout",
+                "delivery",
+                "host",
+                "setup",
+                "bundle",
+                "lessons",
+                "profile",
+                "metrics",
+                "quiz",
+                "prototype",
+                "audit",
             ]
-            .contains(&value.as_str())
-        })
-    {
-        let mut normalized = Vec::new();
-        normalized.push(args.remove(0));
-        normalized.extend(args);
-        normalized.extend(leading);
-        args = normalized;
+            .contains(&value)
+        });
+        if runtime_family {
+            let family = args.remove(0);
+            let project_supported = [
+                "run",
+                "events",
+                "task",
+                "tdd",
+                "change",
+                "closeout",
+                "delivery",
+                "host",
+                "setup",
+                "bundle",
+                "lessons",
+                "profile",
+                "metrics",
+                "prototype",
+            ]
+            .contains(&family.as_str());
+            let split = args
+                .iter()
+                .position(|value| value == "--")
+                .unwrap_or(args.len());
+            let option_help = args[..split]
+                .iter()
+                .any(|value| value == "--help" || value == "-h");
+            if leading_project && !project_supported && !option_help {
+                let json = leading_json || args[..split].iter().any(|value| value == "--json");
+                let code = factory::fail(
+                    &family,
+                    json,
+                    run_state::error(
+                        "usage_error",
+                        format!("--project is not supported for {family}"),
+                    ),
+                );
+                std::process::exit(code);
+            }
+            let mut normalized = Vec::new();
+            normalized.push(family);
+            normalized.extend(args.drain(..split));
+            normalized.extend(leading);
+            normalized.extend(args);
+            args = normalized;
+        }
     }
     if args.first().is_some_and(|x| x == "run") {
         std::process::exit(run_state::cli(&args[1..]));

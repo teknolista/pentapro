@@ -300,5 +300,409 @@ fn option_missing_values_with_json_report_usage_without_panic() {
         assert!(!out.status.success(), "{args:?}");
         let err = String::from_utf8_lossy(&out.stderr);
         assert!(!err.to_lowercase().contains("panicked"), "{args:?}: {err}");
+        let expected = if args[0] == "delivery" {
+            "delivery receipt".to_owned()
+        } else if args[0] == "task" || args[0] == "run" {
+            args[0].to_owned()
+        } else {
+            format!("{} {}", args[0], args[1])
+        };
+        assert_json_usage(&out, &expected);
     }
+}
+
+fn assert_json_usage(out: &Output, command: &str) {
+    assert_eq!(
+        out.status.code(),
+        Some(2),
+        "stderr: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(out.stdout.is_empty());
+    let value: Value = serde_json::from_slice(&out.stderr).unwrap_or_else(|_| {
+        panic!(
+            "usage error is not JSON: {}",
+            String::from_utf8_lossy(&out.stderr)
+        )
+    });
+    assert_eq!(value["schema_version"], 1);
+    assert_eq!(value["command"], command);
+    assert_eq!(value["error"]["code"], "usage_error");
+}
+
+#[test]
+fn runtime_usage_errors_honor_json_envelope_matrix() {
+    let temp = Temp::new();
+    let dir = temp.0.to_str().unwrap();
+    let cases: Vec<(Vec<&str>, &str)> = vec![
+        (vec!["events", "append", "--json"], "events append"),
+        (vec!["events", "bogus", "--json"], "events"),
+        (
+            vec!["events", "append", "--run-id", "--json"],
+            "events append",
+        ),
+        (
+            vec![
+                "events", "summary", "--run-id", "demo", "--input", "x", "--json",
+            ],
+            "events summary",
+        ),
+        (vec!["tdd", "verify", "--json"], "tdd verify"),
+        (vec!["tdd", "bogus", "--json"], "tdd"),
+        (vec!["tdd", "verify", "--run-id", "--json"], "tdd verify"),
+        (vec!["receipt", "verify", "--json"], "receipt verify"),
+        (
+            vec!["receipt", "exec", "--receipt", "--json"],
+            "receipt exec",
+        ),
+        (
+            vec!["receipt", "verify", "--receipt", "--json"],
+            "receipt verify",
+        ),
+        (vec!["run", "scope", "--project", "--json"], "run"),
+        (vec!["run", "check", "--json"], "run check"),
+        (vec!["run", "reconcile", "--json"], "run reconcile"),
+        (vec!["run", "status", "--json"], "run status"),
+        (vec!["run", "bogus", "--json"], "run"),
+        (
+            vec!["run", "init", "--run-id", "demo", "--json"],
+            "run init",
+        ),
+        (
+            vec!["run", "save", "--run-id", "demo", "--json"],
+            "run save",
+        ),
+        (
+            vec![
+                "run",
+                "save",
+                "--run-id",
+                "demo",
+                "--input",
+                "x",
+                "--expect-version",
+                "bad",
+                "--json",
+            ],
+            "run",
+        ),
+        (
+            vec!["run", "save", "--run-id", "demo", "--input", "x", "--json"],
+            "run save",
+        ),
+        (
+            vec![
+                "receipt",
+                "verify",
+                "--receipt",
+                "x",
+                "--expect-exit",
+                "bad",
+                "--json",
+            ],
+            "receipt verify",
+        ),
+        (vec!["receipt", "bogus", "--json"], "receipt"),
+        (
+            vec!["tdd", "record", "--run-id", "demo", "--json"],
+            "tdd record",
+        ),
+        (vec!["task", "--json"], "task"),
+        (vec!["--json", "task"], "task"),
+        (
+            vec!["task", "bogus", "--run-id", "demo", "--json"],
+            "task bogus",
+        ),
+        (vec!["task", "status", "--run-id", "--json"], "task"),
+        (vec!["task", "status", "--json"], "task"),
+        (
+            vec!["events", "append", "--run-id", "demo", "--input", "--json"],
+            "events append",
+        ),
+        (vec!["delivery", "receipt", "--json"], "delivery receipt"),
+        (
+            vec!["delivery", "receipt", "--base", "--json"],
+            "delivery receipt",
+        ),
+        (
+            vec!["delivery", "receipt", "--unknown", "--json"],
+            "delivery receipt",
+        ),
+        (vec!["audit", "report", "--json"], "audit"),
+        (vec!["audit", "report", "--run", "--json"], "audit"),
+        (vec!["audit", "bogus", "--json"], "audit"),
+        (vec!["audit", "--json"], "audit"),
+        (vec!["quiz", "--json"], "quiz"),
+        (vec!["quiz", "bogus", "--json"], "quiz"),
+        (vec!["quiz", "publish", "--json"], "quiz publish"),
+        (vec!["prototype", "--json"], "prototype"),
+        (vec!["prototype", "bogus", "--json"], "prototype"),
+        (vec!["prototype", "check", "--json"], "prototype check"),
+        (
+            vec!["prototype", "check", "--template", "--json"],
+            "prototype check",
+        ),
+        (vec!["prototype", "build", "--json"], "prototype build"),
+        (vec!["--json", "quiz"], "quiz"),
+        (vec!["--json", "prototype"], "prototype"),
+        (vec!["--json", "audit"], "audit"),
+        (vec!["--json", "events", "append"], "events append"),
+        (vec!["--project", dir, "quiz", "--json"], "quiz"),
+        (
+            vec!["--project", dir, "receipt", "verify", "--json"],
+            "receipt",
+        ),
+        (vec!["--project", dir, "audit", "report", "--json"], "audit"),
+    ];
+    for (args, command) in cases {
+        let out = run(&temp.0, &args);
+        assert_json_usage(&out, command);
+    }
+    let human = run(&temp.0, &["--project", dir, "quiz"]);
+    assert_eq!(human.status.code(), Some(2));
+    assert!(human.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&human.stderr).contains("usage_error"));
+    for args in [
+        vec!["events", "append"],
+        vec!["run", "wat"],
+        vec!["run", "scope", "--project"],
+        vec!["delivery", "receipt"],
+        vec!["audit"],
+        vec!["quiz", "publish"],
+        vec!["prototype", "build"],
+    ] {
+        let out = run(&temp.0, &args);
+        assert_eq!(out.status.code(), Some(2), "{args:?}");
+        assert!(out.stdout.is_empty(), "{args:?}");
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert!(stderr.contains("usage"), "{args:?}: {stderr}");
+    }
+}
+
+#[test]
+fn help_and_usage_boundaries_are_consistent() {
+    let temp = Temp::new();
+    for (args, needle) in [
+        (vec!["run", "--help"], "pro5 run"),
+        (vec!["run", "scope", "--help"], "snapshot|scope"),
+        (vec!["events", "append", "--help"], "events append"),
+        (vec!["tdd", "verify", "--help"], "tdd verify"),
+        (vec!["receipt", "exec", "--help"], "receipt exec"),
+        (vec!["receipt", "verify", "--help"], "receipt verify"),
+        (vec!["task", "status", "--help"], "pro5 task"),
+        (vec!["task", "plan", "--help"], "pro5 task"),
+        (vec!["delivery", "--help"], "delivery receipt"),
+        (vec!["delivery", "receipt", "--help"], "delivery receipt"),
+        (vec!["quiz", "publish", "--help"], "quiz publish"),
+        (vec!["prototype", "check", "--help"], "prototype check"),
+        (vec!["prototype", "build", "--help"], "prototype build"),
+        (vec!["audit", "--help"], "audit report"),
+        (vec!["audit", "report", "--help"], "audit report"),
+        (vec!["host", "--json", "--help"], "usage: pro5 host"),
+        (vec!["--json", "run", "scope", "--help"], "snapshot|scope"),
+        (
+            vec!["--project", temp.0.to_str().unwrap(), "quiz", "--help"],
+            "quiz publish",
+        ),
+        (
+            vec!["--project", temp.0.to_str().unwrap(), "receipt", "--help"],
+            "receipt exec",
+        ),
+        (
+            vec!["--project", temp.0.to_str().unwrap(), "audit", "--help"],
+            "audit report",
+        ),
+    ] {
+        let out = run(&temp.0, &args);
+        assert!(
+            out.status.success(),
+            "{args:?}: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        assert!(out.stderr.is_empty(), "{args:?}");
+        let stdout = String::from_utf8_lossy(&out.stdout);
+        assert!(stdout.contains(needle), "{args:?}: {stdout}");
+    }
+    for args in [vec!["quiz"], vec!["prototype"]] {
+        let out = run(&temp.0, &args);
+        assert_eq!(out.status.code(), Some(2), "{args:?}");
+        assert!(out.stdout.is_empty(), "{args:?}");
+        assert!(String::from_utf8_lossy(&out.stderr).contains("usage:"));
+    }
+    let audit = run(&temp.0, &["audit"]);
+    assert_eq!(audit.status.code(), Some(2));
+    assert!(audit.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&audit.stderr).contains("usage_error"));
+}
+
+#[cfg(unix)]
+#[test]
+fn receipt_exec_preserves_child_arguments_after_delimiter() {
+    let temp = Temp::new();
+    let repo = temp.0.to_str().unwrap();
+    for (prefix, receipt_name) in [
+        (Vec::<&str>::new(), "child-receipt.json"),
+        (vec!["--json"], "leading-receipt.json"),
+    ] {
+        let receipt = temp.0.join(receipt_name);
+        let mut args = prefix;
+        args.extend([
+            "receipt",
+            "exec",
+            "--repo",
+            repo,
+            "--receipt",
+            receipt.to_str().unwrap(),
+            "--timeout",
+            "10",
+            "--json",
+            "--",
+            "sh",
+            "-c",
+            "test \"$1\" = --help && test \"$2\" = --json",
+            "x",
+            "--help",
+            "--json",
+        ]);
+        let out = run(&temp.0, &args);
+        assert!(
+            out.status.success(),
+            "{args:?}: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        assert!(out.stdout.is_empty(), "{args:?}");
+        assert!(out.stderr.is_empty(), "{args:?}");
+        assert!(receipt.is_file(), "{args:?}");
+    }
+
+    use std::ffi::OsString;
+    use std::os::unix::ffi::OsStringExt;
+    let bad = OsString::from_vec(b"arg-\xff".to_vec());
+    let receipt = temp.0.join(".git/frr-nonutf8.json");
+    let out = Command::new(env!("CARGO_BIN_EXE_pro5"))
+        .current_dir(&temp.0)
+        .env("OPENSPEC_TELEMETRY", "0")
+        .env("OPENSPEC_NO_UPDATE_CHECK", "1")
+        .env("OPENSPEC_NO_COMPLETIONS", "1")
+        .args([
+            OsString::from("--json"),
+            OsString::from("receipt"),
+            OsString::from("exec"),
+            OsString::from("--repo"),
+            OsString::from("."),
+            OsString::from("--receipt"),
+            receipt.clone().into_os_string(),
+            OsString::from("--timeout"),
+            OsString::from("5"),
+            OsString::from("--"),
+            OsString::from("sh"),
+            OsString::from("-c"),
+            OsString::from("exit 0"),
+            bad,
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(out.stdout.is_empty());
+    assert!(out.stderr.is_empty());
+    let receipt: Value = serde_json::from_slice(&fs::read(&receipt).unwrap()).unwrap();
+    assert_eq!(receipt["command"]["argument_count"], 4);
+    assert_eq!(
+        receipt["command"]["argv_sha256"],
+        "1f03e5da94b588b077214b8c2c6390bf48fd760fdf57c169be9aa1aa9080ad4e"
+    );
+}
+
+#[test]
+fn non_runtime_routes_and_validation_exit_classes_stay_compatible() {
+    let temp = Temp::new();
+    let dir = temp.0.to_str().unwrap();
+    let routed = run(&temp.0, &["--project", dir, "run", "scope", "--json"]);
+    assert!(routed.status.success());
+    let value: Value = serde_json::from_slice(&routed.stdout).unwrap();
+    assert_eq!(value["command"], "run scope");
+    assert!(routed.stderr.is_empty());
+
+    let delimiter_json = run(
+        &temp.0,
+        &["--project", dir, "receipt", "exec", "--", "true", "--json"],
+    );
+    assert_eq!(delimiter_json.status.code(), Some(2));
+    assert!(delimiter_json.stdout.is_empty());
+    let stderr = String::from_utf8_lossy(&delimiter_json.stderr);
+    assert!(stderr.contains("usage_error"), "{stderr}");
+    assert!(!stderr.trim_start().starts_with('{'), "{stderr}");
+
+    let quiz_delimiter = run(&temp.0, &["--project", dir, "quiz", "--", "--json"]);
+    assert_eq!(quiz_delimiter.status.code(), Some(2));
+    let stderr = String::from_utf8_lossy(&quiz_delimiter.stderr);
+    assert!(stderr.contains("usage_error"), "{stderr}");
+    assert!(!stderr.trim_start().starts_with('{'), "{stderr}");
+
+    let compat = run(&temp.0, &["--json", "compat", "openspec", "version"]);
+    assert!(compat.status.success());
+    assert_eq!(
+        String::from_utf8_lossy(&compat.stdout).trim(),
+        "OpenSpec 2.4.1 (standalone)"
+    );
+    assert!(compat.stderr.is_empty());
+
+    let archive = run(
+        &temp.0,
+        &[
+            "--project",
+            temp.0.to_str().unwrap(),
+            "archive",
+            "recover",
+            "--help",
+        ],
+    );
+    assert!(archive.status.success());
+    assert!(String::from_utf8_lossy(&archive.stdout).contains("archive recover"));
+
+    let audit = run(
+        &temp.0,
+        &["audit", "report", "--run", "missing-run", "--json"],
+    );
+    assert_eq!(audit.status.code(), Some(1));
+    let value: Value = serde_json::from_slice(&audit.stderr).unwrap();
+    assert_eq!(value["command"], "audit");
+    assert_eq!(value["error"]["code"], "audit_error");
+
+    let quiz = run(&temp.0, &["quiz", "publish", "0", "unused.json", "--json"]);
+    assert_eq!(quiz.status.code(), Some(1));
+    let value: Value = serde_json::from_slice(&quiz.stderr).unwrap();
+    assert_eq!(value["command"], "quiz publish");
+    assert_eq!(value["error"]["code"], "invalid_content");
+
+    let prototype = run(
+        &temp.0,
+        &["prototype", "check", "missing-tokens.json", "--json"],
+    );
+    assert_eq!(prototype.status.code(), Some(1));
+    let value: Value = serde_json::from_slice(&prototype.stderr).unwrap();
+    assert_eq!(value["command"], "prototype check");
+    assert_eq!(value["error"]["code"], "invalid_content");
+
+    let receipt = run(
+        &temp.0,
+        &[
+            "delivery",
+            "receipt",
+            "--project",
+            temp.0.to_str().unwrap(),
+            "--base",
+            "HEAD",
+            "--validate",
+            "--json",
+        ],
+    );
+    assert_eq!(receipt.status.code(), Some(2));
+    let value: Value = serde_json::from_slice(&receipt.stderr).unwrap();
+    assert_eq!(value["command"], "delivery receipt");
+    assert_eq!(value["error"]["code"], "invalid_content");
 }

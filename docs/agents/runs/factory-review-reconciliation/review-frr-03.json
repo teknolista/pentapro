@@ -1,0 +1,43 @@
+{
+  "report": "independent-review-recheck",
+  "invocation_id": "frr-review-03",
+  "task_id": "frr-t5-review",
+  "attempt": 3,
+  "run_id": "factory-review-reconciliation",
+  "record_version": 6,
+  "role": "factory-reviewer",
+  "snapshot_exercised": {
+    "full": "ee72aef6a4443b8142403cf4fed63ef140300935f48dce13fd8da5dddf087f5b",
+    "source": "9e0cec6d42410422bdfc745b2a1bb58a485e7ace0b5de85422123d68947664bc",
+    "change": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "head": "88a0d7fdd9176a50f5c53fe636808411168a650a"
+  },
+  "verdict": "PASS WITH NOTES",
+  "blocking_findings": [],
+  "resolved": [
+    "FRR-REV-01 raw OsString preservation through leading-option normalization for receipt and cli_os, including non-UTF8 child argv with leading --json",
+    "FRR-REV-02/B-1 unsupported leading --project rejection computes JSON mode only before first -- delimiter",
+    "FRR-REV-06 help precedence over unsupported leading --project documented and tested",
+    "Verifier non-blocking tdd record required-option precedence before project_root",
+    "Parity reference ownership/envelope/audit raw shape wording aligned",
+    "Archive status/lifecycle accepted, test/proof coverage expanded, cli-probe-matrix.json recorded"
+  ],
+  "non_blocking_notes": [
+    "FRR-REV-03R proof metadata names canceled frr-verify-02/frr-review-02 and intermediate full snapshot 0717ef56...; finalize final invocation IDs and note docs-only snapshot delta",
+    "FRR-REV-04R proof row should attribute raw host check compatibility to test/factory_primitives.rs and direct non-UTF8 receipt hash to test/receipts.rs as combined suites",
+    "FRR-REV-05R features publication wording can be read as present before T6; receipts are recorded in run record at publication"
+  ],
+  "checks": [
+    "pro5 run scope/snapshot confirmed supplied hashes",
+    "cargo test --locked --test cli_robustness --test run_state --test receipts: 9 + 18 + 15 passed",
+    "git diff --check clean",
+    "manual probes for non-UTF8 leading-json receipt child argv, delimiter rejection human mode for receipt/quiz/audit, help precedence, non-Git tdd record precedence"
+  ],
+  "limits": [
+    "read-only recheck did not rerun full cargo/clippy/windows/verify/hosted CI",
+    "non-UTF8 leading-option paths for runtime families other than receipt remain pre-existing lossy String conversion outside FRR-REV-01 receipt-child fix",
+    "no native Windows/macOS runtime locally"
+  ],
+  "observed_model": "opencode-go/deepseek-v4.1-flash",
+  "host_metadata_note": "model identity host-provided; requested/effort/usage unknown"
+}

@@ -15,6 +15,7 @@ those owners.
 - [Factory capability matrix](reference/factory-capability-matrix.md) — host/tool capabilities a factory run depends on.
 - [Host readiness checklist](reference/host-readiness-checklist.md) — go/no-go checks before claiming host readiness.
 - [Factory run persistence](reference/factory-run-persistence.md) — execution-record storage and recovery controls.
+- [Pro5 runtime helper parity](reference/pro5-runtime-parity.md) — nine-helper cutover matrix, preserved formats/contracts, test owners and declared residual limits.
 - [Plugin distribution](reference/plugin-distribution.md) — supported host routes, exported bundles and generated metadata.
 
 ## Guides

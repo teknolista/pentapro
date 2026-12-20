@@ -315,54 +315,74 @@ fn gh(args: &[&str], stdin: Option<&str>) -> std::result::Result<String, String>
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }
 
-fn fail_msg(message: &str) -> i32 {
-    eprintln!("error: {message}");
-    1
-}
-
-fn usage_msg(message: &str) -> i32 {
-    eprintln!("usage: {message}");
-    2
-}
-
 pub fn cli(args: &[String]) -> i32 {
-    if args.is_empty() || args.iter().any(|value| value == "--help" || value == "-h") {
-        println!(
-            "usage: pro5 quiz publish <pr> <quiz.json> [--dry-run] [--repo [HOST/]OWNER/REPO] [--head SHA] [--json]"
-        );
-        return if args.is_empty() { 2 } else { 0 };
+    let json_requested = crate::factory::json_requested(args);
+    let usage_line = "pro5 quiz publish <pr> <quiz.json> [--dry-run] [--repo [HOST/]OWNER/REPO] [--head SHA] [--json]";
+    if args.iter().any(|value| value == "--help" || value == "-h") {
+        println!("usage: {usage_line}");
+        return 0;
+    }
+    if args.is_empty() {
+        eprintln!("usage: {usage_line}");
+        return 2;
+    }
+    let fail_msg = |message: &str| -> i32 {
+        if json_requested {
+            eprintln!(
+                "{}",
+                serde_json::json!({"schema_version": 1, "command": "quiz publish", "error": {"code": "invalid_content", "message": message}})
+            );
+        } else {
+            eprintln!("error: {message}");
+        }
+        1
+    };
+    let usage_msg = |message: &str, command: &str| -> i32 {
+        if json_requested {
+            eprintln!(
+                "{}",
+                serde_json::json!({"schema_version": 1, "command": command, "error": {"code": "usage_error", "message": message}})
+            );
+        } else {
+            eprintln!("usage: {message}");
+        }
+        2
+    };
+    if args[0].starts_with('-') {
+        return usage_msg(usage_line, "quiz");
     }
     if args[0] != "publish" {
         return usage_msg(
             "pro5 quiz publish <pr> <quiz.json> [--dry-run] [--repo REPO] [--head SHA]",
+            "quiz",
         );
     }
     let mut positional: Vec<String> = Vec::new();
     let mut dry_run = false;
     let mut repo: Option<String> = None;
     let mut head: Option<String> = None;
-    let mut json_out = false;
+    let json_out = json_requested;
     let mut index = 1;
     while index < args.len() {
         match args[index].as_str() {
             "--dry-run" => dry_run = true,
-            "--json" => json_out = true,
+            "--json" => {}
             "--repo" => {
                 index += 1;
                 let Some(v) = args.get(index).filter(|v| !v.starts_with("--")) else {
-                    return usage_msg("--repo requires a value");
+                    return usage_msg("--repo requires a value", "quiz publish");
                 };
                 repo = Some(v.clone());
             }
             "--head" => {
                 index += 1;
                 let Some(v) = args.get(index).filter(|v| !v.starts_with("--")) else {
-                    return usage_msg("--head requires a value");
+                    return usage_msg("--head requires a value", "quiz publish");
                 };
                 head = Some(v.clone());
             }
             other if other.starts_with("--") => {
-                return usage_msg(&format!("unexpected argument: {other}"));
+                return usage_msg(&format!("unexpected argument: {other}"), "quiz publish");
             }
             other => positional.push(other.to_owned()),
         }
@@ -371,6 +391,7 @@ pub fn cli(args: &[String]) -> i32 {
     if positional.len() != 2 {
         return usage_msg(
             "pro5 quiz publish <pr> <quiz.json> [--dry-run] [--repo REPO] [--head SHA]",
+            "quiz publish",
         );
     }
     let pr = positional[0].clone();
@@ -379,7 +400,7 @@ pub fn cli(args: &[String]) -> i32 {
         return fail_msg("PR number must be a positive integer.");
     }
     if !dry_run && (repo.is_none() || head.is_none()) {
-        return usage_msg("publication requires --repo and --head");
+        return usage_msg("publication requires --repo and --head", "quiz publish");
     }
     if let Some(head) = &head
         && (head.len() != 40 || !head.bytes().all(|b| b.is_ascii_hexdigit()))

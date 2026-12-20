@@ -1204,6 +1204,9 @@ pub fn cli(args: &[String]) -> i32 {
         println!(
             "       pro5 delivery plan|record|verify --run-id <id> [--input <file>] [--project <git-root>] [--json]"
         );
+        println!(
+            "       pro5 delivery receipt --base <sha> [--head <sha|HEAD>] [--staged] [--validate] [--github-output] [--project <git-root>] [--json]"
+        );
         return 0;
     }
     let parsed = match parse_args(args) {

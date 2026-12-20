@@ -672,11 +672,7 @@ fn envelope(command: &str, data: serde_json::Value) -> serde_json::Value {
     json!({"schema_version": 1, "command": command, "data": data})
 }
 
-fn fail(command: &str, json: bool, error: Error) -> i32 {
-    if error.code == "usage_error" {
-        eprintln!("{}: {}", error.code, error.message);
-        return 2;
-    }
+fn emit_error(command: &str, json: bool, error: &Error) {
     if json {
         eprintln!(
             "{}",
@@ -685,7 +681,11 @@ fn fail(command: &str, json: bool, error: Error) -> i32 {
     } else {
         eprintln!("{}: {}", error.code, error.message);
     }
-    1
+}
+
+fn fail(command: &str, json: bool, error: Error) -> i32 {
+    emit_error(command, json, &error);
+    if error.code == "usage_error" { 2 } else { 1 }
 }
 
 fn print_human(command: &str, data: &serde_json::Value) {
@@ -730,10 +730,16 @@ pub fn cli(args: &[String]) -> i32 {
 }
 
 pub fn cli_os(args: &[OsString]) -> i32 {
-    if args
-        .first()
-        .is_some_and(|value| value == "--help" || value == "-h")
-    {
+    let option_end = args
+        .iter()
+        .position(|value| value.to_str() == Some("--"))
+        .unwrap_or(args.len());
+    let options = &args[..option_end];
+    let json_requested = options.iter().any(|value| value.to_str() == Some("--json"));
+    let help_requested = options
+        .iter()
+        .any(|value| matches!(value.to_str(), Some("--help" | "-h")));
+    if help_requested {
         println!(
             "usage: pro5 receipt exec --repo <path> --receipt <new-file> --timeout <seconds> [--json] -- <command> [args...]"
         );
@@ -744,13 +750,17 @@ pub fn cli_os(args: &[OsString]) -> i32 {
     }
     let command = args.first().and_then(|value| value.to_str()).unwrap_or("");
     if !["exec", "verify"].contains(&command) {
-        eprintln!("receipt: unknown command");
-        return 2;
+        let message = if command.is_empty() || command.starts_with('-') {
+            "missing command"
+        } else {
+            "unknown command"
+        };
+        return fail("receipt", json_requested, error("usage_error", message));
     }
     let full = format!("receipt {command}");
     let mut repo = match std::env::current_dir() {
         Ok(repo) => repo,
-        Err(e) => return fail(&full, false, error("io_error", e.to_string())),
+        Err(e) => return fail(&full, json_requested, error("io_error", e.to_string())),
     };
     let mut receipt = None;
     let mut timeout = None;
@@ -758,7 +768,7 @@ pub fn cli_os(args: &[OsString]) -> i32 {
     let mut expect_fingerprint = None;
     let mut expect_head = None;
     let mut expect_sha = None;
-    let mut json = false;
+    let json = json_requested;
     let mut argv: Vec<OsString> = Vec::new();
     let mut index = 1;
     while index < args.len() {
@@ -774,8 +784,11 @@ pub fn cli_os(args: &[OsString]) -> i32 {
                     .get(index)
                     .filter(|value| !value.to_string_lossy().starts_with("--"))
                 else {
-                    eprintln!("receipt: --repo requires a value");
-                    return 2;
+                    return fail(
+                        &full,
+                        json_requested,
+                        error("usage_error", "--repo requires a value"),
+                    );
                 };
                 repo = PathBuf::from(value);
             }
@@ -787,8 +800,11 @@ pub fn cli_os(args: &[OsString]) -> i32 {
                 {
                     Some(value) => receipt = Some(PathBuf::from(value)),
                     None => {
-                        eprintln!("receipt: --receipt requires a value");
-                        return 2;
+                        return fail(
+                            &full,
+                            json_requested,
+                            error("usage_error", "--receipt requires a value"),
+                        );
                     }
                 }
             }
@@ -799,8 +815,11 @@ pub fn cli_os(args: &[OsString]) -> i32 {
                     .filter(|value| !value.to_string_lossy().starts_with("--"))
                     .and_then(|value| value.to_str())
                 else {
-                    eprintln!("receipt: --timeout requires a value");
-                    return 2;
+                    return fail(
+                        &full,
+                        json_requested,
+                        error("usage_error", "--timeout requires a value"),
+                    );
                 };
                 timeout = value.parse::<f64>().ok();
             }
@@ -811,14 +830,20 @@ pub fn cli_os(args: &[OsString]) -> i32 {
                     .filter(|value| !value.to_string_lossy().starts_with("--"))
                     .and_then(|value| value.to_str())
                 else {
-                    eprintln!("receipt: --expect-exit requires a value");
-                    return 2;
+                    return fail(
+                        &full,
+                        json_requested,
+                        error("usage_error", "--expect-exit requires a value"),
+                    );
                 };
                 match value.parse::<i64>() {
                     Ok(value) => expect_exit = Some(value),
                     Err(_) => {
-                        eprintln!("receipt: invalid --expect-exit");
-                        return 2;
+                        return fail(
+                            &full,
+                            json_requested,
+                            error("usage_error", "invalid --expect-exit"),
+                        );
                     }
                 }
             }
@@ -829,8 +854,11 @@ pub fn cli_os(args: &[OsString]) -> i32 {
                     .filter(|value| !value.to_string_lossy().starts_with("--"))
                     .and_then(|value| value.to_str())
                 else {
-                    eprintln!("receipt: --expect-fingerprint requires a value");
-                    return 2;
+                    return fail(
+                        &full,
+                        json_requested,
+                        error("usage_error", "--expect-fingerprint requires a value"),
+                    );
                 };
                 expect_fingerprint = Some(value.to_owned());
             }
@@ -841,8 +869,11 @@ pub fn cli_os(args: &[OsString]) -> i32 {
                     .filter(|value| !value.to_string_lossy().starts_with("--"))
                     .and_then(|value| value.to_str())
                 else {
-                    eprintln!("receipt: --expect-head requires a value");
-                    return 2;
+                    return fail(
+                        &full,
+                        json_requested,
+                        error("usage_error", "--expect-head requires a value"),
+                    );
                 };
                 expect_head = Some(value.to_owned());
             }
@@ -853,27 +884,39 @@ pub fn cli_os(args: &[OsString]) -> i32 {
                     .filter(|value| !value.to_string_lossy().starts_with("--"))
                     .and_then(|value| value.to_str())
                 else {
-                    eprintln!("receipt: --expect-sha256 requires a value");
-                    return 2;
+                    return fail(
+                        &full,
+                        json_requested,
+                        error("usage_error", "--expect-sha256 requires a value"),
+                    );
                 };
                 expect_sha = Some(value.to_owned());
             }
-            "--json" => json = true,
+            "--json" => {}
             other => {
-                eprintln!("receipt: unexpected argument: {other}");
-                return 2;
+                return fail(
+                    &full,
+                    json_requested,
+                    error("usage_error", format!("unexpected argument: {other}")),
+                );
             }
         }
         index += 1;
     }
     let Some(receipt) = receipt else {
-        eprintln!("receipt: --receipt required");
-        return 2;
+        return fail(
+            &full,
+            json_requested,
+            error("usage_error", "--receipt required"),
+        );
     };
     if command == "exec" {
         let Some(timeout) = timeout else {
-            eprintln!("receipt: --timeout required");
-            return 2;
+            return fail(
+                &full,
+                json_requested,
+                error("usage_error", "--timeout required"),
+            );
         };
         return match exec(&repo, &receipt, timeout, &argv) {
             Ok(code) => {
@@ -885,7 +928,8 @@ pub fn cli_os(args: &[OsString]) -> i32 {
                 }
                 code
             }
-            Err(error)
+            Err(error) => {
+                emit_error(&full, json, &error);
                 if matches!(
                     error.code,
                     "usage_error"
@@ -894,14 +938,11 @@ pub fn cli_os(args: &[OsString]) -> i32 {
                         | "already_exists"
                         | "io_error"
                         | "project_not_found"
-                ) =>
-            {
-                eprintln!("{}: {}", error.code, error.message);
-                2
-            }
-            Err(error) => {
-                eprintln!("{}: {}", error.code, error.message);
-                1
+                ) {
+                    2
+                } else {
+                    1
+                }
             }
         };
     }

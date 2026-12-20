@@ -1,0 +1,51 @@
+{
+  "report": "independent-verification-recheck",
+  "invocation_id": "frr-verify-03",
+  "task_id": "frr-t5-verify",
+  "attempt": 3,
+  "run_id": "factory-review-reconciliation",
+  "record_version": 6,
+  "role": "factory-verifier",
+  "snapshot_supplied": {
+    "full": "ee72aef6a4443b8142403cf4fed63ef140300935f48dce13fd8da5dddf087f5b",
+    "source": "9e0cec6d42410422bdfc745b2a1bb58a485e7ace0b5de85422123d68947664bc",
+    "change": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "head": "88a0d7fdd9176a50f5c53fe636808411168a650a"
+  },
+  "verdict": "NOT READY — functional criteria PASS; blocking E-1 evidence/run metadata alignment only.",
+  "functional_results": {
+    "B-1": "PASS delimiter/JSON fix",
+    "B-2": "PASS archived change status/lifecycle/next action",
+    "FRR-REV-01": "PASS raw OsString preservation and non-UTF8 child argv with leading --json",
+    "tdd_record_precedence": "PASS",
+    "help_precedence": "PASS",
+    "parity_evaluation_proof_wording": "PASS with metadata corrections needed",
+    "tests_docs_regressions": "PASS none observed"
+  },
+  "blocking_finding": {
+    "id": "E-1",
+    "summary": "Current run/evidence metadata cites stale full/source snapshot, 1080 Markdown count, placeholder time, canceled frr-verify-02/frr-review-02 invocations instead of attempt-3 rechecks; archived proof embeds self-referential intermediate full snapshot 0717ef56...",
+    "locations": [
+      "docs/agents/runs/factory-review-reconciliation/run.json gate reasons/next_action/FRR-T4 evidence",
+      "docs/agents/runs/factory-review-reconciliation/cli-probe-matrix.json full_snapshot/captured_at",
+      "pentapro/changes/archive/2026-12-19_factory-review-reconciliation/proof.md lines 27-28 and FRR-R2 row attribution"
+    ]
+  },
+  "non_blocking": [
+    "PROOF row should attribute raw host check compatibility to test/factory_primitives.rs or test/i8.rs and direct non-UTF8 receipt hash to test/receipts.rs; cli_robustness owns leading-json case",
+    "cli-probe-matrix valid 15 probes but stale full snapshot/timestamp",
+    "Hosted CI and receipt closeout pending T6; local Node 26.15.1 vs declared 24; Rust 1.100.1 vs 1.100.0"
+  ],
+  "checks": [
+    "cargo build --locked rc 0; pro5 --version pro5 1.1.0",
+    "run snapshot/scope exact supplied hashes; run check rc 0",
+    "cargo test --locked --test cli_robustness --test run_state: 9+18 passed",
+    "cargo test --locked: 33 groups, 1160 passed/0 failed",
+    "strict parity 10 passed; fmt/clippy Linux+Windows-target; Windows-target check rc 0",
+    "scripts/verify.sh rc 0: 1082 Markdown, 2910 links/anchors, 27 version checks, 0 issues; 54 inventory; 20 cases; 218 Python OK/14 skipped; Node 27+4",
+    "package_plugin --check; host check current 18/18/3 customized; mirrors/whitespace clean",
+    "manual delimiter/help/non-Git tdd record probes matched corrected behavior"
+  ],
+  "observed_model": "opencode-go/deepseek-v4.1-flash",
+  "host_metadata_note": "model identity host-provided; requested/effort/usage unknown"
+}

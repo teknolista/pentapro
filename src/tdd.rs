@@ -477,19 +477,15 @@ fn envelope(command: &str, data: serde_json::Value) -> serde_json::Value {
 }
 
 fn fail(command: &str, json: bool, error: Error) -> i32 {
-    if error.code == "usage_error" {
-        eprintln!("{}: {}", error.code, error.message);
-        return 2;
-    }
     if json {
         eprintln!(
             "{}",
-            json!({"schema_version": 1, "command": command, "error": {"code": error.code, "message": error.message}})
+            serde_json::json!({"schema_version": 1, "command": command, "error": {"code": error.code, "message": error.message}})
         );
     } else {
         eprintln!("{}: {}", error.code, error.message);
     }
-    1
+    if error.code == "usage_error" { 2 } else { 1 }
 }
 
 fn human_text(value: Option<&serde_json::Value>) -> Option<&str> {
@@ -557,10 +553,7 @@ fn print_human(command: &str, data: &serde_json::Value) {
 }
 
 pub fn cli(args: &[String]) -> i32 {
-    if args
-        .first()
-        .is_some_and(|value| value == "--help" || value == "-h")
-    {
+    if crate::factory::help_requested(args) {
         println!(
             "usage: pro5 tdd record --run-id <id> --record-id <id> --task <id> --criterion <id> --phase <phase> --receipt <file> [--project <git-root>] [--json]"
         );
@@ -569,15 +562,20 @@ pub fn cli(args: &[String]) -> i32 {
         );
         return 0;
     }
+    let json_requested = crate::factory::json_requested(args);
     let command = args.first().map(String::as_str).unwrap_or("");
     if !["record", "verify"].contains(&command) {
-        eprintln!("tdd: unknown command");
-        return 2;
+        let message = if command.is_empty() || command.starts_with('-') {
+            "missing command"
+        } else {
+            "unknown command"
+        };
+        return fail("tdd", json_requested, error("usage_error", message));
     }
     let full = format!("tdd {command}");
     let mut root = match std::env::current_dir() {
         Ok(root) => root,
-        Err(e) => return fail(&full, false, error("io_error", e.to_string())),
+        Err(e) => return fail(&full, json_requested, error("io_error", e.to_string())),
     };
     let mut run_id = None;
     let mut record_id = None;
@@ -585,78 +583,121 @@ pub fn cli(args: &[String]) -> i32 {
     let mut criterion = None;
     let mut phase = None;
     let mut receipt = None;
-    let mut json = false;
+    let mut json = json_requested;
     let mut index = 1;
     while index < args.len() {
         match args[index].as_str() {
             "--project" => {
                 index += 1;
                 let Some(value) = args.get(index).filter(|value| !value.starts_with("--")) else {
-                    eprintln!("tdd: --project requires a value");
-                    return 2;
+                    return fail(
+                        &full,
+                        json_requested,
+                        error("usage_error", "--project requires a value"),
+                    );
                 };
                 root = PathBuf::from(value);
             }
             "--run-id" => {
                 index += 1;
                 let Some(value) = args.get(index).filter(|value| !value.starts_with("--")) else {
-                    eprintln!("tdd: --run-id requires a value");
-                    return 2;
+                    return fail(
+                        &full,
+                        json_requested,
+                        error("usage_error", "--run-id requires a value"),
+                    );
                 };
                 run_id = Some(value.clone());
             }
             "--record-id" => {
                 index += 1;
                 let Some(value) = args.get(index).filter(|value| !value.starts_with("--")) else {
-                    eprintln!("tdd: --record-id requires a value");
-                    return 2;
+                    return fail(
+                        &full,
+                        json_requested,
+                        error("usage_error", "--record-id requires a value"),
+                    );
                 };
                 record_id = Some(value.clone());
             }
             "--task" => {
                 index += 1;
                 let Some(value) = args.get(index).filter(|value| !value.starts_with("--")) else {
-                    eprintln!("tdd: --task requires a value");
-                    return 2;
+                    return fail(
+                        &full,
+                        json_requested,
+                        error("usage_error", "--task requires a value"),
+                    );
                 };
                 task = Some(value.clone());
             }
             "--criterion" => {
                 index += 1;
                 let Some(value) = args.get(index).filter(|value| !value.starts_with("--")) else {
-                    eprintln!("tdd: --criterion requires a value");
-                    return 2;
+                    return fail(
+                        &full,
+                        json_requested,
+                        error("usage_error", "--criterion requires a value"),
+                    );
                 };
                 criterion = Some(value.clone());
             }
             "--phase" => {
                 index += 1;
                 let Some(value) = args.get(index).filter(|value| !value.starts_with("--")) else {
-                    eprintln!("tdd: --phase requires a value");
-                    return 2;
+                    return fail(
+                        &full,
+                        json_requested,
+                        error("usage_error", "--phase requires a value"),
+                    );
                 };
                 phase = Some(value.clone());
             }
             "--receipt" => {
                 index += 1;
                 let Some(value) = args.get(index).filter(|value| !value.starts_with("--")) else {
-                    eprintln!("tdd: --receipt requires a value");
-                    return 2;
+                    return fail(
+                        &full,
+                        json_requested,
+                        error("usage_error", "--receipt requires a value"),
+                    );
                 };
                 receipt = Some(value.clone());
             }
             "--json" => json = true,
             other => {
-                eprintln!("tdd: unexpected argument: {other}");
-                return 2;
+                return fail(
+                    &full,
+                    json_requested,
+                    error("usage_error", format!("unexpected argument: {other}")),
+                );
             }
         }
         index += 1;
     }
     let Some(run_id) = run_id else {
-        eprintln!("tdd: --run-id required");
-        return 2;
+        return fail(
+            &full,
+            json_requested,
+            error("usage_error", "--run-id required"),
+        );
     };
+    if command == "record"
+        && (record_id.is_none()
+            || task.is_none()
+            || criterion.is_none()
+            || phase.is_none()
+            || receipt.is_none())
+    {
+        return fail(
+            &full,
+            json,
+            error(
+                "usage_error",
+                "record requires --record-id, --task, --criterion, --phase, --receipt",
+            ),
+        );
+    }
     let root = match project_root(&root) {
         Ok(root) => root,
         Err(error) => return fail(&full, json, error),

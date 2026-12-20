@@ -40,6 +40,10 @@ impl Temp {
         self.git(&["init", "-q"]);
         self.git(&["config", "user.email", "test@example.com"]);
         self.git(&["config", "user.name", "Test"]);
+        let excludes = self.0.join(".git").join("pentapro-empty-exclude");
+        fs::write(&excludes, b"").unwrap();
+        let excludes_value = excludes.to_string_lossy().replace('\\', "/");
+        self.git(&["config", "core.excludesfile", &excludes_value]);
         fs::write(self.0.join("README.md"), "seed\n").unwrap();
         self.git(&["add", "README.md"]);
         self.git(&["commit", "-qm", "seed"]);
@@ -374,8 +378,8 @@ fn init_writes_stable_documented_format() {
     assert_eq!(record["history"].as_array().unwrap().len(), 1);
     assert_eq!(record["history"][0]["state"], "INTAKE");
     assert_eq!(
-        initialized["data"]["path"],
-        record_path.to_string_lossy().as_ref()
+        fs::canonicalize(initialized["data"]["path"].as_str().unwrap()).unwrap(),
+        fs::canonicalize(&record_path).unwrap()
     );
 
     fs::remove_dir_all(temp.0.join("docs/agents/runs/diff-run")).unwrap();
@@ -480,10 +484,32 @@ fn fingerprint_edge_cases_are_stable() {
     fs::write(temp.0.join(&name), "bytes\n").unwrap();
     temp.git(&["add", "-A"]);
     temp.git(&["commit", "-qm", "edges"]);
+    let listed = Command::new("git")
+        .args(["ls-files", "-z"])
+        .current_dir(&temp.0)
+        .output()
+        .unwrap();
+    assert!(listed.status.success());
+    for expected in [
+        b"README.md".as_slice(),
+        b"link.md".as_slice(),
+        b"sub/AGENTS.log".as_slice(),
+        b"bad-\xff.txt".as_slice(),
+    ] {
+        assert!(
+            listed
+                .stdout
+                .split(|byte| *byte == 0)
+                .any(|item| item == expected),
+            "fixture inventory missing {:?}: {}",
+            String::from_utf8_lossy(expected),
+            String::from_utf8_lossy(&listed.stdout)
+        );
+    }
     let native = ok(&temp.0, &["run", "snapshot", "--json"]);
     assert_eq!(
         native["data"]["fingerprint"],
-        "6aa0e6d46907549514540ebdfc74ef1349a65bd0a6c655df12ee08de406bbaa8"
+        "b197549036fc3f0f0454b1f22c387134d30bce96dd1ac109371c43eadc0ca954"
     );
     let expected_head = Command::new("git")
         .args(["rev-parse", "HEAD"])

@@ -853,10 +853,6 @@ fn envelope(command: &str, data: serde_json::Value) -> serde_json::Value {
 }
 
 fn fail(command: &str, json: bool, error: Error) -> i32 {
-    if error.code == "usage_error" {
-        eprintln!("{}: {}", error.code, error.message);
-        return 2;
-    }
     if json {
         eprintln!(
             "{}",
@@ -865,7 +861,7 @@ fn fail(command: &str, json: bool, error: Error) -> i32 {
     } else {
         eprintln!("{}: {}", error.code, error.message);
     }
-    1
+    if error.code == "usage_error" { 2 } else { 1 }
 }
 
 fn human_value(value: Option<&serde_json::Value>) -> String {
@@ -1080,11 +1076,19 @@ fn parse_common(
         match args[index].as_str() {
             "--project" => {
                 index += 1;
-                project = PathBuf::from(args.get(index).ok_or("--project requires a value")?);
+                let value = args
+                    .get(index)
+                    .filter(|value| !value.starts_with("--"))
+                    .ok_or("--project requires a value")?;
+                project = PathBuf::from(value);
             }
             "--run-id" => {
                 index += 1;
-                run_id = Some(args.get(index).ok_or("--run-id requires a value")?.clone());
+                let value = args
+                    .get(index)
+                    .filter(|value| !value.starts_with("--"))
+                    .ok_or("--run-id requires a value")?;
+                run_id = Some(value.clone());
             }
             "--json" => json = true,
             other => rest.push(other.to_owned()),
@@ -1095,34 +1099,23 @@ fn parse_common(
 }
 
 pub fn cli(args: &[String]) -> i32 {
-    if args
-        .first()
-        .is_some_and(|value| value == "--help" || value == "-h")
-    {
+    if crate::factory::help_requested(args) {
         println!(
             "usage: pro5 task <init|plan|validate|show|next|status|evidence|check|recover> [--run-id <id>] [--project <git-root>] [--json]"
         );
         println!("Run 'pro5 task' without arguments for usage errors without a panic.");
         return 0;
     }
-    let json_requested = args.iter().any(|argument| argument == "--json");
+    let json_requested = crate::factory::json_requested(args);
     let Some(command) = args.first().map(String::as_str) else {
-        eprintln!("task: missing command");
-        return 2;
+        return crate::factory::usage_fail(args, "task", "missing command");
     };
+    if command.starts_with('-') {
+        return crate::factory::usage_fail(args, "task", "missing command");
+    }
     let (project, run_id, json, mut rest) = match parse_common(&args[1..]) {
         Ok(value) => value,
-        Err(message) => {
-            if json_requested {
-                eprintln!(
-                    "{}",
-                    json!({"schema_version": 1, "command": "task", "error": {"code": "usage_error", "message": message}})
-                );
-            } else {
-                eprintln!("task: {message}");
-            }
-            return 2;
-        }
+        Err(message) => return crate::factory::usage_fail(args, "task", &message),
     };
     if rest.first().map(String::as_str) == Some(command) {
         rest.remove(0);
@@ -1268,8 +1261,11 @@ pub fn cli(args: &[String]) -> i32 {
             }
         }
         _ => {
-            eprintln!("task: unknown command");
-            return 2;
+            return fail(
+                &full,
+                json_requested,
+                error("usage_error", "unknown command"),
+            );
         }
     };
     match result {

@@ -11,42 +11,66 @@ use std::{
     path::{Path, PathBuf},
 };
 
-pub fn cli(args: &[String]) -> i32 {
-    if args.first().map(String::as_str) == Some("--help")
-        || args.first().map(String::as_str) == Some("-h")
-        || args.is_empty()
-    {
-        print_help();
-        return if args.is_empty() { 1 } else { 0 };
+fn usage_fail(json: bool, message: &str) -> i32 {
+    if json {
+        eprintln!(
+            "{}",
+            serde_json::json!({"schema_version": 1, "command": "audit", "error": {"code": "usage_error", "message": message}})
+        );
+    } else {
+        eprintln!("usage_error: {message}");
     }
-    if args.first().map(String::as_str) != Some("report") {
-        eprintln!("error: unknown audit command");
-        return 1;
+    2
+}
+
+fn audit_fail(json: bool, message: &str) -> i32 {
+    if json {
+        eprintln!(
+            "{}",
+            serde_json::json!({"schema_version": 1, "command": "audit", "error": {"code": "audit_error", "message": message}})
+        );
+    } else {
+        eprintln!("Error: {message}");
+    }
+    1
+}
+
+pub fn cli(args: &[String]) -> i32 {
+    if crate::factory::help_requested(args) {
+        print_help();
+        return 0;
+    }
+    let json_out = crate::factory::json_requested(args);
+    let command = args.first().map(String::as_str).unwrap_or("");
+    if command.is_empty() || command.starts_with('-') {
+        return usage_fail(json_out, "missing audit command");
+    }
+    if command != "report" {
+        return usage_fail(json_out, "unknown audit command");
     }
     let mut run = None;
-    let mut json_out = false;
     let mut root: Option<PathBuf> = None;
     let mut index = 1;
     while index < args.len() {
         match args[index].as_str() {
             "--run" => {
-                if index + 1 >= args.len() {
-                    eprintln!("error: option '--run <id>' argument missing");
-                    return 1;
-                }
-                run = Some(args[index + 1].clone());
+                let Some(value) = args.get(index + 1).filter(|value| !value.starts_with("--"))
+                else {
+                    return usage_fail(json_out, "option '--run <id>' argument missing");
+                };
+                run = Some(value.clone());
                 index += 1;
             }
             value if value.starts_with("--run=") => {
                 run = Some(value["--run=".len()..].to_owned());
             }
-            "--json" => json_out = true,
+            "--json" => {}
             "--root" => {
-                if index + 1 >= args.len() {
-                    eprintln!("error: option '--root <path>' argument missing");
-                    return 1;
-                }
-                root = Some(PathBuf::from(&args[index + 1]));
+                let Some(value) = args.get(index + 1).filter(|value| !value.starts_with("--"))
+                else {
+                    return usage_fail(json_out, "option '--root <path>' argument missing");
+                };
+                root = Some(PathBuf::from(value));
                 index += 1;
             }
             "-h" | "--help" => {
@@ -54,36 +78,33 @@ pub fn cli(args: &[String]) -> i32 {
                 return 0;
             }
             other => {
-                eprintln!("error: unexpected argument '{other}'");
-                return 1;
+                return usage_fail(json_out, &format!("unexpected argument '{other}'"));
             }
         }
         index += 1;
     }
     let Some(run) = run else {
-        eprintln!("error: missing required option '--run <id>'");
-        return 1;
+        return usage_fail(json_out, "missing required option '--run <id>'");
     };
     let base = match root {
         Some(root) => root,
         None => match std::env::current_dir() {
             Ok(cwd) => cwd,
-            Err(_) => return 2,
+            Err(_) => return audit_fail(json_out, "cannot determine current directory"),
         },
     };
     let run_dir = match find_run_dir(&base, &run) {
         Some(path) => path,
         None => {
-            eprintln!("Error: run '{run}' not found under docs/agents/runs");
-            return 1;
+            return audit_fail(
+                json_out,
+                &format!("run '{run}' not found under docs/agents/runs"),
+            );
         }
     };
     let report = match build(&run_dir, &run) {
         Ok(report) => report,
-        Err(message) => {
-            eprintln!("Error: {message}");
-            return 1;
-        }
+        Err(message) => return audit_fail(json_out, &message),
     };
     if json_out {
         println!(

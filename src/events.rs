@@ -503,10 +503,6 @@ fn envelope(command: &str, data: serde_json::Value) -> serde_json::Value {
 }
 
 fn fail(command: &str, json: bool, error: Error) -> i32 {
-    if error.code == "usage_error" {
-        eprintln!("{}: {}", error.code, error.message);
-        return 2;
-    }
     if json {
         eprintln!(
             "{}",
@@ -515,7 +511,7 @@ fn fail(command: &str, json: bool, error: Error) -> i32 {
     } else {
         eprintln!("{}: {}", error.code, error.message);
     }
-    1
+    if error.code == "usage_error" { 2 } else { 1 }
 }
 
 fn human_counts(value: Option<&serde_json::Value>) -> String {
@@ -601,29 +597,31 @@ fn print_human(command: &str, data: &serde_json::Value) {
 }
 
 pub fn cli(args: &[String]) -> i32 {
-    if args
-        .first()
-        .is_some_and(|value| value == "--help" || value == "-h")
-    {
+    if crate::factory::help_requested(args) {
         println!(
             "usage: pro5 events append --run-id <id> --input <event.json> [--project <git-root>] [--json]"
         );
         println!("       pro5 events summary --run-id <id> [--project <git-root>] [--json]");
         return 0;
     }
+    let json_requested = crate::factory::json_requested(args);
     let command = args.first().map(String::as_str).unwrap_or("");
     if !["append", "summary"].contains(&command) {
-        eprintln!("events: unknown command");
-        return 2;
+        let message = if command.is_empty() || command.starts_with('-') {
+            "missing command"
+        } else {
+            "unknown command"
+        };
+        return fail("events", json_requested, error("usage_error", message));
     }
     let full = format!("events {command}");
     let mut project = match std::env::current_dir() {
         Ok(project) => project,
-        Err(e) => return fail(&full, false, error("io_error", e.to_string())),
+        Err(e) => return fail(&full, json_requested, error("io_error", e.to_string())),
     };
     let mut run_id = None;
     let mut input = None;
-    let mut json = false;
+    let mut json = json_requested;
     let mut index = 1;
     while index < args.len() {
         match args[index].as_str() {
@@ -632,8 +630,11 @@ pub fn cli(args: &[String]) -> i32 {
                 match args.get(index).filter(|value| !value.starts_with("--")) {
                     Some(value) => project = PathBuf::from(value),
                     None => {
-                        eprintln!("events: --project requires a value");
-                        return 2;
+                        return fail(
+                            &full,
+                            json_requested,
+                            error("usage_error", "--project requires a value"),
+                        );
                     }
                 }
             }
@@ -642,8 +643,11 @@ pub fn cli(args: &[String]) -> i32 {
                 match args.get(index).filter(|value| !value.starts_with("--")) {
                     Some(value) => run_id = Some(value.clone()),
                     None => {
-                        eprintln!("events: --run-id requires a value");
-                        return 2;
+                        return fail(
+                            &full,
+                            json_requested,
+                            error("usage_error", "--run-id requires a value"),
+                        );
                     }
                 }
             }
@@ -652,28 +656,40 @@ pub fn cli(args: &[String]) -> i32 {
                 match args.get(index).filter(|value| !value.starts_with("--")) {
                     Some(value) => input = Some(PathBuf::from(value)),
                     None => {
-                        eprintln!("events: --input requires a value");
-                        return 2;
+                        return fail(
+                            &full,
+                            json_requested,
+                            error("usage_error", "--input requires a value"),
+                        );
                     }
                 }
             }
             "--json" => json = true,
             other => {
-                eprintln!("events: unexpected argument: {other}");
-                return 2;
+                return fail(
+                    &full,
+                    json_requested,
+                    error("usage_error", format!("unexpected argument: {other}")),
+                );
             }
         }
         index += 1;
     }
     let Some(run_id) = run_id else {
-        eprintln!("events: --run-id required");
-        return 2;
+        return fail(
+            &full,
+            json_requested,
+            error("usage_error", "--run-id required"),
+        );
     };
     let result = match command {
         "append" => {
             let Some(input) = input else {
-                eprintln!("events: --input required");
-                return 2;
+                return fail(
+                    &full,
+                    json_requested,
+                    error("usage_error", "--input required"),
+                );
             };
             let bytes = match fs::read(&input) {
                 Ok(bytes) => bytes,
@@ -687,8 +703,11 @@ pub fn cli(args: &[String]) -> i32 {
         }
         "summary" => {
             if input.is_some() {
-                eprintln!("events: --input is only for append");
-                return 1;
+                return fail(
+                    &full,
+                    json_requested,
+                    error("usage_error", "--input is only for append"),
+                );
             }
             summary(&project, &run_id)
         }

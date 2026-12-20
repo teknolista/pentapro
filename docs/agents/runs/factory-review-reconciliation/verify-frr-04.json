@@ -1,0 +1,34 @@
+{
+  "report": "final-metadata-verification",
+  "invocation_id": "frr-verify-04",
+  "task_id": "frr-t5-verify",
+  "attempt": 4,
+  "run_id": "factory-review-reconciliation",
+  "record_version": 7,
+  "role": "factory-verifier",
+  "snapshot_exercised": {
+    "full": "12256c6319567e937c2783f2d03c38b85fa7269cecd00d5a69d2dafa8e51d6db",
+    "source": "9e0cec6d42410422bdfc745b2a1bb58a485e7ace0b5de85422123d68947664bc",
+    "change": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "head": "88a0d7fdd9176a50f5c53fe636808411168a650a"
+  },
+  "verdict": "PASS WITH NOTES",
+  "blocking_findings": [],
+  "e1_resolution": {
+    "run_json": "snapshot 12256c63; gate reasons/next_action/FRR-T4 1082 count aligned; run check rc 0; status snapshot_stale false",
+    "cli_probe_matrix": "valid JSON 15 probes; source 9e0cec6d; full 12256c63; captured_at notes source-deterministic outputs",
+    "archived_proof": "no self-referential full hash; source snapshot only; frr-verify-03/frr-review-03 references; canceled attempt-2 described historically; FRR-R2 combined-suite attribution",
+    "archived_change_process": "Accepted/archived status; T5 checked T6 post-archive checkpoint",
+    "stale_search": "no stale current values (82c56cc3/0717ef5635/1080 Markdown/frr-*-02 current claims); historical previous reports/events/history preserved",
+    "accidental_imagemagick_files": "none found; source remains 9e0cec6d"
+  },
+  "non_blocking_note": "N-1 placeholder wording in run.json FRR-T5 evidence ('frr-verify-01/02?'); cleaned while recording verifier-04 acceptance; no snapshot/source effect",
+  "checks": [
+    "run snapshot/scope/check rc 0 exact snapshot/source; run status snapshot_stale false",
+    "python3 scripts/validate_collection.py rc 0: 1082 Markdown, 2910 links/anchors, 27 version checks, 0 issues",
+    "cargo test --locked --test cli_robustness --test run_state: 9+18 passed",
+    "json.tool validation run.json/cli-probe-matrix.json; git diff --check clean; untracked whitespace scan clean"
+  ],
+  "observed_model": "opencode-go/deepseek-v4.1-flash",
+  "host_metadata_note": "model identity host-provided; requested/effort/usage unknown"
+}

@@ -386,11 +386,20 @@ fn fail(json_mode: bool, message: &str) -> i32 {
     2
 }
 
+fn usage_fail(json_mode: bool, message: &str) -> i32 {
+    if json_mode {
+        eprintln!(
+            "{}",
+            json!({"schema_version": 1, "command": "delivery receipt", "error": {"code": "usage_error", "message": message}})
+        );
+    } else {
+        eprintln!("usage_error: {message}");
+    }
+    2
+}
+
 pub fn cli(args: &[String]) -> i32 {
-    if args
-        .first()
-        .is_some_and(|value| value == "--help" || value == "-h")
-    {
+    if crate::factory::help_requested(args) {
         println!(
             "usage: pro5 delivery receipt --base <sha> [--head <sha|HEAD>] [--staged] [--validate] [--github-output] [--project <git-root>] [--json]"
         );
@@ -399,47 +408,50 @@ pub fn cli(args: &[String]) -> i32 {
         );
         return 0;
     }
+    let json_requested = crate::factory::json_requested(args);
     let mut project = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
     let mut base: Option<String> = None;
     let mut head = "HEAD".to_owned();
     let mut staged = false;
     let mut validate = false;
     let mut github_output = false;
-    let mut json_mode = false;
+    let json_mode = json_requested;
     let mut index = 0;
     while index < args.len() {
         match args[index].as_str() {
             "--project" => {
                 index += 1;
                 let Some(value) = args.get(index).filter(|value| !value.starts_with("--")) else {
-                    return fail(json_mode, "--project requires a value");
+                    return usage_fail(json_requested, "--project requires a value");
                 };
                 project = PathBuf::from(value);
             }
             "--base" => {
                 index += 1;
                 let Some(value) = args.get(index).filter(|value| !value.starts_with("--")) else {
-                    return fail(json_mode, "--base requires a value");
+                    return usage_fail(json_requested, "--base requires a value");
                 };
                 base = Some(value.clone());
             }
             "--head" => {
                 index += 1;
                 let Some(value) = args.get(index).filter(|value| !value.starts_with("--")) else {
-                    return fail(json_mode, "--head requires a value");
+                    return usage_fail(json_requested, "--head requires a value");
                 };
                 head = value.clone();
             }
             "--staged" => staged = true,
             "--validate" => validate = true,
             "--github-output" => github_output = true,
-            "--json" => json_mode = true,
-            other => return fail(json_mode, &format!("unexpected argument: {other}")),
+            "--json" => {}
+            other => {
+                return usage_fail(json_requested, &format!("unexpected argument: {other}"));
+            }
         }
         index += 1;
     }
     let Some(base) = base else {
-        return fail(json_mode, "--base required");
+        return usage_fail(json_requested, "--base required");
     };
     let repo = match run_state::project_root(&project) {
         Ok(root) => root,

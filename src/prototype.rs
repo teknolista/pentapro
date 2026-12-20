@@ -1534,44 +1534,82 @@ fn discover_template(
 }
 
 pub fn cli(args: &[String]) -> i32 {
-    if args.is_empty() || args.iter().any(|value| value == "--help" || value == "-h") {
-        println!(
-            "usage: pro5 prototype check <tokens...> | pro5 prototype build <manifest> <output> [--template PATH] [--project ROOT] [--json]"
-        );
-        return if args.is_empty() { 2 } else { 0 };
+    let json_requested = crate::factory::json_requested(args);
+    let usage_line = "pro5 prototype check <tokens...> | pro5 prototype build <manifest> <output> [--template PATH] [--project ROOT] [--json]";
+    if args.iter().any(|value| value == "--help" || value == "-h") {
+        println!("usage: {usage_line}");
+        return 0;
+    }
+    let usage_msg = |message: &str, command: &str| -> i32 {
+        if json_requested {
+            eprintln!(
+                "{}",
+                serde_json::json!({"schema_version": 1, "command": command, "error": {"code": "usage_error", "message": message}})
+            );
+        } else {
+            eprintln!("usage: {message}");
+        }
+        2
+    };
+    let arg_msg = |message: &str, command: &str| -> i32 {
+        if json_requested {
+            eprintln!(
+                "{}",
+                serde_json::json!({"schema_version": 1, "command": command, "error": {"code": "usage_error", "message": message}})
+            );
+        } else {
+            eprintln!("error: {message}");
+        }
+        2
+    };
+    let fail_msg = |message: &str, command: &str| -> i32 {
+        if json_requested {
+            eprintln!(
+                "{}",
+                serde_json::json!({"schema_version": 1, "command": command, "error": {"code": "invalid_content", "message": message}})
+            );
+        } else {
+            eprintln!("error: {message}");
+        }
+        1
+    };
+    if args.is_empty() {
+        return usage_msg(usage_line, "prototype");
     }
     let command = args[0].as_str();
-    let mut json_out = false;
+    if !["check", "build"].contains(&command) {
+        let message = if command.starts_with('-') {
+            "missing command"
+        } else {
+            usage_line
+        };
+        return usage_msg(message, "prototype");
+    }
+    let full = format!("prototype {command}");
     let mut template: Option<String> = None;
     let mut project: Option<String> = None;
     let mut positional: Vec<String> = Vec::new();
+    let json_out = json_requested;
     let mut index = 1;
     while index < args.len() {
         match args[index].as_str() {
-            "--json" => json_out = true,
+            "--json" => {}
             "--template" => {
                 index += 1;
                 match args.get(index).filter(|v| !v.starts_with("--")) {
                     Some(v) => template = Some(v.clone()),
-                    None => {
-                        eprintln!("error: --template requires a value");
-                        return 2;
-                    }
+                    None => return arg_msg("--template requires a value", &full),
                 }
             }
             "--project" => {
                 index += 1;
                 match args.get(index).filter(|v| !v.starts_with("--")) {
                     Some(v) => project = Some(v.clone()),
-                    None => {
-                        eprintln!("error: --project requires a value");
-                        return 2;
-                    }
+                    None => return arg_msg("--project requires a value", &full),
                 }
             }
             other if other.starts_with("--") => {
-                eprintln!("error: unexpected argument: {other}");
-                return 2;
+                return arg_msg(&format!("unexpected argument: {other}"), &full);
             }
             other => positional.push(other.to_owned()),
         }
@@ -1579,8 +1617,7 @@ pub fn cli(args: &[String]) -> i32 {
     }
     if command == "check" {
         if positional.is_empty() {
-            eprintln!("error: provide at least one tokens file");
-            return 2;
+            return arg_msg("provide at least one tokens file", &full);
         }
         let mut passed = true;
         let mut results = Vec::new();
@@ -1590,10 +1627,7 @@ pub fn cli(args: &[String]) -> i32 {
                     passed = passed && rows.iter().all(|r| r.passed);
                     results.push((filename.clone(), rows));
                 }
-                Err(message) => {
-                    eprintln!("error: {message}");
-                    return 1;
-                }
+                Err(message) => return fail_msg(&message, &full),
             }
         }
         if json_out {
@@ -1608,43 +1642,33 @@ pub fn cli(args: &[String]) -> i32 {
         }
         return if passed { 0 } else { 1 };
     }
-    if command == "build" {
-        if positional.len() != 2 {
-            eprintln!("usage: pro5 prototype build <manifest> <output> [--template PATH]");
-            return 2;
-        }
-        let manifest = Path::new(&positional[0]);
-        let output = Path::new(&positional[1]);
-        let Some(template_path) =
-            discover_template(template.as_deref(), project.as_deref(), manifest)
-        else {
-            eprintln!("error: viewer template not found; pass --template");
-            return 1;
-        };
-        match build(manifest, output, &template_path) {
-            Ok((count, pairs)) => {
-                if json_out {
-                    println!(
-                        "{}",
-                        serde_json::json!({"schema_version":1,"command":"prototype build","data":{"output":output.to_string_lossy(),"states":count,"pairs":pairs}})
-                    );
-                } else {
-                    println!(
-                        "Built {}: {count} states; {pairs} declared token pairs checked. Native/runtime behavior remains unverified.",
-                        output.display()
-                    );
-                }
-                0
-            }
-            Err(message) => {
-                eprintln!("error: {message}");
-                1
-            }
-        }
-    } else {
-        eprintln!(
-            "usage: pro5 prototype check <tokens...> | pro5 prototype build <manifest> <output> [--template PATH]"
+    if positional.len() != 2 {
+        return usage_msg(
+            "pro5 prototype build <manifest> <output> [--template PATH]",
+            &full,
         );
-        2
+    }
+    let manifest = Path::new(&positional[0]);
+    let output = Path::new(&positional[1]);
+    let Some(template_path) = discover_template(template.as_deref(), project.as_deref(), manifest)
+    else {
+        return fail_msg("viewer template not found; pass --template", &full);
+    };
+    match build(manifest, output, &template_path) {
+        Ok((count, pairs)) => {
+            if json_out {
+                println!(
+                    "{}",
+                    serde_json::json!({"schema_version":1,"command":"prototype build","data":{"output":output.to_string_lossy(),"states":count,"pairs":pairs}})
+                );
+            } else {
+                println!(
+                    "Built {}: {count} states; {pairs} declared token pairs checked. Native/runtime behavior remains unverified.",
+                    output.display()
+                );
+            }
+            0
+        }
+        Err(message) => fail_msg(&message, &full),
     }
 }

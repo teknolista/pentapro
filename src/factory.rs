@@ -94,8 +94,29 @@ pub(crate) fn exit_code(error: &Error) -> i32 {
     if error.code == "usage_error" { 2 } else { 1 }
 }
 
+/// Pro5-owned options end at the first literal `--`; child command arguments
+/// after that delimiter must not change Pro5's own mode or help handling.
+pub(crate) fn option_region(args: &[String]) -> &[String] {
+    match args.iter().position(|argument| argument == "--") {
+        Some(index) => &args[..index],
+        None => args,
+    }
+}
+
+pub(crate) fn json_requested(args: &[String]) -> bool {
+    option_region(args)
+        .iter()
+        .any(|argument| argument == "--json")
+}
+
+pub(crate) fn help_requested(args: &[String]) -> bool {
+    option_region(args)
+        .iter()
+        .any(|argument| argument == "--help" || argument == "-h")
+}
+
 pub(crate) fn usage_fail(args: &[String], family: &str, message: &str) -> i32 {
-    let json = args.iter().any(|argument| argument == "--json");
+    let json = json_requested(args);
     fail(family, json, error("usage_error", message))
 }
 
@@ -120,11 +141,7 @@ pub(crate) fn help(
     synopsis: &str,
     actions: &[(&str, &str)],
 ) -> Option<i32> {
-    if !args
-        .iter()
-        .skip(1)
-        .any(|argument| argument == "--help" || argument == "-h")
-    {
+    if !help_requested(args) {
         return None;
     }
     println!("{synopsis}");

@@ -1501,10 +1501,7 @@ fn fail(command: &str, json: bool, error: Error) -> i32 {
 }
 
 pub fn cli(args: &[String]) -> i32 {
-    if args
-        .first()
-        .is_some_and(|value| value == "--help" || value == "-h")
-    {
+    if crate::factory::help_requested(args) {
         println!(
             "usage: pro5 run snapshot|scope|init|check|save|status|reconcile [--project <git-root>] [--run-id <id>] [--objective <text>] [--contract <ref>]... [--input <file>] [--expect-version <n>] [--json]"
         );
@@ -1513,11 +1510,11 @@ pub fn cli(args: &[String]) -> i32 {
         );
         return 0;
     }
+    let json_requested = crate::factory::json_requested(args);
     let parsed = match parse_args(args) {
         Ok(parsed) => parsed,
         Err(message) => {
-            eprintln!("run: {message}");
-            return 2;
+            return fail("run", json_requested, error("usage_error", message));
         }
     };
     let command = format!("run {}", parsed.command);
@@ -1571,7 +1568,7 @@ pub fn cli(args: &[String]) -> i32 {
             let objective = parsed
                 .objective
                 .as_deref()
-                .ok_or_else(|| error("invalid_content", "--objective required"))?;
+                .ok_or_else(|| error("usage_error", "--objective required"))?;
             let (target, record) = initialize(
                 &parsed.project,
                 run_id,
@@ -1607,10 +1604,10 @@ pub fn cli(args: &[String]) -> i32 {
             let input = parsed
                 .input
                 .as_ref()
-                .ok_or_else(|| error("invalid_content", "--input required"))?;
+                .ok_or_else(|| error("usage_error", "--input required"))?;
             let expected = parsed
                 .expect_version
-                .ok_or_else(|| error("invalid_content", "--expect-version required"))?;
+                .ok_or_else(|| error("usage_error", "--expect-version required"))?;
             let root = project_root(&parsed.project)?;
             let target = record_path(&root, run_id)?;
             if fs::canonicalize(input).ok() == fs::canonicalize(&target).ok() {
