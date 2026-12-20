@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "factory-review-reconciliation",
-  "record_version": 9,
+  "record_version": 10,
   "objective": "Evaluate external review responses, fix confirmed Pro5 test/CLI and documentation gaps, reconcile planning/baseline records, archive and publish via factory-shipper",
   "contracts": [
     "pentapro/changes/factory-review-reconciliation/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "88a0d7fdd9176a50f5c53fe636808411168a650a"
   },
   "orchestrator": "main-session",
-  "state": "SHIP",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "12256c6319567e937c2783f2d03c38b85fa7269cecd00d5a69d2dafa8e51d6db",
-    "head": "88a0d7fdd9176a50f5c53fe636808411168a650a"
+    "head": "fecbdbbf8a18b5a09533896474dac2343027d380"
   },
   "gates": [
     {
@@ -93,13 +93,38 @@
     {
       "id": "FRR-T6",
       "owner": "orchestrator/factory-shipper",
-      "status": "running",
-      "evidence": "Archive/baseline finalized at snapshot 12256c63; dispatch factory-shipper frr-ship-01 for primary commit and normal origin/main push; hosted CI observation and bounded receipt-only closeout follow and are recorded in this run."
+      "status": "done",
+      "evidence": "factory-shipper frr-ship-01 primary commit fecbdbbf8a18b5a09533896474dac2343027d380 pushed to origin/main and ls-remote confirmed; Validate skill collection 50566941540 success; Validate Pro5 50566941533 success (rust/macos/windows); archived/baseline reconciled; bounded receipt-only closeout follows in this run; no tags/release."
     }
   ],
-  "operations": [],
+  "operations": [
+    {
+      "id": "frr-commit",
+      "kind": "commit",
+      "authorization": "Developer instruction 2026-12-19: evaluate external reviews, resolve valid corrections, consider implemented set approved, archive change and invoke factory-shipper to publish in repository (recorded as frr-accept)",
+      "status": "confirmed",
+      "expected_revision": "fecbdbbf8a18b5a09533896474dac2343027d380",
+      "observation": "factory-shipper frr-ship-01 created reviewed primary commit fecbdbbf8a18b5a09533896474dac2343027d380 over base 88a0d7fdd9176a50f5c53fe636808411168a650a with 43 intended paths (24 modified + 19 new); pre/post full 12256c6319567e937c2783f2d03c38b85fa7269cecd00d5a69d2dafa8e51d6db and source 9e0cec6d42410422bdfc745b2a1bb58a485e7ace0b5de85422123d68947664bc unchanged; local HEAD matched; no tag/release."
+    },
+    {
+      "id": "frr-push",
+      "kind": "push",
+      "authorization": "Developer instruction 2026-12-19: evaluate external reviews, resolve valid corrections, consider implemented set approved, archive change and invoke factory-shipper to publish in repository (recorded as frr-accept)",
+      "status": "confirmed",
+      "expected_revision": "fecbdbbf8a18b5a09533896474dac2343027d380",
+      "observation": "git push --no-tags origin fecbdbbf8a18b5a09533896474dac2343027d380:refs/heads/main rc 0; git ls-remote origin refs/heads/main returned exact SHA; Validate skill collection run 50566941540 conclusion success; Validate Pro5 run 50566941533 conclusion success with rust/macOS/windows jobs; no tag/release/merge/deploy/force-push."
+    },
+    {
+      "id": "frr-archive",
+      "kind": "archive",
+      "authorization": "Developer instruction 2026-12-19: evaluate external reviews, resolve valid corrections, consider implemented set approved, archive change and invoke factory-shipper to publish in repository (recorded as frr-accept)",
+      "status": "confirmed",
+      "expected_revision": null,
+      "observation": "Change archived at pentapro/changes/archive/2026-12-19_factory-review-reconciliation/; baseline pillars/process/proof reconciled; final local checks green (cargo 33 groups/1160, strict parity 10, fmt/clippy Linux+Windows-target, Windows check/clippy, scripts/verify.sh 1082 Markdown/2910 links/27 versions/0 issues; 54 inventory; 20 cases; 218 Python OK/14 skipped; Node 27+4; package/host/mirror/whitespace clean)."
+    }
+  ],
   "blockers": [],
-  "next_action": "Dispatch factory-shipper frr-ship-01 to commit and push the reviewed primary revision to origin/main; no tag/release/merge/deploy/force-push; then observe hosted CI and complete bounded receipt-only closeout.",
+  "next_action": "Delivery complete at primary fecbdbbf8a18b5a09533896474dac2343027d380 with hosted CI green; bounded receipt-only closeout publishes final run.json/events.jsonl and freezes tracked delivery records; no further action, tag or release.",
   "history": [
     {
       "record_version": 1,
@@ -152,6 +177,12 @@
     {
       "record_version": 9,
       "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "12256c6319567e937c2783f2d03c38b85fa7269cecd00d5a69d2dafa8e51d6db"
+    },
+    {
+      "record_version": 10,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "12256c6319567e937c2783f2d03c38b85fa7269cecd00d5a69d2dafa8e51d6db"
     }
