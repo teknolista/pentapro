@@ -35,7 +35,7 @@ Use this checklist before claiming a host/project is ready for PentaPRO skills o
 
 ## Revalidation observations (2026-12-11)
 
-Project-local install: `.agents/skills` (27 skills), `.agents/agents` and `.opencode/agents` (six roles). Read-only discovery probes on this host:
+Historical project-local observation: `.agents/skills` (27 skills), `.agents/agents` and `.opencode/agents` (six roles). Read-only discovery probes on this host:
 
 | Host / version | Probe | Observed |
 | --- | --- | --- |
@@ -44,6 +44,18 @@ Project-local install: `.agents/skills` (27 skills), `.agents/agents` and `.open
 | Antigravity CLI 1.5.28 | `agy agent` | 6/6 factory roles from `.agents/agents` |
 
 Not probed on this host: Codex CLI, Claude Code and Cursor (not installed). These observations establish discovery of the current project install on the named versions; they do not establish model behavior, permissions or skill selection quality. Re-probe after a host or scope change.
+
+## Revalidation observations (2026-12-20)
+
+Current project-local install: `.agents/skills` (27 skills), `.agents/agents` and `.opencode/agents` (six roles), `.github/agents` (six tracked Copilot roles). Read-only discovery probes on this host:
+
+| Host / version | Probe | Observed |
+| --- | --- | --- |
+| GitHub Copilot CLI 1.0.129 | `copilot skill list` | 27/27 PentaPRO project skills listed |
+| OpenCode v2.6.4 | `opencode debug agents` | 6/6 factory roles (`factory-spec`, `-implementer`, `-verifier`, `-reviewer`, `-shipper`, `-retrospective`) |
+| Antigravity CLI 1.6.1 | `agy agent` | 6/6 factory roles from `.agents/agents` |
+
+Not probed on this host: Codex CLI, Claude Code and Cursor (not installed). The 2026-12-11 table above remains a dated historical observation. These observations establish discovery of the current project install on the named versions; they do not establish model behavior, permissions or skill selection quality. Re-probe after a host or scope change.
 
 ## Evidence template
 

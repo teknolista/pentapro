@@ -86,6 +86,22 @@ class SetupPentaProTemplateTests(unittest.TestCase):
         self.assertIn("Single verification command (preferred)", text)
         self.assertIn("Search with grep or glob before reading", text)
 
+    def test_run_directory_template_matches_current_contract_without_repo_specific_ci(self):
+        runs = (SKILL_DIR / "assets" / "runs-readme.md").read_text(encoding="utf-8")
+        self.assertIn(
+            "`snapshot`, `scope`, `init`, `check`, `save`, `status`, `reconcile`",
+            runs,
+        )
+        self.assertIn(
+            "Historical records retain the input paths and fingerprints observed at run time",
+            runs,
+        )
+        self.assertNotIn("in this repository the validate workflow selects", runs)
+        self.assertIn(
+            "the project's CI remains authoritative until a reviewed lightweight receipt-only lane is integrated there",
+            runs,
+        )
+
     def test_checkout_factory_guidance_stays_compact(self):
         text = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
         self.assertIn("## PentaPRO factory guidance", text)

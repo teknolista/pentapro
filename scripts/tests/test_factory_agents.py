@@ -1,11 +1,39 @@
 """Validate distributed Codex role configuration before installation."""
 from pathlib import Path
+import subprocess
+import tempfile
 import tomllib
 import unittest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 TEMPLATES = ROOT / "skills/setup-pentapro/assets/agents"
+COPILOT_DIR = Path(".github/agents")
+ROLE_NAMES = ("spec", "implementer", "verifier", "reviewer", "retrospective", "shipper")
+
+
+def github_copilot_profile_mismatches(root):
+    """Return tracked/actual canonical Copilot profile mismatches under root."""
+    directory = root / COPILOT_DIR
+    expected = {
+        f"factory-{role}.agent.md": TEMPLATES / f"factory-{role}" / "github-copilot.md"
+        for role in ROLE_NAMES
+    }
+    entries = {path.name: path for path in directory.iterdir()} if directory.is_dir() else {}
+    mismatches = []
+    if set(entries) != set(expected) or any(
+        path.is_symlink() or not path.is_file() for path in entries.values()
+    ):
+        mismatches.append("file-set")
+    for name, template in expected.items():
+        target = directory / name
+        if (
+            not target.is_file()
+            or target.is_symlink()
+            or target.read_bytes() != template.read_bytes()
+        ):
+            mismatches.append(name)
+    return sorted(mismatches)
 
 
 class FactoryAgentTests(unittest.TestCase):
@@ -84,11 +112,50 @@ class FactoryAgentTests(unittest.TestCase):
     def test_setup_bundles_protocol_and_empty_record_separately(self):
         assets = ROOT / "skills/setup-pentapro/assets"
         protocol = (assets / "continuous-improvement.md").read_text()
-        for clause in ("orchestrator alone", "after commit or push", "Never amend", "cause confidence"):
+        for clause in (
+            "orchestrator alone",
+            "after commit or push",
+            "Never amend",
+            "cause confidence",
+            "derive them from the final command output and re-read the evidence before delivery",
+        ):
             self.assertIn(clause, protocol)
         ledger = (assets / "lessons-learned.md").read_text()
         self.assertIn("No lessons recorded yet", ledger)
         self.assertNotIn("LL-001", ledger)
+
+    def test_tracked_copilot_profiles_are_exact_canonical_copies(self):
+        tracked = set(
+            subprocess.check_output(
+                ["git", "ls-files", "--", COPILOT_DIR.as_posix()],
+                cwd=ROOT,
+                text=True,
+            ).splitlines()
+        )
+        expected = {
+            (COPILOT_DIR / f"factory-{role}.agent.md").as_posix()
+            for role in ROLE_NAMES
+        }
+        self.assertEqual(tracked, expected)
+        self.assertEqual(github_copilot_profile_mismatches(ROOT), [])
+
+    def test_copilot_profile_comparison_detects_single_byte_mutation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            directory = root / COPILOT_DIR
+            directory.mkdir(parents=True)
+            for role in ROLE_NAMES:
+                target = directory / f"factory-{role}.agent.md"
+                target.write_bytes((TEMPLATES / f"factory-{role}" / "github-copilot.md").read_bytes())
+            self.assertEqual(github_copilot_profile_mismatches(root), [])
+            target = directory / "factory-spec.agent.md"
+            target.write_bytes(target.read_bytes() + b"\n")
+            self.assertEqual(github_copilot_profile_mismatches(root), ["factory-spec.agent.md"])
+            target.write_bytes((TEMPLATES / "factory-spec" / "github-copilot.md").read_bytes())
+            extra = directory / "extra"
+            extra.mkdir()
+            (extra / "nested.md").write_text("unexpected\n", encoding="utf-8")
+            self.assertEqual(github_copilot_profile_mismatches(root), ["file-set"])
 
     def test_host_metadata_and_instructions_match_the_canonical_role(self):
         class UniqueLoader(yaml.SafeLoader):

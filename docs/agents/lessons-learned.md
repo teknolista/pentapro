@@ -680,3 +680,68 @@ Dated persistence/publication notes below describe each entry's original observa
 - Proposed prevention and applicability limits: after every contract or documentation edit, run the collection validator; in change-record proof/process tables prefer plain paths or bracket-free fixed-string checks, and never embed link syntax that resolves relative to the change directory unless the target exists from there. Applies to collection Markdown maintenance, not a substitute for full `verify.sh` or hosted checks.
 - Status: validated in context
 - Next verification or supersession reference: rerun `validate_collection.py` to 0 issues after each contract edit in this and future maintenance changes.
+
+## LL-055 — Restore repository-level invariants when replacing helper test suites
+
+- ID and date: LL-055, 2026-12-20.
+- Source role and task: orchestrator final harness review, `harness-final-review` baseline discovery and tests-first correction.
+- Project, environment and snapshot: PentaPRO collection at `4e9ff916d9c872e052e1f9ad4dfbf8de527298c6`; Linux local checks; active contract reviewed at `hfr-spec-02` snapshot `f858edf8ffe016a16604ded0d8b1ee8d9077aa48adcffd3d627690c5040d2a8f`.
+- Trigger and observation: `factory-pro5-convergence` deleted `scripts/tests/test_agent_profiles.py` together with its Python helper; remaining Pro5 tests covered `host check` only on temporary fixtures, so no test asserted that tracked `.github/agents/` is the exact six canonical Copilot files byte-identical to the Setup PentaPRO templates or that `host check` reports the real checkout current.
+- Evidence reference and gaps: [run record](runs/harness-final-review/run.json), [spec review](runs/harness-final-review/spec-review-hfr-01.md), `scripts/tests/test_factory_agents.py` and `test/factory_primitives.rs`; local static and deterministic test evidence only.
+- Cause and confidence (confirmed or hypothesis): confirmed; the helper-to-native cutover ported command behavior to Rust tests but did not port the repository-level invariant checks. High confidence from repository search and baseline test mapping.
+- Correction and observed result: added `github_copilot_profile_mismatches` plus exact-six/canonical-copy assertions and a single-byte mutation negative control to `scripts/tests/test_factory_agents.py`, and a real-checkout `tracked_copilot_profiles_are_current_against_shipped_templates` test to `test/factory_primitives.rs`; both targeted suites pass.
+- Proposed prevention and applicability limits: when deleting a helper and its tests, map each existing assertion or invariant to a replacement owner and keep repository-level checks independent of ignored files or a prebuilt binary. Applies to harness maintenance; deterministic checks do not establish host discovery or model behavior.
+- Status: validated in context
+- Next verification or supersession reference: rerun the profile copy/mutation test and Rust `host check` repository test in later maintenance; verify drift fails the Python negative control.
+
+## LL-056 — Synchronize every current-status owner when templates or dated evidence change
+
+- ID and date: LL-056, 2026-12-20.
+- Source role and task: orchestrator final harness review, `harness-final-review` specification delta and documentation/template synchronization.
+- Project, environment and snapshot: PentaPRO collection at `4e9ff916d9c872e052e1f9ad4dfbf8de527298c6`; Linux local checks; `hfr-spec-01`/`hfr-spec-02` contract reviews.
+- Trigger and observation: the shipped Setup PentaPRO run-guide and PDSA templates omitted guidance already present in project `docs/agents/`; current host-discovery status was duplicated across `README.md`, `docs/reference/host-readiness-checklist.md` and `docs/reference/plugin-distribution.md`; plugin-distribution still named bundle 3.8.0 as current and ordered 3.7.1 before 3.7.0; `docs/reviews.md` stopped before later delivered reviews.
+- Evidence reference and gaps: [run record](runs/harness-final-review/run.json), [spec review](runs/harness-final-review/spec-review-hfr-01.md), [delta review](runs/harness-final-review/spec-review-hfr-02.md); local documentation and validator evidence only.
+- Cause and confidence (confirmed or hypothesis): confirmed; updates were applied to one owning copy or one dated section without propagating to the shipped template and all current-status owners. High confidence from source diffs.
+- Correction and observed result: synced both shipped templates with regression assertions (observed red before sync, green after), advanced Setup PentaPRO to `2.11.1` and plugin bundle to `3.8.1` with regenerated metadata, updated README/plugin-distribution/review history and dated 2026-12-20 host observations while preserving 2026-11-21 and 2026-12-11 historical records; `validate_collection.py` and `package_plugin.py --check` pass.
+- Proposed prevention and applicability limits: list all owners of a template clause or dated current-status fact and update non-historical copies together, preserving dated history; apply deterministic validators after each edit. This prevents document drift, not behavioral mismatch; actual host behavior still requires separate discovery or trials.
+- Status: validated in context
+- Next verification or supersession reference: rerun template/version/link validation and inspect all three current-status owners after the next host or template update.
+
+## LL-057 — Verify local binary refresh against a fresh build and verify CLI side-effect flags
+
+- ID and date: LL-057, 2026-12-20.
+- Source role and task: orchestrator final harness review, `harness-final-review` local Pro5 refresh; delta spec review probe.
+- Project, environment and snapshot: PentaPRO collection at `4e9ff916d9c872e052e1f9ad4dfbf8de527298c6`; Linux local Cargo 1.100.1; local `~/.local/bin` install.
+- Trigger and observation: pre-refresh `~/.local/bin/pro5` and stale `target/release/pro5` shared SHA-256 `67e9688a…` and version `1.1.0` even though `src/main.rs` changed after that build; a disposable probe showed `cargo install` also writes `.crates2.json`/`.crates.toml`, while `--no-track` leaves pre-existing tracking metadata untouched.
+- Evidence reference and gaps: [run record](runs/harness-final-review/run.json), [spec review](runs/harness-final-review/spec-review-hfr-01.md), [delta review](runs/harness-final-review/spec-review-hfr-02.md); local install evidence only.
+- Cause and confidence (confirmed or hypothesis): confirmed; version/hash equality against an old target does not prove readiness, and the initial install command description omitted Cargo tracking side effects.
+- Correction and observed result: rebuilt with `cargo build --release --locked`, installed with `cargo install --path . --locked --root "$HOME/.local" --force --no-track`; fresh `target/release/pro5` and installed binary both `d5257066677ebe13b774717967317c1cc8e6d7988343c34ff0de80d46be746d5`, `openspec` both `f3ab226f…`, pre-existing `.crates2.json`/`.crates.toml` hashes unchanged, and versions/help verified (`pro5 1.1.0`, `openspec 2.4.1`).
+- Proposed prevention and applicability limits: record pre-refresh hashes/source revision, rebuild from the verified snapshot before comparing installed hashes, and test side-effect flags with sentinel files before promising exact effects. Applies to local source installs; no tag/release or production runtime claim follows.
+- Status: validated in context
+- Next verification or supersession reference: repeat fresh-build hash and sentinel comparison on the next local Pro5 install; verify metadata remains untouched.
+
+## LL-058 — Derive proof synchronization claims from the final diff or a stale-token sweep
+
+- ID and date: LL-058, 2026-12-20.
+- Source role and task: orchestrator final harness review `harness-final-review`, correction batch after `hfr-verify-01` FAIL B1 and `hfr-review-01` B-01.
+- Project, environment and snapshot: PentaPRO collection at implementation snapshot source `913a0f0d…`/full `73608e78…`; Linux local checks.
+- Trigger and observation: `proof.md` claimed `pentapro/production/operations.md` current-bundle sentence was synchronized to plugin `3.8.1`, but line 5 still said `3.8.0`; validators and package checks passed because no check parses that baseline sentence. The same review also found the convergence review-index bullet linked intermediate NOT READY/FAIL reports beside a final PASS label.
+- Evidence reference and gaps: [verification report](runs/harness-final-review/verify-hfr-01.md), [review report](runs/harness-final-review/review-hfr-01.md), [run record](runs/harness-final-review/run.json); local documentation evidence only.
+- Cause and confidence (confirmed or hypothesis): confirmed; evidence rows were authored from intended edits rather than derived from a final version sweep/diff, and review links did not label intermediate corrected rounds. High confidence from source and gate output.
+- Correction and observed result: updated operations baseline to 3.8.1, reran validator/verify and version sweep, added this review's index entry with valid run-record link, and relabeled convergence intermediate reports while making final run-record/archived proof primary.
+- Proposed prevention and applicability limits: when declaring owner files synchronized, derive the changed-owner list from the actual diff and run an old-version/stale-token grep across non-historical owners before freezing proof; label intermediate failing reports explicitly in history indexes. Applies to documentation/metadata maintenance; does not replace deterministic tests or hosted gates.
+- Status: validated in context
+- Next verification or supersession reference: rerun stale-token grep and `scripts/validate_collection.py` after the next version/doc sync; confirm proof names match actual changed files.
+
+## LL-059 — Synchronize active-change phase, next action and task checkboxes with run state before review
+
+- ID and date: LL-059, 2026-12-20.
+- Source role and task: orchestrator final harness review `harness-final-review`, correction batch after `hfr-review-01` B-02.
+- Project, environment and snapshot: PentaPRO collection at implementation snapshot source `913a0f0d…`/full `73608e78…`; Linux local checks.
+- Trigger and observation: `change.md` status said Verifying, `run.json` state was VERIFY with HFR-T1..T3 done, and `proof.md` recorded executed checks, but `process.md` still said CONTRACT phase/spec delta pending with every task unchecked and `change.md` next action still said dispatch `factory-spec` then implement.
+- Evidence reference and gaps: [review report](runs/harness-final-review/review-hfr-01.md), [run record](runs/harness-final-review/run.json), change/process files; local record evidence only.
+- Cause and confidence (confirmed or hypothesis): confirmed; checkpoints updated run state, top-level status and proof but not the prose phase/next-action/task ledger, and deterministic validators do not parse that prose. High confidence from direct comparison.
+- Correction and observed result: reconciled phase/next action/task checkboxes in the active change files with run state and recorded the correction batch; re-verification/re-review follow the new snapshot.
+- Proposed prevention and applicability limits: pair every run checkpoint/state update with active-change phase, next-action and checkbox edits and inspect stale prose before dispatching review. Applies to active factory-change records; it does not replace run-record schema checks or evidence validation.
+- Status: validated in context
+- Next verification or supersession reference: compare active change prose with `run.json` state/tasks and run `pro5 run check` before the next review dispatch.

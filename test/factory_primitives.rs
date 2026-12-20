@@ -747,6 +747,57 @@ fn host_check_rejects_symlink_root_and_reports_codex_metadata_drift() {
 }
 
 #[test]
+fn tracked_copilot_profiles_are_current_against_shipped_templates() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let templates = root.join("skills/setup-pentapro/assets/agents");
+    let out = run(
+        root,
+        &[
+            "host",
+            "check",
+            "--project",
+            root.to_str().unwrap(),
+            "--templates",
+            templates.to_str().unwrap(),
+            "--host",
+            "github-copilot",
+            "--json",
+        ],
+    );
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let value: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(value["status"], "current");
+    let profiles = value["profiles"].as_array().unwrap();
+    assert_eq!(profiles.len(), 6);
+    let roles: std::collections::BTreeSet<&str> = profiles
+        .iter()
+        .map(|profile| profile["role"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        roles,
+        [
+            "factory-implementer",
+            "factory-retrospective",
+            "factory-reviewer",
+            "factory-shipper",
+            "factory-spec",
+            "factory-verifier",
+        ]
+        .into_iter()
+        .collect()
+    );
+    for profile in profiles {
+        assert_eq!(profile["status"], "current");
+        assert_eq!(profile["metadata_customized"], false);
+    }
+}
+
+#[test]
 fn host_check_validates_toml_tables_and_rejects_unterminated_profiles() {
     let temp = Temp::new();
     let templates =

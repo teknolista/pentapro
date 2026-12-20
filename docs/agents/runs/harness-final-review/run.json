@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "run_id": "harness-final-review",
+  "record_version": 7,
+  "objective": "Review harness artifacts and test coverage, restore profile invariants, synchronize Setup PentaPRO templates/review docs/host evidence, refresh installed collection and local Pro5, then archive and ship via factory-shipper",
+  "contracts": [
+    "pentapro/changes/harness-final-review/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "4e9ff916d9c872e052e1f9ad4dfbf8de527298c6"
+  },
+  "orchestrator": "main-session",
+  "state": "SHIP",
+  "snapshot": {
+    "fingerprint": "d2a6870e17ed800483e6e43906c333998bc530769b976785866921aac0539fbd",
+    "head": "4e9ff916d9c872e052e1f9ad4dfbf8de527298c6"
+  },
+  "gates": [
+    {
+      "id": "hfr-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidence": "pentapro/changes/archive/2026-12-20_harness-final-review/change.md; docs/agents/runs/harness-final-review/spec-review-hfr-01.md; spec-review-hfr-02.md; events.jsonl",
+      "reason": "hfr-spec-01 PASS WITH NOTES (N-01..N-08) incorporated; hfr-spec-02 PASS WITH NOTES (0 blocking) on normative contract c2bb1077...; active change archived so change scope is empty; subsequent proof/status/baseline edits were non-normative closure records."
+    },
+    {
+      "id": "hfr-verify",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "fb5eaf5708aba01caab39ab6563ad7eeff6029878ad42ab99af1f7908ece8bf1",
+      "evidence": "docs/agents/runs/harness-final-review/verify-hfr-01.md; verify-hfr-02.md; events.jsonl",
+      "reason": "hfr-verify-01 FAIL B1 corrected; hfr-verify-02 PASS WITH NOTES (0 blocking) on corrected source 5e872d77.../full c4e6b168...; final source delta is closure documentation/baseline/archive-index only, rechecked with scripts/verify.sh rc 0 (1094 Markdown/2971 links/27 versions/0 issues; 54 inventory; 20 cases; 221 Python OK/14 skipped; Node 27+4), package/host/mirror/lessons clean; Rust/Python test inputs unchanged."
+    },
+    {
+      "id": "hfr-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "fb5eaf5708aba01caab39ab6563ad7eeff6029878ad42ab99af1f7908ece8bf1",
+      "evidence": "docs/agents/runs/harness-final-review/review-hfr-01.md; review-hfr-02.md; events.jsonl",
+      "reason": "hfr-review-01 NOT READY B-01/B-02 + N-01..N-02 corrected; hfr-review-02 NO BLOCKING FINDINGS on corrected source 5e872d77.../full c4e6b168...; final source delta is closure docs/baseline/archive index only, rechecked with scripts/verify.sh and validator."
+    },
+    {
+      "id": "hfr-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "d2a6870e17ed800483e6e43906c333998bc530769b976785866921aac0539fbd",
+      "evidence": "Developer request 2026-12-20: ‘Precisamos realizar uma revisão das últimas modificações neste projeto. ... Após concluir essas modificações e correções, atualize a coleção do PentaPRO que já está instalada nesse projeto ... Atualize também a última versão do Pro5 neste computador. ... Não esqueça de acionar o factory shipper ao final.’",
+      "reason": "Recorded advance bounded delivery authorization and acceptance for this change: corrections, local collection/Pro5 refresh, consolidation/archive, commit, normal push via factory-shipper and bounded receipt-only closeout; no merge/tag/release/deploy/force-push/history rewrite/host-global config."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "HFR-T1",
+      "owner": "orchestrator + factory-spec",
+      "status": "done",
+      "evidence": "docs/agents/runs/harness-final-review/spec-review-hfr-01.md; spec-review-hfr-02.md; events.jsonl (hfr-spec-01/02 PASS WITH NOTES)"
+    },
+    {
+      "id": "HFR-T2",
+      "owner": "orchestrator/factory-implementer",
+      "status": "done",
+      "evidence": "scripts/tests/test_factory_agents.py; scripts/tests/test_setup_pentapro_template.py; test/factory_primitives.rs; template/version/docs sync; scripts/verify.sh rc 0; package_plugin.py --check"
+    },
+    {
+      "id": "HFR-T3",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "ignored mirrors synced; preserved OpenCode model lines; pro5 host check 18/18 current; host probes 2026-12-20; fresh release hashes d5257066.../f3ab226f... installed with --no-track; versions/help verified"
+    },
+    {
+      "id": "HFR-T4",
+      "owner": "factory-verifier + orchestrator",
+      "status": "done",
+      "evidence": "docs/agents/runs/harness-final-review/verify-hfr-02.md; verify-hfr-01.md; full local gates rerun green; closure verify.sh rc 0"
+    },
+    {
+      "id": "HFR-T5",
+      "owner": "factory-reviewer",
+      "status": "done",
+      "evidence": "docs/agents/runs/harness-final-review/review-hfr-02.md; review-hfr-01.md; NO BLOCKING FINDINGS"
+    },
+    {
+      "id": "HFR-T6",
+      "owner": "orchestrator + factory-shipper",
+      "status": "running",
+      "evidence": "Baseline pillars reconciled, archive at pentapro/changes/archive/2026-12-20_harness-final-review/, final verify.sh rc 0; factory-shipper publication/receipt closeout pending"
+    }
+  ],
+  "operations": [
+    {
+      "id": "hfr-archive",
+      "kind": "archive",
+      "authorization": "Developer request 2026-12-20 (Portuguese): review recent modifications/skills/agents/subagents/software-factory harness/scripts/tests/project artifacts, apply corrections, refresh project-installed PentaPRO collection and local Pro5 version, invoke factory-shipper at the end; recorded excerpts in process.md/acceptance gate hfr-accept.",
+      "status": "confirmed",
+      "expected_revision": null,
+      "observation": "Change archived at pentapro/changes/archive/2026-12-20_harness-final-review/; baseline pillars/process/proof reconciled; final scripts/verify.sh rc 0 (1094 Markdown/2971 links/27 versions/0 issues; 54 inventory; 20 cases; 221 Python OK/14 skipped; Node 27+4); package/host/mirror/lessons/cache/whitespace clean."
+    },
+    {
+      "id": "hfr-commit",
+      "kind": "commit",
+      "authorization": "Developer request 2026-12-20 (Portuguese): review recent modifications/skills/agents/subagents/software-factory harness/scripts/tests/project artifacts, apply corrections, refresh project-installed PentaPRO collection and local Pro5 version, invoke factory-shipper at the end; recorded excerpts in process.md/acceptance gate hfr-accept.",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "hfr-push",
+      "kind": "push",
+      "authorization": "Developer request 2026-12-20 (Portuguese): review recent modifications/skills/agents/subagents/software-factory harness/scripts/tests/project artifacts, apply corrections, refresh project-installed PentaPRO collection and local Pro5 version, invoke factory-shipper at the end; recorded excerpts in process.md/acceptance gate hfr-accept.",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Publish archived snapshot via factory-shipper under recorded authority; record primary commit/push/CI observations and perform bounded receipt-only closeout.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "dc03003daa94857f3f6ede3a7fe6d50930aa33f597ce022840f8e109eddca0cc"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "8a05863fe5029ec2cd80b13bedc2db2c5c66ed86e83f8ee3ad746b20690606eb"
+    },
+    {
+      "record_version": 3,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "f858edf8ffe016a16604ded0d8b1ee8d9077aa48adcffd3d627690c5040d2a8f"
+    },
+    {
+      "record_version": 4,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "f858edf8ffe016a16604ded0d8b1ee8d9077aa48adcffd3d627690c5040d2a8f"
+    },
+    {
+      "record_version": 5,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "73608e7877d77fa30002b1b3224e102614d6b2230cbda1dab25f69af631d6074"
+    },
+    {
+      "record_version": 6,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "c4e6b168222a8df2696df3e64d043bf95bd34007339876bfcaa6be0a97c1e72d"
+    },
+    {
+      "record_version": 7,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "d2a6870e17ed800483e6e43906c333998bc530769b976785866921aac0539fbd"
+    }
+  ]
+}

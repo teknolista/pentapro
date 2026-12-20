@@ -168,3 +168,16 @@ The successor [factory-review-reconciliation change](../changes/archive/2026-12-
 - `FRR-R5/S5`: external-review evaluation and run evidence disposition every distinct observation; canonical baseline pillars/process/proof are reconciled and archived, with publication via `factory-shipper`, hosted CI observation and bounded receipt closeout recorded in the run record.
 
 Limits: Pro5 remains unreleased `1.1.0`; no tag/release/dependency/skill-version change; deferred `PDP-*` roadmap and historical frozen records remain separate. See [archived proof](../changes/archive/2026-12-19_factory-review-reconciliation/proof.md) and [run record](../../docs/agents/runs/factory-review-reconciliation/run.json).
+
+## Final harness review — accepted 2026-12-20
+
+The archived [harness-final-review change](../changes/archive/2026-12-20_harness-final-review/change.md) closes the final collection/harness review corrections without Rust production behavior change. Additive requirements/scenarios:
+
+- `HFR-R1/S1`: repository-level profile invariants are restored in existing owners — Python asserts tracked `.github/agents` is exactly the six canonical Copilot files byte-equal to the templates with single-byte and unexpected-nested-entry negative controls, and Rust runs real-checkout `pro5 host check --host github-copilot --json` expecting `current`, six profiles and zero metadata customization.
+- `HFR-R2/S2`: Setup PentaPRO run-directory and PDSA templates are synchronized with the enforced guidance (`status`/`reconcile`, historical-record preservation, final-output count/version/hash verification) with regression assertions; Setup PentaPRO advances to `2.11.1` and plugin bundle to `3.8.1` with regenerated metadata, README catalog row, bundle history, plugin-distribution intro and operations baseline synchronized.
+- `HFR-R3/S3`: review history adds the delivered 2026-12-19 runs and this 2026-12-20 review with valid links and labeled intermediate reports; runtime-parity test owner, bundle chronology and README core-vs-runtime CLI error wording are corrected.
+- `HFR-R4/S4`: dated 2026-12-20 read-only host discovery evidence (Copilot CLI 1.0.129 27/27 project skills; OpenCode v2.6.4 six roles; Antigravity CLI 1.6.1 six roles) is recorded in README, host-readiness checklist and plugin-distribution validation status while preserving 2026-11-21/2026-12-11 history and unprobed-host limits.
+- `HFR-R5/S5`: ignored project mirrors match canonical source excluding caches; 18/18 profiles are current with the three OpenCode `model: opencode-go/deepseek-v4.1-flash#high` overrides preserved; stale helper caches are removed with a final post-test check.
+- `HFR-R6/S6`: Pro5 1.1.0 fresh release build and sibling `openspec` 2.4.1 were installed into `~/.local/bin` with matching post-install hashes, untouched pre-existing Cargo tracking metadata, verified versions/help, recorded delivery evidence and lessons `LL-055`–`LL-059`.
+
+Existing 27-skill workflow logic, Pro5 CLI/parity behavior, v1 formats and all prior accepted requirements remain unchanged. Setup evaluation briefs remain unchanged because the new checks are deterministic structural assertions, not model-behavior guidance. See the [archived proof](../changes/archive/2026-12-20_harness-final-review/proof.md) and [run record](../../docs/agents/runs/harness-final-review/run.json).
