@@ -96,3 +96,29 @@ The previous living record, entries `LL-001` through `LL-070` (`LL-001`–`LL-06
 - Proposed prevention and applicability limits: copy recorded grep/regex commands from actual shell history and execute them verbatim; reject prose abbreviations/wildcards such as `...` inside recorded `-E` patterns; prefer fixed strings/multiple `-e` patterns; distinguish exit 1 no-match from a broken expression and include a positive control. Applies to documented shell verification, not runtime behavior.
 - Status: validated in context
 - Next verification or supersession reference: rerun the exact copied command when editing regex-bearing proof text and verify a positive control matches expected input before relying on no-match.
+
+## LL-077 — Model the active-to-archived lifecycle before adding stateful validation guards
+
+- ID and date: LL-077, 2026-12-21.
+- Source role and task: `factory-spec` `frf-spec-01` B-01 in `factory-review-followup`; orchestrator contract correction.
+- Project, environment and snapshot: PentaPRO collection at `9f8daf1c023291a1708fd5c4cf9719d8ffc0af1b`; `src/run_state.rs`, 21 archived run records with empty-scope `change` gates; Linux local checks.
+- Trigger and observation: the first contract required `pro5 run save` to reject empty-scope passed `change` gates, but existing stale-gate validation plus archival left no valid post-archive save path for a run whose specification gate was stamped while active; prior deliveries had worked around it by restamping to the empty-set digest.
+- Evidence reference and gaps: `docs/agents/runs/factory-review-followup/spec-review-frf-01.md` B-01; `test/run_state.rs` new active→archived test; `src/run_state.rs` transition-aware save guard.
+- Cause and confidence (confirmed or hypothesis): confirmed; the guard was designed from the isolated invalid state without tracing the run's own archive/publish/closeout save sequence or the historical workaround.
+- Correction and observed result: save now preserves an identical previously passed `change` gate across archival and rejects only newly added or changed passed `change` gates; `pro5 run check` accepts the preserved gate; active→archived and negative controls pass.
+- Proposed prevention and applicability limits: for stateful validation guards, search historical records for existing workarounds, model every producer/consumer of the rejected state through the full lifecycle, and require transition tests in addition to invalid-input controls. Applies to stateful validation/migration rules, not stateless parsers.
+- Status: validated in context
+- Next verification or supersession reference: extend lifecycle transition coverage when gate/basis states or archival rules change.
+
+## LL-078 — Keep write-capable Pro5 record commands with the orchestrator owner
+
+- ID and date: LL-078, 2026-12-21.
+- Source role and task: `factory-spec` `frf-spec-01` B-02 in `factory-review-followup`; orchestrator contract correction.
+- Project, environment and snapshot: PentaPRO collection at `9f8daf1c023291a1708fd5c4cf9719d8ffc0af1b`; `src/metrics.rs`, `skills/software-factory/references/{roles,retrospective}.md`.
+- Trigger and observation: the first contract assigned `pro5 metrics record|summarize` to retrospective measurement, but `metrics record` appends `metrics.jsonl` while `factory-retrospective` is a read-only role and the orchestrator is the sole shared-record writer.
+- Evidence reference and gaps: `docs/agents/runs/factory-review-followup/spec-review-frf-01.md` B-02; corrected references and `scripts/tests/test_instruction_ownership.py` read-only assertions.
+- Cause and confidence (confirmed or hypothesis): confirmed; a command family name combined read and write actions, and ownership was stated at family granularity instead of per subcommand.
+- Correction and observed result: only the orchestrator may invoke `pro5 metrics record`; the read-only retrospective may inspect/reference the ledger or run `pro5 metrics summarize`, never write; regression assertions cover the boundary.
+- Proposed prevention and applicability limits: assign each command subcommand to an explicit owner when its family includes both read-only and mutating operations, especially for read-only roles. Applies to role/write-authority contracts, not command implementation semantics.
+- Status: validated in context
+- Next verification or supersession reference: recheck role write boundaries whenever a new mutating subcommand family is added to factory instructions.

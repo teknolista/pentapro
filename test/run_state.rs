@@ -934,3 +934,267 @@ fn missing_run_id_is_a_usage_error() {
         assert!(!stderr.contains("invalid_content"), "{args:?}: {stderr}");
     }
 }
+
+#[test]
+fn archived_save_preserves_prearchive_change_gate_and_rejects_new_change_stamps() {
+    let empty = Temp::new();
+    empty.seed();
+    ok(
+        &empty.0,
+        &[
+            "run",
+            "init",
+            "--run-id",
+            "empty-change-run",
+            "--objective",
+            "Empty change scope guard",
+            "--json",
+        ],
+    );
+    let record_path = empty.0.join("docs/agents/runs/empty-change-run/run.json");
+    let scope = ok(&empty.0, &["run", "scope", "--json"]);
+    assert_eq!(
+        scope["data"]["change"],
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    );
+    let mut record: Value = serde_json::from_slice(&fs::read(&record_path).unwrap()).unwrap();
+    record["gates"] = serde_json::json!([{
+        "id": "spec-review",
+        "kind": "spec-review",
+        "required": true,
+        "status": "passed",
+        "snapshot": scope["data"]["change"],
+        "evidence": "spec.txt",
+        "reason": null,
+        "basis": "change"
+    }]);
+    let candidate = empty
+        .0
+        .join("docs/agents/runs/empty-change-run/candidate.json");
+    fs::write(&candidate, serde_json::to_vec_pretty(&record).unwrap()).unwrap();
+    let save = |version: &str| {
+        run(
+            &empty.0,
+            &[
+                "run",
+                "save",
+                "--run-id",
+                "empty-change-run",
+                "--input",
+                candidate.to_str().unwrap(),
+                "--expect-version",
+                version,
+                "--json",
+            ],
+        )
+    };
+    let rejected = save("1");
+    assert_eq!(rejected.status.code(), Some(1));
+    let error: Value = serde_json::from_slice(&rejected.stderr).unwrap();
+    assert_eq!(error["error"]["code"], "invalid_content");
+    assert!(
+        error["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("empty active change scope"),
+        "{error}"
+    );
+    let stored: Value = serde_json::from_slice(&fs::read(&record_path).unwrap()).unwrap();
+    assert_eq!(stored["record_version"], 1);
+
+    record["gates"][0]["snapshot"] = Value::String("a".repeat(64));
+    fs::write(&candidate, serde_json::to_vec_pretty(&record).unwrap()).unwrap();
+    let fabricated = save("1");
+    assert_eq!(fabricated.status.code(), Some(1));
+    let error: Value = serde_json::from_slice(&fabricated.stderr).unwrap();
+    assert_eq!(error["error"]["code"], "invalid_content");
+    assert!(
+        error["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("preserved unchanged after archive"),
+        "{error}"
+    );
+
+    record["gates"] = serde_json::json!([{
+        "id": "spec-review",
+        "kind": "spec-review",
+        "required": true,
+        "status": "pending",
+        "snapshot": null,
+        "evidence": null,
+        "reason": null,
+        "basis": "change"
+    }]);
+    fs::write(&candidate, serde_json::to_vec_pretty(&record).unwrap()).unwrap();
+    let pending = save("1");
+    assert!(
+        pending.status.success(),
+        "{}",
+        String::from_utf8_lossy(&pending.stderr)
+    );
+
+    let archived = Temp::new();
+    archived.seed();
+    let change = archived.0.join("pentapro/changes/demo/change.md");
+    fs::create_dir_all(change.parent().unwrap()).unwrap();
+    fs::write(&change, "Reviewed contract\n").unwrap();
+    ok(
+        &archived.0,
+        &[
+            "run",
+            "init",
+            "--run-id",
+            "archived-run",
+            "--objective",
+            "Archive gate transition",
+            "--json",
+        ],
+    );
+    let record_path = archived.0.join("docs/agents/runs/archived-run/run.json");
+    let scope = ok(&archived.0, &["run", "scope", "--json"]);
+    let change_hash = scope["data"]["change"].as_str().unwrap().to_owned();
+    assert_ne!(
+        change_hash,
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    );
+    let mut record: Value = serde_json::from_slice(&fs::read(&record_path).unwrap()).unwrap();
+    record["gates"] = serde_json::json!([{
+        "id": "spec-review",
+        "kind": "spec-review",
+        "required": true,
+        "status": "passed",
+        "snapshot": change_hash,
+        "evidence": "spec.txt",
+        "reason": null,
+        "basis": "change"
+    }]);
+    let candidate = archived
+        .0
+        .join("docs/agents/runs/archived-run/candidate.json");
+    fs::write(&candidate, serde_json::to_vec_pretty(&record).unwrap()).unwrap();
+    let saved = run(
+        &archived.0,
+        &[
+            "run",
+            "save",
+            "--run-id",
+            "archived-run",
+            "--input",
+            candidate.to_str().unwrap(),
+            "--expect-version",
+            "1",
+            "--json",
+        ],
+    );
+    assert!(
+        saved.status.success(),
+        "{}",
+        String::from_utf8_lossy(&saved.stderr)
+    );
+
+    fs::create_dir_all(archived.0.join("pentapro/changes/archive")).unwrap();
+    fs::rename(
+        change.parent().unwrap(),
+        archived.0.join("pentapro/changes/archive/2026-12-21_demo"),
+    )
+    .unwrap();
+    let snapshot = ok(&archived.0, &["run", "snapshot", "--json"]);
+    let mut record: Value = serde_json::from_slice(&fs::read(&record_path).unwrap()).unwrap();
+    record["snapshot"] = snapshot["data"].clone();
+    let preserved = record["gates"][0].clone();
+    record["gates"] = serde_json::json!([
+        preserved,
+        {
+            "id": "acceptance",
+            "kind": "review",
+            "required": true,
+            "status": "passed",
+            "snapshot": snapshot["data"]["fingerprint"],
+            "evidence": "acceptance.txt",
+            "reason": null,
+            "basis": "all"
+        }
+    ]);
+    fs::write(&candidate, serde_json::to_vec_pretty(&record).unwrap()).unwrap();
+    let archived_save = run(
+        &archived.0,
+        &[
+            "run",
+            "save",
+            "--run-id",
+            "archived-run",
+            "--input",
+            candidate.to_str().unwrap(),
+            "--expect-version",
+            "2",
+            "--json",
+        ],
+    );
+    assert!(
+        archived_save.status.success(),
+        "{}",
+        String::from_utf8_lossy(&archived_save.stderr)
+    );
+    let stored: Value = serde_json::from_slice(&fs::read(&record_path).unwrap()).unwrap();
+    assert_eq!(stored["record_version"], 3);
+    assert_eq!(stored["gates"][0]["snapshot"], change_hash.as_str());
+    assert_eq!(
+        stored["gates"][1]["snapshot"],
+        snapshot["data"]["fingerprint"]
+    );
+    let checked = run(
+        &archived.0,
+        &["run", "check", "--run-id", "archived-run", "--json"],
+    );
+    assert!(
+        checked.status.success(),
+        "{}",
+        String::from_utf8_lossy(&checked.stderr)
+    );
+    let status = ok(
+        &archived.0,
+        &["run", "status", "--run-id", "archived-run", "--json"],
+    );
+    assert_eq!(
+        status["data"]["stale_required_gates"],
+        serde_json::json!([])
+    );
+    let reconciled = run(
+        &archived.0,
+        &["run", "reconcile", "--run-id", "archived-run", "--json"],
+    );
+    assert!(
+        reconciled.status.success(),
+        "{}",
+        String::from_utf8_lossy(&reconciled.stderr)
+    );
+
+    record = stored;
+    record["gates"][0]["reason"] = Value::String("restamped after archive".into());
+    fs::write(&candidate, serde_json::to_vec_pretty(&record).unwrap()).unwrap();
+    let restamp = run(
+        &archived.0,
+        &[
+            "run",
+            "save",
+            "--run-id",
+            "archived-run",
+            "--input",
+            candidate.to_str().unwrap(),
+            "--expect-version",
+            "3",
+            "--json",
+        ],
+    );
+    assert_eq!(restamp.status.code(), Some(1));
+    let error: Value = serde_json::from_slice(&restamp.stderr).unwrap();
+    assert_eq!(error["error"]["code"], "invalid_content");
+    assert!(
+        error["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("preserved unchanged after archive"),
+        "{error}"
+    );
+}

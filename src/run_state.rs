@@ -17,6 +17,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 const RUNS: &str = "docs/agents/runs";
 const LOCK: &str = ".run.lock";
+const EMPTY_SHA256: &str = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
 const STATES: [&str; 12] = [
     "INTAKE",
     "CONTRACT",
@@ -543,14 +544,16 @@ pub(crate) fn validate(record: &Value, current: Option<&Snapshot>) -> Result<()>
                     "change" => &current.change,
                     _ => &current.fingerprint,
                 };
-                require(
-                    gate_snapshot == Some(expected.as_str()),
-                    format!(
-                        "Passed gate has stale snapshot ({}): {}",
-                        basis,
-                        text(gate.get("id")).unwrap_or("")
-                    ),
-                )?;
+                if !(basis == "change" && current.change == EMPTY_SHA256) {
+                    require(
+                        gate_snapshot == Some(expected.as_str()),
+                        format!(
+                            "Passed gate has stale snapshot ({}): {}",
+                            basis,
+                            text(gate.get("id")).unwrap_or("")
+                        ),
+                    )?;
+                }
             }
         }
         if status == "not-applicable" {
@@ -965,6 +968,48 @@ pub(crate) fn reject_symlink_parents(root: &Path, path: &Path) -> Result<()> {
     Ok(())
 }
 
+fn check_archived_change_gates(old: &Value, candidate: &Value, current: &Snapshot) -> Result<()> {
+    if current.change != EMPTY_SHA256 {
+        return Ok(());
+    }
+    let old_gates = old.get("gates").and_then(Value::as_array).unwrap_or(&[]);
+    let candidate_gates = candidate
+        .get("gates")
+        .and_then(Value::as_array)
+        .unwrap_or(&[]);
+    for gate in candidate_gates {
+        let basis = text(gate.get("basis")).unwrap_or("all");
+        if basis != "change" || text(gate.get("status")) != Some("passed") {
+            continue;
+        }
+        let id = text(gate.get("id")).unwrap_or("");
+        if gate.get("snapshot").and_then(Value::as_str) == Some(EMPTY_SHA256) {
+            return Err(error(
+                "invalid_content",
+                format!(
+                    "Passed change-scope gate cannot be stamped with an empty active change scope: {id}"
+                ),
+            ));
+        }
+        let Some(old_gate) = old_gates
+            .iter()
+            .find(|old_gate| text(old_gate.get("id")) == Some(id))
+        else {
+            return Err(error(
+                "invalid_content",
+                format!("Passed change-scope gate must be preserved unchanged after archive: {id}"),
+            ));
+        };
+        if old_gate != gate {
+            return Err(error(
+                "invalid_content",
+                format!("Passed change-scope gate must be preserved unchanged after archive: {id}"),
+            ));
+        }
+    }
+    Ok(())
+}
+
 fn save(project: &Path, run_id: &str, candidate: Value, expected: u64) -> Result<Value> {
     let root = project_root(project)?;
     let target = record_path(&root, run_id)?;
@@ -1024,6 +1069,7 @@ fn save(project: &Path, run_id: &str, candidate: Value, expected: u64) -> Result
             "Record snapshot differs from actual project; reconcile before continuing",
         ));
     }
+    check_archived_change_gates(&old, &candidate, &current)?;
     let mut candidate = candidate;
     let next = expected + 1;
     if let Value::Object(items) = &mut candidate {
@@ -1099,14 +1145,21 @@ pub(crate) fn status(
     let stale_gates: Vec<String> = gates
         .iter()
         .filter(|g| {
-            g.get("required").and_then(Value::as_bool) == Some(true)
-                && text(g.get("status")) == Some("passed")
-                && text(g.get("snapshot"))
-                    != Some(match text(g.get("basis")).unwrap_or("all") {
-                        "source" => current.source.as_str(),
-                        "change" => current.change.as_str(),
-                        _ => current.fingerprint.as_str(),
-                    })
+            if g.get("required").and_then(Value::as_bool) != Some(true)
+                || text(g.get("status")) != Some("passed")
+            {
+                return false;
+            }
+            let basis = text(g.get("basis")).unwrap_or("all");
+            if basis == "change" && current.change == EMPTY_SHA256 {
+                return false;
+            }
+            text(g.get("snapshot"))
+                != Some(match basis {
+                    "source" => current.source.as_str(),
+                    "change" => current.change.as_str(),
+                    _ => current.fingerprint.as_str(),
+                })
         })
         .map(|g| text(g.get("id")).unwrap_or("").to_owned())
         .collect();

@@ -27,7 +27,8 @@ fn revision(repo: &Path, value: &str) -> std::result::Result<String, String> {
         return Err("Expected a complete commit SHA".into());
     }
     let spec = format!("{resolved}^{{commit}}");
-    git_bytes(repo, &["cat-file", "-e", &spec])?;
+    git_bytes(repo, &["cat-file", "-e", &spec])
+        .map_err(|_| format!("Commit does not exist: {resolved}"))?;
     Ok(resolved)
 }
 
@@ -107,15 +108,12 @@ fn event_list(data: &[u8], run_id: &str) -> std::result::Result<Vec<Value>, Stri
 
 fn check(repo: &Path, base_arg: &str, head_arg: &str, staged: bool, validate: bool) -> Value {
     let classify = || -> std::result::Result<(String, Vec<String>, String), String> {
-        let base = revision(repo, base_arg)
-            .map_err(|_| "Unknown comparison history; run full checks".to_owned())?;
+        let base =
+            revision(repo, base_arg).map_err(|reason| format!("{reason}; run full checks"))?;
         let target = if staged {
             None
         } else {
-            Some(
-                revision(repo, head_arg)
-                    .map_err(|_| "Unknown comparison history; run full checks".to_owned())?,
-            )
+            Some(revision(repo, head_arg).map_err(|reason| format!("{reason}; run full checks"))?)
         };
         let mut args = vec!["diff"];
         if staged {
@@ -465,14 +463,10 @@ pub fn cli(args: &[String]) -> i32 {
     if validate
         && (mode != "receipts" || result.get("validated").and_then(Value::as_bool) != Some(true))
     {
-        let reason = if mode == "full" {
-            "Not a receipt-only closeout; run full checks"
-        } else {
-            result
-                .get("reason")
-                .and_then(Value::as_str)
-                .unwrap_or("receipt validation failed")
-        };
+        let reason = result
+            .get("reason")
+            .and_then(Value::as_str)
+            .unwrap_or("receipt validation failed");
         return fail(json_mode, reason);
     }
     if github_output {

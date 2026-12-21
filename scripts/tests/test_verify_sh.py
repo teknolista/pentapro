@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
+import stat
+import subprocess
+import tempfile
 import unittest
 
 import yaml
@@ -15,16 +19,26 @@ PREAMBLE = [
     'cd "$(dirname "$0")/.."',
     "export PYTHONDONTWRITEBYTECODE=1",
 ]
+HOST_CHECK_COMMAND = (
+    'PRO5_BIN=; for candidate in target/debug/pro5 "$(command -v pro5 || true)"; '
+    'do if [ -n "$candidate" ] && [ -x "$candidate" ] && "$candidate" host check --help >/dev/null 2>&1; '
+    'then PRO5_BIN="$candidate"; break; fi; done; '
+    'if [ -n "$PRO5_BIN" ]; then "$PRO5_BIN" host check --project . --templates skills/setup-pentapro/assets/agents --json >/dev/null; '
+    'else echo "Pro5 host check unavailable or incompatible (skipped)" >&2; fi'
+)
+UNTRACKED_WHITESPACE_COMMAND = r"""git ls-files --others --exclude-standard -z | xargs -0 -r sh -c 'for f do out=$(git diff --no-index --check -- /dev/null "$f" 2>&1); rc=$?; if [ "$rc" -gt 1 ]; then printf "%s\n" "$out" >&2; exit 1; fi; done' sh"""
 EXPECTED_COMMANDS = [
     "python3 scripts/package_plugin.py --check",
     "python3 scripts/validate_collection.py",
     "python3 scripts/check_script_inventory.py",
     "python3 scripts/run_skill_evals.py --check-cases",
     "python3 evals/check_factory_journey.py",
+    HOST_CHECK_COMMAND,
     "python3 -m unittest discover -s scripts/tests",
     "node skills/pr-quiz/scripts/tests/workflow.cjs",
     "node --test scripts/tests/test_opencode_plugin.mjs",
     "git diff HEAD --check",
+    UNTRACKED_WHITESPACE_COMMAND,
 ]
 
 
@@ -126,6 +140,8 @@ class VerifyScriptTests(unittest.TestCase):
             ('cd "$(dirname "$0")/.."', 'cd "$(dirname "$0")/../.."'),
             ("export PYTHONDONTWRITEBYTECODE=1", "# export PYTHONDONTWRITEBYTECODE=1"),
             ("python3 scripts/validate_collection.py", "# python3 scripts/validate_collection.py"),
+            (HOST_CHECK_COMMAND, "# " + HOST_CHECK_COMMAND),
+            (UNTRACKED_WHITESPACE_COMMAND, "# " + UNTRACKED_WHITESPACE_COMMAND),
         ):
             self.assertIn(old, verify)
             with self.assertRaises(AssertionError, msg=f"mutation not detected: {old} -> {new}"):
@@ -136,14 +152,136 @@ class VerifyScriptTests(unittest.TestCase):
             assert_verify_contract(moved_export)
         workflow = workflow_text()
         assert_ci_contract(workflow)
+        self.assertIn("host check --help", HOST_CHECK_COMMAND)
+        self.assertIn("unavailable or incompatible (skipped)", HOST_CHECK_COMMAND)
+        self.assertIn("git diff --no-index --check", UNTRACKED_WHITESPACE_COMMAND)
         for old, new in (
             ("python3 scripts/validate_collection.py", "# python3 scripts/validate_collection.py"),
             ("test ! -e .agents/skills", "# test ! -e .agents/skills"),
             ('git diff --check "$BASE_REVISION" HEAD --', '# git diff --check "$BASE_REVISION" HEAD --'),
+            (HOST_CHECK_COMMAND, "# " + HOST_CHECK_COMMAND),
+            (UNTRACKED_WHITESPACE_COMMAND, "# " + UNTRACKED_WHITESPACE_COMMAND),
         ):
             self.assertIn(old, workflow)
             with self.assertRaises(AssertionError, msg=f"CI mutation not detected: {old} -> {new}"):
                 assert_ci_contract(workflow.replace(old, new, 1))
+
+
+class VerifyCommandBehaviorTests(unittest.TestCase):
+    def test_host_check_capability_preflight_and_untracked_whitespace(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            binary_dir = root / "bin"
+            binary_dir.mkdir()
+            fake = binary_dir / "pro5"
+            fake.write_text(
+                "#!/bin/sh\n"
+                "if [ \"$1\" = host ] && [ \"$2\" = check ] && [ \"$3\" = --help ]; then exit 2; fi\n"
+                "exit 1\n"
+            )
+            fake.chmod(fake.stat().st_mode | stat.S_IXUSR)
+            env = os.environ.copy()
+            env["PATH"] = f"{binary_dir}:/usr/bin:/bin"
+            skipped = subprocess.run(
+                ["bash", "-c", HOST_CHECK_COMMAND],
+                cwd=root,
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(skipped.returncode, 0, skipped.stderr)
+            self.assertIn("unavailable or incompatible (skipped)", skipped.stderr)
+
+            fake.write_text(
+                "#!/bin/sh\n"
+                "if [ \"$1\" = host ] && [ \"$2\" = check ] && [ \"$3\" = --help ]; then exit 0; fi\n"
+                "exit 1\n"
+            )
+            fake.chmod(fake.stat().st_mode | stat.S_IXUSR)
+            drift = subprocess.run(
+                ["bash", "-c", HOST_CHECK_COMMAND],
+                cwd=root,
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(drift.returncode, 0)
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            (root / "clean.txt").write_text("ok\n")
+            clean = subprocess.run(
+                ["bash", "-c", UNTRACKED_WHITESPACE_COMMAND],
+                cwd=root,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(clean.returncode, 0, clean.stderr)
+            (root / "dirty.txt").write_text("bad \n")
+            dirty = subprocess.run(
+                ["bash", "-c", UNTRACKED_WHITESPACE_COMMAND],
+                cwd=root,
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(dirty.returncode, 0)
+            self.assertIn("trailing whitespace", dirty.stderr)
+
+    def test_host_check_prefers_compatible_target_then_falls_back_to_path(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            target_dir = root / "target/debug"
+            target_dir.mkdir(parents=True)
+            target_bin = target_dir / "pro5"
+            target_bin.write_text(
+                "#!/bin/sh\n"
+                "if [ \"$1\" = host ] && [ \"$2\" = check ] && [ \"$3\" = --help ]; then exit 2; fi\n"
+                "exit 0\n"
+            )
+            target_bin.chmod(target_bin.stat().st_mode | stat.S_IXUSR)
+            binary_dir = root / "bin"
+            binary_dir.mkdir()
+            path_bin = binary_dir / "pro5"
+            path_bin.write_text(
+                "#!/bin/sh\n"
+                "if [ \"$1\" = host ] && [ \"$2\" = check ] && [ \"$3\" = --help ]; then exit 0; fi\n"
+                "if [ \"$1\" = host ] && [ \"$2\" = check ]; then printf path > \"$FRF_MARKER\"; fi\n"
+                "exit 0\n"
+            )
+            path_bin.chmod(path_bin.stat().st_mode | stat.S_IXUSR)
+            marker = root / "marker"
+            env = os.environ.copy()
+            env["PATH"] = f"{binary_dir}:/usr/bin:/bin"
+            env["FRF_MARKER"] = str(marker)
+            fallback = subprocess.run(
+                ["bash", "-c", HOST_CHECK_COMMAND],
+                cwd=root,
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(fallback.returncode, 0, fallback.stderr)
+            self.assertNotIn("skipped", fallback.stderr)
+            self.assertEqual(marker.read_text(), "path")
+
+            target_bin.write_text(
+                "#!/bin/sh\n"
+                "if [ \"$1\" = host ] && [ \"$2\" = check ] && [ \"$3\" = --help ]; then exit 0; fi\n"
+                "if [ \"$1\" = host ] && [ \"$2\" = check ]; then printf target > \"$FRF_MARKER\"; fi\n"
+                "exit 0\n"
+            )
+            target_bin.chmod(target_bin.stat().st_mode | stat.S_IXUSR)
+            marker.unlink()
+            preferred = subprocess.run(
+                ["bash", "-c", HOST_CHECK_COMMAND],
+                cwd=root,
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(preferred.returncode, 0, preferred.stderr)
+            self.assertEqual(marker.read_text(), "target")
 
 
 if __name__ == "__main__":

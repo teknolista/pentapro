@@ -93,7 +93,9 @@ class FactoryAgentTests(unittest.TestCase):
                     metadata = yaml.safe_load(header)
                     self.assertIsInstance(metadata["description"], str)
                 for clause in ("Plan-Do-Study-Act", "even when invoked alone", "two attempts",
-                               "Never write the shared lessons record", "persistence pending"):
+                               "Never write the shared lessons record", "persistence pending",
+                               "standard deterministic route", "unavailable or incompatible",
+                               "missing automatic checks"):
                     self.assertIn(clause, body)
                 if path.parent.name in {"factory-spec", "factory-reviewer", "factory-verifier", "factory-retrospective"}:
                     self.assertIn("Read-only roles report required fixes", body)

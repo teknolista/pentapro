@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "run_id": "factory-review-followup",
+  "record_version": 7,
+  "objective": "Resolve confirmed review findings for Pro5 determinism guard, active skill/route wiring, harness checks, documentation consistency and delivery",
+  "contracts": [
+    "pentapro/changes/factory-review-followup/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "9f8daf1c023291a1708fd5c4cf9719d8ffc0af1b"
+  },
+  "orchestrator": "main-session",
+  "state": "SHIP",
+  "snapshot": {
+    "fingerprint": "ad5ea7ce7e123bba4890683f2905b2797febaa967295877e7e6bc144b9e7ba24",
+    "head": "9f8daf1c023291a1708fd5c4cf9719d8ffc0af1b"
+  },
+  "gates": [
+    {
+      "id": "frf-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "668696e2ddfda79018b1246089a188939413e797302a56c5aa4de3de06bbafe3",
+      "evidence": "docs/agents/runs/factory-review-followup/spec-review-frf-01.md; spec-review-frf-02.md; events.jsonl",
+      "reason": "frf-spec-01 NOT READY corrected (B-01/B-02/NB-01..06); delta frf-spec-02 ready for implementation with 4 non-blocking notes applied; reviewed change 008be3ae… → final pre-implementation change 44e15b55… (editorial/proof-only delta). Closure status/evidence sync only: final pre-archive change 668696e2ddfda79018b1246089a188939413e797302a56c5aa4de3de06bbafe3; reviewed 008be3ae… → 44e15b55… → final pre-archive (no normative requirement change)."
+    },
+    {
+      "id": "frf-verify",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "620a39af4ae603130bb3cd4718261f59f52509c770bea2b3de552b0e9bdba82f",
+      "evidence": "docs/agents/runs/factory-review-followup/verify-frf-01.md; verify-frf-02.md; review-frf-02.md; events.jsonl; run.json",
+      "reason": "frf-verify-01 PASS WITH NOTES (0 blocking) on implementation source 139e608f…; FRF-REV-01..03 corrected and verified by frf-verify-02 PASS delta on source eb02a86f…; final archive/baseline/README/proof docs rechecked with final verify.sh 1157 MD/3082 links/27 versions/0 issues, 55 inventory, 20 cases, 249 Python OK/14 skipped, Node 27+4, host check current 18/18; cargo 33 groups/1167, strict parity 10, Windows check/clippy green."
+    },
+    {
+      "id": "frf-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "620a39af4ae603130bb3cd4718261f59f52509c770bea2b3de552b0e9bdba82f",
+      "evidence": "docs/agents/runs/factory-review-followup/review-frf-01.md; review-frf-02.md; events.jsonl",
+      "reason": "frf-review-01 no blocking findings (FRF-REV-01..04 notes); FRF-REV-01..03 corrected with behavior/transition tests; frf-review-02 no blocking on source eb02a86f…; final closure documentation only synchronized and rechecked green; no code changes after delta review."
+    },
+    {
+      "id": "frf-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "ad5ea7ce7e123bba4890683f2905b2797febaa967295877e7e6bc144b9e7ba24",
+      "evidence": "docs/agents/runs/factory-review-followup/run.json; events.jsonl; pentapro/changes/archive/2026-12-21_factory-review-followup/change.md",
+      "reason": "Developer request 2026-12-21 authorizes evaluation/corrections, acceptance, archive, normal branch commit/push via factory-shipper and one bounded receipt-only closeout, plus ignored collection refresh and local Pro5 reinstall; no tag/release/deploy/merge/force-push/history rewrite/dependency/host-global change."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FRF-T1",
+      "owner": "orchestrator + factory-spec",
+      "status": "done",
+      "evidence": "spec-review-frf-01.md NOT READY corrected; spec-review-frf-02.md ready for implementation (0 blocking); events.jsonl"
+    },
+    {
+      "id": "FRF-T2",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "Pro5 save archive-gate guard + specific receipt diagnostics with tests; skills/guides/templates wired (SF 1.8.0, PentaPRO 4.3.2, Setup 2.12.0, bundle 3.9.0); verify.sh/CI untracked whitespace + capability-preflighted host check with tests; archive/review notices + README/AGENTS/distribution/parity sync; LL-077/LL-078; ignored copies refreshed preserving 3 OpenCode model lines; local checks: cargo fmt/clippy/test/parity + Windows check/clippy + verify.sh green"
+    },
+    {
+      "id": "FRF-T3",
+      "owner": "orchestrator + factory-verifier + factory-reviewer",
+      "status": "done",
+      "evidence": "verify-frf-01 PASS WITH NOTES/0 blocking; review-frf-01 no blocking (FRF-REV-01..04); corrections applied; verify-frf-02 PASS delta; review-frf-02 no blocking; reports in docs/agents/runs/factory-review-followup/"
+    },
+    {
+      "id": "FRF-T4",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "Acceptance gate frf-accept passed; archived to pentapro/changes/archive/2026-12-21_factory-review-followup/; baseline pillars, archive README, review index and README pointer reconciled; final verify.sh 1157 MD/3082 links/27 versions/0 issues/55 inventory/20 cases/249 Python OK/14 skipped/Node 27+4; lessons check 8/0; host check 18/18 current."
+    },
+    {
+      "id": "FRF-T5",
+      "owner": "orchestrator + factory-shipper",
+      "status": "running",
+      "evidence": null
+    }
+  ],
+  "operations": [
+    {
+      "id": "frf-archive",
+      "kind": "archive",
+      "authorization": "Developer request 2026-12-21 evaluation/corrections, approval, archive and factory-shipper publication",
+      "status": "confirmed",
+      "expected_revision": null,
+      "observation": "Moved active change to pentapro/changes/archive/2026-12-21_factory-review-followup/; baseline product/features, project/architecture, production/operations, proof/verification, process/index, archive README, review index and README pointer reconciled; preserved pre-archive change gate snapshot 668696e2…; final verify.sh 1157 MD/3082 links/27 versions/0 issues/55 inventory/20 cases/249 Python OK/14 skipped/Node 27+4; host check 18/18 current (3 metadata_customized); lessons 8/0."
+    },
+    {
+      "id": "frf-commit",
+      "kind": "commit",
+      "authorization": "Developer request 2026-12-21 evaluation/corrections, approval, archive and factory-shipper publication",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "frf-push",
+      "kind": "push",
+      "authorization": "Developer request 2026-12-21 evaluation/corrections, approval, archive and factory-shipper publication",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Publish archived snapshot via factory-shipper; record confirmed primary commit/push/CI observations, complete bounded receipt-only closeout, refresh ignored collection and reinstall local Pro5.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "7129a42602a802884dc27285075be497479d8b511b1c2475eb30ecefb406e05e"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "f24b0c2fdce05e13e1faa860add3fb1d9d305e124bcdae422c1afb9cb2670cc7"
+    },
+    {
+      "record_version": 3,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "4d7152466c1ea23f95e1ad19d886ad044c2448a989215eced34c4264139345e1"
+    },
+    {
+      "record_version": 4,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "4eaaecda9c93ce27cbd78e7784c62d48f934509750f7dcec47de687f35e50749"
+    },
+    {
+      "record_version": 5,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "535113f4c1deea280c03eb067fd23ebae5870008c046794625fb1f9bd0aa9483"
+    },
+    {
+      "record_version": 6,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "9e10d04db0705c23e9269a6d53afc0805ad5a473a1fe238eb051cb0269663194"
+    },
+    {
+      "record_version": 7,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "ad5ea7ce7e123bba4890683f2905b2797febaa967295877e7e6bc144b9e7ba24"
+    }
+  ]
+}

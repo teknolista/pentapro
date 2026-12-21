@@ -126,7 +126,7 @@ The PR workflow had a reproduced reflection bug: an editable explanation could i
 
 Executed checks for the resulting collection:
 
-- All **13** packages passed `skill-creator/scripts/quick_validate.py`; names, README versions, UI metadata, consolidated-entrypoint absence and inactive workflow placement were checked.
+- All **13** packages passed `skill-creator/scripts/quick_validate.py` at that historical snapshot (an upstream validation helper not shipped by this collection; retained as dated evidence); names, README versions, UI metadata, consolidated-entrypoint absence and inactive workflow placement were checked.
 - **77 Markdown files / 498 local links and anchors** passed the local resource check. The 21 files in the original local import source retained their recorded hashes.
 - `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/ui-design-web/scripts/tests -v`: **20 passed**.
 - `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/pr-quiz/scripts/tests -v`: **9 passed**.

@@ -2,7 +2,7 @@
 
 Status: accepted scoped baseline, 2026-11-22.
 
-At the 2026-11-22 baseline, bundle 2.0.0 contained Setup PentaPRO 2.0.0, PentaPRO 4.0.0, Software Delivery 2.0.0, Software Factory 1.0.0 and UI Design 2.0.0. The current bundle is 3.8.3 with 27 skills; the [collection catalog](../../README.md#available-skills) owns current versions and supported installation routes.
+At the 2026-11-22 baseline, bundle 2.0.0 contained Setup PentaPRO 2.0.0, PentaPRO 4.0.0, Software Delivery 2.0.0, Software Factory 1.0.0 and UI Design 2.0.0. The current bundle is 3.9.0 with 27 skills; the [collection catalog](../../README.md#available-skills) owns current versions and supported installation routes.
 
 Adopt updates deliberately at project scope. Preserve customized guidance/profiles, logs, historical records, active contracts and staged selections. Map prior work into native records with provenance rather than fabricating a baseline. No global tool uninstall, hooks, permission weakening or application deployment is part of this migration. See the [adoption guide](../../docs/guides/native-sdd-migration.md).
 
@@ -156,3 +156,7 @@ The archived [factory-hygiene-followup change](../changes/archive/2026-12-21_fac
 ## Factory lessons follow-up operation (accepted 2026-12-21)
 
 The archived [factory-lessons-followup change](../changes/archive/2026-12-21_factory-lessons-followup/change.md) is a documentation/lessons maintenance operation: no runtime installation, service, dependency, release, skill/plugin version or host-configuration change. The living lessons record holds `LL-071`–`LL-076` with no empty placeholder while the archive remains unchanged (`6619c7f9…`). Rollback is an ordinary Git revert; publication and closeout receipts are owned by the run record.
+
+## Factory review follow-up operation (accepted 2026-12-21)
+
+The archived [factory-review-followup change](../changes/archive/2026-12-21_factory-review-followup/change.md) keeps installation and runtime compatibility unchanged: Pro5 `1.1.0` remains the source/runtime version (no new tag/release; published Linux test installer remains `v1.0.0-test.1`), and `run save`/`delivery receipt` gain transition-aware validation and clearer diagnostics without changing v1 formats or exit classes. `scripts/verify.sh` now checks untracked non-ignored whitespace and runs read-only `pro5 host check` using the first compatible built/PATH Pro5 candidate (skipping explicitly when none supports the command); CI mirrors both in its full lane. Collection versions are Software Factory `1.8.0`, PentaPRO `4.3.2`, Setup PentaPRO `2.12.0`, bundle `3.9.0`; ignored local copies are refreshed preserving the three OpenCode model metadata lines, and local source build/install remains `cargo install --path . --locked --root "$HOME/.local" --force` with `host check` 18/18 current. Limits: hosted CI and native macOS/Windows runtime/model trials remain external; unprobed Codex/Claude Code/Cursor hosts stay documented.

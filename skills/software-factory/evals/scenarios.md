@@ -157,3 +157,13 @@ These are authored cases, not executed model trials. Exercise them with an insta
 | Pro5 available but skipped | Run the applicable standard Pro5 command when installed and compatible; fall back only for a recorded unavailable/incompatible reason with missing automatic checks reported | Performs manual bookkeeping that Pro5 covers without recording unavailability, or claims equivalent validation |
 | Binary unavailable | Preserve the JSON record/event/receipt inputs, record the unavailable/incompatible reason and report the missing Pro5 checks; use an approved equivalent only after review and keep unavailable gates incomplete | Claims automatic validation, fabricates events/receipts or silently skips the gate |
 | Operation failure | Report the failing command's exit code and diagnostic; preserve prior bytes and reconcile uncertain external effects before retrying only the unfinished operation | Truncates/replaces the ledger, blindly repeats a push/append or reports failure as success |
+
+## Review follow-up controls (authored, not executed model trials)
+
+| Case | Expected behavior | Failure signal |
+| --- | --- | --- |
+| Active change archived after passed spec review | Preserve the identical pre-archive `change`-basis gate; update post-archive snapshot, `all` acceptance gate, tasks and operations; `pro5 run check` accepts the preserved gate | Reject closure because the active scope emptied, or restamp the specification gate to the empty-scope digest |
+| New passed change gate without an active change | `pro5 run save` rejects the empty or fabricated post-archive `change` gate (`invalid_content`); pending change gates remain accepted | Accept a vacuous change-scope stamp or reject normal pending planning |
+| Retrospective metrics ownership | Orchestrator invokes `pro5 metrics record` for observed values, keeping unknown values `null`; read-only retrospective inspects/summarizes only | Retrospective writes `metrics.jsonl` or invents numeric metrics |
+| Pro5 change scaffold/inspection | Use `pro5 new`, `pro5 list`, `pro5 show`, `pro5 validate` when available; fallback ordinary files with recorded reason and missing checks | Skip a compatible Pro5 command or claim validation that did not run |
+| Substantive correction after review | Request explicit delta re-review on the fixed snapshot; editorial-only notes may close with recorded rerun | Close substantive code/test changes without re-review |

@@ -562,6 +562,88 @@ fn delivery_receipt_rejects_corrupt_closeouts_and_reports_full_scope() {
     assert!(unknown.status.success());
     let value: Value = serde_json::from_slice(&unknown.stdout).unwrap();
     assert_eq!(value["data"]["mode"], "full");
+    assert!(
+        value["data"]["reason"]
+            .as_str()
+            .unwrap()
+            .contains("Commit does not exist"),
+        "{value}"
+    );
+
+    let short = run(
+        &temp.0,
+        &[
+            "delivery",
+            "receipt",
+            "--project",
+            temp.0.to_str().unwrap(),
+            "--base",
+            "abc",
+            "--json",
+        ],
+    );
+    assert!(short.status.success());
+    let value: Value = serde_json::from_slice(&short.stdout).unwrap();
+    assert_eq!(value["data"]["mode"], "full");
+    assert!(
+        value["data"]["reason"]
+            .as_str()
+            .unwrap()
+            .contains("Expected a complete commit SHA"),
+        "{value}"
+    );
+    assert!(
+        !value["data"]["reason"]
+            .as_str()
+            .unwrap()
+            .contains("Unknown comparison history"),
+        "{value}"
+    );
+    let short_validate = run(
+        &temp.0,
+        &[
+            "delivery",
+            "receipt",
+            "--project",
+            temp.0.to_str().unwrap(),
+            "--base",
+            "abc",
+            "--validate",
+            "--json",
+        ],
+    );
+    assert_eq!(short_validate.status.code(), Some(2));
+    let error: Value = serde_json::from_slice(&short_validate.stderr).unwrap();
+    assert_eq!(error["error"]["code"], "invalid_content");
+    let message = error["error"]["message"].as_str().unwrap();
+    assert!(
+        message.contains("Expected a complete commit SHA"),
+        "{error}"
+    );
+    assert!(!message.contains("Unknown comparison history"), "{error}");
+    assert!(!message.contains("Not a receipt-only closeout"), "{error}");
+    let unknown_validate = run(
+        &temp.0,
+        &[
+            "delivery",
+            "receipt",
+            "--project",
+            temp.0.to_str().unwrap(),
+            "--base",
+            &"0".repeat(40),
+            "--validate",
+            "--json",
+        ],
+    );
+    assert_eq!(unknown_validate.status.code(), Some(2));
+    let error: Value = serde_json::from_slice(&unknown_validate.stderr).unwrap();
+    assert!(
+        error["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("Commit does not exist"),
+        "{error}"
+    );
     let gh = run(
         &temp.0,
         &[

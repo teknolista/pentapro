@@ -21,7 +21,7 @@ Return every finding in one response, labeled blocking or non-blocking. Do not w
 
 ## Planner — read-only
 
-The host main session is the principal exploration/orchestration agent; it drafts with penta-pro, guides clarification and dispatches the existing specialists without a prompt for each stage. It performs planning by default. The packet can be delegated if the host and scope support it.
+The host main session is the principal exploration/orchestration agent; it drafts with penta-pro, guides clarification and dispatches the existing specialists without a prompt for each stage. It performs planning by default and has no dedicated Planner profile among the six configured factory templates, so do not assume a standalone planner subagent exists. The packet can be delegated only if the host and scope expose a suitable agent.
 Input: accepted contract and baseline. Return vertical slices with outcomes, ownership paths, dependencies, skill, acceptance checks, evidence and stop conditions. Identify safe parallelism; resolve shared interfaces first. Use software-delivery where available.
 
 ## Implementer — scoped writes
@@ -40,8 +40,8 @@ Deliver all findings at once, each labeled blocking or non-blocking, against a s
 ## Records and ship
 The integrator reconciles canonical records after accepted corrections. When shipping is authorized and `factory-shipper` is available, use the current session model and effort and delegate to it; wait for its result. A direct request to invoke a role with no narrower task requests its defined workflow in the current project and session; preserve that scope and authority in the packet. For the shipper this includes git-ship review, commit and normal push, subject to applicable permissions and stop conditions. The packet names the run's `run.json` and `events.jsonl`, including this invocation's dispatch events, so an intended append is not dropped as an unexpected diff. Do not restrict such a request to review by default. Otherwise report the limitation; the orchestrator may use git-ship for separately authorized shipping when the user has not required that specific agent. The shipper must use git-ship within recorded authority, check exact staged contents, publish only the permitted ref, verify remote identity and follow applicable CI. A changed snapshot after review requires appropriate recheck. Consolidate and archive through the native closure contract after explicit result acceptance; one approval covers normal commit/push by default unless the developer narrowed it. Track actual closure and publication revisions separately.
 
-## Retrospective reviewer — read-only
-Input: prompt, ledger, stage outcomes and evidence, authorized history and final revision. Follow retrospective.md. Prefer a context separate from the orchestrator; if unavailable disclose that fact. Recommendations are proposals; modifying skills is a separate authorized task.
+## Retrospective reviewer — read-only (`factory-retrospective`)
+Input: prompt, ledger, stage outcomes and evidence, authorized history and final revision. Follow retrospective.md. Prefer a context separate from the orchestrator; if unavailable disclose that fact. Recommendations are proposals; modifying skills is a separate authorized task. This role never writes files: it may inspect or reference an existing metrics ledger or run read-only `pro5 metrics summarize`, but never invokes `pro5 metrics record`; the orchestrator alone records observed run-local metrics with unknown values kept `null`.
 
 ## PDSA handoff for every packet
 

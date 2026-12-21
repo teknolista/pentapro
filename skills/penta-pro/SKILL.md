@@ -3,7 +3,7 @@ name: penta-pro
 description: "Create and maintain a project's five-pillar PentaPRO specification in the repository-root pentapro/ directory. Use for new software, change-impact updates, specification resumption, and requirements or readiness review."
 license: MIT
 metadata:
-  version: "4.3.1"
+  version: "4.3.2"
 ---
 
 # PentaPRO
@@ -17,7 +17,7 @@ In a developer-invoked sprint, run focused discovery only until the material dec
 | Task | Inputs and action | Output |
 | --- | --- | --- |
 | Explore only | When the user asks to think through a possible project or change, use [focused discovery](references/discovery.md) to inspect context, compare directions, and test assumptions. | Findings, options, and questions in the conversation. Save supported findings in the active change when the user requests a specification or asks to capture them. |
-| Create | Inspect the repository. When an installed Pro5 binary provides the initializer, use `pro5 --root /project/repository/root init` as the standard route; otherwise prepare the directories and records safely with ordinary file tools following the change contract, record the unavailable/incompatible reason and report the missing automatic checks. Keep root topic files as Pending scaffolds; author the initial specification in an active change using the [change templates](assets/change). Interview for consequential gaps. | A linked active change with five-dimensional facts, proposals, and open questions; root scaffolds remain Pending until approved consolidation. |
+| Create | Inspect the repository. When an installed Pro5 binary provides the native specification family, use `pro5 --root /project/repository/root init` for the pending scaffold and `pro5 new`, `pro5 list`, `pro5 show` and `pro5 validate` to create, inspect and structurally validate the active change as the standard route; otherwise prepare the files safely with ordinary tools under the same change contract, record the unavailable/incompatible reason and report the missing automatic checks. Keep root topic files as Pending scaffolds; author the initial specification in an active change using the [change templates](assets/change). Interview for consequential gaps. | A linked active change with five-dimensional facts, proposals, and open questions; root scaffolds remain Pending until approved consolidation. |
 | Resume or update | Read the existing specification and resume state first. Use new answers and consult only relevant template sections for structural gaps or reassessing readiness. | An active change preserving the maintained baseline, settled decisions, stable IDs, and unrelated edits. |
 | Review | Use [specification review](references/specification-review.md) on the requested specification and its material dependencies. For readiness, use the [PROCESS checklist](assets/process.md#increment-readiness-authority-and-completion). | Findings about the written specification and affected decisions or gates. Edit only when revisions are requested. |
 
@@ -29,7 +29,7 @@ Before changing a specification, identify the requested mode, target snapshot, c
 
 Before writing, establish the project's root and existing authoritative records. New projects use `pentapro/` at that root. Existing PentaPRO files are migrated with content, IDs and links preserved; do not delete or duplicate accepted content. The initializer never overwrites existing files. Keep the six active-change files under `pentapro/changes/<name>/` separate from the maintained pillar baseline. After explicit result acceptance, reconcile the accepted change into the affected baseline records before archiving. [Native change specification](references/change-specification.md). A generated specification must record enough observable behavior, contracts, assets, environment assumptions, versions and decisions for a developer to reproduce the intended system. Exact build bytes and identical runtime behavior still require pinned dependencies and verification in the target environment.
 
-Clarify which project to use when the target is ambiguous. Inspect existing destinations before writing and clarify collisions with unrelated documents. Follow [document maintenance](references/document-maintenance.md) for the topic-file layout and requested migrations. Resolve skill asset paths relative to this skill and keep project answers in the target project.
+Use `pro5 show` and `pro5 list` to inspect saved active changes and `pro5 validate` to check the six-file structure before review and closure when Pro5 provides those commands; ordinary file tools preserve the same contract and recorded fallback otherwise. Clarify which project to use when the target is ambiguous. Inspect existing destinations before writing and clarify collisions with unrelated documents. Follow [document maintenance](references/document-maintenance.md) for the topic-file layout and requested migrations. Resolve skill asset paths relative to this skill and keep project answers in the target project.
 
 If saving is unavailable, return the draft and state that it was not saved.
 

@@ -112,5 +112,103 @@ class InstructionOwnershipTests(unittest.TestCase):
             self.fail("Duplicate instruction sentences across owners:\n" + "\n".join(details))
 
 
+class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
+    """Check active route/role contracts do not contradict the standard Pro5 policy."""
+
+    def test_active_guides_use_standard_route_language(self):
+        guide = (ROOT / "docs/guides/guia-fabrica-changes.md").read_text(encoding="utf-8")
+        self.assertIn("rota determinística padrão", guide)
+        self.assertIn("pro5 delivery receipt", guide)
+        self.assertNotIn("são opcionais", guide)
+        migration = (ROOT / "docs/guides/native-sdd-migration.md").read_text(encoding="utf-8")
+        self.assertIn("standard deterministic route", migration)
+        self.assertIn("installing Pro5 is not required to use the six-file SDD contract", migration)
+        self.assertNotIn("optional local conveniences", migration)
+
+    def test_factory_and_specification_skills_wire_native_commands_and_roles(self):
+        factory = (ROOT / "skills/software-factory/SKILL.md").read_text(encoding="utf-8")
+        for clause in (
+            "When an installed Pro5 provides `new`, `list`, `show` and `validate`",
+            "preserve that passed gate unchanged after archival",
+            "Substantive code or test corrections require an explicit delta re-review",
+            "`factory-retrospective`",
+            "`pro5 events summary`",
+        ):
+            self.assertIn(clause, factory)
+        penta = (ROOT / "skills/penta-pro/SKILL.md").read_text(encoding="utf-8")
+        for clause in (
+            "`pro5 new`, `pro5 list`, `pro5 show` and `pro5 validate`",
+            "`pro5 validate` to check the six-file structure",
+        ):
+            self.assertIn(clause, penta)
+        setup = (ROOT / "skills/setup-pentapro/references/factory-setup.md").read_text(encoding="utf-8")
+        for clause in (
+            "pro5 bundle inventory --bundle <dir> --json",
+            "pro5 bundle verify --bundle <dir> --manifest <file> --json",
+            "pro5 host inventory",
+            "pro5 host diagnose",
+            "do not replace live host discovery or install anything",
+        ):
+            self.assertIn(clause, setup)
+
+    def test_record_contract_documents_archive_gates_and_closeout_drift(self):
+        records = (ROOT / "skills/software-factory/references/run-records.md").read_text(encoding="utf-8")
+        for clause in (
+            "pro5 metrics record|summarize",
+            "orchestrator-only writes",
+            "preserves an identical previously passed `change` gate across archival",
+            "rejects newly added or changed passed `change` gates",
+            "expected historical state, not corruption",
+            "Historical frozen records with earlier empty-scope stamps are read as history",
+        ):
+            self.assertIn(clause, records)
+        closeout = (ROOT / "skills/software-factory/references/delivery-closeout.md").read_text(encoding="utf-8")
+        self.assertIn("pro5 events summary --run-id <run-id>", closeout)
+        self.assertIn("expected historical state; do not reopen or restamp it", closeout)
+
+    def test_retrospective_role_is_read_only_for_metrics(self):
+        roles = (ROOT / "skills/software-factory/references/roles.md").read_text(encoding="utf-8")
+        self.assertIn("no dedicated Planner profile", roles)
+        self.assertIn("never invokes `pro5 metrics record`", roles)
+        self.assertIn("orchestrator alone records observed run-local metrics", roles)
+        retrospective = (ROOT / "skills/software-factory/references/retrospective.md").read_text(encoding="utf-8")
+        self.assertIn("must not call `pro5 metrics record` or write files", retrospective)
+        self.assertIn("orchestrator is the sole writer", retrospective)
+        self.assertIn("pro5 metrics summarize", retrospective)
+
+    def test_historical_boundaries_and_version_owners_are_synchronized(self):
+        archive = (ROOT / "pentapro/changes/archive/README.md").read_text(encoding="utf-8")
+        for clause in (
+            "Historical snapshot notice",
+            "publication pending",
+            "not a current pending operation",
+            "Do not reopen or rewrite frozen archives",
+        ):
+            self.assertIn(clause, archive)
+        reviews = (ROOT / "docs/history/reviews/README.md").read_text(encoding="utf-8")
+        self.assertIn("maintenance-final-follow-up-2026-11-21.md", reviews)
+        self.assertIn("removed or renamed after their snapshot", reviews)
+        routing = (ROOT / "docs/reference/SKILL-ROUTING.md").read_text(encoding="utf-8")
+        self.assertIn("not shipped by this collection; retained as dated evidence", routing)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for clause in (
+            "current bundle 3.9.0",
+            "actively maintained and evolving",
+            "preserves an identical passed pre-archive `change`-basis gate through archival",
+            "specific history failure",
+            "untracked non-ignored files",
+            "host-profile check",
+        ):
+            self.assertIn(clause, readme)
+        agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("host-profile check", agents)
+        self.assertIn("tracked and untracked non-ignored files", agents)
+        distribution = (ROOT / "docs/reference/plugin-distribution.md").read_text(encoding="utf-8")
+        self.assertIn("3.9.0 is the current bundle", distribution)
+        self.assertIn("Factory review follow-up bundle 3.9.0", distribution)
+        parity = (ROOT / "docs/reference/pro5-runtime-parity.md").read_text(encoding="utf-8")
+        self.assertIn("Archive gate preservation and diagnostics", parity)
+
+
 if __name__ == "__main__":
     unittest.main()
