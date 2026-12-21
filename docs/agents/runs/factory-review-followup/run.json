@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "factory-review-followup",
-  "record_version": 7,
+  "record_version": 8,
   "objective": "Resolve confirmed review findings for Pro5 determinism guard, active skill/route wiring, harness checks, documentation consistency and delivery",
   "contracts": [
     "pentapro/changes/factory-review-followup/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "9f8daf1c023291a1708fd5c4cf9719d8ffc0af1b"
   },
   "orchestrator": "main-session",
-  "state": "SHIP",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "ad5ea7ce7e123bba4890683f2905b2797febaa967295877e7e6bc144b9e7ba24",
-    "head": "9f8daf1c023291a1708fd5c4cf9719d8ffc0af1b"
+    "head": "1a03283f9f97667dc379171fa43cc0cf77b314fb"
   },
   "gates": [
     {
@@ -87,8 +87,8 @@
     {
       "id": "FRF-T5",
       "owner": "orchestrator + factory-shipper",
-      "status": "running",
-      "evidence": null
+      "status": "done",
+      "evidence": "factory-shipper frf-ship-01 primary commit 1a03283f9f97667dc379171fa43cc0cf77b314fb pushed/confirmed at origin main; collection CI 50856239105 success; Pro5 CI 50856239312 Linux/Windows success, macOS cancelled before runner allocation (no code/test failure); bounded receipt-only closeout follows; installed ~/.local/bin/pro5 1.1.0 sha256 671c20ee… and openspec 2.4.1 sha256 f3ab226f…; ignored collection mirrors identical and host check 18/18 current with 3 OpenCode model metadata lines preserved."
     }
   ],
   "operations": [
@@ -104,21 +104,21 @@
       "id": "frf-commit",
       "kind": "commit",
       "authorization": "Developer request 2026-12-21 evaluation/corrections, approval, archive and factory-shipper publication",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "1a03283f9f97667dc379171fa43cc0cf77b314fb",
+      "observation": "factory-shipper frf-ship-01 created one reviewed primary commit 1a03283f9f97667dc379171fa43cc0cf77b314fb (fix(factory): complete review follow-up and archive change) over base 9f8daf1c023291a1708fd5c4cf9719d8ffc0af1b with 94 intended files (80 modified, 14 added); reviewed snapshot ad5ea7ce7e123bba4890683f2905b2797febaa967295877e7e6bc144b9e7ba24 unchanged; staged whitespace/secret scan clean; no tag/release/force-push."
     },
     {
       "id": "frf-push",
       "kind": "push",
       "authorization": "Developer request 2026-12-21 evaluation/corrections, approval, archive and factory-shipper publication",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "1a03283f9f97667dc379171fa43cc0cf77b314fb",
+      "observation": "git push --no-follow-tags origin 1a03283f9f97667dc379171fa43cc0cf77b314fb:refs/heads/main fast-forward rc 0; git ls-remote --heads origin refs/heads/main returned exact SHA 1a03283f9f97667dc379171fa43cc0cf77b314fb; local origin/main matches; hosted CI: Validate skill collection 50856239105 success; Validate Pro5 50856239312 completed failure due to macOS job cancelled before runner allocation (Linux and Windows jobs success; no code/test failure observed). Local Pro5 reinstall and ignored collection/profile checks completed."
     }
   ],
   "blockers": [],
-  "next_action": "Publish archived snapshot via factory-shipper; record confirmed primary commit/push/CI observations, complete bounded receipt-only closeout, refresh ignored collection and reinstall local Pro5.",
+  "next_action": "Primary delivery complete at 1a03283f9f97667dc379171fa43cc0cf77b314fb pushed to origin main; bounded receipt-only closeout publishes final run.json/events.jsonl and freezes tracked delivery records; macOS hosted runner cancellation remains an external CI observation limit; no further action, tag or release.",
   "history": [
     {
       "record_version": 1,
@@ -159,6 +159,12 @@
     {
       "record_version": 7,
       "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "ad5ea7ce7e123bba4890683f2905b2797febaa967295877e7e6bc144b9e7ba24"
+    },
+    {
+      "record_version": 8,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "ad5ea7ce7e123bba4890683f2905b2797febaa967295877e7e6bc144b9e7ba24"
     }
