@@ -6,8 +6,6 @@ The main session/orchestrator maintains this project record. Factory agents retu
 
 The previous living record, entries `LL-001` through `LL-070` (`LL-001`–`LL-068` from the baseline record plus `LL-069`–`LL-070` recorded during the 2026-12-21 maintenance), is preserved as historical evidence in [lessons-learned-archive-2026-12-21.md](lessons-learned-archive-2026-12-21.md). It is not rewritten or renumbered. New lessons start at `LL-071` and use the entry format below. The reset was requested by the developer on 2026-12-21 to collect lessons for upcoming sprints; deferred items were added to the [unified development plan](../pentapro-unified-development-plan.md).
 
-No lessons recorded yet.
-
 ## Entry format
 
 - ID and date:
@@ -20,3 +18,81 @@ No lessons recorded yet.
 - Proposed prevention and applicability limits:
 - Status: proposed / in test / validated in context / superseded / discarded
 - Next verification or supersession reference:
+
+## LL-071 — Mechanically sweep every "all/every/remaining/byte-for-byte" claim before accepting a maintenance change
+
+- ID and date: LL-071, 2026-12-21.
+- Source role and task: `factory-spec` reviews `fhf-spec-01`/`fhf-spec-02` in `factory-hygiene-followup`; orchestrator correction batch.
+- Project, environment and snapshot: PentaPRO collection at `6bc0390c98e471bcc14c32c6d21c92ba3cdd56fc` plus the hygiene working tree; `test/*.rs`, `docs/agents/lessons-learned-archive-2026-12-21.md`; Linux local checks.
+- Trigger and observation: the contract/LL-069 claimed remaining/every integration test binary used child-process executable fixtures, but a source sweep found four more in-process writers; the archive was described as `LL-001`–`LL-070` from the baseline while HEAD had 68 entries and `LL-069`/`LL-070` were new.
+- Evidence reference and gaps: `docs/agents/runs/factory-hygiene-followup/spec-review-fhf-01.md` B-01/B-02; test source sweep; archive prefix `head -n 870` compared with HEAD; archive SHA-256 `6619c7f9…` recorded in proof.
+- Cause and confidence (confirmed or hypothesis): confirmed; universal scope/preservation claims were written from intent without mechanically enumerating final consumers or comparing archived bytes against the declared baseline.
+- Correction and observed result: converted `version`, `workset_open`, `store_setup` and `worksets` writers to shared child-process helpers, documented POSIX sweep exceptions, recorded the baseline/new-entry split and archive hash, and corrected the lesson/contract wording; full Cargo/parity/focused checks passed.
+- Proposed prevention and applicability limits: for every "all/every/remaining/byte-for-byte" claim, mechanically sweep matching source consumers and diff archived content against the declared baseline before acceptance, recording split and hashes. Applies to maintenance/evidence claims, not runtime correctness or universal race freedom.
+- Status: validated in context
+- Next verification or supersession reference: rerun source/archive sweeps whenever test fixtures or archived records change and bind the result to the tested snapshot.
+
+## LL-072 — Synchronize lifecycle prose, task checkboxes, run gates and reviewed contract hashes in one batch
+
+- ID and date: LL-072, 2026-12-21.
+- Source role and task: `factory-spec` `fhf-spec-02` NB-01, `factory-verifier` `fhf-verify-01` N-01 and `factory-reviewer` `fhf-review-01` FHF-REV-02/FHF-REV-03 in `factory-hygiene-followup`.
+- Project, environment and snapshot: PentaPRO collection at `6bc0390c98e471bcc14c32c6d21c92ba3cdd56fc`; active change/process, `run.json`, `events.jsonl`, proof; Linux local checks.
+- Trigger and observation: after `fhf-spec-02` passed, `change.md`/`process.md` still said the delta review was pending and `FHF-T1` unchecked, the run snapshot/task index lagged, and the passed spec gate snapshot was newer than the contract hash the spec reviewer actually reviewed (`f32ddc6d…` → `1ce41ebd…` after editorial edits).
+- Evidence reference and gaps: `spec-review-fhf-02.md` NB-01; `verify-fhf-01.md` N-01; `review-fhf-01.md` FHF-REV-02/FHF-REV-03; `pro5 run check`/`run status` and event history.
+- Cause and confidence (confirmed or hypothesis): confirmed; record sync updated the run record/proof but not active lifecycle/task prose, and post-review editorial edits changed the contract hash without recording the reviewed baseline hash and delta.
+- Correction and observed result: resaved the run record via Pro5 with current snapshot, aligned tasks/gates/next action, synchronized change/process/proof text, and recorded the reviewed contract hash plus editorial-only delta in gate evidence; `pro5 run check` passed and full gates reran.
+- Proposed prevention and applicability limits: whenever a gate or lifecycle changes, update change, process, proof and run record atomically, run `pro5 run check`, and record reviewed-vs-final contract hashes when editorial edits follow a review. Applies to bookkeeping consistency, not evidence truth or runtime behavior.
+- Status: validated in context
+- Next verification or supersession reference: grep active lifecycle/next-action/checkbox text against `run.json` and rerun `pro5 run check` before each next gate or archive.
+
+## LL-073 — Parse active workflow steps and mutate each required guard in static CI tests
+
+- ID and date: LL-073, 2026-12-21.
+- Source role and task: `factory-reviewer` `fhf-review-01` FHF-REV-01 in `factory-hygiene-followup`; orchestrator correction batch.
+- Project, environment and snapshot: PentaPRO collection at `6bc0390c98e471bcc14c32c6d21c92ba3cdd56fc`; `scripts/tests/test_release_distribution.py`, `.github/workflows/engine.yml`; Linux local checks.
+- Trigger and observation: the initial engine-workflow static test stayed green while in-memory mutations removed the standalone `cargo test --locked` step, commented out formatting, removed `workflow_dispatch`/macOS strict parity/`persist-credentials: false`, changed the checkout action SHA or reordered steps.
+- Evidence reference and gaps: `docs/agents/runs/factory-hygiene-followup/review-fhf-01.md` FHF-REV-01 and mutation probes; updated test runs 6/6.
+- Cause and confidence (confirmed or hypothesis): confirmed; assertions used raw string substrings/comment-inclusive text and did not test mutations or step order.
+- Correction and observed result: switched to parsed active non-comment step commands, exact required commands, trigger keys, action pin, checkout credential setting, strict parity per platform and ordered required steps, with a mutation matrix that must fail each weakened variant; test passes 6/6.
+- Proposed prevention and applicability limits: static CI/workflow guards should assert active parsed steps and include remove/comment/reorder/weaken negative controls for each required command and security setting. Applies to workflow syntax/contract checks, not proof that hosted CI actually executed or passed.
+- Status: validated in context
+- Next verification or supersession reference: extend the mutation matrix whenever a new required workflow command or security property is added; rerun focused workflow tests.
+
+## LL-074 — Preserve confirmed run operations verbatim during receipt-only delivery closeout
+
+- ID and date: LL-074, 2026-12-21.
+- Source role and task: orchestrator performing bounded delivery closeout for `factory-hygiene-followup` after `fhf-ship-01`.
+- Project, environment and snapshot: PentaPRO collection at primary commit `e248e487106a84b70844f90430b02b1327f5455d`; `docs/agents/runs/factory-hygiene-followup/run.json`, staged receipt closeout; Pro5 1.1.0.
+- Trigger and observation: after updating the run record to mark commit/push confirmed, `pro5 delivery receipt --base e248e487… --staged --validate --json` exited 2 with `Confirmed operation history was removed or changed` because the already-confirmed `fhf-archive` operation observation had been edited.
+- Evidence reference and gaps: durable evidence is `src/delivery_receipts.rs:299-304` (confirmed operation preservation), the `e248e48..b86fe0f` closeout diff (only run.json/events.jsonl changed; `fhf-archive` preserved) and closeout commit `b86fe0f892a4006f0edb53f96da54430ff8cca36`; the original staged validation error/result were ephemeral CLI observations reproduced by the rule above.
+- Cause and confidence (confirmed or hypothesis): confirmed; the receipt validator requires every previously confirmed operations array object to remain identical; only planned operations may transition and other fields may update.
+- Correction and observed result: restored the committed `fhf-archive` object verbatim while keeping planned commit/push transitions and final state, revalidated the staged index with `pro5 delivery receipt --validate` (exit 0, receipts mode), committed only run.json/events.jsonl and confirmed the remote administrative SHA.
+- Proposed prevention and applicability limits: treat confirmed operations as frozen entries; during closeout update only planned operations, task/state/next-action fields and append events; run `pro5 delivery receipt --validate` on the exact staged index before the administrative commit. Applies to v1 receipt-only closeout; the checker validates structure/claims, not remote truth.
+- Status: validated in context
+- Next verification or supersession reference: validate the staged closeout before every administrative commit and preserve old confirmed operations byte-for-byte.
+
+## LL-075 — Remove empty-record placeholders and assert their absence when populating a template
+
+- ID and date: LL-075, 2026-12-21.
+- Source role and task: `factory-spec` `flf-spec-01` B-01 review of `factory-lessons-followup`; orchestrator correction batch.
+- Project, environment and snapshot: PentaPRO collection at `b86fe0f892a4006f0edb53f96da54430ff8cca36` plus the lessons follow-up working tree; `docs/agents/lessons-learned.md`; Pro5 1.1.0.
+- Trigger and observation: after appending `LL-071`–`LL-074` to the reset lessons record, the file still contained `No lessons recorded yet.` immediately before the entries; `pro5 lessons check` returned 4 valid entries and zero findings because schema validation does not flag contradictory prose placeholders.
+- Evidence reference and gaps: `docs/agents/runs/factory-lessons-followup/spec-review-flf-01.md` B-01; lessons record empty-state line preceding the four entries at reviewed snapshot; validator output 4 entries/0 findings.
+- Cause and confidence (confirmed or hypothesis): confirmed; populating a templated record preserved its initial empty-state sentence, and the acceptance checks asserted entries/schema but not stale placeholder absence.
+- Correction and observed result: removed the empty-state sentence, added a proof check that `No lessons recorded yet` is absent when entries exist, and revalidated the lessons schema/links; the record lists `LL-071`–`LL-075` with zero findings.
+- Proposed prevention and applicability limits: when converting an empty template to a populated record, remove/replace empty-state prose and add an explicit absence/token assertion alongside schema validation. Applies to template-to-populated documentation/records; complements, not replaces, schema/link checks.
+- Status: validated in context
+- Next verification or supersession reference: grep populated records for leftover empty-state markers during review/closure and include the check in proof.
+
+## LL-076 — Execute recorded verification regex commands exactly as written
+
+- ID and date: LL-076, 2026-12-21.
+- Source role and task: `factory-spec` `flf-spec-02` NB-01 review of `factory-lessons-followup`; orchestrator correction batch.
+- Project, environment and snapshot: PentaPRO collection at `b86fe0f892a4006f0edb53f96da54430ff8cca36` plus the lessons follow-up tree; `pentapro/changes/factory-lessons-followup/change.md` and `project.md`; Linux local checks.
+- Trigger and observation: the contract first recorded the script-sweep command with double-escaped regex dots (`\\.py`), which matched a backslash plus any character rather than `.py`; after correction it retained a prose abbreviation (`run_state\.py|...|prototype_tools\.py`), whose `...` alternative matches any three characters and exited 0 with thousands of matches under `skills/` while claiming no matches.
+- Evidence reference and gaps: `docs/agents/runs/factory-lessons-followup/spec-review-flf-02.md` NB-01, `review-flf-01.md` FLF-REV-01 and one-line probes; the full nine-name single-escape command copied from the final record returned exit 1/no matches under `skills/`; full-repo provenance/history mentions are nonexhaustive and not active instructions.
+- Cause and confidence (confirmed or hypothesis): confirmed; Markdown/escaping layers introduced extra backslashes, and the command was transcribed rather than copied from a real execution.
+- Correction and observed result: replaced the abbreviated pattern with the full nine-name single-escape command, copied and executed that exact final-record command (exit 1/no matches under `skills/`), and recorded the exact command/status in proof/contract; alternative fixed-string `-F`/multiple `-e` patterns avoid escaping/abbreviation ambiguity.
+- Proposed prevention and applicability limits: copy recorded grep/regex commands from actual shell history and execute them verbatim; reject prose abbreviations/wildcards such as `...` inside recorded `-E` patterns; prefer fixed strings/multiple `-e` patterns; distinguish exit 1 no-match from a broken expression and include a positive control. Applies to documented shell verification, not runtime behavior.
+- Status: validated in context
+- Next verification or supersession reference: rerun the exact copied command when editing regex-bearing proof text and verify a positive control matches expected input before relying on no-match.

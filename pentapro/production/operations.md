@@ -152,3 +152,7 @@ Local refresh: ignored `.agents/skills`/`.agents/plugin` mirrors match canonical
 ## Factory hygiene follow-up operation (accepted 2026-12-21)
 
 The archived [factory-hygiene-followup change](../changes/archive/2026-12-21_factory-hygiene-followup/change.md) is a documentation/test-fixture maintenance operation with no runtime installation, service, dependency, release or host-configuration change. Developers use `scripts/script-inventory-manifest.json` and `docs/history/reviews/README.md`; the living lessons record starts empty with `LL-001`–`LL-070` preserved in `docs/agents/lessons-learned-archive-2026-12-21.md` (SHA-256 `6619c7f9…`). Rollback is an ordinary Git revert; frozen historical records remain intact. Limits: no native Windows/macOS runtime, hosted CI on the future commit, live model/host trials, pinned-oracle replay or tag/release publication; branch publication is authorized separately in the run record.
+
+## Factory lessons follow-up operation (accepted 2026-12-21)
+
+The archived [factory-lessons-followup change](../changes/archive/2026-12-21_factory-lessons-followup/change.md) is a documentation/lessons maintenance operation: no runtime installation, service, dependency, release, skill/plugin version or host-configuration change. The living lessons record holds `LL-071`–`LL-076` with no empty placeholder while the archive remains unchanged (`6619c7f9…`). Rollback is an ordinary Git revert; publication and closeout receipts are owned by the run record.

@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "run_id": "factory-lessons-followup",
+  "record_version": 6,
+  "objective": "Persist post-delivery lessons, sync README review pointer, archive and publish via factory-shipper",
+  "contracts": [
+    "pentapro/changes/factory-lessons-followup/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "b86fe0f892a4006f0edb53f96da54430ff8cca36"
+  },
+  "orchestrator": "main-session",
+  "state": "SHIP",
+  "snapshot": {
+    "fingerprint": "9492a9a7f8c0a784bb639546d1aed276a0a514eb62f2f46a84d49c1885856197",
+    "head": "b86fe0f892a4006f0edb53f96da54430ff8cca36"
+  },
+  "gates": [
+    {
+      "id": "flf-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidence": "docs/agents/runs/factory-lessons-followup/spec-review-flf-01.md; spec-review-flf-02.md; events.jsonl",
+      "reason": "flf-spec-01 NOT READY corrected; flf-spec-02 PASS WITH NOTES (0 blocking) reviewed change 03d3359d8a028d44ca80fae8728138d25df470fb20e54024932f25a252bc8694 → final pre-archive 5899e9fc36da062833acf43e6a427bb590fa58c6ecf0bc302fa447881d2407b9 → archived active scope empty; NB-01/NB-02/LL-076 and review record-sync edits editorial/evidence only."
+    },
+    {
+      "id": "flf-verify",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "48d47ffba5021d0298960a4a765e22fe6bd47da6130f0e9145da88bdcd65d436",
+      "evidence": "docs/agents/runs/factory-lessons-followup/verify-flf-01.md; events.jsonl",
+      "reason": "flf-verify-01 PASS WITH NOTES (0 blocking) on source 31cc1bf2...; N-01..N-03 record/proof/evidence sync applied; final verify.sh 1145 Markdown/3060 links/27 versions/0 issues on closure source; no runtime/source change."
+    },
+    {
+      "id": "flf-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "48d47ffba5021d0298960a4a765e22fe6bd47da6130f0e9145da88bdcd65d436",
+      "evidence": "docs/agents/runs/factory-lessons-followup/review-flf-01.md; review-flf-02.md; events.jsonl",
+      "reason": "flf-review-01 changes requested (blocking FLF-REV-01 abbreviated command; FLF-REV-02..06 notes); corrections applied; flf-review-02 delta review no blocking findings; residual record-sync/provenance corrections applied; final closure verify.sh 0 issues."
+    },
+    {
+      "id": "flf-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "9492a9a7f8c0a784bb639546d1aed276a0a514eb62f2f46a84d49c1885856197",
+      "evidence": "docs/agents/runs/factory-lessons-followup/run.json; events.jsonl; pentapro/changes/archive/2026-12-21_factory-lessons-followup/change.md",
+      "reason": "Developer request 2026-12-21 authorizes post-delivery review, corrections and final factory-shipper publication; normal branch commit/push and one bounded receipt-only closeout authorized; no tag/release/deploy/merge/force-push/history rewrite."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FLF-T1",
+      "owner": "orchestrator + factory-spec",
+      "status": "done",
+      "evidence": "flf-spec-01 NOT READY corrected; flf-spec-02 PASS WITH NOTES (0 blocking); reports spec-review-flf-01/02.md"
+    },
+    {
+      "id": "FLF-T2",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "LL-071..LL-076 appended; empty placeholder removed; README latest-review token updated; script sweep full command exit 1/no matches; pro5 lessons check 6 entries/0 findings; anchored grep exit 1; archive hash 6619c7f9..."
+    },
+    {
+      "id": "FLF-T3",
+      "owner": "orchestrator + factory-verifier + factory-reviewer + factory-shipper",
+      "status": "running",
+      "evidence": "flf-verify-01 PASS WITH NOTES; flf-review-01 changes requested corrected; flf-review-02 no blocking findings; archived/baseline/review index reconciled; verify.sh 1145 MD/3060 links/0 issues; shipper publication/closeout pending"
+    }
+  ],
+  "operations": [
+    {
+      "id": "flf-archive",
+      "kind": "archive",
+      "authorization": "Developer request 2026-12-21 post-delivery corrections and final factory-shipper publication",
+      "status": "confirmed",
+      "expected_revision": null,
+      "observation": "Active directory moved to pentapro/changes/archive/2026-12-21_factory-lessons-followup/; baseline product/features, project/architecture, production/operations, proof/verification, process/index, archive README and docs/history/reviews/README.md reconciled; final verify.sh 1145 MD/3060 links/27 versions/0 issues, 55 inventory, 20 cases, 242 Python OK/14 skipped, Node 27+4; final source 48d47ffba5021d0298960a4a765e22fe6bd47da6130f0e9145da88bdcd65d436."
+    },
+    {
+      "id": "flf-commit",
+      "kind": "commit",
+      "authorization": "Developer request 2026-12-21 post-delivery corrections and final factory-shipper publication",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "flf-push",
+      "kind": "push",
+      "authorization": "Developer request 2026-12-21 post-delivery corrections and final factory-shipper publication",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Dispatch factory-shipper flf-ship-01 to review, commit and push the archived lessons follow-up to origin main; then record confirmed primary SHA/ref/CI and finish bounded receipt-only closeout.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "06d1b78655f7af06cf0a909674361678f88826cb34d57a0e4256a529c07db90a"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "06d1b78655f7af06cf0a909674361678f88826cb34d57a0e4256a529c07db90a"
+    },
+    {
+      "record_version": 3,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "3056a3d1d92d26a7bbe93f429f6797db4a4f49c827a22434ec18fc7f23cf7703"
+    },
+    {
+      "record_version": 4,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "eed7e95624f831606578a25a74c9656a06c4d6eadc6d560dfe273457022c2795"
+    },
+    {
+      "record_version": 5,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "ee3278df6428ef744929facc17416b17924ef75e528e98e4547a3fee35873b98"
+    },
+    {
+      "record_version": 6,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "9492a9a7f8c0a784bb639546d1aed276a0a514eb62f2f46a84d49c1885856197"
+    }
+  ]
+}
