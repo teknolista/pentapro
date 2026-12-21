@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "factory-determinism-followup",
-  "record_version": 8,
+  "record_version": 9,
   "objective": "Evaluate review responses, fix confirmed Pro5/factory determinism gaps, archive and publish via factory-shipper",
   "contracts": [
     "pentapro/changes/factory-determinism-followup/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "6343159e895b201deda7b6661181b56ab41f5156"
   },
   "orchestrator": "main-session",
-  "state": "SHIP",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "085ea69d906246e496d964ff8c771ee3c21fd8588c36dfd958bb71b17e938f53",
-    "head": "6343159e895b201deda7b6661181b56ab41f5156"
+    "head": "a03eb6440449c4a7f54bc380295c2fb1e886d249"
   },
   "gates": [
     {
@@ -111,8 +111,8 @@
     {
       "id": "FDF-T9",
       "owner": "orchestrator + factory-shipper",
-      "status": "running",
-      "evidence": "accepted/consolidated/archived; shipper primary publication and bounded receipt closeout pending; external refs authoritative"
+      "status": "done",
+      "evidence": "accepted/consolidated/archived; factory-shipper fdf-ship-01 primary commit a03eb6440449c4a7f54bc380295c2fb1e886d249 pushed/confirmed at origin main; bounded receipt-only closeout follows in same run (frozen after push)"
     }
   ],
   "operations": [
@@ -128,21 +128,21 @@
       "id": "fdf-commit",
       "kind": "commit",
       "authorization": "Developer request 2026-12-21 advance bounded delivery authorization (fdf-accept)",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "a03eb6440449c4a7f54bc380295c2fb1e886d249",
+      "observation": "factory-shipper fdf-ship-01 created one reviewed primary commit a03eb6440449c4a7f54bc380295c2fb1e886d249 (fix(factory): complete determinism follow-up and archive change) over base 6343159e895b201deda7b6661181b56ab41f5156 with 56 intended files (41 modified, 15 added; +1417/-98); reviewed snapshot 085ea69d.../209037f1... unchanged; staged paths/whitespace clean; no tag/release."
     },
     {
       "id": "fdf-push",
       "kind": "push",
       "authorization": "Developer request 2026-12-21 advance bounded delivery authorization (fdf-accept)",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "a03eb6440449c4a7f54bc380295c2fb1e886d249",
+      "observation": "git push origin HEAD:refs/heads/main fast-forward rc 0; git ls-remote origin refs/heads/main returned exact SHA a03eb6440449c4a7f54bc380295c2fb1e886d249; hosted CI in_progress at return/closeout query: Validate Pro5 50791563154, Validate skill collection 50791563827."
     }
   ],
   "blockers": [],
-  "next_action": "Publish archived snapshot via factory-shipper under recorded authority; record confirmed primary commit/push/CI evidence and perform one bounded receipt-only closeout.",
+  "next_action": "Delivery complete at primary a03eb6440449c4a7f54bc380295c2fb1e886d249 pushed to origin main; bounded receipt-only closeout publishes final run.json/events.jsonl and freezes tracked delivery records; no further action, tag or release.",
   "history": [
     {
       "record_version": 1,
@@ -189,6 +189,12 @@
     {
       "record_version": 8,
       "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "085ea69d906246e496d964ff8c771ee3c21fd8588c36dfd958bb71b17e938f53"
+    },
+    {
+      "record_version": 9,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "085ea69d906246e496d964ff8c771ee3c21fd8588c36dfd958bb71b17e938f53"
     }
