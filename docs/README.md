@@ -36,8 +36,7 @@ those owners.
 
 Historical records are preserved for provenance and audit; they are not current runtime guidance.
 
-- [Review history index](reviews.md) — entry point for dated review reports.
-- [Reviews](history/reviews/) — maintenance, harness, collection and skill assessments.
+- [Reviews](history/reviews/README.md) — review history index for dated maintenance, harness, collection and skill assessments.
 - [Audits](history/audits/) — conformance and traceability audits.
 - [Design records](history/design/) — earlier factory design and comparison documents.
 - [Migrations](history/migrations/) — native SDD, skill-directory and UI migration records.
@@ -51,11 +50,12 @@ Historical records are preserved for provenance and audit; they are not current 
 - [Run records](agents/runs/README.md) — execution-record contract and retention guidance.
 - [Continuous improvement](agents/continuous-improvement.md) — PDSA protocol for factory roles.
 - [Lessons learned](agents/lessons-learned.md) — the living project lessons record.
+- [Archived lessons (LL-001–LL-070)](agents/lessons-learned-archive-2026-12-21.md) — previous living record preserved as historical evidence before the 2026-12-21 reset.
 - [Lessons triage (2026-12-11)](agents/lessons-triage-2026-12-11.md) — validity review of the lessons present at that date.
 
 ## Technical manifests
 
-- [Script inventory manifest](script-inventory-manifest.json) — machine-readable classification consumed by `scripts/check_script_inventory.py`.
+- [Script inventory manifest](../scripts/script-inventory-manifest.json) — machine-readable classification consumed by `scripts/check_script_inventory.py` and maintained beside the checker in `scripts/`.
 
 ## Subdirectories
 

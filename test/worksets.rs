@@ -758,12 +758,7 @@ fn interactive_create_wizard_saves_before_declining_open_now() {
     let bin = temp.root().join("bin");
     fs::create_dir_all(&bin).unwrap();
     let code = bin.join("code");
-    fs::write(&code, "#!/bin/sh\nexit 0\n").unwrap();
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        fs::set_permissions(&code, fs::Permissions::from_mode(0o755)).unwrap();
-    }
+    support::write_executable(&code, "#!/bin/sh\nexit 0\n");
     let path = format!("{}:/usr/bin:/bin", bin.display());
     let output = support::Pty::new(env!("CARGO_BIN_EXE_pro5"))
         .args(["compat", "openspec", "workset", "create"])
@@ -817,12 +812,7 @@ fn interactive_create_accepts_a_known_but_disabled_cli_agent_tool() {
     let bin = temp.root().join("bin");
     fs::create_dir_all(&bin).unwrap();
     let code = bin.join("code");
-    fs::write(&code, "#!/bin/sh\nexit 0\n").unwrap();
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        fs::set_permissions(&code, fs::Permissions::from_mode(0o755)).unwrap();
-    }
+    support::write_executable(&code, "#!/bin/sh\nexit 0\n");
     let path = format!("{}:/usr/bin:/bin", bin.display());
     let output = support::Pty::new(env!("CARGO_BIN_EXE_pro5"))
         .args([

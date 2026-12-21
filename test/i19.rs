@@ -1,6 +1,9 @@
 //! I19 OpenSpec 2.4.1 editor launch and `config edit` integration tests.
 #![cfg(not(windows))]
 
+#[path = "support/mod.rs"]
+mod support;
+
 use serde_json::Value;
 use std::{
     env,
@@ -75,11 +78,7 @@ printf '\n%s' "$status"
 "#;
 
 fn write_executable(path: &Path, body: &str) {
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent).unwrap();
-    }
-    fs::write(path, body).unwrap();
-    fs::set_permissions(path, fs::Permissions::from_mode(0o755)).unwrap();
+    support::write_executable(path, body);
 }
 
 fn system_path() -> String {

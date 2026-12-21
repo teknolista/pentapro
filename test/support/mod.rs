@@ -1,15 +1,16 @@
-//! Shared PTY helper for the targeted interactive tests.
+//! Shared test helpers for interactive PTY and executable-fixture controls.
 //!
 //! The engine's prompts require a stdin TTY; Cargo's normal `Command` pipes
 //! are not terminals. `script(1)` allocates a pty and forwards piped input so
-//! the same binary can exercise the prompt flows. The helper is Linux/Unix
-//! oriented, matching the exercised runtime (I5-D-07); tests skip when the
-//! `script` utility is unavailable.
+//! the same binary can exercise the prompt flows. Executable fixtures are
+//! created through a child process so a concurrent fork in another test thread
+//! cannot inherit an open write descriptor and cause Linux ETXTBSY.
 
 #![allow(dead_code)]
 
 use std::{
     ffi::OsString,
+    fs,
     io::{BufReader, Read, Write},
     path::{Path, PathBuf},
     process::{Command, Output, Stdio},
@@ -17,6 +18,47 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
+
+/// Create an executable fixture without holding a write descriptor in this
+/// multithreaded test process (see LL-065).
+pub fn write_executable(path: &Path, body: &str) {
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent).unwrap();
+    }
+    let mut child = Command::new("sh")
+        .args(["-c", "umask 022 && cat > \"$1\" && chmod 755 \"$1\"", "sh"])
+        .arg(path)
+        .stdin(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(body.as_bytes())
+        .unwrap();
+    assert!(
+        child.wait().unwrap().success(),
+        "failed to create executable {}",
+        path.display()
+    );
+}
+
+/// Copy an executable fixture through a child process to avoid inheriting a
+/// write descriptor across concurrent test spawns (see LL-065).
+pub fn copy_executable(from: &Path, to: &Path) {
+    if let Some(parent) = to.parent() {
+        fs::create_dir_all(parent).unwrap();
+    }
+    let status = Command::new("cp").arg(from).arg(to).status().unwrap();
+    assert!(
+        status.success(),
+        "failed to copy executable to {}",
+        to.display()
+    );
+    let permissions = fs::metadata(from).unwrap().permissions();
+    fs::set_permissions(to, permissions).unwrap();
+}
 
 pub fn script_available() -> bool {
     Command::new("script")

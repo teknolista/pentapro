@@ -2,6 +2,9 @@
 //! update, command-scoped preparation, extract and security/error behavior).
 #![cfg(not(windows))]
 
+#[path = "support/mod.rs"]
+mod support;
+
 use sha2::{Digest, Sha256};
 use std::{
     collections::BTreeMap,
@@ -81,7 +84,7 @@ impl Temp {
         fs::write(&empty_config, "").unwrap();
         let connections = root.join("connections.log");
         let fake_ssh = root.join("fake-ssh.sh");
-        fs::write(
+        support::write_executable(
             &fake_ssh,
             r#"#!/bin/sh
 LOG="${FAKE_SSH_LOG:?}"
@@ -108,11 +111,9 @@ if [ ! -d "$dir" ] && [ -d "$dir.git" ]; then dir="$dir.git"; fi
 if [ ! -d "$dir" ]; then echo "ERROR: Repository not found." >&2; exit 128; fi
 exec git upload-pack "$dir"
 "#,
-        )
-        .unwrap();
-        fs::set_permissions(&fake_ssh, fs::Permissions::from_mode(0o755)).unwrap();
+        );
         let fake_git = root.join("fakebin/git");
-        fs::write(
+        support::write_executable(
             &fake_git,
             r#"#!/bin/sh
 LOG="${FAKE_GIT_LOG:?}"
@@ -212,9 +213,7 @@ case "$cmd" in
   *) exit 0;;
 esac
 "#,
-        )
-        .unwrap();
-        fs::set_permissions(&fake_git, fs::Permissions::from_mode(0o755)).unwrap();
+        );
         Self {
             root: root.clone(),
             host: root.join("host"),
@@ -667,15 +666,13 @@ fn real_git_line_endings_hooks_and_long_paths() {
     fs::create_dir_all(&hooks).unwrap();
     let ran = t.root.join("hook-ran");
     let hook = hooks.join("post-checkout");
-    fs::write(
+    support::write_executable(
         &hook,
-        format!(
+        &format!(
             "#!/bin/sh\ntouch '{}'\n",
             ran.display().to_string().replace('\'', "'\\''")
         ),
-    )
-    .unwrap();
-    fs::set_permissions(&hook, fs::Permissions::from_mode(0o755)).unwrap();
+    );
     let gitconfig = t.root.join("gitconfig-custom");
     fs::write(
         &gitconfig,

@@ -1,6 +1,9 @@
 //! I13 OpenSpec 2.3.0 parity behavior tests.
 #![cfg(not(windows))]
 
+#[path = "support/mod.rs"]
+mod support;
+
 use std::{
     fs,
     path::{Path, PathBuf},
@@ -1704,17 +1707,10 @@ fn i13_lifecycle_null_digit_alias_and_process_sentinel() {
     fs::create_dir_all(&bin).unwrap();
     let marker = t.0.join("process-launched");
     for name in ["git", "sh", "node", "powershell"] {
-        let script = bin.join(name);
-        fs::write(
-            &script,
-            format!("#!/bin/sh\ntouch '{}'\nexit 1\n", marker.display()),
-        )
-        .unwrap();
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
-        }
+        support::write_executable(
+            &bin.join(name),
+            &format!("#!/bin/sh\ntouch '{}'\nexit 1\n", marker.display()),
+        );
     }
     let out = t.run_env_in(
         &t.project(),

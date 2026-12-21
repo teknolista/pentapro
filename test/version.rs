@@ -1,3 +1,7 @@
+#[cfg(unix)]
+#[path = "support/mod.rs"]
+mod support;
+
 use std::{
     fs,
     path::PathBuf,
@@ -137,14 +141,11 @@ fn install_validates_then_refuses_unsafe_targets_without_side_effects() {
     let marker = t.0.join("installer-spawned");
     #[cfg(unix)]
     {
-        use std::{fs, os::unix::fs::PermissionsExt};
         let sh = t.bin().join("sh");
-        fs::write(
+        support::write_executable(
             &sh,
             "#!/bin/sh\n: > \"$I18_FAKE_INSTALLER_SPAWNED\"\nexit 0\n",
-        )
-        .unwrap();
-        fs::set_permissions(&sh, fs::Permissions::from_mode(0o755)).unwrap();
+        );
     }
 
     let engine = std::path::Path::new(env!("CARGO_BIN_EXE_pro5"));

@@ -13,7 +13,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = ROOT / "docs" / "script-inventory-manifest.json"
+MANIFEST = ROOT / "scripts" / "script-inventory-manifest.json"
 ALLOWED = {"test", "fixture-or-overlay", "helper", "check", "optional-smoke", "optional-example"}
 SUFFIXES = {".py", ".mjs", ".cjs", ".js", ".ts", ".tsx", ".sh", ".bash"}
 EXCLUDED_PARTS = {".git", "target", "node_modules", "__pycache__", ".agents", ".opencode", ".codex"}

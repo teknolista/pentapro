@@ -150,17 +150,12 @@ exit 1
 "#;
 
 fn write_executable(path: &Path, body: &str) {
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent).unwrap();
-    }
-    fs::write(path, body).unwrap();
-    fs::set_permissions(path, fs::Permissions::from_mode(0o755)).unwrap();
+    support::write_executable(path, body);
 }
 
 /// Prepare a private executable for the copied-Engine tests. Prefer a hard
-/// link (same inode, no writable copy racing parallel child forks) and fall
-/// back to a copy on cross-device/unsupported filesystems while preserving the
-/// source executable permissions.
+/// link (same inode, no writable copy) and copy through a child process on
+/// cross-device/unsupported filesystems while preserving source permissions.
 fn link_or_copy_test_executable(source: &Path, destination: &Path) {
     if let Some(parent) = destination.parent() {
         fs::create_dir_all(parent).unwrap();
@@ -168,29 +163,7 @@ fn link_or_copy_test_executable(source: &Path, destination: &Path) {
     if fs::hard_link(source, destination).is_ok() {
         return;
     }
-    fs::copy(source, destination).unwrap();
-    let permissions = fs::metadata(source).unwrap().permissions();
-    fs::set_permissions(destination, permissions).unwrap();
-}
-
-/// Retry a subprocess spawn if another parallel test's child fork briefly
-/// inherited a writable file descriptor to a copied test executable (ETXTBSY).
-fn output_with_exec_busy_retry(command: &mut Command) -> Output {
-    let started = Instant::now();
-    let mut delay = Duration::from_millis(10);
-    loop {
-        match command.output() {
-            Ok(output) => return output,
-            Err(error)
-                if error.kind() == std::io::ErrorKind::ExecutableFileBusy
-                    && started.elapsed() < Duration::from_secs(2) =>
-            {
-                std::thread::sleep(delay);
-                delay = (delay * 2).min(Duration::from_millis(25));
-            }
-            Err(error) => panic!("failed to execute test binary: {error}"),
-        }
-    }
+    support::copy_executable(source, destination);
 }
 
 fn read_count(path: &Path) -> usize {
@@ -3422,7 +3395,7 @@ fn install_symlink_parent_traversal_collision_refuses_engine_and_shim() {
             ],
             &[],
         );
-        let out = output_with_exec_busy_retry(&mut command);
+        let out = command.output().unwrap();
         assert_eq!(out.status.code(), Some(1), "{dir}/{name}");
         assert!(out.stdout.is_empty(), "{dir}/{name}");
         assert_eq!(

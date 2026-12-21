@@ -920,14 +920,11 @@ fn setup_commit_failure_unstages_and_rolls_back_created_files() {
     if !require_git() {
         return;
     }
-    use std::os::unix::fs::PermissionsExt;
-
     let temp = Temp::new();
     let hooks = temp.root().join("hooks");
     fs::create_dir_all(&hooks).expect("hooks");
     let hook = hooks.join("pre-commit");
-    fs::write(&hook, "#!/bin/sh\nexit 1\n").expect("hook");
-    fs::set_permissions(&hook, fs::Permissions::from_mode(0o755)).expect("hook mode");
+    support::write_executable(&hook, "#!/bin/sh\nexit 1\n");
     let config = temp.root().join("hooked-gitconfig");
     fs::write(
         &config,

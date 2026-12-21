@@ -1,6 +1,6 @@
 # Lessons triage — 2026-12-11
 
-Review of the 33 entries present at review time (`LL-001`–`LL-033`) in [lessons-learned.md](lessons-learned.md) for validity and implementability. `LL-034` (coupled test-timing constants) and `LL-035` (five-pillar consolidation) were persisted after this review and are not part of the matrix. Read-only against the code and artifacts listed; no historical entry was rewritten. The legacy boundary (`LL-001`–`LL-030`) remains frozen, and the four actionable preventions were implemented in this maintenance.
+Review of the 33 entries present at review time (`LL-001`–`LL-033`) in [lessons-learned.md](lessons-learned.md) (the original record is preserved in [lessons-learned-archive-2026-12-21.md](lessons-learned-archive-2026-12-21.md); the living record was reset on 2026-12-21) for validity and implementability. `LL-034` (coupled test-timing constants) and `LL-035` (five-pillar consolidation) were persisted after this review and are not part of the matrix. Read-only against the code and artifacts listed; no historical entry was rewritten. The legacy boundary (`LL-001`–`LL-030`) remains frozen, and the four actionable preventions were implemented in this maintenance.
 
 ## Method
 

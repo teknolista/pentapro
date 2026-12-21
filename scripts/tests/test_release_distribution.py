@@ -1,3 +1,4 @@
+import copy
 import json
 import pathlib
 import re
@@ -8,12 +9,89 @@ import yaml
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 README = ROOT / "README.md"
 WORKFLOW = ROOT / ".github" / "workflows" / "release.yml"
+ENGINE_WORKFLOW = ROOT / ".github" / "workflows" / "engine.yml"
 ENGINE_README = ROOT / "scripts" / "engine" / "README.md"
-MANIFEST = ROOT / "docs" / "script-inventory-manifest.json"
+MANIFEST = ROOT / "scripts" / "script-inventory-manifest.json"
 INVENTORY_DOC = ROOT / "docs" / "reference" / "factory-script-inventory.md"
 INSTALLER = ROOT / "scripts" / "install" / "install.sh"
 
 RAW_PREFIX = "https://raw.githubusercontent.com/teknolista/pentapro/main/"
+CHECKOUT_ACTION = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+ENGINE_STEP_ORDER = [
+    "Select Rust toolchain",
+    "Check formatting",
+    "Check lints",
+    "Test CLI",
+    "Strict parity gate",
+    "Build previous artifact for upgrade smoke",
+    "Build release artifact",
+    "Install, upgrade, remove, rollback smoke",
+]
+
+
+def active_workflow_lines(text):
+    lines = []
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        lines.append(line)
+    return lines
+
+
+def assert_engine_workflow_contract(workflow):
+    triggers = workflow.get("on", workflow.get(True))
+    if set(triggers) != {"pull_request", "push", "workflow_dispatch"}:
+        raise AssertionError(f"engine workflow triggers differ: {sorted(triggers)}")
+    if triggers["push"] != {"branches": ["main"]}:
+        raise AssertionError(f"engine push trigger differs: {triggers['push']!r}")
+    if workflow.get("permissions") != {"contents": "read"}:
+        raise AssertionError(f"engine workflow permissions differ: {workflow.get('permissions')!r}")
+    jobs = workflow["jobs"]
+    expected_runners = {"rust": "ubuntu-24.04", "macos": "macos-latest", "windows": "windows-2022"}
+    if list(jobs) != ["rust", "macos", "windows"]:
+        raise AssertionError(f"engine jobs differ: {list(jobs)}")
+    for name, job in jobs.items():
+        if job.get("runs-on") != expected_runners[name]:
+            raise AssertionError(f"{name}: unexpected runner {job.get('runs-on')!r}")
+        steps = job["steps"]
+        names = [step.get("name", "") for step in steps]
+        positions = []
+        for required in ENGINE_STEP_ORDER:
+            matches = [index for index, step_name in enumerate(names) if step_name == required]
+            if len(matches) != 1:
+                raise AssertionError(f"{name}: expected one {required!r} step, got {matches}")
+            positions.append(matches[0])
+        if positions != sorted(positions):
+            raise AssertionError(f"{name}: required workflow steps out of order")
+        uses = [step["uses"] for step in steps if "uses" in step]
+        if uses != [CHECKOUT_ACTION]:
+            raise AssertionError(f"{name}: unexpected action pins {uses}")
+        checkout = next(step for step in steps if step.get("uses") == CHECKOUT_ACTION)
+        if checkout.get("with", {}).get("persist-credentials") is not False:
+            raise AssertionError(f"{name}: checkout must set persist-credentials: false")
+        active = []
+        for step in steps:
+            active.extend(active_workflow_lines(step.get("run", "")))
+        for command in (
+            "cargo fmt --all --check",
+            "cargo clippy --locked --all-targets -- -D warnings",
+            "cargo test --locked",
+            "cargo build --release --locked",
+        ):
+            if command not in active:
+                raise AssertionError(f"{name}: missing active command {command!r}")
+        if name == "windows":
+            if "cargo test --locked --test parity" not in active:
+                raise AssertionError("windows: missing active parity command")
+            if '$env:PENTAPRO_PARITY_STRICT = "1"' not in active:
+                raise AssertionError("windows: missing strict parity environment")
+            if "PENTAPRO_PARITY_STRICT=1 cargo test --locked --test parity" in active:
+                raise AssertionError("windows: unexpected POSIX strict parity command")
+        elif "PENTAPRO_PARITY_STRICT=1 cargo test --locked --test parity" not in active:
+            raise AssertionError(f"{name}: missing strict parity command")
+        if name == "rust" and "test ! -e .agents/skills" not in active:
+            raise AssertionError("rust: missing clean-checkout independence assertion")
 
 
 class ReleaseDistributionTests(unittest.TestCase):
@@ -208,6 +286,65 @@ class ReleaseDistributionTests(unittest.TestCase):
         plugin_doc = (ROOT / "docs" / "reference" / "plugin-distribution.md").read_text(encoding="utf-8")
         self.assertIn("Claude Code and Cursor have no native plugin export", plugin_doc)
         self.assertIn("refuses untracked non-ignored files under skill packages before creating output", plugin_doc)
+
+    def test_engine_workflow_static_structure_and_order(self):
+        self.assertTrue(ENGINE_WORKFLOW.is_file(), "engine workflow missing")
+        original = yaml.safe_load(ENGINE_WORKFLOW.read_text(encoding="utf-8"))
+        assert_engine_workflow_contract(original)
+
+        def mutated():
+            return copy.deepcopy(original)
+
+        mutations = []
+        for job_name in ("rust", "macos", "windows"):
+            variant = mutated()
+            variant["jobs"][job_name]["steps"] = [
+                step for step in variant["jobs"][job_name]["steps"]
+                if step.get("name") != "Test CLI"
+            ]
+            mutations.append((f"{job_name}: remove Test CLI", variant))
+
+            variant = mutated()
+            step = next(
+                step for step in variant["jobs"][job_name]["steps"]
+                if step.get("name") == "Check formatting"
+            )
+            step["run"] = "# cargo fmt --all --check"
+            mutations.append((f"{job_name}: comment formatting command", variant))
+
+        variant = mutated()
+        variant.get("on", variant.get(True)).pop("workflow_dispatch", None)
+        mutations.append(("remove workflow_dispatch trigger", variant))
+
+        variant = mutated()
+        step = next(
+            step for step in variant["jobs"]["macos"]["steps"]
+            if step.get("name") == "Strict parity gate"
+        )
+        step["run"] = "cargo test --locked --test parity"
+        mutations.append(("remove macOS strict parity environment", variant))
+
+        variant = mutated()
+        checkout = next(
+            step for step in variant["jobs"]["rust"]["steps"] if "uses" in step
+        )
+        checkout["with"]["persist-credentials"] = True
+        mutations.append(("restore checkout credentials", variant))
+
+        variant = mutated()
+        checkout = next(
+            step for step in variant["jobs"]["rust"]["steps"] if "uses" in step
+        )
+        checkout["uses"] = "actions/checkout@" + "a" * 40
+        mutations.append(("change checkout action pin", variant))
+
+        variant = mutated()
+        variant["jobs"]["rust"]["steps"].reverse()
+        mutations.append(("reverse Rust step order", variant))
+
+        for label, variant in mutations:
+            with self.assertRaises(AssertionError, msg=label):
+                assert_engine_workflow_contract(variant)
 
     def test_workflow_smoke_uses_local_fixture_server(self):
         workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))

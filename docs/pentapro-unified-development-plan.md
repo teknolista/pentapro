@@ -2,7 +2,7 @@
 
 **Status:** proposta consolidada de trabalho; não é baseline aceita nem autorização de implementação, publicação, release ou adoção em consumidores.
 
-**Data:** 2026-12-12; entregas reconciliadas em 2026-12-19.
+**Data:** 2026-12-12; entregas reconciliadas em 2026-12-19; pendências diferidas de lições aprendidas registradas em 2026-12-21.
 
 **Baseline de referência:** `29af871895e36ebce7fbda40138c47fc0d2fc5b1` (`main`, PentaPRO Engine `1.0.0` candidato, coleção 3.6.6 com 27 skills) para os links históricos abaixo. Estado reconciliado em 2026-12-18: Engine I1–I19 aceitos e arquivados; o utilitário Rust foi renomeado para Pro5 (comando `pro5`) pela change arquivada [pro5-cli-rename](../pentapro/changes/archive/2026-12-18_pro5-cli-rename/change.md); a coleção vigente e as versões por skill estão em `plugin.json` e no README.
 
@@ -91,9 +91,10 @@ Cada item é uma proposta. A prioridade indica a ordem sugerida de estudo e impl
 - grafo consultável `requisito → cenário → critério → evidência → snapshot`, com detecção de links órfãos, evidência velha e claim sem prova;
 - distinção entre executado agora, herdado válido, apenas inspecionado, alegado e desconhecido;
 - distinção entre autorização concedida, capacidade de executar e evidência para avançar; autonomia não é consequência automática de teste verde (GOV-05);
-- recusa de promoção automática por arquivo existente, campo `PASS` ou matriz completa.
+- recusa de promoção automática por arquivo existente, campo `PASS` ou matriz completa;
+- validação mecânica pré-spec-review de contratos e provas: SHAs completos contra o Git, fechamento do escopo de escrita contra owners de aceitação/prova/testes, placeholders/relatórios planejados e sincronização da próxima ação/checkboxes com o run record (origem: `LL-063`, diferida na Seção 10).
 
-**Aceitação mínima:** transição válida avança; transição sem precondição mostra bloqueador; evidência de snapshot antigo é rejeitada ou justificada; consulta é somente leitura e não publica; nenhuma evidência desconhecida vira sucesso.
+**Aceitação mínima:** transição válida avança; transição sem precondição mostra bloqueador; evidência de snapshot antigo é rejeitada ou justificada; consulta é somente leitura e não publica; nenhuma evidência desconhecida vira sucesso; a checagem pré-review é somente leitura e falha em SHA/escopo/placeholder inválidos sem substituir a revisão semântica.
 
 **Dependências:** PDP-04 para perfis/política; PDP-03 para integridade dos checks.
 
@@ -108,9 +109,10 @@ Cada item é uma proposta. A prioridade indica a ordem sugerida de estudo e impl
 - distinguir alteração legítima de teste, exigida pelo contrato, de remoção/skip/afrouxamento para obter verde;
 - verificar a versão fixada do harness quando viável, sem instalar hooks ou alterar permissões do host como efeito colateral;
 - cenários negativos: teste removido, assertiva enfraquecida, CI contornada, snapshot alterado, revisão independente ausente, publicação sem autoridade;
-- suíte de governança com controles positivos e negativos, incluindo prova de que a proteção detecta a regressão.
+- suíte de governança com controles positivos e negativos, incluindo prova de que a proteção detecta a regressão;
+- controles negativos derivados da garantia exata e verificação de mutação específica: cada guarda nova deve testar o estado real da fronteira, afirmar a recusa específica e o não vazamento, e falhar quando apenas essa guarda for desativada (origem: `LL-068`, diferida na Seção 10).
 
-**Aceitação mínima:** remoção não autorizada de check protegido bloqueia; alteração autorizada é revisada e aceita; o teste da proteção falha quando a proteção é removida; nenhuma alegação de segurança real baseada apenas em teste offline.
+**Aceitação mínima:** remoção não autorizada de check protegido bloqueia; alteração autorizada é revisada e aceita; o teste da proteção falha quando a proteção específica é removida; guardas de filesystem/transação têm controle negativo no estado real da fronteira; nenhuma alegação de segurança real baseada apenas em teste offline.
 
 **Dependências:** PDP-02.
 
@@ -350,10 +352,11 @@ Cada item é uma proposta. A prioridade indica a ordem sugerida de estudo e impl
 - teste empírico de power-loss e durabilidade de diretório no Windows;
 - envelhecimento/diagnóstico de stale lock e retomada de journal pré-I12 não terminal;
 - janelas TOCTOU entre check e `rename`/`remove`/restore;
+- eliminação da janela check→open em seletores de leitura como `pro5 audit report` por abertura relativa a descritor/handle e no-follow, com identidade do registro e testes nativos Windows/macOS de contenção, symlink/junction, mismatch e não vazamento (origem: `LL-066`, diferida na Seção 10);
 - `F_FULLFSYNC` no macOS e comportamento em filesystems sem hard link;
 - clareza de qual garantia é por arquivo, por transação e por diretório.
 
-**Aceitação mínima:** crash em cada fronteira converge para `complete` ou `rollback`; power-loss não produz estado ambíguo não diagnosticável; lock órfão tem procedimento seguro; garantia declarada corresponde ao teste executado.
+**Aceitação mínima:** crash em cada fronteira converge para `complete` ou `rollback`; power-loss não produz estado ambíguo não diagnosticável; lock órfão tem procedimento seguro; aberturas de `audit report` não dependem de caminho revalidado e a contenção é comprovada nas plataformas declaradas; garantia declarada corresponde ao teste executado.
 
 **Dependências:** PDP-01; nova change com spec review, pois altera o contrato transacional aceito.
 
@@ -416,6 +419,8 @@ Cada item é uma proposta. A prioridade indica a ordem sugerida de estudo e impl
 | 19 | PDP-19 | Compatibilidade futura, escala e segurança |
 | 20 | PDP-20 | Interfaces adicionais após o núcleo estabilizado |
 
+As pendências diferidas de `LL-063`, `LL-066` e `LL-068` não criam itens novos nem prioridade autônoma: entram no escopo de `PDP-02`, `PDP-03` e `PDP-18`/`PDP-19`, conforme a Seção 10.
+
 ## 5. Rastreabilidade das proposições
 
 | Origem | Itens remanescentes | Destino |
@@ -433,6 +438,7 @@ Cada item é uma proposta. A prioridade indica a ordem sugerida de estudo e impl
 | Anthropic adoption | Isolamento de grading, piloto real, revisão comparativa | PDP-12 |
 | ChuteGo adoption | Nenhum (adotado) | — |
 | Retrospectiva do piloto | Próximo experimento de setup real/agente | PDP-12 |
+| Lições aprendidas (2026-12-21) | `LL-063`, `LL-066`, `LL-068` diferidas na Seção 10 | PDP-02, PDP-03, PDP-18/PDP-19 |
 
 ## 6. Regras de execução
 
@@ -522,3 +528,13 @@ Esta seção mapeia explicitamente o que ainda está pendente no anexo históric
 - **Registro de validação executada:** a primeira execução real do fluxo de sprint (change `sprint-delivery`) foi registrada em `skills/software-factory/evals/scenarios.md`, com limites explícitos; trials comparativos multi-modelo/host continuam em `PDP-12`, não nesta seção.
 
 Itens já entregues ou absorvidos pelas changes arquivadas `sprint-delivery`, `sprint-followup`, `factory-pro5-convergence` e `factory-review-reconciliation` estão registrados em [PRODUCT](../pentapro/product/features.md), [PROJECT](../pentapro/project/architecture.md), [PROOF](../pentapro/proof/verification.md) e [PROCESS](../pentapro/process/index.md). A primeira linha de convergência das Tarefas 1–6 foi entregue e arquivada; seu registro histórico permanece na Seção 8, e os critérios de paridade/limites atuais estão na [matriz de paridade de runtime](reference/pro5-runtime-parity.md).
+
+## 10. Pendências diferidas das lições aprendidas (2026-12-21)
+
+As lições `LL-063`, `LL-066` e `LL-068` foram avaliadas em 2026-12-21 e deixaram pendências residuais não implementadas naquele momento (as correções já validadas naquelas lições permanecem registradas no arquivo histórico; apenas os itens abaixo ficam diferidos); ficam aqui registradas para changes futuras, sem autorizar execução. Os enunciados completos e as evidências permanecem no arquivo histórico [lessons-learned-archive-2026-12-21.md](agents/lessons-learned-archive-2026-12-21.md). Cada linha aponta para o item `PDP-*` dono do planejamento; não há roadmap concorrente.
+
+| Lição diferida | Pendência futura | Motivo do deferimento | Dono no roadmap | Critério mínimo futuro |
+| --- | --- | --- | --- | --- |
+| `LL-063` | Mecanizar a validação pré-spec-review de contratos e provas: SHAs completos contra o Git, fechamento do escopo de escrita contra owners de aceitação/prova/testes, detecção de placeholders/relatórios planejados e sincronização de próxima ação/checkboxes com o run record. | A regra já é aplicada manualmente nas revisões; automatizá-la exige change e contrato próprios, com parser confiável e sem substituir a revisão semântica. | `PDP-02`, com `PDP-03` para integridade do gate. | Check somente leitura falha em SHA inválido, owner fora do escopo e placeholder, sem modificar arquivos nem declarar aprovação. |
+| `LL-068` | Transformar em controle reutilizável a exigência de fixtures no estado exato da fronteira, assertiva da recusa específica/sem vazamento e prova de que desativar apenas a guarda faz o teste falhar. | As guardas atuais já seguem os controles negativos e a exigência está na orientação de revisão; uma suíte/framework de mutação de guardas exige desenho e escopo próprios. | `PDP-03`, com `PDP-18` para guardas de filesystem/transação. | Cada guarda nova tem controle negativo sensível à própria remoção; mutações rodam isoladas e não alteram o produto entregue nem o gate original. |
+| `LL-066` | Eliminar a janela check→open no `pro5 audit report` por abertura relativa a descritor/handle e no-follow, preservar a identidade do registro e adicionar testes nativos Windows/macOS de contenção, symlink/junction, mismatch de ID e não vazamento. | A contenção estática atual cobre o alvo POSIX/compat e não havia runtime Windows exercitado; o hardening nativo e a evidência por plataforma exigem change própria no Engine. | `PDP-18`, com `PDP-19` para casos adversariais. | Aberturas de `run.json`/`events.jsonl`/`metrics.jsonl` não dependem de caminho revalidado; testes nativos comprovam recusa e ausência de vazamento nas plataformas declaradas, sem alegar universalidade. |

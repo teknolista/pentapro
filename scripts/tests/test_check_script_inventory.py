@@ -16,9 +16,8 @@ class ScriptInventoryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             (tmp / "scripts" / "engine").mkdir(parents=True)
-            (tmp / "docs").mkdir()
             (tmp / "scripts" / "engine" / "probe.py").write_text("print(1)\n")
-            (tmp / "docs" / "script-inventory-manifest.json").write_text("{}\n")
+            (tmp / "scripts" / "script-inventory-manifest.json").write_text("{}\n")
             (tmp / "scripts" / "check_script_inventory.py").write_text(SCRIPT.read_text())
             r = subprocess.run([sys.executable, str(tmp / "scripts" / "check_script_inventory.py")], cwd=tmp, capture_output=True, text=True)
             self.assertNotEqual(r.returncode, 0)
@@ -28,9 +27,8 @@ class ScriptInventoryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             (tmp / "scripts" / "engine").mkdir(parents=True)
-            (tmp / "docs").mkdir()
             (tmp / "scripts" / "engine" / "generator.mjs").write_text("console.log(1)\n")
-            (tmp / "docs" / "script-inventory-manifest.json").write_text("{}\n")
+            (tmp / "scripts" / "script-inventory-manifest.json").write_text("{}\n")
             (tmp / "scripts" / "check_script_inventory.py").write_text(SCRIPT.read_text())
             r = subprocess.run(
                 [sys.executable, str(tmp / "scripts" / "check_script_inventory.py")],
@@ -45,9 +43,8 @@ class ScriptInventoryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             (tmp / "scripts").mkdir()
-            (tmp / "docs").mkdir()
             (tmp / "scripts" / "a.py").write_text("print(1)\n")
-            (tmp / "docs" / "script-inventory-manifest.json").write_text("{}\n")
+            (tmp / "scripts" / "script-inventory-manifest.json").write_text("{}\n")
             # copy script
             (tmp / "scripts" / "check_script_inventory.py").write_text(SCRIPT.read_text())
             r = subprocess.run([sys.executable, str(tmp / "scripts" / "check_script_inventory.py")], cwd=tmp, capture_output=True, text=True)
@@ -61,7 +58,7 @@ class ScriptInventoryTests(unittest.TestCase):
             (tmp / "docs").mkdir()
             (tmp / "scripts" / "check_script_inventory.py").write_text(SCRIPT.read_text())
             (tmp / "docs" / "helper.py").write_text("print(1)\n")
-            (tmp / "docs" / "script-inventory-manifest.json").write_text(json.dumps({
+            (tmp / "scripts" / "script-inventory-manifest.json").write_text(json.dumps({
                 "scripts/check_script_inventory.py": {
                     "classification": "helper",
                     "test_status": "test",
@@ -75,9 +72,8 @@ class ScriptInventoryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             (tmp / "scripts").mkdir()
-            (tmp / "docs").mkdir()
             (tmp / "scripts" / "check_script_inventory.py").write_text(SCRIPT.read_text())
-            (tmp / "docs" / "script-inventory-manifest.json").write_text(json.dumps({
+            (tmp / "scripts" / "script-inventory-manifest.json").write_text(json.dumps({
                 "scripts/check_script_inventory.py": {
                     "classification": "helper",
                     "test_status": "direct: scripts/tests/test_missing.py",
@@ -96,12 +92,11 @@ class ScriptInventoryTests(unittest.TestCase):
         for suffix in (".tsx", ".bash"):
             with self.subTest(suffix=suffix), tempfile.TemporaryDirectory() as td:
                 tmp = Path(td)
-                (tmp / "docs").mkdir()
                 (tmp / "scripts").mkdir()
                 (tmp / "scripts" / "check_script_inventory.py").write_text(SCRIPT.read_text())
                 probe = tmp / "scripts" / ("probe" + suffix)
                 probe.write_text("echo 1\n")
-                (tmp / "docs" / "script-inventory-manifest.json").write_text("{}\n")
+                (tmp / "scripts" / "script-inventory-manifest.json").write_text("{}\n")
                 r = subprocess.run(
                     [sys.executable, str(tmp / "scripts" / "check_script_inventory.py")],
                     cwd=tmp,
@@ -115,10 +110,9 @@ class ScriptInventoryTests(unittest.TestCase):
         for suffix in (".tsx", ".bash"):
             with self.subTest(suffix=suffix), tempfile.TemporaryDirectory() as td:
                 tmp = Path(td)
-                (tmp / "docs").mkdir()
                 (tmp / "scripts").mkdir()
                 (tmp / "scripts" / "check_script_inventory.py").write_text(SCRIPT.read_text())
-                (tmp / "docs" / "script-inventory-manifest.json").write_text(json.dumps({
+                (tmp / "scripts" / "script-inventory-manifest.json").write_text(json.dumps({
                     "scripts/check_script_inventory.py": {
                         "classification": "helper",
                         "test_status": f"direct: scripts/tests/test_missing{suffix}",
@@ -137,12 +131,11 @@ class ScriptInventoryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             (tmp / "scripts").mkdir()
-            (tmp / "docs").mkdir(parents=True)
             (tmp / "scripts" / "check_script_inventory.py").write_text(SCRIPT.read_text())
             archived = tmp / "pentapro" / "changes" / "archive" / "old"
             archived.mkdir(parents=True)
             (archived / "probe.py").write_text("print(1)\n")
-            (tmp / "docs" / "script-inventory-manifest.json").write_text(json.dumps({
+            (tmp / "scripts" / "script-inventory-manifest.json").write_text(json.dumps({
                 "scripts/check_script_inventory.py": {
                     "classification": "helper",
                     "test_status": "test",

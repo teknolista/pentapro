@@ -78,12 +78,7 @@ impl Temp {
 
     fn write_executable(&self, name: &str, body: &str) -> PathBuf {
         let path = self.bin().join(name);
-        fs::write(&path, body).unwrap();
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).unwrap();
-        }
+        support::write_executable(&path, body);
         path
     }
 

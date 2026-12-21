@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "run_id": "factory-hygiene-followup",
+  "record_version": 4,
+  "objective": "Evaluate prior review findings, consolidate and publish the factory hygiene maintenance change via factory-shipper",
+  "contracts": [
+    "pentapro/changes/factory-hygiene-followup/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "6bc0390c98e471bcc14c32c6d21c92ba3cdd56fc"
+  },
+  "orchestrator": "main-session",
+  "state": "SHIP",
+  "snapshot": {
+    "fingerprint": "7ce0353d3947baf2adf9ebdec7fb9b4b15871e968624510dd9e42c5a3f17034b",
+    "head": "6bc0390c98e471bcc14c32c6d21c92ba3cdd56fc"
+  },
+  "gates": [
+    {
+      "id": "fhf-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidence": "docs/agents/runs/factory-hygiene-followup/spec-review-fhf-01.md; spec-review-fhf-02.md; events.jsonl",
+      "reason": "fhf-spec-01 NOT READY corrected; fhf-spec-02 PASS WITH NOTES (0 blocking) reviewed contract change f32ddc6d8f34ee7095a32e33ebdd76b269243a0f25e5e4c507a6d7a889233eae; later NB-02/review/closure edits were editorial-only and non-normative; change archived so active change scope is empty."
+    },
+    {
+      "id": "fhf-verify",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "3b3b908758eabe72f880c7212389197894772eb297ceee27a277ef65256b94e7",
+      "evidence": "docs/agents/runs/factory-hygiene-followup/verify-fhf-01.md; events.jsonl",
+      "reason": "fhf-verify-01 PASS WITH NOTES (0 blocking) on source e66c834ff80636ac663dd99307de9ce51d702451f1318777d19614330bac3a01; review notes FHF-REV-01..04 corrected with affected tests/doc sync; final local gates and verify.sh rerun on final source 3b3b9087...; no Rust production source change."
+    },
+    {
+      "id": "fhf-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "3b3b908758eabe72f880c7212389197894772eb297ceee27a277ef65256b94e7",
+      "evidence": "docs/agents/runs/factory-hygiene-followup/review-fhf-01.md; events.jsonl",
+      "reason": "fhf-review-01 PASS WITH NOTES (0 blocking) on source e66c834f...; FHF-REV-01 workflow test strengthened with mutation controls, FHF-REV-02 lifecycle/run sync, FHF-REV-03 reviewed/final contract hash provenance recorded, FHF-REV-04 wording fixed; affected checks rerun green."
+    },
+    {
+      "id": "fhf-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "7ce0353d3947baf2adf9ebdec7fb9b4b15871e968624510dd9e42c5a3f17034b",
+      "evidence": "docs/agents/runs/factory-hygiene-followup/run.json; events.jsonl; pentapro/changes/archive/2026-12-21_factory-hygiene-followup/change.md",
+      "reason": "Developer request 2026-12-21 (Portuguese): verify prior review findings, fix valid items, 'considere aprovado todo o conjunto que você implementou e arquive a change. Ao final, acione o factory-shipper para publicarmos no repositório', then review/apply corrections and publish again. Authorizes normal branch commit/push via factory-shipper and one bounded receipt-only closeout; excludes tag/release/deploy/merge/force-push/history rewrite."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FHF-T1",
+      "owner": "orchestrator + factory-spec",
+      "status": "done",
+      "evidence": "fhf-spec-01 NOT READY corrected; fhf-spec-02 PASS WITH NOTES (0 blocking); reports spec-review-fhf-01/02.md"
+    },
+    {
+      "id": "FHF-T2",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "review-response-dispositions.md; PR-01/PR-05 fixes; executable-writer sweep (workset_open/store_setup/worksets/version); LL-069/070 archive corrections; review FHF-REV-01..04 corrections"
+    },
+    {
+      "id": "FHF-T3",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "Cargo fmt/clippy/test 33 groups/1166 passed; parity 10; Windows check/clippy; 3x focused i13/i16/i18/i19/version/workset_open/store_setup/worksets; verify.sh final 1134 MD/3040 links/27 versions/0 issues/55 inventory/20 cases/242 Python OK/14 skipped/Node 27+4"
+    },
+    {
+      "id": "FHF-T4",
+      "owner": "orchestrator + factory-verifier + factory-reviewer",
+      "status": "done",
+      "evidence": "fhf-verify-01 PASS WITH NOTES 0 blocking; fhf-review-01 PASS WITH NOTES 0 blocking; FHF-REV-01..04 corrected and checks rerun"
+    },
+    {
+      "id": "FHF-T5",
+      "owner": "orchestrator + factory-shipper",
+      "status": "running",
+      "evidence": "change archived at pentapro/changes/archive/2026-12-21_factory-hygiene-followup/; baseline/review index reconciled; shipper publication pending"
+    }
+  ],
+  "operations": [
+    {
+      "id": "fhf-archive",
+      "kind": "archive",
+      "authorization": "Developer request 2026-12-21 advance bounded delivery authorization (fhf-accept)",
+      "status": "confirmed",
+      "expected_revision": null,
+      "observation": "Active directory moved to pentapro/changes/archive/2026-12-21_factory-hygiene-followup/; baseline product/features, project/architecture, production/operations, proof/verification, process/index, archive README and docs/history/reviews/README.md reconciled; final verify.sh 1134 MD/3040 links/27 versions/0 issues, 55 inventory, 20 cases, 242 Python OK/14 skipped, Node 27+4; final source 3b3b9087...."
+    },
+    {
+      "id": "fhf-commit",
+      "kind": "commit",
+      "authorization": "Developer request 2026-12-21 advance bounded delivery authorization (fhf-accept)",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "fhf-push",
+      "kind": "push",
+      "authorization": "Developer request 2026-12-21 advance bounded delivery authorization (fhf-accept)",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Dispatch factory-shipper fhf-ship-01 to review, commit and push the archived snapshot to origin main; record confirmed primary SHA/ref/CI and finish bounded receipt-only closeout.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "492bcb7eaf94e2353b2438ed679d5742c71315a44b2309301c6f621d4d908ddf"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "fe5cf39a9607d025fd119eba94782419f29a694282e61486a0e2b2b4ed19f8b3"
+    },
+    {
+      "record_version": 3,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "49bdbbbbbe7a1d7de1944e073346858e8c8139969c05913aaca14c2bc19087bc"
+    },
+    {
+      "record_version": 4,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "7ce0353d3947baf2adf9ebdec7fb9b4b15871e968624510dd9e42c5a3f17034b"
+    }
+  ]
+}
