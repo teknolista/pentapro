@@ -77,6 +77,11 @@ fn root_help_lists_every_routed_family() {
     );
     let help = String::from_utf8_lossy(&out.stdout);
     for line in [
+        "pro5 init",
+        "pro5 new <name>",
+        "pro5 list",
+        "pro5 show <name>",
+        "pro5 validate [name]",
         "pro5 run snapshot|scope|init|check|save|status|reconcile",
         "pro5 events append|summary",
         "pro5 receipt exec|verify",

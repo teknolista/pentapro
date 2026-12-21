@@ -12,6 +12,46 @@ mod compat_helpers {
 
     static NEXT: AtomicUsize = AtomicUsize::new(0);
 
+    #[cfg(unix)]
+    pub fn write_executable(path: &Path, bytes: &[u8]) {
+        use std::{
+            io::Write,
+            process::{Command, Stdio},
+        };
+        // Create executable targets outside this multithreaded test process:
+        // another test thread's fork can briefly inherit an open write
+        // descriptor and make our exec fail with ETXTBSY on Linux.
+        let mut child = Command::new("sh")
+            .args(["-c", "umask 022 && cat > \"$1\" && chmod 755 \"$1\"", "sh"])
+            .arg(path)
+            .stdin(Stdio::piped())
+            .spawn()
+            .unwrap();
+        child.stdin.take().unwrap().write_all(bytes).unwrap();
+        assert!(
+            child.wait().unwrap().success(),
+            "failed to create executable {}",
+            path.display()
+        );
+    }
+
+    #[cfg(unix)]
+    pub fn copy_executable(from: &Path, to: &Path) {
+        use std::{os::unix::fs::PermissionsExt, process::Command};
+        let status = Command::new("cp").arg(from).arg(to).status().unwrap();
+        assert!(
+            status.success(),
+            "failed to copy executable to {}",
+            to.display()
+        );
+        fs::set_permissions(to, fs::Permissions::from_mode(0o755)).unwrap();
+    }
+
+    #[cfg(not(unix))]
+    pub fn copy_executable(from: &Path, to: &Path) {
+        fs::copy(from, to).unwrap();
+    }
+
     pub struct Temp(pub PathBuf);
 
     impl Temp {
@@ -198,7 +238,10 @@ fn shim_forwards_success_failure_stdin_and_missing_sibling() {
     let copy = t.0.join("isolated");
     std::fs::create_dir(&copy).unwrap();
     let isolated = copy.join(format!("openspec{}", std::env::consts::EXE_SUFFIX));
-    std::fs::copy(env!("CARGO_BIN_EXE_openspec"), &isolated).unwrap();
+    compat_helpers::copy_executable(
+        std::path::Path::new(env!("CARGO_BIN_EXE_openspec")),
+        &isolated,
+    );
     let out = std::process::Command::new(&isolated)
         .arg("--version")
         .output()
@@ -219,20 +262,20 @@ fn shim_forwards_success_failure_stdin_and_missing_sibling() {
     {
         use std::{
             io::Write,
-            os::unix::fs::PermissionsExt,
             process::{Command, Stdio},
         };
         let fake = t.0.join("fake-sibling");
         std::fs::create_dir(&fake).unwrap();
         let shim = fake.join("openspec");
-        std::fs::copy(env!("CARGO_BIN_EXE_openspec"), &shim).unwrap();
+        compat_helpers::copy_executable(
+            std::path::Path::new(env!("CARGO_BIN_EXE_openspec")),
+            &shim,
+        );
         let sibling = fake.join("pro5");
-        std::fs::write(
+        compat_helpers::write_executable(
             &sibling,
-            "#!/bin/sh\nprintf '%s\\n' \"$*\" >&2\ncat\nexit 7\n",
-        )
-        .unwrap();
-        std::fs::set_permissions(&sibling, std::fs::Permissions::from_mode(0o755)).unwrap();
+            b"#!/bin/sh\nprintf '%s\\n' \"$*\" >&2\ncat\nexit 7\n",
+        );
         let mut child = Command::new(&shim)
             .args(["list", "--json"])
             .stdin(Stdio::piped())

@@ -10,3 +10,5 @@ The 2026-12-20 final harness review is archived at [2026-12-20_harness-final-rev
 
 
 The 2026-12-20 factory readiness follow-up is archived at [2026-12-20_factory-readiness-followup](2026-12-20_factory-readiness-followup/change.md); it fixes review-confirmed asset-capture safety, Pro5 help/host/output-error behavior, process/onboarding documentation, inventory/verify tests and a PTY test stability issue without adding an OpenSpec compatibility surface or release.
+
+The 2026-12-21 factory determinism follow-up is archived at [2026-12-21_factory-determinism-followup](2026-12-21_factory-determinism-followup/change.md); it fixes audit-report containment/identity handling, the i15 ETXTBSY test race, root-help native command listing, qualified README policy/offline/export wording, inventory `.tsx`/`.bash` guard, installer test host determinism, plugin untracked/intent-to-add export refusal and Pro5 standard-route policy without adding an OpenSpec compatibility surface or release.

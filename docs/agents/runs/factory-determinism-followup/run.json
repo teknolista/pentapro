@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "run_id": "factory-determinism-followup",
+  "record_version": 8,
+  "objective": "Evaluate review responses, fix confirmed Pro5/factory determinism gaps, archive and publish via factory-shipper",
+  "contracts": [
+    "pentapro/changes/factory-determinism-followup/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "6343159e895b201deda7b6661181b56ab41f5156"
+  },
+  "orchestrator": "main-session",
+  "state": "SHIP",
+  "snapshot": {
+    "fingerprint": "085ea69d906246e496d964ff8c771ee3c21fd8588c36dfd958bb71b17e938f53",
+    "head": "6343159e895b201deda7b6661181b56ab41f5156"
+  },
+  "gates": [
+    {
+      "id": "fdf-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidence": "docs/agents/runs/factory-determinism-followup/spec-review-fdf-01.md; spec-review-fdf-02.md; events.jsonl",
+      "reason": "fdf-spec-01 NOT READY corrected (B-01, N-01..N-04); fdf-spec-02 PASS WITH NOTES (0 blocking) on reviewed contract a897d083...; contract archived so active change scope is empty; post-spec proof/process/status and closure sync covered by independent verification/review of final source snapshot."
+    },
+    {
+      "id": "fdf-verify",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "209037f1ef6eaa126a70bc305db940f706ba93a46b3daf7f0d521df9dc237dc6",
+      "evidence": "docs/agents/runs/factory-determinism-followup/verify-fdf-01.md; verify-fdf-02.md; events.jsonl",
+      "reason": "fdf-verify-01 PASS (0 blocking) and fdf-verify-02 PASS (0 blocking) on tested source eda0b8c5... after F-01..F-06 corrections; subsequent closure changes were documentation/baseline/archive-only with no Rust/test/policy code change, rechecked by final scripts/verify.sh rc 0 (1122 MD/3015 links/27 versions/0 issues; 241 Python OK/14 skipped; Node 27+4) and git diff check."
+    },
+    {
+      "id": "fdf-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "209037f1ef6eaa126a70bc305db940f706ba93a46b3daf7f0d521df9dc237dc6",
+      "evidence": "docs/agents/runs/factory-determinism-followup/review-fdf-01.md; review-fdf-02.md; events.jsonl",
+      "reason": "fdf-review-01 no blocking (F-01..F-06 corrected) and fdf-review-02 no blocking (N-01..N-03 sync) on tested source eda0b8c5...; subsequent closure changes were documentation/baseline/archive-only with no Rust/test/policy code change, rechecked by final scripts/verify.sh rc 0 and link validator."
+    },
+    {
+      "id": "fdf-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "085ea69d906246e496d964ff8c771ee3c21fd8588c36dfd958bb71b17e938f53",
+      "evidence": "docs/agents/runs/factory-determinism-followup/run.json; events.jsonl; pentapro/changes/archive/2026-12-21_factory-determinism-followup/change.md",
+      "reason": "Developer request 2026-12-21 (Portuguese): evaluate attached read-only responses, fix confirmed pending items, “considere aprovado todo o conjunto que você implementou e arquive a change. Ao final, acione o factory-shipper para publicarmos no repositório”, update project collection and local Pro5. Authorizes corrections, consolidation/archive, normal branch commit/push via factory-shipper and one bounded receipt-only closeout; excludes tag/release/deploy/merge/force-push/history rewrite."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FDF-T1",
+      "owner": "orchestrator + factory-spec",
+      "status": "done",
+      "evidence": "fdf-spec-01 NOT READY corrected; fdf-spec-02 PASS WITH NOTES (0 blocking); reports saved"
+    },
+    {
+      "id": "FDF-T2",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "audit containment implemented in src/audit.rs; tests audit_report_rejects_unsafe_paths_and_identity_mismatch + valid human/subdirectory; compat 49 passed"
+    },
+    {
+      "id": "FDF-T3",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "i15 Unix executables created via child processes; 10 consecutive full i15 runs 24/24 and full suite passed; no retry/assertion weakening"
+    },
+    {
+      "id": "FDF-T4",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "root help lists five native commands + 17 families; README qualified local/noninteractive scope/exceptions, audit, offline Cargo, tracked-index export; cli_robustness 12 + release_distribution 5 passed"
+    },
+    {
+      "id": "FDF-T5",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "inventory .tsx/.bash negatives; installer host-stub control/full suite; package export untracked refusal/staged inclusion/ignored + required-resource controls; verify.sh passed"
+    },
+    {
+      "id": "FDF-T6",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "software-factory 1.7.0 / penta-pro 4.3.1 standard route/fallback/authority + eval cases; plugin 3.8.3 metadata/history/README/reference synced; ownership/agents/package/validator checks passed"
+    },
+    {
+      "id": "FDF-T7",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "ignored mirrors match source with 3 OpenCode model lines preserved; fresh release/installed pro5 299c1a93.../openspec f3ab226f... match; Cargo metadata hashes unchanged; host check 18/18 current"
+    },
+    {
+      "id": "FDF-T8",
+      "owner": "orchestrator + factory-verifier + factory-reviewer",
+      "status": "done",
+      "evidence": "local Cargo fmt/clippy/test 33 groups/1166 passed, parity 10/10, Windows target check/clippy, verify.sh final closure 1122 MD/3015 links/27 versions/0 issues, 55 inventory/20 cases/241 Python OK/14 skipped/Node 27+4; LL-065..LL-068 valid; fdf-verify-01 PASS/fdf-verify-02 PASS; fdf-review-01 no blocking F-01..F-06 corrected/fdf-review-02 no blocking N-01..N-03 sync"
+    },
+    {
+      "id": "FDF-T9",
+      "owner": "orchestrator + factory-shipper",
+      "status": "running",
+      "evidence": "accepted/consolidated/archived; shipper primary publication and bounded receipt closeout pending; external refs authoritative"
+    }
+  ],
+  "operations": [
+    {
+      "id": "fdf-archive",
+      "kind": "archive",
+      "authorization": "Developer request 2026-12-21 advance bounded delivery authorization (fdf-accept)",
+      "status": "confirmed",
+      "expected_revision": null,
+      "observation": "Active directory moved to pentapro/changes/archive/2026-12-21_factory-determinism-followup/; baseline product/project/production/proof/process and archive index reconciled; final scripts/verify.sh rc 0 (1122 Markdown/3015 links/27 versions/0 issues; 55 inventory; 20 cases; 241 Python OK/14 skipped; Node 27+4); local mirrors/hashes/host check 18/18 verified."
+    },
+    {
+      "id": "fdf-commit",
+      "kind": "commit",
+      "authorization": "Developer request 2026-12-21 advance bounded delivery authorization (fdf-accept)",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "fdf-push",
+      "kind": "push",
+      "authorization": "Developer request 2026-12-21 advance bounded delivery authorization (fdf-accept)",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Publish archived snapshot via factory-shipper under recorded authority; record confirmed primary commit/push/CI evidence and perform one bounded receipt-only closeout.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "6e2b8af0e29ad16e7301c520d80f465a0113392309fa047f04ab98eb30e1e397"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "6e2b8af0e29ad16e7301c520d80f465a0113392309fa047f04ab98eb30e1e397"
+    },
+    {
+      "record_version": 3,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "1bf84c6426040567998f1791dda36ad1ae548373373a5eeb9f1bf15884fedb47"
+    },
+    {
+      "record_version": 4,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "1bf84c6426040567998f1791dda36ad1ae548373373a5eeb9f1bf15884fedb47"
+    },
+    {
+      "record_version": 5,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "1aac28b103f1a9833089061134c52b7988cfe3234c1757d0d050d13ad2f62b7c"
+    },
+    {
+      "record_version": 6,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "53bf1cb20f4d0d5197ed60f22746d1545bf55102d9753803f125d70cf04591a3"
+    },
+    {
+      "record_version": 7,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "085ea69d906246e496d964ff8c771ee3c21fd8588c36dfd958bb71b17e938f53"
+    },
+    {
+      "record_version": 8,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "085ea69d906246e496d964ff8c771ee3c21fd8588c36dfd958bb71b17e938f53"
+    }
+  ]
+}

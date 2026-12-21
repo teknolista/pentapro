@@ -22,7 +22,12 @@ class PluginPackagingTests(unittest.TestCase):
         shutil.copytree(ROOT, self.source, ignore=shutil.ignore_patterns(
             '.git', 'AGENTS.log*', '__pycache__', 'node_modules', 'target', 'dist', 'coverage',
             '.pytest_cache', '.mypy_cache'))
-        subprocess.run(['git', 'init', '-q', str(self.source)], check=True)
+        subprocess.run(
+            ['git', '-C', str(self.source), 'init', '-q'], check=True
+        )
+        subprocess.run(
+            ['git', '-C', str(self.source), 'add', '-A'], check=True
+        )
 
     def test_all_four_exports_are_complete_and_contained(self):
         names = [p[2:] for p in json.loads((self.source / 'plugin.json').read_text())['skills']]
@@ -72,14 +77,51 @@ class PluginPackagingTests(unittest.TestCase):
             self.assertFalse(output.exists())
 
     def test_rejects_source_symlink_and_does_not_copy_ignored_secrets(self):
-        (self.source / 'skills/git-ship/private.md').symlink_to('/etc/hosts')
-        with self.assertRaises(ValueError):
+        symlink_path = self.source / 'skills/git-ship/private.md'
+        symlink_path.symlink_to('/etc/hosts')
+        subprocess.run(
+            ['git', '-C', str(self.source), 'add', 'skills/git-ship/private.md'],
+            check=True,
+        )
+        with self.assertRaisesRegex(ValueError, 'package symlink'):
             package.export(self.source, self.root / 'unsafe', 'codex')
         self.assertFalse((self.root / 'unsafe').exists())
-        (self.source / 'skills/git-ship/private.md').unlink()
+        symlink_path.unlink()
         (self.source / 'skills/git-ship/.env').write_text('synthetic private fixture')
         output = package.export(self.source, self.root / 'safe', 'codex')
         self.assertFalse((output / 'skills/git-ship/.env').exists())
+
+    def test_refuses_untracked_skill_input_until_staged(self):
+        draft = self.source / 'skills/git-ship/draft.md'
+        draft.write_text('draft\n')
+        output = self.root / 'untracked'
+        with self.assertRaisesRegex(ValueError, 'untracked package inputs'):
+            package.export(self.source, output, 'codex')
+        self.assertFalse(output.exists())
+        subprocess.run(
+            ['git', '-C', str(self.source), 'add', 'skills/git-ship/draft.md'],
+            check=True,
+        )
+        output = package.export(self.source, self.root / 'staged', 'codex')
+        self.assertEqual((output / 'skills/git-ship/draft.md').read_text(), 'draft\n')
+
+    def test_refuses_intent_to_add_skill_input_until_staged(self):
+        draft = self.source / 'skills/git-ship/draft-ita.md'
+        draft.write_text('intent draft\n')
+        subprocess.run(
+            ['git', '-C', str(self.source), 'add', '-N', 'skills/git-ship/draft-ita.md'],
+            check=True,
+        )
+        output = self.root / 'intent-to-add'
+        with self.assertRaisesRegex(ValueError, 'untracked package inputs'):
+            package.export(self.source, output, 'codex')
+        self.assertFalse(output.exists())
+        subprocess.run(
+            ['git', '-C', str(self.source), 'add', 'skills/git-ship/draft-ita.md'],
+            check=True,
+        )
+        output = package.export(self.source, self.root / 'staged-ita', 'codex')
+        self.assertEqual((output / 'skills/git-ship/draft-ita.md').read_text(), 'intent draft\n')
 
     def test_stale_catalog_blocks_export_until_synchronized(self):
         catalog = self.source / 'plugin/catalog.json'
@@ -134,6 +176,10 @@ class PluginPackagingTests(unittest.TestCase):
     def test_refuses_required_skill_resource_excluded_from_inventory(self):
         with (self.source / '.gitignore').open('a') as ignored:
             ignored.write('\n/skills/git-ship/LICENSE\n')
+        subprocess.run(
+            ['git', '-C', str(self.source), 'rm', '--cached', '-q', 'skills/git-ship/LICENSE'],
+            check=True,
+        )
         output = self.root / 'incomplete'
         with self.assertRaisesRegex(ValueError, 'required resources'):
             package.export(self.source, output, 'copilot')

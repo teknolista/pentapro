@@ -193,8 +193,21 @@ class ReleaseDistributionTests(unittest.TestCase):
         self.assertIn("Copyright © 2026", text)
         self.assertNotIn("Copyleft © 2026", text)
         self.assertIn(".github/workflows/release.yml", text[text.index("## Repository structure"):])
+        for token in (
+            "Native specification commands (`init`, `new`, `list`, `show`, `validate`) and local deterministic runtime commands are local and noninteractive",
+            "`pro5 receipt exec` (runs trusted caller-authorized argv with caller-owned effects)",
+            "`pro5 quiz publish` (uses `gh`/GitHub when not in `--dry-run`)",
+            "compatibility facade includes interactive prompts, editor launch (`config edit`) and network operations",
+            "standard deterministic route",
+            "rejects invalid IDs, symlinks/non-regular files, paths outside the runs root and stored/requested `run_id` mismatch",
+            "present in the Git index (tracked/staged content, reading current working-tree bytes)",
+            "refuses untracked non-ignored files under skill packages before creating output",
+            "`cargo fetch --locked`",
+        ):
+            self.assertIn(token, text, token)
         plugin_doc = (ROOT / "docs" / "reference" / "plugin-distribution.md").read_text(encoding="utf-8")
         self.assertIn("Claude Code and Cursor have no native plugin export", plugin_doc)
+        self.assertIn("refuses untracked non-ignored files under skill packages before creating output", plugin_doc)
 
     def test_workflow_smoke_uses_local_fixture_server(self):
         workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))

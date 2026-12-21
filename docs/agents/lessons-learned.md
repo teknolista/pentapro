@@ -812,3 +812,59 @@ Dated persistence/publication notes below describe each entry's original observa
 - Proposed prevention and applicability limits: for every preservation or parity claim, ask whether the smallest realistic mutation that disables the safeguard makes the test fail, and place failure injection after the effect boundary. Applies to test/control design; does not replace pinned-oracle replay or hosted/native platform evidence.
 - Status: validated in context
 - Next verification or supersession reference: rerun the mutation controls when `verify.sh`, `validate.yml` or capture publication assumptions change; inspect negative control output in future review.
+
+
+## LL-065 — Create executable test fixtures outside multithreaded processes to avoid Linux ETXTBSY
+
+- ID and date: LL-065, 2026-12-21.
+- Source role and task: orchestrator evaluating read-only review responses in `factory-determinism-followup`, FDF-R2/T3 Linux i15 reliability fix.
+- Project, environment and snapshot: PentaPRO collection at `6343159e895b201deda7b6661181b56ab41f5156`; hosted Linux CI run `50690028841`; local Linux Cargo 1.100.1.
+- Trigger and observation: hosted `Validate Pro5` Linux failed in `test/i15.rs::shim_forwards_success_failure_stdin_and_missing_sibling` at line 205 with `Os { code: 26, kind: ExecutableFileBusy, message: "Text file busy" }` after copying the shim binary and spawning it from the multithreaded integration test process.
+- Evidence reference and gaps: hosted CI log and annotation; `test/i15.rs` source; 10 consecutive full `cargo test --locked --test i15` runs passed after the fix; local Linux/POSIX evidence only.
+- Cause and confidence (confirmed or hypothesis): confirmed from the failing line and test structure: creating/copying an executable opens a write descriptor in the multithreaded test process; a concurrent test's fork can inherit that descriptor briefly until exec, causing the subsequent exec of the new file to return ETXTBSY. The CI log alone did not include which concurrent child held the descriptor, so the exact interleaving is inferred with high confidence.
+- Correction and observed result: on Unix, test helpers create the copied shim with a child `cp` and write the fake sibling script through a child `sh` pipeline (then chmod) so the test process never holds a write descriptor to a file it is about to execute; no retries or weakened assertions were added. Windows keeps direct `fs::copy`.
+- Proposed prevention and applicability limits: when a test executes a freshly written executable in a multithreaded process on Unix, create the file in a helper process or serialize executable creation against all process spawns; do not mask with blind retries. Applies to test harnesses; similar in-process executable writes in other test binaries (`test/i13.rs`, `test/i16.rs`, `test/i18.rs`, `test/i19.rs`) remain a documented residual risk rather than proof they cannot race.
+- Status: validated in context
+- Next verification or supersession reference: rerun focused i15 concurrency rounds after test-spawn changes and inspect any ETXTBSY report against this cause; if other binaries flake, apply a shared helper in a separate authorized change.
+
+
+## LL-066 — Contain read-only audit lookups by ID, canonical root, regular files and stored identity
+
+- ID and date: LL-066, 2026-12-21.
+- Source role and task: orchestrator evaluating read-only review responses in `factory-determinism-followup`, FDF-R1/T2 audit containment fix.
+- Project, environment and snapshot: PentaPRO collection at `6343159e895b201deda7b6661181b56ab41f5156`; `src/audit.rs`; Linux local checks.
+- Trigger and observation: review found `pro5 audit report --run` joined the requested value directly to `docs/agents/runs`, accepted traversal or symlink paths, did not require regular files and did not compare `run.json.run_id` with the requested ID, so a report could read external files or mislabel identity.
+- Evidence reference and gaps: static source inspection and new tests `audit_report_rejects_unsafe_paths_and_identity_mismatch` plus extended valid human/subdirectory checks in `test/compat.rs`; no external exploit run; Windows audit runtime not exercised (POSIX test target only).
+- Cause and confidence (confirmed or hypothesis): confirmed; the old `find_run_dir` used an unchecked `join` and `is_file`, and `build` trusted the stored `run_id` without comparison.
+- Correction and observed result: `audit` now requires `run_state::is_identifier`, canonicalizes the base and asserts canonical `docs/agents/runs`, rejects symlinked/non-directory roots/runs and symlinked/non-regular `run.json`/`events.jsonl`/`metrics.jsonl`, reads via no-follow single-open helper, verifies stored/requested `run_id`, and keeps the valid report format; adversarial tests assert exit 1, empty stdout and no secret leak while valid JSON/human reports and subdirectory lookup pass.
+- Proposed prevention and applicability limits: read-only selectors should validate identifier grammar, root containment and file kind before reading, verify record identity, and test traversal/symlink/mismatch/no-leak plus valid subdirectory access. Applies to filesystem-backed audit/report commands; structural checks still do not prove evidence truth and Windows runtime remains separate.
+- Status: validated in context
+- Next verification or supersession reference: rerun `cargo test --locked --test compat audit` after selector changes and add cross-platform audit runtime tests if Windows behavior is claimed.
+
+
+## LL-067 — Check every command's documented side effects before labeling a class local or noninteractive
+
+- ID and date: LL-067, 2026-12-21.
+- Source role and task: `factory-spec` review `fdf-spec-01` B-01 and `fdf-spec-02` delta in `factory-determinism-followup`; orchestrator README correction.
+- Project, environment and snapshot: PentaPRO collection at `6343159e895b201deda7b6661181b56ab41f5156`; active contract and README.
+- Trigger and observation: the draft contract required README to call the whole native CLI local/noninteractive while attributing interactive/network operations only to the compatibility facade; review found native `quiz publish` invokes `gh`/GitHub outside `--dry-run` and `receipt exec` spawns caller-authorized argv with caller-owned effects.
+- Evidence reference and gaps: `docs/agents/runs/factory-determinism-followup/spec-review-fdf-01.md`; `src/quiz.rs`, `src/receipts.rs`, README command sections; corrected contract passed delta review with 0 blocking.
+- Cause and confidence (confirmed or hypothesis): confirmed; the wording classified commands by broad family instead of checking actual process/network/editor effects, risking a different overbroad claim.
+- Correction and observed result: README now scopes local/noninteractive wording to native specification commands and local deterministic automation, names `receipt exec` and `quiz publish` exceptions and the compatibility facade's interactive prompts/editor/network surfaces, and `test_release_distribution.py` asserts those qualified tokens; no runtime behavior changed.
+- Proposed prevention and applicability limits: before documenting a command class as local/noninteractive/offline, enumerate its commands and inspect source/tests for process spawns, network calls, editor handoff and caller-owned effects; state exceptions explicitly and assert the qualified wording. Applies to documentation and policy claims, not proof of runtime behavior at all boundaries.
+- Status: validated in context
+- Next verification or supersession reference: rerun README policy-token assertions when command surfaces change and re-check side-effect exceptions against source.
+
+
+## LL-068 — Test the exact guarded boundary and make each negative control fail on its own guard
+
+- ID and date: LL-068, 2026-12-21.
+- Source role and task: `factory-reviewer` `fdf-review-01` findings F-01/F-02 and verification observations in `factory-determinism-followup`; orchestrator correction batch.
+- Project, environment and snapshot: PentaPRO collection at `6343159e895b201deda7b6661181b56ab41f5156` plus follow-up implementation snapshot `68430f50…`; Linux local checks; `scripts/package_plugin.py`, `scripts/tests/test_package_plugin.py`, `src/audit.rs`, `test/compat.rs`.
+- Trigger and observation: `git add -N` left a skill draft out of `--others` but in `--cached`, so the exporter packaged its working-tree bytes; audit negative fixtures used a traversal target at a different path than the joined value, symlinked fixtures used mismatched stored IDs that could mask a lost symlink guard, and non-regular fixtures asserted only generic failure while proof claimed broader coverage.
+- Evidence reference and gaps: `docs/agents/runs/factory-determinism-followup/review-fdf-01.md` F-01/F-02; isolated `/tmp/opencode` intent-to-add and audit probes; updated tests and doc wording.
+- Cause and confidence (confirmed or hypothesis): confirmed; guard tests did not reproduce the exact index/file state named in the guarantee, and an unrelated later check could satisfy generic failure assertions.
+- Correction and observed result: `package_plugin.py` rejects both untracked entries and intent-to-add index entries before output creation, with staged-inclusion regression tests; audit tests seed the actual traversal target, use matching stored/requested IDs for symlink/non-directory fixtures, assert specific refusal errors for each guard, add missing root/intermediate/non-regular fixtures and an ENOTDIR walk-up regression; docs/proof wording reconciled.
+- Proposed prevention and applicability limits: derive negative fixtures from the exact guarantee, assert the specific rejection reason and no-leak output, and check that disabling only the intended guard makes the test fail; use a temporary pre-fix probe when practical. Applies to guardrail tests; does not prove absence of race conditions or every filesystem state.
+- Status: validated in context
+- Next verification or supersession reference: rerun focused guard suites after index/path logic changes and repeat the specific-guard mutation check for new refusal branches.

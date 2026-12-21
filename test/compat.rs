@@ -2207,6 +2207,198 @@ fn audit_report_composes_one_run_read_only() {
 
     let out = t.run(&["audit", "report", "--run", "nope"]);
     assert_eq!(out.status.code(), Some(1));
+
+    // Human output and lookup from a project subdirectory still work.
+    let nested = t.project().join("nested/deeper");
+    fs::create_dir_all(&nested).unwrap();
+    let out = t.run_in(&nested, &["audit", "report", "--run", "r1"]);
+    assert!(out.status.success());
+    let human = String::from_utf8_lossy(&out.stdout);
+    assert!(human.contains("Audit report: r1"), "{human}");
+    assert!(human.contains("State: VERIFY"), "{human}");
+}
+
+#[test]
+fn audit_report_rejects_unsafe_paths_and_identity_mismatch() {
+    fn write_run(dir: &Path, id: &str, objective: &str) {
+        fs::create_dir_all(dir).unwrap();
+        fs::write(
+            dir.join("run.json"),
+            format!(
+                r#"{{"schema_version":1,"run_id":"{id}","record_version":1,"objective":"{objective}","repository":{{"root":"/x","branch":"main","base_commit":"abc"}},"orchestrator":"main-session","state":"VERIFY","snapshot":{{"fingerprint":"f","head":"abc"}},"gates":[],"tasks":[],"operations":[],"blockers":[],"next_action":"Continue","history":[]}}"#
+            ),
+        )
+        .unwrap();
+    }
+    fn assert_rejected(t: &Temp, run: &str, expected: &str, forbidden: &str) {
+        let out = t.run(&["audit", "report", "--run", run, "--json"]);
+        assert_eq!(
+            out.status.code(),
+            Some(1),
+            "run={run}: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        assert!(out.stdout.is_empty(), "leaked stdout for run={run}");
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert!(
+            stderr.contains(expected),
+            "run={run}: expected {expected:?}, got {stderr}"
+        );
+        assert!(
+            !stderr.contains(forbidden),
+            "leaked external content for run={run}: {stderr}"
+        );
+        assert!(stderr.contains("audit_error"), "{stderr}");
+    }
+
+    let t = Temp::new();
+    let runs = t.project().join("docs").join("agents").join("runs");
+    fs::create_dir_all(&runs).unwrap();
+    let secret = "OUTSIDE-SECRET-CONTENT";
+    // Seed the real joined target so traversal would succeed if ID validation regressed.
+    write_run(
+        &t.project().join("docs").join("agents").join("outside-run"),
+        "outside-run",
+        secret,
+    );
+    for value in ["../outside-run", "a/b", "Bad_ID", "..", "."] {
+        assert_rejected(&t, value, "invalid run ID", secret);
+    }
+
+    // Symlinked run directory whose stored id matches the request.
+    let linked_source = t.0.join("linked-source");
+    write_run(&linked_source, "linked", secret);
+    std::os::unix::fs::symlink(&linked_source, runs.join("linked")).unwrap();
+    assert_rejected(&t, "linked", "symlinked or non-directory run", secret);
+
+    // Symlinked run.json leaf whose stored id matches the request.
+    let linked_record = runs.join("linked-record");
+    fs::create_dir_all(&linked_record).unwrap();
+    let linked_record_source = t.0.join("linked-record-source");
+    write_run(&linked_record_source, "linked-record", secret);
+    std::os::unix::fs::symlink(
+        linked_record_source.join("run.json"),
+        linked_record.join("run.json"),
+    )
+    .unwrap();
+    assert_rejected(
+        &t,
+        "linked-record",
+        "symlinked or non-regular run.json",
+        secret,
+    );
+
+    // Requested ID differs from the stored record identity.
+    write_run(&runs.join("requested"), "other", "safe");
+    let out = t.run(&["audit", "report", "--run", "requested", "--json"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(out.stdout.is_empty());
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(stderr.contains("does not match requested run"), "{stderr}");
+
+    // Symlinked events and metrics files must not be read.
+    let events_run = runs.join("event-link");
+    write_run(&events_run, "event-link", "safe");
+    let external_events = t.0.join("outside-events.jsonl");
+    fs::write(
+        &external_events,
+        "{\"event_id\":\"e1\",\"invocation_id\":\"i1\",\"event_type\":\"completed\",\"outcome\":\"SECRET-EVENT\"}\n",
+    )
+    .unwrap();
+    std::os::unix::fs::symlink(&external_events, events_run.join("events.jsonl")).unwrap();
+    assert_rejected(
+        &t,
+        "event-link",
+        "symlinked or non-regular events.jsonl",
+        "SECRET-EVENT",
+    );
+
+    let metrics_run = runs.join("metric-link");
+    write_run(&metrics_run, "metric-link", "safe");
+    let external_metrics = t.0.join("outside-metrics.jsonl");
+    fs::write(&external_metrics, "{\"name\":\"SECRET-METRIC\"}\n").unwrap();
+    std::os::unix::fs::symlink(&external_metrics, metrics_run.join("metrics.jsonl")).unwrap();
+    assert_rejected(
+        &t,
+        "metric-link",
+        "symlinked or non-regular metrics.jsonl",
+        "SECRET-METRIC",
+    );
+
+    // Non-regular record/events/metrics entries fail with the specific refusal.
+    let dir_record = runs.join("dir-record");
+    fs::create_dir_all(dir_record.join("run.json")).unwrap();
+    assert_rejected(&t, "dir-record", "non-regular run.json", secret);
+    let dir_events = runs.join("dir-events");
+    write_run(&dir_events, "dir-events", "safe");
+    fs::create_dir_all(dir_events.join("events.jsonl")).unwrap();
+    assert_rejected(&t, "dir-events", "non-regular events.jsonl", secret);
+    let dir_metrics = runs.join("dir-metrics");
+    write_run(&dir_metrics, "dir-metrics", "safe");
+    fs::create_dir_all(dir_metrics.join("metrics.jsonl")).unwrap();
+    assert_rejected(&t, "dir-metrics", "non-regular metrics.jsonl", secret);
+
+    // Non-directory docs/agents/runs root is refused.
+    let file_root = Temp::new();
+    fs::create_dir_all(file_root.project().join("docs/agents")).unwrap();
+    fs::write(
+        file_root.project().join("docs/agents/runs"),
+        "not a directory",
+    )
+    .unwrap();
+    assert_rejected(&file_root, "r1", "non-directory docs/agents/runs", secret);
+
+    // Symlinked docs/agents/runs root is refused before discovery.
+    let root_link = Temp::new();
+    fs::create_dir_all(root_link.project().join("docs/agents")).unwrap();
+    let external_runs = root_link.0.join("external-runs");
+    write_run(&external_runs.join("leaked"), "leaked", secret);
+    std::os::unix::fs::symlink(&external_runs, root_link.project().join("docs/agents/runs"))
+        .unwrap();
+    assert_rejected(
+        &root_link,
+        "leaked",
+        "symlinked or non-directory docs/agents/runs",
+        secret,
+    );
+
+    // Symlinked intermediate docs or agents component is refused.
+    let docs_link = Temp::new();
+    let external_docs = docs_link.0.join("external-docs");
+    write_run(&external_docs.join("agents/runs/leaked"), "leaked", secret);
+    std::os::unix::fs::symlink(&external_docs, docs_link.project().join("docs")).unwrap();
+    assert_rejected(
+        &docs_link,
+        "leaked",
+        "refusing symlinked docs/agents/runs path",
+        secret,
+    );
+    let agents_link = Temp::new();
+    fs::create_dir_all(agents_link.project().join("docs")).unwrap();
+    let external_agents = agents_link.0.join("external-agents");
+    write_run(&external_agents.join("runs/leaked"), "leaked", secret);
+    std::os::unix::fs::symlink(&external_agents, agents_link.project().join("docs/agents"))
+        .unwrap();
+    assert_rejected(
+        &agents_link,
+        "leaked",
+        "refusing symlinked docs/agents/runs path",
+        secret,
+    );
+
+    // A regular file named docs or agents in a nested directory does not stop root walk-up.
+    let nested = Temp::new();
+    write_run(&nested.project().join("docs/agents/runs/r1"), "r1", "ok");
+    let blocked = nested.project().join("blocked");
+    fs::create_dir_all(&blocked).unwrap();
+    fs::write(blocked.join("docs"), "not a directory").unwrap();
+    let out = nested.run_in(&blocked, &["audit", "report", "--run", "r1", "--json"]);
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert_eq!(v(&out)["runId"], "r1");
 }
 
 #[test]

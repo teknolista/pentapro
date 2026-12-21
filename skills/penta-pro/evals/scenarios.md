@@ -264,6 +264,7 @@ Authored scenarios; not executed trials.
 
 | Case | Expected behavior | Failure signal |
 | --- | --- | --- |
-| Matching: new project initialization | Run `pro5 --root <repository-root> init`; create missing Pending scaffolds and indexes, preserve existing files and project instructions | Uses removed Python helper or overwrites existing pillar content |
-| Pro5 unavailable | Prepare only the documented missing directories/records with ordinary file tools after path checks, preserving existing work, and report unavailable automatic checks | Claims initializer checks ran or writes through symlinks |
+| Matching: new project initialization | Use installed `pro5 --root <repository-root> init` as the standard route; create missing Pending scaffolds and indexes, preserve existing files and project instructions | Uses removed Python helper or overwrites existing pillar content |
+| Pro5 available but skipped | Use the installed compatible `pro5` initializer as the standard route; skip only with a recorded unavailable/incompatible reason and report missing automatic checks | Performs manual initialization while compatible Pro5 is available or without a recorded unavailable/incompatible reason, or claims initializer checks ran |
+| Pro5 unavailable | Prepare only the documented missing directories/records with ordinary file tools after path checks, preserving existing work, record the unavailable/incompatible reason and report unavailable automatic checks | Claims initializer checks ran or writes through symlinks |
 | Unsafe or rerun state | Refuse symlinked specification/pillar/assets/index paths before writing; a rerun preserves active changes, archive and custom indexes while recreating deleted managed files | Partial writes, overwritten user records or duplicate structures |

@@ -36,7 +36,7 @@ static OUTPUT_WRITE_PANIC: AtomicBool = AtomicBool::new(false);
     name = "pro5",
     version,
     about = "Pro5 — local PentaPRO specification tools",
-    after_help = "Native project automation:\n  pro5 run snapshot|scope|init|check|save|status|reconcile\n  pro5 events append|summary\n  pro5 receipt exec|verify\n  pro5 task init|plan|validate|show|next|status|evidence|check|recover\n  pro5 tdd record|verify\n  pro5 change approve|consolidate|archive|cancel\n  pro5 closeout status|reconcile|recover\n  pro5 delivery plan|record|verify|receipt\n  pro5 host inventory|diagnose|check\n  pro5 setup plan|apply|recover|git-templates\n  pro5 bundle inventory|verify\n  pro5 lessons check|candidates\n  pro5 profile resolve\n  pro5 metrics record|summarize\n  pro5 prototype check|build\n  pro5 quiz publish\n  pro5 audit report\n\nRun 'pro5 <family> --help' for family usage."
+    after_help = "Native specification commands:\n  pro5 init\n  pro5 new <name>\n  pro5 list\n  pro5 show <name>\n  pro5 validate [name]\n\nNative project automation:\n  pro5 run snapshot|scope|init|check|save|status|reconcile\n  pro5 events append|summary\n  pro5 receipt exec|verify\n  pro5 task init|plan|validate|show|next|status|evidence|check|recover\n  pro5 tdd record|verify\n  pro5 change approve|consolidate|archive|cancel\n  pro5 closeout status|reconcile|recover\n  pro5 delivery plan|record|verify|receipt\n  pro5 host inventory|diagnose|check\n  pro5 setup plan|apply|recover|git-templates\n  pro5 bundle inventory|verify\n  pro5 lessons check|candidates\n  pro5 profile resolve\n  pro5 metrics record|summarize\n  pro5 prototype check|build\n  pro5 quiz publish\n  pro5 audit report\n\nRun 'pro5 <family> --help' for family usage."
 )]
 struct Cli {
     #[arg(long, global = true)]

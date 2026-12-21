@@ -2,7 +2,7 @@
 
 This reference records the 2026-12-19 cutover of nine package-local Python runtime helpers to native Pro5 1.1.0 commands. It is descriptive migration evidence, not runtime instruction or a second authoritative parity ledger. Current command behavior is owned by the Pro5 source and tests; the archived [convergence change](../../pentapro/changes/archive/2026-12-19_factory-pro5-convergence/change.md) and [proof](../../pentapro/changes/archive/2026-12-19_factory-pro5-convergence/proof.md) own the accepted cutover record, and the [unified development plan](../pentapro-unified-development-plan.md#8-convergência-dos-scripts-de-runtime-ao-pro5-tarefas-16) Section 8 preserves the historical scope/criteria.
 
-Removed-helper names in README migration tables, release notes, baseline history and lessons are provenance/history, not active runtime instructions. Active skill/guide workflows use the native commands with honest unavailable-binary fallbacks.
+Removed-helper names in README migration tables, release notes, baseline history and lessons are provenance/history, not active runtime instructions. Active skill/guide workflows use the native commands as the standard deterministic route when available, with honest unavailable-binary fallbacks that record the reason and missing automatic checks.
 
 ## Helper-to-command matrix
 

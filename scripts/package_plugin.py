@@ -80,7 +80,25 @@ def export(root, output, host):
     synchronize(root, check=True)
     manifest = json.loads((root / 'plugin.json').read_text())
     allowed = {Path(p[2:]) for p in manifest['skills']}
-    inventory = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=root)
+    untracked = subprocess.check_output(
+        ['git', 'ls-files', '--others', '--exclude-standard', '-z'], cwd=root
+    )
+    intent_to_add = subprocess.check_output(
+        ['git', 'diff', '--name-only', '--diff-filter=A', '-z'], cwd=root
+    )
+    drafts = set()
+    for raw in untracked.split(b'\0') + intent_to_add.split(b'\0'):
+        if not raw:
+            continue
+        relative = Path(os.fsdecode(raw))
+        if any(relative.is_relative_to(package) for package in allowed):
+            drafts.add(str(relative))
+    if drafts:
+        raise ValueError(
+            'Refusing untracked package inputs under skill directories (including intent-to-add entries); stage or remove them before export: '
+            + ', '.join(sorted(drafts))
+        )
+    inventory = subprocess.check_output(['git', 'ls-files', '--cached', '-z'], cwd=root)
     files = []
     for raw in inventory.split(b'\0'):
         if not raw:

@@ -92,6 +92,47 @@ class ScriptInventoryTests(unittest.TestCase):
             self.assertNotEqual(r.returncode, 0)
             self.assertIn("references missing path scripts/tests/test_missing.py", r.stderr)
 
+    def test_tsx_and_bash_files_missing_fail(self):
+        for suffix in (".tsx", ".bash"):
+            with self.subTest(suffix=suffix), tempfile.TemporaryDirectory() as td:
+                tmp = Path(td)
+                (tmp / "docs").mkdir()
+                (tmp / "scripts").mkdir()
+                (tmp / "scripts" / "check_script_inventory.py").write_text(SCRIPT.read_text())
+                probe = tmp / "scripts" / ("probe" + suffix)
+                probe.write_text("echo 1\n")
+                (tmp / "docs" / "script-inventory-manifest.json").write_text("{}\n")
+                r = subprocess.run(
+                    [sys.executable, str(tmp / "scripts" / "check_script_inventory.py")],
+                    cwd=tmp,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertNotEqual(r.returncode, 0)
+                self.assertIn(f"scripts/probe{suffix}", r.stderr)
+
+    def test_missing_referenced_tsx_and_bash_paths_fail(self):
+        for suffix in (".tsx", ".bash"):
+            with self.subTest(suffix=suffix), tempfile.TemporaryDirectory() as td:
+                tmp = Path(td)
+                (tmp / "docs").mkdir()
+                (tmp / "scripts").mkdir()
+                (tmp / "scripts" / "check_script_inventory.py").write_text(SCRIPT.read_text())
+                (tmp / "docs" / "script-inventory-manifest.json").write_text(json.dumps({
+                    "scripts/check_script_inventory.py": {
+                        "classification": "helper",
+                        "test_status": f"direct: scripts/tests/test_missing{suffix}",
+                    },
+                }))
+                r = subprocess.run(
+                    [sys.executable, str(tmp / "scripts" / "check_script_inventory.py")],
+                    cwd=tmp,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertNotEqual(r.returncode, 0)
+                self.assertIn(f"scripts/tests/test_missing{suffix}", r.stderr)
+
     def test_archived_change_probes_are_excluded(self):
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)

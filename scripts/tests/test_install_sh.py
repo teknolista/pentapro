@@ -123,6 +123,14 @@ class InstallShTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = pathlib.Path(self.tmp.name)
         self.install_dir = self.root / "bin"
+        self.host_bin = self.root / "host-stubs"
+        self.host_bin.mkdir()
+        (self.host_bin / "uname").write_text(
+            "#!/bin/sh\ncase \"$1\" in -s) echo Linux;; -m) echo x86_64;; *) echo Linux;; esac\n"
+        )
+        (self.host_bin / "uname").chmod(0o755)
+        (self.host_bin / "getconf").write_text("#!/bin/sh\nexit 0\n")
+        (self.host_bin / "getconf").chmod(0o755)
         self.fixture = FixtureServer()
         self.addCleanup(self.fixture.close)
         self.archive = make_archive()
@@ -141,13 +149,16 @@ class InstallShTests(unittest.TestCase):
                 del merged[key]
         merged["NO_PROXY"] = "127.0.0.1,localhost,::1"
         merged["no_proxy"] = merged["NO_PROXY"]
-        if path_prefix is not None:
-            if replace_path:
-                merged["PATH"] = str(path_prefix)
-            else:
-                merged["PATH"] = f"{path_prefix}:{merged['PATH']}"
         if env:
             merged.update(env)
+        base_path = merged.get("PATH", "")
+        if path_prefix is not None:
+            if replace_path:
+                merged["PATH"] = f"{path_prefix}:{self.host_bin}"
+            else:
+                merged["PATH"] = f"{path_prefix}:{self.host_bin}:{base_path}"
+        else:
+            merged["PATH"] = f"{self.host_bin}:{base_path}"
         return subprocess.run(
             ["/bin/sh", str(SCRIPT)],
             cwd=str(cwd or self.root),
@@ -177,6 +188,10 @@ class InstallShTests(unittest.TestCase):
             "tar", "grep", "sed", "awk", "tr", "cut", "head", "cat", "ls", "pwd",
             "dirname", "basename", "cp", "gzip", "sha256sum", "shasum", "curl", "wget", "sleep", "wc",
         ]
+        defaults = {
+            "uname": "#!/bin/sh\ncase \"$1\" in -s) echo Linux;; -m) echo x86_64;; *) echo Linux;; esac\n",
+            "getconf": "#!/bin/sh\nexit 0\n",
+        }
         for name in utilities:
             if name in exclude:
                 continue
@@ -185,10 +200,53 @@ class InstallShTests(unittest.TestCase):
                 target.write_text(overrides[name])
                 target.chmod(0o755)
                 continue
+            if name in defaults:
+                target = bindir / name
+                target.write_text(defaults[name])
+                target.chmod(0o755)
+                continue
             found = shutil.which(name)
             if found:
                 (bindir / name).symlink_to(found)
         return bindir
+
+    def test_default_host_stubs_simulate_linux_x86_64_glibc(self):
+        for bindir in (self.host_bin, self.make_tool_bin(exclude=("curl", "wget"))):
+            env = dict(os.environ, PATH=str(bindir))
+            self.assertEqual(
+                subprocess.check_output(["uname", "-s"], env=env, text=True).strip(),
+                "Linux",
+            )
+            self.assertEqual(
+                subprocess.check_output(["uname", "-m"], env=env, text=True).strip(),
+                "x86_64",
+            )
+            subprocess.run(
+                ["getconf", "GNU_LIBC_VERSION"],
+                env=env,
+                check=True,
+                stdout=subprocess.DEVNULL,
+            )
+
+    def test_default_host_stubs_override_conflicting_base_path(self):
+        self.serve_release("/release")
+        conflicting = self.root / "conflicting-host"
+        conflicting.mkdir()
+        (conflicting / "uname").write_text(
+            "#!/bin/sh\ncase \"$1\" in -s) echo Darwin;; -m) echo aarch64;; *) echo Darwin;; esac\n"
+        )
+        (conflicting / "uname").chmod(0o755)
+        (conflicting / "getconf").write_text("#!/bin/sh\nexit 1\n")
+        (conflicting / "getconf").chmod(0o755)
+        result = self.run_installer(
+            env={
+                "PRO5_DOWNLOAD_URL": f"{self.fixture.base}/release",
+                "PRO5_INSTALL_DIR": str(self.install_dir),
+                "PATH": f"{conflicting}:{os.environ['PATH']}",
+            }
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((self.install_dir / "pro5").is_file())
 
     def test_fresh_install_and_path_hint(self):
         self.serve_release("/release")

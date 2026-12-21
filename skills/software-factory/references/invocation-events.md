@@ -34,7 +34,7 @@ Within an invocation, timestamps must not go backward. Parallel invocations may 
 
 ## Append and summary
 
-The Pro5 `events` commands require an installed `pro5` binary and Git, use the existing run identity and do not create a run implicitly. The target is the actual project checkout, never the plugin cache. Inspect event contents before submission. If `pro5` is unavailable, preserve the sanitized event JSON and report the missing automatic persistence; do not invent a recorded event.
+The Pro5 `events` commands require an installed `pro5` binary and Git, use the existing run identity and do not create a run implicitly; when that family is available, they are the standard route. The target is the actual project checkout, never the plugin cache. Inspect event contents before submission. If `pro5` or the events family is unavailable or incompatible, preserve the sanitized event JSON, record the reason and report the missing automatic persistence; do not invent a recorded event.
 
 ```sh
 pro5 events append --project /actual/project --run-id actual-run --input /temporary/sanitized-event.json --json

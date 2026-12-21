@@ -8,6 +8,7 @@ use serde_json::{Map, Value, json};
 use std::{
     collections::{BTreeMap, BTreeSet},
     fs,
+    io::Read,
     path::{Path, PathBuf},
 };
 
@@ -86,6 +87,12 @@ pub fn cli(args: &[String]) -> i32 {
     let Some(run) = run else {
         return usage_fail(json_out, "missing required option '--run <id>'");
     };
+    if !crate::run_state::is_identifier(&run) {
+        return audit_fail(
+            json_out,
+            "invalid run ID; expected lowercase letters, digits and single hyphens",
+        );
+    }
     let base = match root {
         Some(root) => root,
         None => match std::env::current_dir() {
@@ -94,13 +101,14 @@ pub fn cli(args: &[String]) -> i32 {
         },
     };
     let run_dir = match find_run_dir(&base, &run) {
-        Some(path) => path,
-        None => {
+        Ok(Some(path)) => path,
+        Ok(None) => {
             return audit_fail(
                 json_out,
                 &format!("run '{run}' not found under docs/agents/runs"),
             );
         }
+        Err(message) => return audit_fail(json_out, &message),
     };
     let report = match build(&run_dir, &run) {
         Ok(report) => report,
@@ -126,24 +134,110 @@ fn print_help() {
     );
 }
 
-fn find_run_dir(base: &Path, run: &str) -> Option<PathBuf> {
-    let mut current = Some(base);
+fn find_run_dir(base: &Path, run: &str) -> Result<Option<PathBuf>, String> {
+    let base = fs::canonicalize(base)
+        .map_err(|error| format!("cannot resolve project root {}: {error}", base.display()))?;
+    let mut current = Some(base.as_path());
     while let Some(directory) = current {
-        let candidate = directory.join("docs/agents/runs").join(run);
-        if candidate.join("run.json").is_file() {
-            return Some(candidate);
+        let runs = directory.join("docs").join("agents").join("runs");
+        match fs::symlink_metadata(&runs) {
+            Ok(metadata) => {
+                if metadata.file_type().is_symlink() || !metadata.is_dir() {
+                    return Err("refusing symlinked or non-directory docs/agents/runs".to_owned());
+                }
+                let canonical_runs = fs::canonicalize(&runs)
+                    .map_err(|error| format!("cannot resolve docs/agents/runs: {error}"))?;
+                if canonical_runs != runs {
+                    return Err("refusing symlinked docs/agents/runs path".to_owned());
+                }
+                let candidate = runs.join(run);
+                match fs::symlink_metadata(&candidate) {
+                    Ok(metadata) => {
+                        if metadata.file_type().is_symlink() || !metadata.is_dir() {
+                            return Err(format!("refusing symlinked or non-directory run '{run}'"));
+                        }
+                        let canonical_candidate = fs::canonicalize(&candidate)
+                            .map_err(|error| format!("cannot resolve run '{run}': {error}"))?;
+                        if canonical_candidate.parent() != Some(canonical_runs.as_path())
+                            || canonical_candidate != canonical_runs.join(run)
+                        {
+                            return Err(format!("refusing run '{run}' outside docs/agents/runs"));
+                        }
+                        let record = candidate.join("run.json");
+                        match fs::symlink_metadata(&record) {
+                            Ok(metadata)
+                                if metadata.is_file() && !metadata.file_type().is_symlink() =>
+                            {
+                                return Ok(Some(candidate));
+                            }
+                            Ok(_) => {
+                                return Err(format!(
+                                    "refusing symlinked or non-regular run.json for run '{run}'"
+                                ));
+                            }
+                            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+                            Err(error) => {
+                                return Err(format!(
+                                    "cannot inspect run.json for run '{run}': {error}"
+                                ));
+                            }
+                        }
+                    }
+                    Err(error)
+                        if matches!(
+                            error.kind(),
+                            std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory
+                        ) => {}
+                    Err(error) => {
+                        return Err(format!("cannot inspect run '{run}': {error}"));
+                    }
+                }
+            }
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory
+                ) => {}
+            Err(error) => return Err(format!("cannot inspect docs/agents/runs: {error}")),
         }
         current = directory.parent();
     }
-    None
+    Ok(None)
+}
+
+fn read_regular_text(path: &Path, label: &str) -> Result<Option<String>, String> {
+    let metadata = match fs::symlink_metadata(path) {
+        Ok(metadata) => metadata,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(format!("cannot inspect {label}: {error}")),
+    };
+    if metadata.file_type().is_symlink() || !metadata.is_file() {
+        return Err(format!("refusing symlinked or non-regular {label}"));
+    }
+    let mut file = crate::platform::open_read_nofollow(path)
+        .map_err(|error| format!("cannot open {label}: {error}"))?;
+    let mut bytes = Vec::new();
+    file.read_to_end(&mut bytes)
+        .map_err(|error| format!("cannot read {label}: {error}"))?;
+    String::from_utf8(bytes)
+        .map(Some)
+        .map_err(|_| format!("{label} is not valid UTF-8"))
 }
 
 fn build(run_dir: &Path, run: &str) -> Result<Value, String> {
-    let record: Value = serde_json::from_str(
-        &fs::read_to_string(run_dir.join("run.json"))
-            .map_err(|error| format!("cannot read run.json: {error}"))?,
-    )
-    .map_err(|error| format!("run.json is not valid JSON: {error}"))?;
+    let record_text = read_regular_text(&run_dir.join("run.json"), "run.json")?
+        .ok_or_else(|| "run.json is missing".to_owned())?;
+    let record: Value = serde_json::from_str(&record_text)
+        .map_err(|error| format!("run.json is not valid JSON: {error}"))?;
+    let stored_run = record
+        .get("run_id")
+        .and_then(Value::as_str)
+        .ok_or_else(|| "run.json is missing run_id".to_owned())?;
+    if stored_run != run {
+        return Err(format!(
+            "run.json run_id '{stored_run}' does not match requested run '{run}'"
+        ));
+    }
     let events = read_events(&run_dir.join("events.jsonl"))?;
     let metrics = read_metrics(&run_dir.join("metrics.jsonl"))?;
 
@@ -213,7 +307,7 @@ fn build(run_dir: &Path, run: &str) -> Result<Value, String> {
         metrics_summary = json!({"entries": entries, "malformedLines": malformed});
     }
     Ok(json!({
-        "runId": record.get("run_id").and_then(Value::as_str).unwrap_or(run),
+        "runId": stored_run,
         "path": run_dir.display().to_string(),
         "state": record.get("state").cloned().unwrap_or(Value::Null),
         "recordVersion": record.get("record_version").cloned().unwrap_or(Value::Null),
@@ -234,10 +328,8 @@ fn build(run_dir: &Path, run: &str) -> Result<Value, String> {
 }
 
 fn read_events(path: &Path) -> Result<Vec<Value>, String> {
-    let text = match fs::read_to_string(path) {
-        Ok(text) => text,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
-        Err(error) => return Err(format!("cannot read events.jsonl: {error}")),
+    let Some(text) = read_regular_text(path, "events.jsonl")? else {
+        return Ok(Vec::new());
     };
     let mut events = Vec::new();
     for line in text.lines().filter(|line| !line.trim().is_empty()) {
@@ -249,10 +341,8 @@ fn read_events(path: &Path) -> Result<Vec<Value>, String> {
 }
 
 fn read_metrics(path: &Path) -> Result<Option<(Vec<Value>, usize)>, String> {
-    let text = match fs::read_to_string(path) {
-        Ok(text) => text,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-        Err(error) => return Err(format!("cannot read metrics.jsonl: {error}")),
+    let Some(text) = read_regular_text(path, "metrics.jsonl")? else {
+        return Ok(None);
     };
     let mut entries = Vec::new();
     let mut malformed = 0;
