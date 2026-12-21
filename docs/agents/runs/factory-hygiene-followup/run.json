@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "factory-hygiene-followup",
-  "record_version": 4,
+  "record_version": 6,
   "objective": "Evaluate prior review findings, consolidate and publish the factory hygiene maintenance change via factory-shipper",
   "contracts": [
     "pentapro/changes/factory-hygiene-followup/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "6bc0390c98e471bcc14c32c6d21c92ba3cdd56fc"
   },
   "orchestrator": "main-session",
-  "state": "SHIP",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "7ce0353d3947baf2adf9ebdec7fb9b4b15871e968624510dd9e42c5a3f17034b",
-    "head": "6bc0390c98e471bcc14c32c6d21c92ba3cdd56fc"
+    "head": "e248e487106a84b70844f90430b02b1327f5455d"
   },
   "gates": [
     {
@@ -87,8 +87,8 @@
     {
       "id": "FHF-T5",
       "owner": "orchestrator + factory-shipper",
-      "status": "running",
-      "evidence": "change archived at pentapro/changes/archive/2026-12-21_factory-hygiene-followup/; baseline/review index reconciled; shipper publication pending"
+      "status": "done",
+      "evidence": "change archived, baseline/review index reconciled; factory-shipper fhf-ship-01 primary commit e248e487106a84b70844f90430b02b1327f5455d pushed/confirmed at origin main; bounded receipt-only closeout follows (run frozen after push)"
     }
   ],
   "operations": [
@@ -104,21 +104,21 @@
       "id": "fhf-commit",
       "kind": "commit",
       "authorization": "Developer request 2026-12-21 advance bounded delivery authorization (fhf-accept)",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "e248e487106a84b70844f90430b02b1327f5455d",
+      "observation": "factory-shipper fhf-ship-01 created one reviewed primary commit e248e487106a84b70844f90430b02b1327f5455d (fix(factory): complete hygiene follow-up and archive change) over base 6bc0390c98e471bcc14c32c6d21c92ba3cdd56fc with 41 intended files (+1694/-1008), including all new/moved/untracked destinations and old deletions; reviewed snapshot 7ce0353d... unchanged; staged paths/whitespace clean; no tag/release/force-push."
     },
     {
       "id": "fhf-push",
       "kind": "push",
       "authorization": "Developer request 2026-12-21 advance bounded delivery authorization (fhf-accept)",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "e248e487106a84b70844f90430b02b1327f5455d",
+      "observation": "git push --no-follow-tags origin e248e487106a84b70844f90430b02b1327f5455d:refs/heads/main fast-forward rc 0; git ls-remote --heads origin refs/heads/main returned exact SHA e248e487106a84b70844f90430b02b1327f5455d; local origin/main matches; hosted CI observations at return: Validate skill collection 50813488270 in_progress, Validate Pro5 50813487701 queued."
     }
   ],
   "blockers": [],
-  "next_action": "Dispatch factory-shipper fhf-ship-01 to review, commit and push the archived snapshot to origin main; record confirmed primary SHA/ref/CI and finish bounded receipt-only closeout.",
+  "next_action": "Delivery complete at primary e248e487106a84b70844f90430b02b1327f5455d pushed to origin main; bounded receipt-only closeout publishes final run.json/events.jsonl and freezes tracked delivery records; no further action, tag or release.",
   "history": [
     {
       "record_version": 1,
@@ -141,6 +141,18 @@
     {
       "record_version": 4,
       "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "7ce0353d3947baf2adf9ebdec7fb9b4b15871e968624510dd9e42c5a3f17034b"
+    },
+    {
+      "record_version": 5,
+      "state": "DONE",
+      "orchestrator": "main-session",
+      "snapshot": "7ce0353d3947baf2adf9ebdec7fb9b4b15871e968624510dd9e42c5a3f17034b"
+    },
+    {
+      "record_version": 6,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "7ce0353d3947baf2adf9ebdec7fb9b4b15871e968624510dd9e42c5a3f17034b"
     }
