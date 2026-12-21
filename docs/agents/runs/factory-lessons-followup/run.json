@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "factory-lessons-followup",
-  "record_version": 6,
+  "record_version": 7,
   "objective": "Persist post-delivery lessons, sync README review pointer, archive and publish via factory-shipper",
   "contracts": [
     "pentapro/changes/factory-lessons-followup/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "b86fe0f892a4006f0edb53f96da54430ff8cca36"
   },
   "orchestrator": "main-session",
-  "state": "SHIP",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "9492a9a7f8c0a784bb639546d1aed276a0a514eb62f2f46a84d49c1885856197",
-    "head": "b86fe0f892a4006f0edb53f96da54430ff8cca36"
+    "head": "35cb47842ef352c721b54dc07c6b6c513d4b7037"
   },
   "gates": [
     {
@@ -75,8 +75,8 @@
     {
       "id": "FLF-T3",
       "owner": "orchestrator + factory-verifier + factory-reviewer + factory-shipper",
-      "status": "running",
-      "evidence": "flf-verify-01 PASS WITH NOTES; flf-review-01 changes requested corrected; flf-review-02 no blocking findings; archived/baseline/review index reconciled; verify.sh 1145 MD/3060 links/0 issues; shipper publication/closeout pending"
+      "status": "done",
+      "evidence": "flf-verify-01 PASS WITH NOTES; flf-review-01 changes requested corrected; flf-review-02 no blocking findings; archived/baseline/review index reconciled; factory-shipper flf-ship-01 primary commit 35cb47842ef352c721b54dc07c6b6c513d4b7037 pushed/confirmed at origin main; bounded receipt-only closeout follows (frozen after push)"
     }
   ],
   "operations": [
@@ -92,21 +92,21 @@
       "id": "flf-commit",
       "kind": "commit",
       "authorization": "Developer request 2026-12-21 post-delivery corrections and final factory-shipper publication",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "35cb47842ef352c721b54dc07c6b6c513d4b7037",
+      "observation": "factory-shipper flf-ship-01 created one reviewed primary commit 35cb47842ef352c721b54dc07c6b6c513d4b7037 (docs(factory): persist lessons follow-up and archive change) over base b86fe0f892a4006f0edb53f96da54430ff8cca36 with 22 intended files (+527/-3), including all new/moved destinations; reviewed snapshot 9492a9a7... unchanged; staged paths/whitespace clean; no tag/release/force-push."
     },
     {
       "id": "flf-push",
       "kind": "push",
       "authorization": "Developer request 2026-12-21 post-delivery corrections and final factory-shipper publication",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "35cb47842ef352c721b54dc07c6b6c513d4b7037",
+      "observation": "git push --no-follow-tags origin 35cb47842ef352c721b54dc07c6b6c513d4b7037:refs/heads/main fast-forward rc 0; git ls-remote --heads origin refs/heads/main returned exact SHA 35cb47842ef352c721b54dc07c6b6c513d4b7037; local origin/main matches; hosted CI observations at return: Validate skill collection 50820663056 in_progress, Validate Pro5 50820662785 queued."
     }
   ],
   "blockers": [],
-  "next_action": "Dispatch factory-shipper flf-ship-01 to review, commit and push the archived lessons follow-up to origin main; then record confirmed primary SHA/ref/CI and finish bounded receipt-only closeout.",
+  "next_action": "Delivery complete at primary 35cb47842ef352c721b54dc07c6b6c513d4b7037 pushed to origin main; bounded receipt-only closeout publishes final run.json/events.jsonl and freezes tracked delivery records; non-blocking archived prose discrepancy recorded in ship terminal event; no further action, tag or release.",
   "history": [
     {
       "record_version": 1,
@@ -141,6 +141,12 @@
     {
       "record_version": 6,
       "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "9492a9a7f8c0a784bb639546d1aed276a0a514eb62f2f46a84d49c1885856197"
+    },
+    {
+      "record_version": 7,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "9492a9a7f8c0a784bb639546d1aed276a0a514eb62f2f46a84d49c1885856197"
     }
