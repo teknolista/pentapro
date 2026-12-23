@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "delivery-closeout-classifier",
-  "record_version": 4,
+  "record_version": 5,
   "objective": "Fix Pro5 delivery-receipt direct-delivery eligibility classifier, sync docs/tests/versions, close factory lifecycle and refresh local collection/Pro5",
   "contracts": [
     "pentapro/changes/delivery-closeout-classifier/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "d32fe980574a2f3bb5bda44288ccb5ac679ec219"
   },
   "orchestrator": "main-session",
-  "state": "RECORDS",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "6d43675728d80347e6eb84a2aa38e88f2a217816680341478cf071880e412ee5",
-    "head": "d32fe980574a2f3bb5bda44288ccb5ac679ec219"
+    "head": "3e8e839509de86f3a6ee19c3db50223b2db7af7b"
   },
   "gates": [
     {
@@ -87,8 +87,8 @@
     {
       "id": "DCC-T5",
       "owner": "orchestrator + factory-shipper",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "Primary commit 3e8e839509de86f3a6ee19c3db50223b2db7af7b created by factory-shipper dcc-ship-01 (33 files: 20 tracked modified + 7 run files + 6 archived change files; two unrelated untracked developer files preserved untouched) and pushed to origin/main; git ls-remote confirmed exact SHA; primary CI at closeout record time: Validate skill collection run 51410863891 and Validate Pro5 run 51410863899 observed in_progress/queued (later status external in Git/conversation). Pre-commit checks on reviewed snapshot: cargo fmt, cargo test 1179 passed/0 failed, package_plugin --check, validate_collection 1182 Markdown/3122 links/27 versions/0 issues, focused Python 9 OK, whitespace clean; verify.sh only unrelated untracked developer-file whitespace. Ignored mirrors refreshed: .agents/skills identical to canonical skills/, .agents/plugin catalog/opencode identical, .agents/agents matches templates, .opencode/agents bodies match with 3 model lines preserved. Local Pro5 rebuilt from accepted source (pro5 1.1.0; installed binary real 847a65f..d32fe98 comparison mode full/reason exact/receipts_only=false/--validate exit 2 exact; check-records archived applicable false exit 0). Bounded receipt-only closeout commit records final state/events and freezes tracked records."
     }
   ],
   "operations": [
@@ -104,21 +104,21 @@
       "id": "dcc-commit",
       "kind": "commit",
       "authorization": "Developer request 2026-12-23: review and correct genuinely pending items, publish via factory-shipper, approve/archive the change, publish again and refresh installed collection/local Pro5",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "3e8e839509de86f3a6ee19c3db50223b2db7af7b",
+      "observation": "Primary commit 3e8e839509de86f3a6ee19c3db50223b2db7af7b created by factory-shipper dcc-ship-01 over base d32fe98; 33 intended files; excluded untracked developer files preserved; staged diff whitespace clean."
     },
     {
       "id": "dcc-push",
       "kind": "push",
       "authorization": "Developer request 2026-12-23: review and correct genuinely pending items, publish via factory-shipper, approve/archive the change, publish again and refresh installed collection/local Pro5",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "3e8e839509de86f3a6ee19c3db50223b2db7af7b",
+      "observation": "git push --no-tags origin 3e8e839...:refs/heads/main succeeded; git ls-remote --heads origin refs/heads/main = 3e8e839509de86f3a6ee19c3db50223b2db7af7b. CI run 51410863891 (Validate skill collection) in_progress and 51410863899 (Validate Pro5) queued at record time; subsequent status external."
     }
   ],
   "blockers": [],
-  "next_action": "Dispatch factory-shipper for primary normal-branch commit/push of the reviewed archived snapshot, then update records with confirmed commit/push, complete bounded closeout, refresh mirrors and rebuild/install local Pro5.",
+  "next_action": "Delivery complete; bounded receipt-only closeout committed/pushed; tracked records frozen. Later pro5 run check snapshot/head drift is expected historical state; do not reopen or restamp. Primary/closeout CI observations remain external (Git/conversation/events).",
   "history": [
     {
       "record_version": 1,
@@ -141,6 +141,12 @@
     {
       "record_version": 4,
       "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "6d43675728d80347e6eb84a2aa38e88f2a217816680341478cf071880e412ee5"
+    },
+    {
+      "record_version": 5,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "6d43675728d80347e6eb84a2aa38e88f2a217816680341478cf071880e412ee5"
     }
