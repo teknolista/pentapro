@@ -2,7 +2,7 @@
 
 Status: accepted scoped baseline, 2026-11-22.
 
-At the 2026-11-22 baseline, bundle 2.0.0 contained Setup PentaPRO 2.0.0, PentaPRO 4.0.0, Software Delivery 2.0.0, Software Factory 1.0.0 and UI Design 2.0.0. The current bundle is 3.9.0 with 27 skills; the [collection catalog](../../README.md#available-skills) owns current versions and supported installation routes.
+At the 2026-11-22 baseline, bundle 2.0.0 contained Setup PentaPRO 2.0.0, PentaPRO 4.0.0, Software Delivery 2.0.0, Software Factory 1.0.0 and UI Design 2.0.0. The current bundle is 3.10.2 with 27 skills; the [collection catalog](../../README.md#available-skills) owns current versions and supported installation routes.
 
 Adopt updates deliberately at project scope. Preserve customized guidance/profiles, logs, historical records, active contracts and staged selections. Map prior work into native records with provenance rather than fabricating a baseline. No global tool uninstall, hooks, permission weakening or application deployment is part of this migration. See the [adoption guide](../../docs/guides/native-sdd-migration.md).
 
@@ -168,3 +168,7 @@ The archived [factory-sync-release change](../changes/archive/2026-12-22_factory
 ## Delivery closeout classifier operation (accepted 2026-12-23)
 
 The archived [delivery-closeout-classifier change](../changes/archive/2026-12-23_delivery-closeout-classifier/change.md) keeps installation and runtime compatibility unchanged (Pro5 source `1.1.0`; published `v1.1.0` and `v1.0.0-test.1` remain immutable). CI classification for records-only commits now requires a structurally valid target `run.json` and valid complete target history with a finished primary `factory-shipper` invocation; valid no-shipper direct delivery (including failed shipper, events-only diff or absent `events.jsonl`) selects the full lane, while malformed/unfinished data stays in receipt validation and fails with the specific cause. Local collection mirrors refresh preserving customizations and the local Pro5 binary rebuilds from accepted source. Limits: hosted CI/native non-Linux runtime/model trials remain external; the published `v1.1.0` binary predates the correction.
+
+## Factory metrics pilot operation (accepted 2026-12-23)
+
+The archived [factory-metrics-pilot change](../changes/archive/2026-12-23_factory-metrics-pilot/change.md) keeps installation and runtime compatibility unchanged. Operators continue using existing `pro5 metrics record|summarize`, `events summary` and `audit report`; guidance defines an optional bounded pilot at representative change completion with orchestrator-only writes, read-only retrospective, unknown/null/none semantics and no new ledger/dashboard/gate. The current bundle statement advances to `3.10.2`; ignored collection mirrors refresh preserving model customizations and local `~/.local/bin/pro5` is rebuilt from accepted source (`1.1.0`) verifying metrics and existing behavior. Limits: hosted CI/native non-Linux runtime/model trials and multi-run efficiency comparisons remain external; the pilot provides process and first observed data only.

@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "run_id": "factory-metrics-pilot",
+  "record_version": 4,
+  "objective": "Establish lightweight factory metrics pilot using existing Pro5, clarify shared-resource delegation, sync docs/tests/versions, close sprint and refresh local collection/Pro5",
+  "contracts": [
+    "pentapro/changes/factory-metrics-pilot/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "0f8a4690cfb65e1f73582cf8f349c0925c4e29ed"
+  },
+  "orchestrator": "main-session",
+  "state": "RECORDS",
+  "snapshot": {
+    "fingerprint": "a2db1ff2f4d7778eceb79dae49cca05587104e0c47822fe23411d140a82e85a0",
+    "head": "0f8a4690cfb65e1f73582cf8f349c0925c4e29ed"
+  },
+  "gates": [
+    {
+      "id": "fmp-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "5e13b5d2b931b3c8e237dc6cd2d9b0bd7058f963687232d18112de5933a99b84",
+      "evidence": "docs/agents/runs/factory-metrics-pilot/spec-review-fmp-01.md; events.jsonl",
+      "reason": "fmp-spec-01 READY WITH NOTES (0 blocking; N-01..N-07 applied: exact metrics schema/mappings/example/tests, baseline counts/commands/timing, clause ownership, pilot timing/summary assertions, allowlist/closure checks, stale operations bundle fix, LL-081/LL-082). Reviewed change hash 368bd3f9ed4f567d3d482cfefbd884f78d2ec38b09d6495857bdd261fbf88fb8; later precision/proof/status bookkeeping non-normative, current change snapshot stamped."
+    },
+    {
+      "id": "fmp-verify",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "f145787eeaa161e7e8bf0ff1376b0e8364d197cd014a2062a2feb124a21aabbb",
+      "evidence": "docs/agents/runs/factory-metrics-pilot/verify-fmp-01.md; verify-fmp-02.md; events.jsonl",
+      "reason": "fmp-verify-01 PASS WITH NOTES (0 blocking) on source dab8eeef…; fmp-verify-02 delta PASS WITH NOTES (0 blocking) on corrected source f145787e…; B-01 baseline count/timing and N-01..N-05 notes resolved; only expected pre-archive links/record bookkeeping remained."
+    },
+    {
+      "id": "fmp-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "f145787eeaa161e7e8bf0ff1376b0e8364d197cd014a2062a2feb124a21aabbb",
+      "evidence": "docs/agents/runs/factory-metrics-pilot/review-fmp-01.md; review-fmp-02.md; events.jsonl",
+      "reason": "fmp-review-01 CHANGES REQUESTED (B-01 baseline evidence + N-01..N-05) on source dab8eeef…; corrections applied in one batch with post-review metrics; fmp-review-02 delta NO BLOCKING FINDINGS on corrected source f145787e…; no remaining/new findings."
+    },
+    {
+      "id": "fmp-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "a2db1ff2f4d7778eceb79dae49cca05587104e0c47822fe23411d140a82e85a0",
+      "evidence": "Developer request 2026-12-23 approval/archive/publication/refresh; spec-review-fmp-01.md; verify-fmp-02.md; review-fmp-02.md; events.jsonl",
+      "reason": "Acceptance covers the implemented factory-metrics-pilot instruction/pilot set, consolidation, archive at pentapro/changes/archive/2026-12-23_factory-metrics-pilot/, normal branch commit/push via factory-shipper, bounded closeout, ignored collection mirror refresh and local Pro5 rebuild; grounded in fmp-spec-01 READY WITH NOTES, fmp-verify-02 delta PASS WITH NOTES (0 blocking) and fmp-review-02 delta NO BLOCKING FINDINGS."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FMP-T1",
+      "owner": "orchestrator + factory-spec",
+      "status": "done",
+      "evidence": "spec-review-fmp-01.md READY WITH NOTES (0 blocking; N-01..N-07 applied); fmp-spec change gate passed; events.jsonl"
+    },
+    {
+      "id": "FMP-T2",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "retrospective/run-records/execution/roles/scenarios updated; Software Factory 1.9.2/bundle 3.10.2 metadata sync; README/plugin-distribution/tests/LL-081/LL-082/baseline pillars/indexes; operations stale bundle 3.9.0 fixed to 3.10.2."
+    },
+    {
+      "id": "FMP-T3",
+      "owner": "orchestrator + factory-verifier + factory-reviewer",
+      "status": "done",
+      "evidence": "dcc-like fmp-verify-01 PASS WITH NOTES/0 blocking and fmp-review-01 CHANGES REQUESTED (B-01 baseline count/timing + N-01..N-05); corrections applied; post-review metrics appended; fmp-verify-02 delta PASS WITH NOTES/0 blocking and fmp-review-02 delta NO BLOCKING FINDINGS; reports verify/review-fmp-01/02.md; events.jsonl; metrics summarize records 6/5 numeric groups/unknown 1/coverage partial; full local gates green (1179 Rust, parity 10, Python 251 OK/14 skipped, Node 27+4, host 18/18, lessons 12/0)."
+    },
+    {
+      "id": "FMP-T4",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "Developer 2026-12-23 approval recorded; baseline pillars/review index/archive README/README pointer reconciled; pre-archive check-records scope active findings 0; archived at pentapro/changes/archive/2026-12-23_factory-metrics-pilot/ preserving pre-archive change gate; post-archive check-records scope archived/applicable false exit 0; validate_collection 1194 Markdown/3142 links/27 versions/0 issues; fmp-accept all-scope gate passed."
+    },
+    {
+      "id": "FMP-T5",
+      "owner": "orchestrator + factory-shipper",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "operations": [
+    {
+      "id": "fmp-archive",
+      "kind": "archive",
+      "authorization": "Developer request 2026-12-23: approved lightweight factory-metrics-pilot sprint from proposal evaluation; implement, publish via factory-shipper, accept/archive, publish again and refresh installed collection/local Pro5",
+      "status": "confirmed",
+      "expected_revision": null,
+      "observation": "Archived at pentapro/changes/archive/2026-12-23_factory-metrics-pilot/ (2026-12-23 developer-local date); pre-archive check-records active findings 0; post-archive archived applicable false exit 0; validate_collection 0 issues; pilot metrics summarize records 6/unknown 1/partial."
+    },
+    {
+      "id": "fmp-commit",
+      "kind": "commit",
+      "authorization": "Developer request 2026-12-23: approved lightweight factory-metrics-pilot sprint from proposal evaluation; implement, publish via factory-shipper, accept/archive, publish again and refresh installed collection/local Pro5",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "fmp-push",
+      "kind": "push",
+      "authorization": "Developer request 2026-12-23: approved lightweight factory-metrics-pilot sprint from proposal evaluation; implement, publish via factory-shipper, accept/archive, publish again and refresh installed collection/local Pro5",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Dispatch factory-shipper for primary normal-branch commit/push of archived reviewed snapshot, then update records with confirmed commit/push, complete bounded receipt-only closeout, refresh mirrors and rebuild/install local Pro5.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "44021d6d42a86a93c0d0b648ee74c1adcfa07a7381b9c457bb219cc801b8ff9c"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "1e45d8f1ba66ea39640d7fa6a5e86381d6dcca5d9bf95bec3c0ec6aa0bd5f274"
+    },
+    {
+      "record_version": 3,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "6586651fc62c78b9873c2d4975e2d87ccb3343d018cfd9aad2225df5b6654f5b"
+    },
+    {
+      "record_version": 4,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "a2db1ff2f4d7778eceb79dae49cca05587104e0c47822fe23411d140a82e85a0"
+    }
+  ]
+}

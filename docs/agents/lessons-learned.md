@@ -148,3 +148,29 @@ The previous living record, entries `LL-001` through `LL-070` (`LL-001`–`LL-06
 - Proposed prevention and applicability limits: for every lightweight or administrative lane, test the lane-selection predicate against the same authority precondition as validation, including direct/ordinary fallback, dirty working-tree isolation, absent optional history and malformed-input controls; malformed eligible data must fail validation rather than become a full-lane exemption. Applies to CI classifiers and conditional gates, not unconditional checks.
 - Status: validated in context
 - Next verification or supersession reference: rerun when receipt/closeout classification rules or CI conditions change; verify full-lane CI on a direct-delivery records commit and receipt-lane CI on a shipper-backed closeout.
+
+## LL-081 — Measure with the existing run-local ledger before adding structural throughput controls
+
+- ID and date: LL-081, 2026-12-23.
+- Source role and task: orchestrator evaluation of `pentapro-agent-scale-engineering-proposal.md` and `FMP-T1`/pilot planning in `factory-metrics-pilot`.
+- Project, environment and snapshot: PentaPRO collection at baseline `0f8a4690cfb65e1f73582cf8f349c0925c4e29ed`; Pro5 `metrics record|summarize`, `events summary`, `audit report`; archived run directories; Linux local review.
+- Trigger and observation: the external X post described high-volume PR/merge-queue/CI tuning, but PentaPRO uses `pentapro` skill intake, direct main and serial orchestration; zero `metrics.jsonl` ledgers existed across baseline runs even though metrics commands and retrospective ownership were already documented, so no local observed baseline justified structural CI/queue changes.
+- Evidence reference and gaps: proposal/evaluation; `src/metrics.rs`; baseline counts (66 tracked run.json, 65 events.jsonl, 0 metrics.jsonl across 67 baseline dirs); `docs/agents/runs/factory-metrics-pilot/pilot-baseline.md`; `docs/agents/runs/factory-metrics-pilot/metrics.jsonl`.
+- Cause and confidence (confirmed or hypothesis): confirmed; tooling and instructions existed but measurement/adoption had not occurred, so efficiency claims relied on external anecdotes instead of local observations.
+- Correction and observed result: bounded pilot guidance added using the existing Pro5 schema (orchestrator write, read-only retrospective, unknown/null/none, no new ledger/gate), three-run read-only baseline recorded, and initial/post-review run-local metrics recorded for this sprint; no structural CI/queue change adopted.
+- Proposed prevention and applicability limits: before adopting throughput/parallelism/CI controls, record a small observed baseline with existing run-local mechanisms and compare comparable changes; keep unavailable data null and avoid single-run efficiency claims. Applies to process-efficiency proposals, not correctness/security gates that remain mandatory regardless of measurement.
+- Status: validated in context
+- Next verification or supersession reference: collect a few comparable future runs and review `metrics summarize`/retrospective evidence before reconsidering selective tests, CI tiers or parallel queues.
+
+## LL-082 — Recompute proof counts and exact commands instead of copying prior summaries
+
+- ID and date: LL-082, 2026-12-23.
+- Source role and task: `factory-spec` `fmp-spec-01` N-02 in `factory-metrics-pilot`; orchestrator contract correction.
+- Project, environment and snapshot: baseline `0f8a4690cfb65e1f73582cf8f349c0925c4e29ed`; `pentapro/changes/factory-metrics-pilot/proof.md`; current lessons check output.
+- Trigger and observation: draft proof pre-filled lessons 10/0 and test counts copied from the prior archived proof while this change adds LL-081/LL-082 and new tests; it also abbreviated the lessons command without the required `--lessons` argument.
+- Evidence reference and gaps: `docs/agents/runs/factory-metrics-pilot/spec-review-fmp-01.md` N-02; `pro5 lessons check --lessons docs/agents/lessons-learned.md --json` reported 10 entries before additions; bare `pro5 lessons check` returned `usage_error: --lessons is required`.
+- Cause and confidence (confirmed or hypothesis): confirmed; planned proof content was derived from an earlier change instead of recomputing affected counts and copying exact executed command lines.
+- Correction and observed result: proof now uses observed outcomes/placeholders until execution, exact command with `--lessons docs/agents/lessons-learned.md --json`, expected 12 entries/0 findings after LL-081/LL-082, and actual gate counts are recorded only after execution.
+- Proposed prevention and applicability limits: when authoring a new change's proof, recompute every count affected by added/removed artifacts and copy exact verified command arguments from current checks; never paste prior proof summaries as current evidence. Applies to evidence/status bookkeeping, not runtime behavior.
+- Status: validated in context
+- Next verification or supersession reference: recheck proof counts against actual command output at verification/acceptance whenever artifacts are added or removed.

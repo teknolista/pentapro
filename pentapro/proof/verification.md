@@ -168,3 +168,7 @@ The archived [factory-sync-release change](../changes/archive/2026-12-22_factory
 ## Delivery closeout classifier verification (2026-12-23)
 
 The archived [delivery-closeout-classifier change](../changes/archive/2026-12-23_delivery-closeout-classifier/change.md) passed `dcc-spec-01` READY WITH NOTES (0 blocking; N-01..N-05 applied in contract bookkeeping/test planning). Implementation, verification/review gates, executed local checks and limits are owned by the [run record](../../docs/agents/runs/delivery-closeout-classifier/run.json) and its verify/review reports. The published `v1.1.0` binary predates the classifier correction; source builds include it.
+
+## Factory metrics pilot verification (2026-12-23)
+
+The archived [factory-metrics-pilot change](../changes/archive/2026-12-23_factory-metrics-pilot/change.md) passed `fmp-spec-01` READY WITH NOTES (0 blocking; N-01..N-07 applied in contract/test/pilot planning). Independent verification/review, local gates, pilot baseline/metrics, publication and limits are owned by the [run record](../../docs/agents/runs/factory-metrics-pilot/run.json) and its verify/review reports; no Pro5 runtime/CI/intake behavior changed and no productivity gain is claimed from the single sprint data point.

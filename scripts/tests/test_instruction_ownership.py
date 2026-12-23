@@ -1,6 +1,8 @@
 """Keep durable rules in one owner instead of duplicating instruction sentences."""
 from collections import defaultdict
 from pathlib import Path
+import datetime
+import json
 import re
 import unittest
 
@@ -178,6 +180,136 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         self.assertIn("orchestrator is the sole writer", retrospective)
         self.assertIn("pro5 metrics summarize", retrospective)
 
+    def test_metrics_pilot_guidance_and_shared_resource_delegation(self):
+        retrospective = (ROOT / "skills/software-factory/references/retrospective.md").read_text(encoding="utf-8")
+        for clause in (
+            "Metrics pilot (bounded, existing ledger only)",
+            "pro5 metrics record --run <run-id> --input <file>",
+            "starts with a lowercase ASCII letter",
+            "at most 64 characters",
+            "host, CI or developer",
+            "source: unknown",
+            "coverage: none",
+            "summary coverage becomes `partial`",
+            "numeric_count: 0",
+            "never invent or zero-fill values",
+        ):
+            self.assertIn(clause, retrospective)
+        match = re.search(r"```json\n(\{.*?\})\n```", retrospective, re.S)
+        self.assertIsNotNone(match, "metrics pilot schema example missing")
+        record = json.loads(match.group(1))
+        units = {"ms", "count", "tokens", "cost_usd", "cost_credits"}
+        sources = {"observed", "reported", "unknown"}
+        coverages = {"complete", "partial", "none"}
+        identifier = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+
+        def valid_example(item):
+            required = {
+                "schema_version",
+                "metric_id",
+                "run_id",
+                "role",
+                "phase",
+                "metric",
+                "value",
+                "unit",
+                "source",
+                "coverage",
+                "recorded_at",
+            }
+            if not required <= set(item) <= required | {"details"}:
+                return False
+            if item["schema_version"] != 1:
+                return False
+            if not re.fullmatch(r"[a-z][a-z0-9_-]{0,63}", str(item["metric_id"])):
+                return False
+            if not all(
+                isinstance(item[key], str) and identifier.fullmatch(item[key])
+                for key in ("run_id", "role", "phase")
+            ):
+                return False
+            if not re.fullmatch(r"[a-z][a-z0-9_]{0,63}", str(item["metric"])):
+                return False
+            if item["unit"] not in units or item["source"] not in sources or item["coverage"] not in coverages:
+                return False
+            value = item["value"]
+            if item["source"] == "unknown":
+                if value is not None:
+                    return False
+            elif (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or value < 0
+            ):
+                return False
+            if not isinstance(item["recorded_at"], str) or not re.fullmatch(
+                r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})",
+                item["recorded_at"],
+            ):
+                return False
+            try:
+                datetime.datetime.fromisoformat(item["recorded_at"].replace("Z", "+00:00"))
+            except ValueError:
+                return False
+            if "details" in item and item["details"] is not None:
+                details = item["details"]
+                if not isinstance(details, dict) or len(details) > 16:
+                    return False
+                for value in details.values():
+                    if isinstance(value, (dict, list)):
+                        return False
+                if len(json.dumps(details, separators=(",", ":"))) > 8192:
+                    return False
+            return True
+
+        self.assertTrue(valid_example(record), record)
+        for key, bad_value in (
+            ("metric_id", "1bad"),
+            ("metric_id", "a" * 65),
+            ("run_id", "bad_run"),
+            ("role", "Factory Spec"),
+            ("phase", "INTAKE"),
+            ("metric", "bad-metric"),
+            ("source", "estimated"),
+            ("unit", "seconds"),
+            ("recorded_at", "2026-12-23T19:00:00"),
+            ("recorded_at", "2026-13-23T19:00:00+00:00"),
+            ("value", -1),
+        ):
+            bad = dict(record)
+            bad[key] = bad_value
+            self.assertFalse(valid_example(bad), (key, bad_value))
+        bad = dict(record)
+        bad["source"] = "unknown"
+        bad["value"] = 1
+        self.assertFalse(valid_example(bad))
+        bad = dict(record)
+        bad["value"] = None
+        self.assertFalse(valid_example(bad))
+        bad = dict(record)
+        bad["details"] = {"nested": {"x": 1}}
+        self.assertFalse(valid_example(bad))
+        bad = dict(record)
+        bad["details"] = {f"k{i}": i for i in range(17)}
+        self.assertFalse(valid_example(bad))
+        bad = dict(record)
+        bad["details"] = {"blob": "x" * 8200}
+        self.assertFalse(valid_example(bad))
+
+        execution = (ROOT / "skills/software-factory/references/execution.md").read_text(encoding="utf-8")
+        for clause in (
+            "shared files, generated artifacts, fixtures, ports, caches and other exclusive resources",
+            "integration rule (serial write, parallel read-only or isolated parallel)",
+            "software-delivery's execution-controls guidance",
+        ):
+            self.assertIn(clause, execution)
+        roles = (ROOT / "skills/software-factory/references/roles.md").read_text(encoding="utf-8")
+        self.assertIn("owned paths and shared/exclusive resources", roles)
+        self.assertIn("integration rule (serial write, parallel read-only or isolated parallel)", roles)
+        scenarios = (ROOT / "skills/software-factory/evals/scenarios.md").read_text(encoding="utf-8")
+        self.assertIn("Metrics pilot recording", scenarios)
+        self.assertIn("Shared-resource delegation", scenarios)
+
     def test_historical_boundaries_and_version_owners_are_synchronized(self):
         archive = (ROOT / "pentapro/changes/archive/README.md").read_text(encoding="utf-8")
         for clause in (
@@ -194,7 +326,7 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         self.assertIn("not shipped by this collection; retained as dated evidence", routing)
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         for clause in (
-            "current bundle 3.10.1",
+            "current bundle 3.10.2",
             "actively maintained and evolving",
             "preserves an identical passed pre-archive `change`-basis gate through archival",
             "specific history failure",
@@ -207,10 +339,12 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         self.assertIn("host-profile check", agents)
         self.assertIn("tracked and untracked non-ignored files", agents)
         distribution = (ROOT / "docs/reference/plugin-distribution.md").read_text(encoding="utf-8")
-        self.assertIn("3.10.1 is the current bundle", distribution)
+        self.assertIn("3.10.2 is the current bundle", distribution)
         self.assertIn("Factory review follow-up bundle 3.9.0", distribution)
         self.assertIn("Factory record-sync and Pro5 1.1.0 release bundle 3.10.0", distribution)
         self.assertIn("Delivery closeout classifier bundle 3.10.1", distribution)
+        self.assertIn("Metrics pilot and shared-resource delegation bundle 3.10.2", distribution)
+        self.assertIn("lightweight metrics pilot", readme)
         parity = (ROOT / "docs/reference/pro5-runtime-parity.md").read_text(encoding="utf-8")
         self.assertIn("Archive gate preservation and diagnostics", parity)
         self.assertIn("Record-prose consistency", parity)
