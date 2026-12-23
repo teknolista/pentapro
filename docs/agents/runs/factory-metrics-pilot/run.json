@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "factory-metrics-pilot",
-  "record_version": 4,
+  "record_version": 5,
   "objective": "Establish lightweight factory metrics pilot using existing Pro5, clarify shared-resource delegation, sync docs/tests/versions, close sprint and refresh local collection/Pro5",
   "contracts": [
     "pentapro/changes/factory-metrics-pilot/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "0f8a4690cfb65e1f73582cf8f349c0925c4e29ed"
   },
   "orchestrator": "main-session",
-  "state": "RECORDS",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "a2db1ff2f4d7778eceb79dae49cca05587104e0c47822fe23411d140a82e85a0",
-    "head": "0f8a4690cfb65e1f73582cf8f349c0925c4e29ed"
+    "head": "da0aa36d6f411cf651fcb46dc3d27a8dbc9930d5"
   },
   "gates": [
     {
@@ -87,8 +87,8 @@
     {
       "id": "FMP-T5",
       "owner": "orchestrator + factory-shipper",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "Primary commit da0aa36d6f411cf651fcb46dc3d27a8dbc9930d5 created by factory-shipper fmp-ship-01 (36 files: 21 tracked modified + 15 run/archived files; excluded developer docs preserved hashes 4d12eb61…/968c0b72…) and pushed to origin/main; ls-remote confirmed exact SHA. Primary CI at closeout record time: Validate skill collection run 51427917795 and Validate Pro5 run 51427917751 observed in_progress/queued (later status external). Pre-commit checks: cargo fmt, cargo test 1179/0, package_plugin --check, validate_collection 1194 MD/3142 links/0 issues, focused Python 10 OK, metrics summarize 6 records/unknown 1/partial; verify.sh local failure only unrelated preserved developer-file whitespace. Ignored mirrors refreshed (.agents/skills identical to canonical; plugin catalog/opencode identical; agents checked; 3 OpenCode model lines preserved); local Pro5 rebuilt from accepted source 1.1.0 (installed binary metrics summarize 6/unknown 1/partial and classifier receipts_only=false verified). Bounded receipt-only closeout commit records final state/events and freezes tracked records."
     }
   ],
   "operations": [
@@ -104,21 +104,21 @@
       "id": "fmp-commit",
       "kind": "commit",
       "authorization": "Developer request 2026-12-23: approved lightweight factory-metrics-pilot sprint from proposal evaluation; implement, publish via factory-shipper, accept/archive, publish again and refresh installed collection/local Pro5",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "da0aa36d6f411cf651fcb46dc3d27a8dbc9930d5",
+      "observation": "Primary commit da0aa36d6f411cf651fcb46dc3d27a8dbc9930d5 created by factory-shipper fmp-ship-01 over base 0f8a469; 36 intended files; excluded untracked developer files preserved; tracked/change whitespace clean; no src/test/Cargo/.github changes."
     },
     {
       "id": "fmp-push",
       "kind": "push",
       "authorization": "Developer request 2026-12-23: approved lightweight factory-metrics-pilot sprint from proposal evaluation; implement, publish via factory-shipper, accept/archive, publish again and refresh installed collection/local Pro5",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "da0aa36d6f411cf651fcb46dc3d27a8dbc9930d5",
+      "observation": "git push --no-tags origin da0aa36...:refs/heads/main exit 0; git ls-remote --heads origin refs/heads/main = da0aa36d6f411cf651fcb46dc3d27a8dbc9930d5. CI runs 51427917795 (Validate skill collection) in_progress and 51427917751 (Validate Pro5) queued at record time; subsequent status external."
     }
   ],
   "blockers": [],
-  "next_action": "Dispatch factory-shipper for primary normal-branch commit/push of archived reviewed snapshot, then update records with confirmed commit/push, complete bounded receipt-only closeout, refresh mirrors and rebuild/install local Pro5.",
+  "next_action": "Delivery complete; bounded receipt-only closeout commit/push freezes tracked records. Later pro5 run check snapshot/head drift is expected historical state; do not reopen/restamp. Primary/closeout CI observations remain external (Git/conversation/events).",
   "history": [
     {
       "record_version": 1,
@@ -141,6 +141,12 @@
     {
       "record_version": 4,
       "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "a2db1ff2f4d7778eceb79dae49cca05587104e0c47822fe23411d140a82e85a0"
+    },
+    {
+      "record_version": 5,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "a2db1ff2f4d7778eceb79dae49cca05587104e0c47822fe23411d140a82e85a0"
     }
