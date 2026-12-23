@@ -82,7 +82,7 @@ fn root_help_lists_every_routed_family() {
         "pro5 list",
         "pro5 show <name>",
         "pro5 validate [name]",
-        "pro5 run snapshot|scope|init|check|save|status|reconcile",
+        "pro5 run snapshot|scope|init|check|check-records|save|status|reconcile",
         "pro5 events append|summary",
         "pro5 receipt exec|verify",
         "pro5 task init|plan|validate|show|next|status|evidence|check|recover",

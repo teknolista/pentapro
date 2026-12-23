@@ -1198,3 +1198,554 @@ fn archived_save_preserves_prearchive_change_gate_and_rejects_new_change_stamps(
         "{error}"
     );
 }
+
+// ---- check-records (FSR-R1) tests ----
+
+fn cr_change(temp: &Temp, name: &str, process: &str) {
+    let dir = temp.0.join("pentapro/changes").join(name);
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("change.md"), "# Change\n").unwrap();
+    fs::write(dir.join("process.md"), process).unwrap();
+}
+
+fn cr_init(temp: &Temp, run_id: &str, contract: &str) {
+    ok(
+        &temp.0,
+        &[
+            "run",
+            "init",
+            "--run-id",
+            run_id,
+            "--objective",
+            "test",
+            "--contract",
+            contract,
+            "--json",
+        ],
+    );
+}
+
+fn cr_record_path(temp: &Temp, run_id: &str) -> PathBuf {
+    temp.0
+        .join("docs/agents/runs")
+        .join(run_id)
+        .join("run.json")
+}
+
+fn cr_advance(rec: &mut Value) {
+    let version = rec["record_version"].as_u64().unwrap() + 1;
+    rec["record_version"] = json!(version);
+    let state = rec["state"].as_str().unwrap().to_owned();
+    let orchestrator = rec["orchestrator"].as_str().unwrap().to_owned();
+    let fingerprint = rec["snapshot"]["fingerprint"].as_str().unwrap().to_owned();
+    rec["history"].as_array_mut().unwrap().push(json!({
+        "record_version": version,
+        "state": state,
+        "orchestrator": orchestrator,
+        "snapshot": fingerprint,
+    }));
+}
+
+fn cr_mutate(temp: &Temp, run_id: &str, state: &str, tasks: Value) {
+    let path = cr_record_path(temp, run_id);
+    let mut rec: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    rec["state"] = json!(state);
+    rec["tasks"] = tasks;
+    cr_advance(&mut rec);
+    fs::write(&path, serde_json::to_vec_pretty(&rec).unwrap()).unwrap();
+}
+
+fn cr_task(id: &str, status: &str) -> Value {
+    json!({"id": id, "owner": "o", "status": status, "evidence": if status == "done" { json!("ev") } else { Value::Null }})
+}
+
+fn cr_check(temp: &Temp, run_id: &str) -> Output {
+    run(
+        &temp.0,
+        &["run", "check-records", "--run-id", run_id, "--json"],
+    )
+}
+
+#[test]
+fn check_records_active_consistent() {
+    let temp = Temp::new();
+    temp.seed();
+    cr_change(
+        &temp,
+        "demo",
+        "# PROCESS\n## Tasks\n- [x] T1 done\n- [ ] T2 pending\n- [ ] T3 running\n",
+    );
+    cr_init(&temp, "demo-run", "pentapro/changes/demo/change.md");
+    cr_mutate(
+        &temp,
+        "demo-run",
+        "BUILD",
+        json!([
+            cr_task("T1", "done"),
+            cr_task("T2", "pending"),
+            cr_task("T3", "running")
+        ]),
+    );
+    let output = cr_check(&temp, "demo-run");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let data = json(&output)["data"].clone();
+    assert_eq!(data["scope"], json!("active"));
+    assert_eq!(data["applicable"], json!(true));
+    assert_eq!(data["change"], json!("pentapro/changes/demo"));
+    assert_eq!(data["tasks_checked"], json!(3));
+    assert_eq!(data["findings"], json!([]));
+    assert_eq!(json(&output)["command"], json!("run check-records"));
+}
+
+#[test]
+fn check_records_task_finding_codes() {
+    let temp = Temp::new();
+    temp.seed();
+    cr_change(
+        &temp,
+        "demo",
+        "# PROCESS\n## Tasks\n- [ ] T1 done-but-unchecked\n- [x] T2 pending-but-checked\n- [x] T3 duplicate-one\n- [x] T3 duplicate-two\n- [x] T4 conflict-one\n- [ ] T4 conflict-two\n",
+    );
+    cr_init(&temp, "demo-run", "pentapro/changes/demo/change.md");
+    cr_mutate(
+        &temp,
+        "demo-run",
+        "BUILD",
+        json!([
+            cr_task("T1", "done"),
+            cr_task("T2", "pending"),
+            cr_task("T3", "done"),
+            cr_task("T4", "done"),
+            cr_task("T5", "pending"),
+        ]),
+    );
+    let output = cr_check(&temp, "demo-run");
+    assert_eq!(output.status.code(), Some(1));
+    let findings = json(&output)["data"]["findings"]
+        .as_array()
+        .unwrap()
+        .clone();
+    let codes: Vec<&str> = findings
+        .iter()
+        .map(|f| f["code"].as_str().unwrap())
+        .collect();
+    assert!(codes.contains(&"unchecked_done_task"), "{codes:?}");
+    assert!(codes.contains(&"checked_unfinished_task"), "{codes:?}");
+    assert!(codes.contains(&"duplicate_task_checkbox"), "{codes:?}");
+    assert!(codes.contains(&"conflicting_task_checkbox"), "{codes:?}");
+    assert!(codes.contains(&"missing_task_checkbox"), "{codes:?}");
+}
+
+#[test]
+fn check_records_change_missing_precedes_task_findings() {
+    let temp = Temp::new();
+    temp.seed();
+    cr_change(&temp, "demo", "- [ ] T1 done-but-unchecked\n");
+    cr_init(&temp, "demo-run", "pentapro/changes/demo/change.md");
+    cr_mutate(&temp, "demo-run", "BUILD", json!([cr_task("T1", "done")]));
+    let path = cr_record_path(&temp, "demo-run");
+    let mut rec: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    rec["contracts"] = json!([
+        "pentapro/changes/demo/change.md",
+        "pentapro/changes/gone/change.md"
+    ]);
+    cr_advance(&mut rec);
+    fs::write(&path, serde_json::to_vec_pretty(&rec).unwrap()).unwrap();
+    let output = cr_check(&temp, "demo-run");
+    assert_eq!(output.status.code(), Some(1));
+    let findings = json(&output)["data"]["findings"]
+        .as_array()
+        .unwrap()
+        .clone();
+    assert_eq!(findings[0]["code"], json!("change_missing"));
+    assert_eq!(findings[1]["code"], json!("unchecked_done_task"));
+}
+
+#[test]
+fn check_records_done_change_active() {
+    let temp = Temp::new();
+    temp.seed();
+    cr_change(&temp, "demo", "# PROCESS\n## Tasks\n- [x] T1 done\n");
+    cr_init(&temp, "demo-run", "pentapro/changes/demo/change.md");
+    let path = cr_record_path(&temp, "demo-run");
+    let mut rec: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    rec["state"] = json!("DONE");
+    rec["tasks"] = json!([cr_task("T1", "done")]);
+    rec["gates"] = json!([{"id": "accept", "kind": "review", "required": true, "status": "passed", "snapshot": "a".repeat(64), "evidence": "ev", "reason": null}]);
+    rec["operations"] = json!([]);
+    rec["blockers"] = json!([]);
+    cr_advance(&mut rec);
+    fs::write(&path, serde_json::to_vec_pretty(&rec).unwrap()).unwrap();
+    let output = cr_check(&temp, "demo-run");
+    assert_eq!(output.status.code(), Some(1));
+    let findings = json(&output)["data"]["findings"]
+        .as_array()
+        .unwrap()
+        .clone();
+    assert_eq!(findings.len(), 1);
+    assert_eq!(findings[0]["code"], json!("done_change_active"));
+    assert_eq!(findings[0]["task"], Value::Null);
+}
+
+#[test]
+fn check_records_scope_none_archived_missing() {
+    // scope none: no change contract.
+    let none = Temp::new();
+    none.seed();
+    cr_init(&none, "none-run", "README.md");
+    cr_mutate(&none, "none-run", "BUILD", json!([]));
+    let output = cr_check(&none, "none-run");
+    assert!(output.status.success());
+    let data = json(&output)["data"].clone();
+    assert_eq!(data["scope"], json!("none"));
+    assert_eq!(data["applicable"], json!(false));
+    assert_eq!(data["change"], Value::Null);
+    assert_eq!(data["tasks_checked"], json!(0));
+    assert_eq!(data["findings"], json!([]));
+
+    // pure archived: active-form reference resolves to a strict-date archive sibling.
+    let archived = Temp::new();
+    archived.seed();
+    let archive_dir = archived.0.join("pentapro/changes/archive/2026-12-22_demo");
+    fs::create_dir_all(&archive_dir).unwrap();
+    fs::write(archive_dir.join("change.md"), "# Change\n").unwrap();
+    fs::write(
+        archive_dir.join("process.md"),
+        "- [ ] T1 mismatched-prose-ignored\n",
+    )
+    .unwrap();
+    cr_init(&archived, "arch-run", "pentapro/changes/demo/change.md");
+    cr_mutate(
+        &archived,
+        "arch-run",
+        "BUILD",
+        json!([cr_task("T1", "done")]),
+    );
+    let output = cr_check(&archived, "arch-run");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let data = json(&output)["data"].clone();
+    assert_eq!(data["scope"], json!("archived"));
+    assert_eq!(data["applicable"], json!(false));
+    assert_eq!(
+        data["change"],
+        json!("pentapro/changes/archive/2026-12-22_demo")
+    );
+    assert_eq!(data["findings"], json!([]));
+
+    // archived + missing: findings and exit 1.
+    let mixed = Temp::new();
+    mixed.seed();
+    let archive_dir = mixed.0.join("pentapro/changes/archive/2026-12-22_demo");
+    fs::create_dir_all(&archive_dir).unwrap();
+    fs::write(archive_dir.join("change.md"), "# Change\n").unwrap();
+    fs::write(archive_dir.join("process.md"), "- [x] T1\n").unwrap();
+    cr_init(&mixed, "mixed-run", "pentapro/changes/demo/change.md");
+    // add a second missing contract by rewriting the record contracts list.
+    let path = cr_record_path(&mixed, "mixed-run");
+    let mut rec: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    rec["contracts"] = json!([
+        "pentapro/changes/demo/change.md",
+        "pentapro/changes/gone/change.md"
+    ]);
+    cr_advance(&mut rec);
+    fs::write(&path, serde_json::to_vec_pretty(&rec).unwrap()).unwrap();
+    cr_mutate(&mixed, "mixed-run", "BUILD", json!([cr_task("T1", "done")]));
+    let output = cr_check(&mixed, "mixed-run");
+    assert_eq!(output.status.code(), Some(1));
+    let data = json(&output)["data"].clone();
+    assert_eq!(data["scope"], json!("archived"));
+    let findings = data["findings"].as_array().unwrap().clone();
+    assert_eq!(findings.len(), 1);
+    assert_eq!(findings[0]["code"], json!("change_missing"));
+    assert!(
+        findings[0]["message"]
+            .as_str()
+            .unwrap()
+            .contains("pentapro/changes/gone")
+    );
+
+    // missing-only.
+    let missing = Temp::new();
+    missing.seed();
+    cr_init(&missing, "miss-run", "pentapro/changes/gone/change.md");
+    cr_mutate(&missing, "miss-run", "BUILD", json!([]));
+    let output = cr_check(&missing, "miss-run");
+    assert_eq!(output.status.code(), Some(1));
+    let data = json(&output)["data"].clone();
+    assert_eq!(data["scope"], json!("missing"));
+    assert_eq!(data["change"], Value::Null);
+    let findings = data["findings"].as_array().unwrap().clone();
+    assert_eq!(findings[0]["code"], json!("change_missing"));
+}
+
+#[test]
+fn check_records_resolution_rules() {
+    // explicit archive reference wins over an existing active directory.
+    let temp = Temp::new();
+    temp.seed();
+    cr_change(&temp, "demo", "- [x] T1\n");
+    let archive_dir = temp.0.join("pentapro/changes/archive/2026-12-22_demo");
+    fs::create_dir_all(&archive_dir).unwrap();
+    fs::write(archive_dir.join("change.md"), "# Change\n").unwrap();
+    fs::write(archive_dir.join("process.md"), "- [x] T1\n").unwrap();
+    cr_init(
+        &temp,
+        "r",
+        "pentapro/changes/archive/2026-12-22_demo/change.md",
+    );
+    cr_mutate(&temp, "r", "BUILD", json!([cr_task("T1", "done")]));
+    let output = cr_check(&temp, "r");
+    assert!(output.status.success());
+    assert_eq!(json(&output)["data"]["scope"], json!("archived"));
+
+    // non-matching suffix collision does not resolve to an archive.
+    let collide = Temp::new();
+    collide.seed();
+    let foo = collide.0.join("pentapro/changes/archive/foo_demo");
+    fs::create_dir_all(&foo).unwrap();
+    fs::write(foo.join("change.md"), "# Change\n").unwrap();
+    cr_init(&collide, "c", "pentapro/changes/demo/change.md");
+    cr_mutate(&collide, "c", "BUILD", json!([]));
+    let output = cr_check(&collide, "c");
+    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(json(&output)["data"]["scope"], json!("missing"));
+
+    // ambiguous archive matches fail closed.
+    let ambiguous = Temp::new();
+    ambiguous.seed();
+    for name in ["2026-12-21_demo", "2026-12-22_demo"] {
+        let dir = ambiguous.0.join("pentapro/changes/archive").join(name);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("change.md"), "# Change\n").unwrap();
+    }
+    cr_init(&ambiguous, "a", "pentapro/changes/demo/change.md");
+    cr_mutate(&ambiguous, "a", "BUILD", json!([]));
+    let output = cr_check(&ambiguous, "a");
+    assert_eq!(output.status.code(), Some(1));
+    let error: Value = serde_json::from_slice(&output.stderr).unwrap();
+    assert_eq!(error["error"]["code"], json!("invalid_content"));
+
+    // multiple active changes fail closed.
+    let multi = Temp::new();
+    multi.seed();
+    cr_change(&multi, "a", "- [x] T1\n");
+    cr_change(&multi, "b", "- [x] T1\n");
+    cr_init(&multi, "m", "pentapro/changes/a/change.md");
+    let path = cr_record_path(&multi, "m");
+    let mut rec: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    rec["contracts"] = json!([
+        "pentapro/changes/a/change.md",
+        "pentapro/changes/b/change.md"
+    ]);
+    cr_advance(&mut rec);
+    fs::write(&path, serde_json::to_vec_pretty(&rec).unwrap()).unwrap();
+    cr_mutate(&multi, "m", "BUILD", json!([]));
+    let output = cr_check(&multi, "m");
+    assert_eq!(output.status.code(), Some(1));
+    let error: Value = serde_json::from_slice(&output.stderr).unwrap();
+    assert_eq!(error["error"]["code"], json!("invalid_content"));
+
+    // README.md, absolute and ./-prefixed references are ignored (scope none).
+    let ignored = Temp::new();
+    ignored.seed();
+    cr_init(&ignored, "i", "pentapro/changes/archive/README.md");
+    cr_mutate(&ignored, "i", "BUILD", json!([]));
+    let path = cr_record_path(&ignored, "i");
+    let mut rec: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    rec["contracts"] = json!([
+        "pentapro/changes/archive/README.md",
+        "/abs/pentapro/changes/demo/change.md",
+        "./pentapro/changes/demo/change.md"
+    ]);
+    cr_advance(&mut rec);
+    fs::write(&path, serde_json::to_vec_pretty(&rec).unwrap()).unwrap();
+    let output = cr_check(&ignored, "i");
+    assert!(output.status.success());
+    assert_eq!(json(&output)["data"]["scope"], json!("none"));
+
+    // malformed change references fail closed.
+    for bad in [
+        "pentapro/changes/../secret/change.md",
+        "pentapro/changes/demo/",
+        "pentapro/changes/demo",
+        "pentapro/changes/",
+    ] {
+        let bad_temp = Temp::new();
+        bad_temp.seed();
+        cr_init(&bad_temp, "b", bad);
+        cr_mutate(&bad_temp, "b", "BUILD", json!([]));
+        let output = cr_check(&bad_temp, "b");
+        assert_eq!(output.status.code(), Some(1), "ref {bad:?}");
+        let error: Value = serde_json::from_slice(&output.stderr).unwrap();
+        assert_eq!(
+            error["error"]["code"],
+            json!("invalid_content"),
+            "ref {bad:?}"
+        );
+    }
+}
+
+#[test]
+fn check_records_identity_and_cli() {
+    // stored run_id mismatch.
+    let temp = Temp::new();
+    temp.seed();
+    cr_change(&temp, "demo", "- [x] T1\n");
+    cr_init(&temp, "demo-run", "pentapro/changes/demo/change.md");
+    cr_mutate(&temp, "demo-run", "BUILD", json!([cr_task("T1", "done")]));
+    let path = cr_record_path(&temp, "demo-run");
+    let mut rec: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    rec["run_id"] = json!("other");
+    cr_advance(&mut rec);
+    fs::write(&path, serde_json::to_vec_pretty(&rec).unwrap()).unwrap();
+    let output = cr_check(&temp, "demo-run");
+    assert_eq!(output.status.code(), Some(1));
+    let error: Value = serde_json::from_slice(&output.stderr).unwrap();
+    assert_eq!(error["error"]["code"], json!("invalid_content"));
+
+    // repository root mismatch.
+    let root_temp = Temp::new();
+    root_temp.seed();
+    cr_change(&root_temp, "demo", "- [x] T1\n");
+    cr_init(&root_temp, "r", "pentapro/changes/demo/change.md");
+    cr_mutate(&root_temp, "r", "BUILD", json!([]));
+    let path = cr_record_path(&root_temp, "r");
+    let mut rec: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    rec["repository"]["root"] = json!("/tmp/definitely-not-the-project-root");
+    cr_advance(&mut rec);
+    fs::write(&path, serde_json::to_vec_pretty(&rec).unwrap()).unwrap();
+    let output = cr_check(&root_temp, "r");
+    assert_eq!(output.status.code(), Some(1));
+    let error: Value = serde_json::from_slice(&output.stderr).unwrap();
+    assert_eq!(error["error"]["code"], json!("run_root_mismatch"));
+
+    // missing run.
+    let missing = Temp::new();
+    missing.seed();
+    let output = run(
+        &missing.0,
+        &["run", "check-records", "--run-id", "nope", "--json"],
+    );
+    assert_eq!(output.status.code(), Some(1));
+    let error: Value = serde_json::from_slice(&output.stderr).unwrap();
+    assert_eq!(error["error"]["code"], json!("run_not_found"));
+
+    // forbidden option is a parse-stage usage error with command "run".
+    let forbidden = Temp::new();
+    forbidden.seed();
+    let output = run(
+        &forbidden.0,
+        &[
+            "run",
+            "check-records",
+            "--run-id",
+            "x",
+            "--objective",
+            "y",
+            "--json",
+        ],
+    );
+    assert_eq!(output.status.code(), Some(2));
+    let error: Value = serde_json::from_slice(&output.stderr).unwrap();
+    assert_eq!(error["command"], json!("run"));
+    assert_eq!(error["error"]["code"], json!("usage_error"));
+
+    // missing --run-id uses command "run check-records".
+    let no_run = Temp::new();
+    no_run.seed();
+    let output = run(&no_run.0, &["run", "check-records", "--json"]);
+    assert_eq!(output.status.code(), Some(2));
+    let error: Value = serde_json::from_slice(&output.stderr).unwrap();
+    assert_eq!(error["command"], json!("run check-records"));
+    assert_eq!(error["error"]["code"], json!("usage_error"));
+
+    // no file writes: run.json bytes unchanged after check-records.
+    let stable = Temp::new();
+    stable.seed();
+    cr_change(&stable, "demo", "- [x] T1\n- [ ] T2\n");
+    cr_init(&stable, "s", "pentapro/changes/demo/change.md");
+    cr_mutate(
+        &stable,
+        "s",
+        "BUILD",
+        json!([cr_task("T1", "done"), cr_task("T2", "pending")]),
+    );
+    let path = cr_record_path(&stable, "s");
+    let before = fs::read(&path).unwrap();
+    let output = cr_check(&stable, "s");
+    assert!(output.status.success());
+    assert_eq!(fs::read(&path).unwrap(), before);
+    assert!(!path.parent().unwrap().join(".run.lock").exists());
+}
+
+#[cfg(unix)]
+#[test]
+fn check_records_safety_unix() {
+    // symlinked active change directory is refused.
+    let symlinked = Temp::new();
+    symlinked.seed();
+    fs::create_dir_all(symlinked.0.join("pentapro/changes")).unwrap();
+    let real = symlinked.0.join("outside-demo");
+    fs::create_dir_all(&real).unwrap();
+    fs::write(real.join("change.md"), "# Change\n").unwrap();
+    fs::write(real.join("process.md"), "- [x] T1\n").unwrap();
+    std::os::unix::fs::symlink(&real, symlinked.0.join("pentapro/changes/demo")).unwrap();
+    cr_init(&symlinked, "s", "pentapro/changes/demo/change.md");
+    cr_mutate(&symlinked, "s", "BUILD", json!([]));
+    let output = cr_check(&symlinked, "s");
+    assert_eq!(output.status.code(), Some(1));
+    let error: Value = serde_json::from_slice(&output.stderr).unwrap();
+    assert_eq!(error["error"]["code"], json!("unsafe_path"));
+
+    // hard-linked active process.md is refused (invalid_content).
+    let hardlink = Temp::new();
+    hardlink.seed();
+    cr_change(&hardlink, "demo", "- [x] T1\n");
+    let process = hardlink.0.join("pentapro/changes/demo/process.md");
+    let link_target = hardlink.0.join("process-link.md");
+    fs::write(&link_target, "- [x] T1\n").unwrap();
+    fs::remove_file(&process).unwrap();
+    fs::hard_link(&link_target, &process).unwrap();
+    cr_init(&hardlink, "h", "pentapro/changes/demo/change.md");
+    cr_mutate(&hardlink, "h", "BUILD", json!([]));
+    let output = cr_check(&hardlink, "h");
+    assert_eq!(output.status.code(), Some(1));
+    let error: Value = serde_json::from_slice(&output.stderr).unwrap();
+    assert_eq!(error["error"]["code"], json!("invalid_content"));
+
+    // invalid UTF-8 process.md is refused.
+    let invalid = Temp::new();
+    invalid.seed();
+    cr_change(&invalid, "demo", "- [x] T1\n");
+    fs::write(
+        invalid.0.join("pentapro/changes/demo/process.md"),
+        [0xff, 0xfe, 0xfd],
+    )
+    .unwrap();
+    cr_init(&invalid, "inv", "pentapro/changes/demo/change.md");
+    cr_mutate(&invalid, "inv", "BUILD", json!([]));
+    let output = cr_check(&invalid, "inv");
+    assert_eq!(output.status.code(), Some(1));
+    let error: Value = serde_json::from_slice(&output.stderr).unwrap();
+    assert_eq!(error["error"]["code"], json!("invalid_content"));
+
+    // missing process.md is refused.
+    let missing = Temp::new();
+    missing.seed();
+    cr_change(&missing, "demo", "- [x] T1\n");
+    fs::remove_file(missing.0.join("pentapro/changes/demo/process.md")).unwrap();
+    cr_init(&missing, "m", "pentapro/changes/demo/change.md");
+    cr_mutate(&missing, "m", "BUILD", json!([]));
+    let output = cr_check(&missing, "m");
+    assert_eq!(output.status.code(), Some(1));
+    let error: Value = serde_json::from_slice(&output.stderr).unwrap();
+    assert_eq!(error["error"]["code"], json!("invalid_content"));
+}

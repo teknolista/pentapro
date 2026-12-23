@@ -122,3 +122,16 @@ The previous living record, entries `LL-001` through `LL-070` (`LL-001`–`LL-06
 - Proposed prevention and applicability limits: assign each command subcommand to an explicit owner when its family includes both read-only and mutating operations, especially for read-only roles. Applies to role/write-authority contracts, not command implementation semantics.
 - Status: validated in context
 - Next verification or supersession reference: recheck role write boundaries whenever a new mutating subcommand family is added to factory instructions.
+
+## LL-079 — Disclose an orchestrator self-review when independent delegation is blocked
+
+- ID and date: LL-079, 2026-12-22.
+- Source role and task: orchestrator `FSR-T3` in `factory-sync-release` after the `factory-verifier`/`factory-reviewer` dispatches were blocked.
+- Project, environment and snapshot: PentaPRO collection working tree over `34b223099bc63e6e439475728634553386d6926a`; OpenCode Go monthly usage limit blocking subagent execution; Linux local checks.
+- Trigger and observation: the independent verifier and fresh reviewer subagents were dispatched but hit the account-wide monthly usage limit before producing reports; the run still needed verification/review evidence to proceed toward acceptance.
+- Evidence reference and gaps: `docs/agents/runs/factory-sync-release/events.jsonl` (`fsr-verify-01-failed`, `fsr-review-01-failed`); `verify-fsr-01.md` and `review-fsr-01.md` (both labeled as disclosed self-reviews); the independence gap is real — no independent reviewer examined the code this round.
+- Cause and confidence (confirmed or hypothesis): confirmed; an external billing limit, not a process or code defect, prevented the delegated roles from executing.
+- Correction and observed result: the orchestrator performed the verification/review directly, labeled both reports as disclosed self-reviews, recorded the failed dispatches as events, and presented the limitation to the developer, who paused and then authorized the recommended corrections; all objective gates were rerun and green.
+- Proposed prevention and applicability limits: when a host limit blocks a required independent role, record the dispatch failure, perform a disclosed self-review with objective rerunnable evidence, keep the independence limit explicit in gates and reports, and rerun an independent review in a successor sprint when capacity returns; never present a self-review as independent. Applies to delegation unavailability, not to roles that executed and produced findings.
+- Status: validated in context
+- Next verification or supersession reference: a successor sprint or capacity-restored host should produce the independent verify/review reports; supersede this lesson when independent role execution is reliably available.

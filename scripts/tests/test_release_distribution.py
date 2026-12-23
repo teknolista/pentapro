@@ -97,8 +97,8 @@ def assert_engine_workflow_contract(workflow):
 class ReleaseDistributionTests(unittest.TestCase):
     def readme_section(self):
         text = README.read_text(encoding="utf-8")
-        heading = "### Install Pro5 on Linux (test installer)"
-        self.assertIn(heading, text, "README must contain the Linux test installer heading")
+        heading = "### Install Pro5 on Linux"
+        self.assertIn(heading, text, "README must contain the Linux installer heading")
         start = text.index(heading)
         next_heading = re.search(r"\n###? ", text[start + len(heading):])
         end = start + len(heading) + next_heading.start() if next_heading else len(text)
@@ -110,14 +110,13 @@ class ReleaseDistributionTests(unittest.TestCase):
         self.assertIn(command, section)
         warning = section.index("> [!WARNING]")
         command_index = section.index(command)
-        self.assertLess(warning, command_index, "version warning must precede the install command")
+        self.assertLess(warning, command_index, "channel warning must precede the install command")
         warning_text = section[warning:command_index]
-        self.assertIn("Pro5 **1.0.0**", warning_text)
         self.assertIn("Pro5 **1.1.0**", warning_text)
-        self.assertIn("v1.0.0-test.1", warning_text)
+        self.assertNotIn("Pro5 **1.0.0**", warning_text)
         self.assertTrue(INSTALLER.is_file(), "README raw URL must map to scripts/install/install.sh")
-        self.assertIn("[Install Pro5 on Linux (test installer)](#install-pro5-on-linux-test-installer)", text)
-        heading_index = text.index("### Install Pro5 on Linux (test installer)")
+        self.assertIn("[Install Pro5 on Linux](#install-pro5-on-linux)", text)
+        heading_index = text.index("### Install Pro5 on Linux")
         for source_command in (
             "cargo build --locked",
             "cargo test --locked",
@@ -134,20 +133,23 @@ class ReleaseDistributionTests(unittest.TestCase):
             "$HOME/.local/bin",
             "Linux x86_64",
             "glibc",
+            "v1.1.0",
+            "v1.0.0-test.1",
             "pre-release",
-            "test-only",
             "integrity",
             "mutable",
+            "signature",
             "cargo install --path . --locked",
             "pro5 --version",
             "openspec --version",
         ):
             self.assertIn(token, section, token)
         self.assertRegex(section, r"(?:PRO5_[A-Z_]+=[^\s|]+\s+)+sh\b")
-        self.assertIn("PRO5_VERSION=v1.0.0-test.1", section)
+        self.assertIn("PRO5_VERSION=v1.1.0", section)
         self.assertNotRegex(section, r"PRO5_VERSION=\S+\s+curl\b")
         self.assertNotRegex(section, r"(?i)installers?\s+(?:for|on)\s+(?:macos|windows|linux arm64)")
         self.assertNotRegex(section, r"(?i)\b(?:generally available|GA release)\b")
+        self.assertNotIn("installs Pro5 1.0.0", section)
         self.assertIn("2.4.1", section)
 
     def test_engine_readme_and_inventory_document_new_tooling(self):

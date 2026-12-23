@@ -1279,6 +1279,473 @@ fn open_invocations(target: &Path) -> Result<usize> {
     Ok(open.difference(&closed).count())
 }
 
+// ---- check-records (FSR-R1): read-only run/change prose consistency gate ----
+
+const CHANGE_PREFIX: &str = "pentapro/changes/";
+
+fn is_strict_archive_date(value: &str) -> bool {
+    let bytes = value.as_bytes();
+    bytes.len() == 10
+        && bytes[4] == b'-'
+        && bytes[7] == b'-'
+        && bytes[..4].iter().all(|b| b.is_ascii_digit())
+        && bytes[5..7].iter().all(|b| b.is_ascii_digit())
+        && bytes[8..10].iter().all(|b| b.is_ascii_digit())
+}
+
+fn matches_archive_entry(entry_name: &str, active_name: &str) -> bool {
+    if entry_name == active_name {
+        return true;
+    }
+    if let Some(prefix) = entry_name.strip_suffix(&format!("_{active_name}")) {
+        return is_strict_archive_date(prefix);
+    }
+    false
+}
+
+fn push_unique_path(list: &mut Vec<PathBuf>, path: PathBuf) {
+    if !list.contains(&path) {
+        list.push(path);
+    }
+}
+
+fn push_unique_text(list: &mut Vec<String>, value: String) {
+    if !list.contains(&value) {
+        list.push(value);
+    }
+}
+
+fn read_check_records_file(path: &Path, label: &str) -> Result<Vec<u8>> {
+    let metadata = match fs::symlink_metadata(path) {
+        Ok(metadata) => metadata,
+        Err(e) if e.kind() == io::ErrorKind::NotFound => {
+            return Err(error("invalid_content", format!("{label} is missing")));
+        }
+        Err(e) => return Err(io_error(path, e)),
+    };
+    if metadata.file_type().is_symlink() {
+        return Err(error("unsafe_path", format!("{label} is a symlink")));
+    }
+    if !metadata.is_file() {
+        return Err(error(
+            "invalid_content",
+            format!("{label} is not a regular file"),
+        ));
+    }
+    match crate::platform::single_link_path(path, &metadata) {
+        Ok(true) => {}
+        Ok(false) => return Err(error("invalid_content", format!("{label} is hard-linked"))),
+        Err(e) => return Err(error("unsafe_path", e.0)),
+    }
+    let mut file = crate::platform::open_read_nofollow(path).map_err(|e| io_error(path, e))?;
+    let mut bytes = Vec::new();
+    file.read_to_end(&mut bytes)
+        .map_err(|e| io_error(path, e))?;
+    Ok(bytes)
+}
+
+fn resolve_change_references(
+    root: &Path,
+    contracts: &[String],
+) -> Result<(Vec<PathBuf>, Vec<PathBuf>, Vec<String>)> {
+    let mut active: Vec<PathBuf> = Vec::new();
+    let mut archived: Vec<PathBuf> = Vec::new();
+    let mut missing: Vec<String> = Vec::new();
+    for contract in contracts {
+        if !contract.starts_with(CHANGE_PREFIX) {
+            continue;
+        }
+        let rest = &contract[CHANGE_PREFIX.len()..];
+        if rest.is_empty() || rest.contains('\\') {
+            return Err(error("invalid_content", "malformed change reference"));
+        }
+        let segments: Vec<&str> = rest.split('/').collect();
+        if segments
+            .iter()
+            .any(|segment| segment.is_empty() || *segment == "." || *segment == "..")
+        {
+            return Err(error("invalid_content", "malformed change reference"));
+        }
+        if segments[0] == "archive" {
+            if segments.len() < 3 {
+                if segments.len() == 2 && segments[1] == "README.md" {
+                    continue;
+                }
+                return Err(error(
+                    "invalid_content",
+                    "archive change reference requires a directory and file",
+                ));
+            }
+            let dir = segments[1];
+            let path = root.join(CHANGE_PREFIX).join("archive").join(dir);
+            reject_symlink_parents(root, &path)?;
+            match fs::symlink_metadata(&path) {
+                Ok(metadata) => {
+                    if metadata.file_type().is_symlink() {
+                        return Err(error(
+                            "unsafe_path",
+                            "archive change directory is a symlink",
+                        ));
+                    }
+                    if !metadata.is_dir() {
+                        return Err(error(
+                            "invalid_content",
+                            "archive change reference is not a directory",
+                        ));
+                    }
+                    push_unique_path(&mut archived, path);
+                }
+                Err(e) if e.kind() == io::ErrorKind::NotFound => {
+                    push_unique_text(&mut missing, format!("{}archive/{}", CHANGE_PREFIX, dir))
+                }
+                Err(e) => return Err(io_error(&path, e)),
+            }
+        } else {
+            let name = segments[0];
+            if segments.len() < 2 {
+                return Err(error(
+                    "invalid_content",
+                    "change reference requires a file segment",
+                ));
+            }
+            let active_path = root.join(CHANGE_PREFIX).join(name);
+            reject_symlink_parents(root, &active_path)?;
+            match fs::symlink_metadata(&active_path) {
+                Ok(metadata) => {
+                    if metadata.file_type().is_symlink() {
+                        return Err(error("unsafe_path", "active change directory is a symlink"));
+                    }
+                    if !metadata.is_dir() {
+                        return Err(error(
+                            "invalid_content",
+                            "active change reference is not a directory",
+                        ));
+                    }
+                    push_unique_path(&mut active, active_path);
+                }
+                Err(e) if e.kind() == io::ErrorKind::NotFound => {
+                    let archive_root = root.join(CHANGE_PREFIX).join("archive");
+                    let archive_exists = match fs::symlink_metadata(&archive_root) {
+                        Ok(metadata) => {
+                            if metadata.file_type().is_symlink() {
+                                return Err(error("unsafe_path", "archive directory is a symlink"));
+                            }
+                            if !metadata.is_dir() {
+                                return Err(error(
+                                    "invalid_content",
+                                    "archive directory is not a directory",
+                                ));
+                            }
+                            true
+                        }
+                        Err(e) if e.kind() == io::ErrorKind::NotFound => false,
+                        Err(e) => return Err(io_error(&archive_root, e)),
+                    };
+                    let mut candidates: Vec<PathBuf> = Vec::new();
+                    if archive_exists {
+                        for entry in
+                            fs::read_dir(&archive_root).map_err(|e| io_error(&archive_root, e))?
+                        {
+                            let entry = entry.map_err(|e| io_error(&archive_root, e))?;
+                            let entry_name = entry.file_name().to_string_lossy().into_owned();
+                            if !matches_archive_entry(&entry_name, name) {
+                                continue;
+                            }
+                            let entry_path = entry.path();
+                            let metadata = fs::symlink_metadata(&entry_path)
+                                .map_err(|e| io_error(&entry_path, e))?;
+                            if metadata.file_type().is_symlink() {
+                                return Err(error(
+                                    "unsafe_path",
+                                    "matching archive entry is a symlink",
+                                ));
+                            }
+                            if !metadata.is_dir() {
+                                return Err(error(
+                                    "invalid_content",
+                                    "matching archive entry is not a directory",
+                                ));
+                            }
+                            candidates.push(entry_path);
+                        }
+                    }
+                    if candidates.len() > 1 {
+                        return Err(error(
+                            "invalid_content",
+                            "ambiguous archived change for active reference",
+                        ));
+                    }
+                    match candidates.into_iter().next() {
+                        Some(path) => push_unique_path(&mut archived, path),
+                        None => push_unique_text(&mut missing, format!("{CHANGE_PREFIX}{name}")),
+                    }
+                }
+                Err(e) => return Err(io_error(&active_path, e)),
+            }
+        }
+    }
+    Ok((active, archived, missing))
+}
+
+fn normalize_task_token(token: &str) -> String {
+    const TRAILING: [char; 5] = [':', ',', '.', ';', '`'];
+    let mut value = token;
+    loop {
+        let trimmed = value.trim_end_matches(TRAILING);
+        if trimmed == value {
+            break;
+        }
+        value = trimmed;
+    }
+    value = value.trim_matches('`');
+    value.trim_end_matches(TRAILING).to_string()
+}
+
+fn parse_checkboxes(text: &str) -> std::collections::HashMap<String, Vec<bool>> {
+    let mut map: std::collections::HashMap<String, Vec<bool>> = std::collections::HashMap::new();
+    for line in text.lines() {
+        let trimmed = line.trim_start();
+        match trimmed.as_bytes().first() {
+            Some(b'-') | Some(b'*') => {}
+            _ => continue,
+        }
+        let after = &trimmed[1..];
+        if !after.starts_with(|c: char| c.is_whitespace()) {
+            continue;
+        }
+        let after_ws = after.trim_start();
+        let Some(inner) = after_ws.strip_prefix('[') else {
+            continue;
+        };
+        let Some(close) = inner.find(']') else {
+            continue;
+        };
+        let mark = &inner[..close];
+        if mark.len() != 1 {
+            continue;
+        }
+        let checked = match mark.as_bytes()[0] {
+            b'x' | b'X' => true,
+            b' ' => false,
+            _ => continue,
+        };
+        let after_close = &inner[close + 1..];
+        if !after_close.starts_with(|c: char| c.is_whitespace()) {
+            continue;
+        }
+        let token = after_close.split_whitespace().next().unwrap_or("");
+        if token.is_empty() {
+            continue;
+        }
+        let id = normalize_task_token(token);
+        if id.is_empty() {
+            continue;
+        }
+        map.entry(id).or_default().push(checked);
+    }
+    map
+}
+
+fn relative_change_path(root: &Path, path: &Path) -> String {
+    path.strip_prefix(root)
+        .map(|relative| relative.to_string_lossy().replace('\\', "/"))
+        .unwrap_or_else(|_| path.to_string_lossy().into_owned())
+}
+
+pub(crate) fn check_records(project: &Path, run_id: &str) -> Result<(serde_json::Value, bool)> {
+    let root = project_root(project)?;
+    let target = record_path(&root, run_id)?;
+    let record = read_record(&target)?;
+    validate(&record, None)?;
+    if text(record.get("run_id")) != Some(run_id) {
+        return Err(error(
+            "invalid_content",
+            "run record ID does not match requested run",
+        ));
+    }
+    let repository = record
+        .get("repository")
+        .ok_or_else(|| error("invalid_content", "Invalid repository"))?;
+    if !same_project_root(text(repository.get("root")), &root) {
+        return Err(error(
+            "run_root_mismatch",
+            "Record project/run identity mismatch",
+        ));
+    }
+    let state = text(record.get("state")).unwrap_or("").to_owned();
+    let contracts: Vec<String> = record
+        .get("contracts")
+        .and_then(Value::as_array)
+        .map(|items| {
+            items
+                .iter()
+                .filter_map(Value::as_str)
+                .map(str::to_owned)
+                .collect()
+        })
+        .unwrap_or_default();
+    let tasks: &[Value] = record.get("tasks").and_then(Value::as_array).unwrap_or(&[]);
+    let (active, archived, missing) = resolve_change_references(&root, &contracts)?;
+    if active.len() > 1 {
+        return Err(error(
+            "invalid_content",
+            "multiple active changes referenced",
+        ));
+    }
+    let mut findings: Vec<serde_json::Value> = Vec::new();
+    for expected in &missing {
+        findings.push(json!({
+            "code": "change_missing",
+            "task": null,
+            "message": format!("linked change is missing: {expected}")
+        }));
+    }
+    let (scope, applicable, change, tasks_checked);
+    if let Some(active_path) = active.first() {
+        let process_path = active_path.join("process.md");
+        let change_file = active_path.join("change.md");
+        read_check_records_file(&change_file, "change.md")?;
+        let process_bytes = read_check_records_file(&process_path, "process.md")?;
+        let process_text = String::from_utf8(process_bytes)
+            .map_err(|_| error("invalid_content", "process.md is not valid UTF-8"))?;
+        let checkboxes = parse_checkboxes(&process_text);
+        for task in tasks {
+            let id = text(task.get("id")).unwrap_or("");
+            let status = text(task.get("status")).unwrap_or("");
+            let matches: Vec<bool> = checkboxes.get(id).cloned().unwrap_or_default();
+            if matches.is_empty() {
+                findings.push(json!({
+                    "code": "missing_task_checkbox",
+                    "task": id,
+                    "message": format!("run task '{id}' has no process.md checkbox")
+                }));
+            } else if matches.len() > 1 {
+                let all_checked = matches.iter().all(|checked| *checked);
+                let any_checked = matches.iter().any(|checked| *checked);
+                let code = if all_checked != any_checked {
+                    "conflicting_task_checkbox"
+                } else {
+                    "duplicate_task_checkbox"
+                };
+                findings.push(json!({
+                    "code": code,
+                    "task": id,
+                    "message": format!("run task '{id}' has {} matching checkboxes", matches.len())
+                }));
+            } else {
+                let checked = matches[0];
+                if status == "done" && !checked {
+                    findings.push(json!({
+                        "code": "unchecked_done_task",
+                        "task": id,
+                        "message": format!("run task '{id}' is done but its checkbox is unchecked")
+                    }));
+                } else if status != "done" && checked {
+                    findings.push(json!({
+                        "code": "checked_unfinished_task",
+                        "task": id,
+                        "message": format!("run task '{id}' is {status} but its checkbox is checked")
+                    }));
+                }
+            }
+        }
+        if state == "DONE" {
+            findings.push(json!({
+                "code": "done_change_active",
+                "task": null,
+                "message": "run state DONE requires the change to be archived"
+            }));
+        }
+        scope = "active";
+        applicable = true;
+        change = Some(relative_change_path(&root, active_path));
+        tasks_checked = tasks.len();
+    } else if !archived.is_empty() {
+        scope = "archived";
+        applicable = false;
+        change = if archived.len() == 1 {
+            Some(relative_change_path(&root, &archived[0]))
+        } else {
+            None
+        };
+        tasks_checked = 0;
+    } else if !missing.is_empty() {
+        scope = "missing";
+        applicable = false;
+        change = None;
+        tasks_checked = 0;
+    } else {
+        scope = "none";
+        applicable = false;
+        change = None;
+        tasks_checked = 0;
+    }
+    let has_findings = !findings.is_empty();
+    let data = json!({
+        "run_id": run_id,
+        "state": state,
+        "scope": scope,
+        "applicable": applicable,
+        "change": change,
+        "tasks_checked": tasks_checked,
+        "findings": findings,
+    });
+    Ok((data, has_findings))
+}
+
+fn print_check_records_human(data: &serde_json::Value) {
+    let run_id = data
+        .get("run_id")
+        .and_then(|v| v.as_str())
+        .unwrap_or("unknown");
+    let scope = data
+        .get("scope")
+        .and_then(|v| v.as_str())
+        .unwrap_or("unknown");
+    let findings = data
+        .get("findings")
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default();
+    if !findings.is_empty() {
+        println!(
+            "Records check failed for run {run_id} ({} finding(s)):",
+            findings.len()
+        );
+        for finding in &findings {
+            let code = finding
+                .get("code")
+                .and_then(|v| v.as_str())
+                .unwrap_or("unknown");
+            let message = finding
+                .get("message")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            println!("  - [{code}] {message}");
+        }
+        return;
+    }
+    match scope {
+        "active" => {
+            let tasks = data
+                .get("tasks_checked")
+                .and_then(|v| v.as_u64())
+                .unwrap_or(0);
+            let change = data
+                .get("change")
+                .and_then(|v| v.as_str())
+                .unwrap_or("unknown");
+            println!(
+                "Records consistent: run {run_id} ({tasks} tasks match process.md in {change})"
+            );
+        }
+        "archived" => println!(
+            "Records check not applicable: run {run_id} change is an archived frozen snapshot."
+        ),
+        _ => println!("Records check not applicable: run {run_id} links no change contract."),
+    }
+}
+
 struct Args {
     command: String,
     project: PathBuf,
@@ -1298,6 +1765,7 @@ fn parse_args(args: &[String]) -> std::result::Result<Args, String> {
         "scope",
         "init",
         "check",
+        "check-records",
         "save",
         "status",
         "reconcile",
@@ -1305,6 +1773,22 @@ fn parse_args(args: &[String]) -> std::result::Result<Args, String> {
     .contains(&command.as_str())
     {
         return Err(format!("unknown run command: {command}"));
+    }
+    if command == "check-records" {
+        for argument in &args[1..] {
+            if [
+                "--objective",
+                "--contract",
+                "--orchestrator",
+                "--input",
+                "--expect-version",
+            ]
+            .iter()
+            .any(|flag| argument == flag || argument.starts_with(&format!("{flag}=")))
+            {
+                return Err(format!("unexpected argument: {argument}"));
+            }
+        }
     }
     let mut parsed = Args {
         command,
@@ -1556,7 +2040,7 @@ fn fail(command: &str, json: bool, error: Error) -> i32 {
 pub fn cli(args: &[String]) -> i32 {
     if crate::factory::help_requested(args) {
         println!(
-            "usage: pro5 run snapshot|scope|init|check|save|status|reconcile [--project <git-root>] [--run-id <id>] [--objective <text>] [--contract <ref>]... [--input <file>] [--expect-version <n>] [--json]"
+            "usage: pro5 run snapshot|scope|init|check|check-records|save|status|reconcile [--project <git-root>] [--run-id <id>] [--objective <text>] [--contract <ref>]... [--input <file>] [--expect-version <n>] [--json]"
         );
         println!(
             "Run records are stored at docs/agents/runs/<run-id>/run.json; --json wraps data in a schema_version 1 envelope."
@@ -1588,6 +2072,29 @@ pub fn cli(args: &[String]) -> i32 {
                     println!("{}", envelope(&command, data));
                 } else {
                     print_human(&command, &data, findings);
+                }
+                if findings { 1 } else { 0 }
+            }
+            Err(error) => fail(&command, parsed.json, error),
+        };
+    }
+    if parsed.command == "check-records" {
+        let run_id = match parsed.run_id.as_deref() {
+            Some(value) => value,
+            None => {
+                return fail(
+                    &command,
+                    parsed.json,
+                    error("usage_error", "--run-id required"),
+                );
+            }
+        };
+        return match check_records(&parsed.project, run_id) {
+            Ok((data, findings)) => {
+                if parsed.json {
+                    println!("{}", envelope(&command, data));
+                } else {
+                    print_check_records_human(&data);
                 }
                 if findings { 1 } else { 0 }
             }

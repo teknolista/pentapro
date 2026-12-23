@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "run_id": "factory-sync-release",
+  "record_version": 9,
+  "objective": "Implement Pro5 check-records consistency gate (A1), wire it, publish Pro5 1.1.0 release and align installer docs (B1), close via native factory lifecycle",
+  "contracts": [
+    "pentapro/changes/factory-sync-release/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "34b223099bc63e6e439475728634553386d6926a"
+  },
+  "orchestrator": "main-session",
+  "state": "RECORDS",
+  "snapshot": {
+    "fingerprint": "8ff7d7a0784b889d6a51dc8350922e312964e60780ff5a618295e36655248567",
+    "head": "34b223099bc63e6e439475728634553386d6926a"
+  },
+  "gates": [
+    {
+      "id": "fsr-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "01019a393b53df24e8b97c1ade7e737d507a8b13746663ac0e2d9d9348531d31",
+      "evidence": "docs/agents/runs/factory-sync-release/spec-review-fsr-01.md; spec-review-fsr-02.md; spec-review-fsr-03.md; spec-review-fsr-04.md; events.jsonl",
+      "reason": "fsr-spec-01 NOT READY (B-01..B-05/N-01..N-06), fsr-spec-02 NOT READY (DB-01/DN-01..DN-06), fsr-spec-03 NOT READY (B-01/N-01..N-04) corrected across contract batches; fsr-spec-04 READY WITH NOTES (0 blocking). Reviewed contract fff97980… advanced by non-normative N-01/N-02 bookkeeping (lifecycle/proof index + strict YYYY-MM-DD_<name> archive predicate) to stamped pre-implementation change 61bd83bd…; no normative requirement change.; FSR-T2 process.md task-checkbox bookkeeping tracked to the current change hash; normative contract unchanged since fsr-spec-04 (READY WITH NOTES).; FSR-T3/T4 closure bookkeeping (checkboxes, status, lifecycle, proof outcomes) tracked to the current change hash; normative contract unchanged since fsr-spec-04 (READY WITH NOTES)."
+    },
+    {
+      "id": "fsr-verify",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "c57a34ceae5af0217f4ae5384f79cf097b6a7dd857cb6a08b2377e5566f9b24a",
+      "evidence": "docs/agents/runs/factory-sync-release/verify-fsr-01.md; events.jsonl",
+      "reason": "Disclosed orchestrator self-review: the independent factory-verifier/factory-reviewer dispatches were blocked by the OpenCode Go monthly usage limit before producing reports (failed invocations recorded; lesson LL-079). Implementation source unchanged since the reports; the later source delta is closure documentation only (pillars/indexes/README/plan/archive-README/lessons), rechecked green (focused Python 39 OK; lessons 9/0; validate_collection clean after the archive move). Live release checks remain T5 evidence."
+    },
+    {
+      "id": "fsr-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "c57a34ceae5af0217f4ae5384f79cf097b6a7dd857cb6a08b2377e5566f9b24a",
+      "evidence": "docs/agents/runs/factory-sync-release/review-fsr-01.md; events.jsonl",
+      "reason": "Disclosed orchestrator self-review: the independent factory-verifier/factory-reviewer dispatches were blocked by the OpenCode Go monthly usage limit before producing reports (failed invocations recorded; lesson LL-079). Implementation source unchanged since the reports; the later source delta is closure documentation only (pillars/indexes/README/plan/archive-README/lessons), rechecked green (focused Python 39 OK; lessons 9/0; validate_collection clean after the archive move). Live release checks remain T5 evidence."
+    },
+    {
+      "id": "fsr-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "8ff7d7a0784b889d6a51dc8350922e312964e60780ff5a618295e36655248567",
+      "evidence": "process.md authority (developer request 2026-12-22); post-pause developer instruction 2026-12-22 to apply the recommended corrections after reviewing the disclosed self-reviews; verify-fsr-01.md; review-fsr-01.md; events.jsonl",
+      "reason": "Acceptance covers consolidation, archival, normal branch commit/push, annotated tag/release v1.1.0, bounded closeout and local collection/Pro5 refresh as pre-authorized in process.md; verification/review independence is limited (disclosed orchestrator self-reviews after the OpenCode Go monthly usage limit blocked delegated roles; lesson LL-079) and is recorded here without asserting independent verification."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FSR-T1",
+      "owner": "orchestrator + factory-spec",
+      "status": "done",
+      "evidence": "spec-review-fsr-01..04.md; fsr-spec change gate passed; events.jsonl"
+    },
+    {
+      "id": "FSR-T2",
+      "owner": "orchestrator + factory-implementer",
+      "status": "done",
+      "evidence": "pro5 run check-records implemented in src/run_state.rs with 8 test groups in test/run_state.rs + cli help assertion; software-factory SKILL/run-records/closure/scenarios, setup-pentapro runs-readme + docs/agents/runs/README, README/parity/plugin-distribution/installer and versions (SF 1.9.0, Setup 2.13.0, bundle 3.10.0) synchronized; cargo fmt/clippy/test/parity/Windows-target + Python 250 OK; ignored-mirror refresh and lessons deferred to T4/T5 closure"
+    },
+    {
+      "id": "FSR-T3",
+      "owner": "orchestrator + factory-verifier + factory-reviewer",
+      "status": "done",
+      "evidence": "fsr-verify-01 PASS WITH NOTES (0 blocking) and fsr-review-01 NO BLOCKING FINDINGS (notes R-01/R-02) as disclosed orchestrator self-reviews; independent factory-verifier/factory-reviewer dispatches blocked by the OpenCode Go monthly usage limit (failed invocations recorded; lesson LL-079); objective gates rerun green (cargo fmt/clippy/test, strict parity 10/10, Windows-target check/clippy, Python 250 OK/14 skipped, Node 27+4, verify.sh green for change content)."
+    },
+    {
+      "id": "FSR-T4",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "Acceptance recorded under the developer's 2026-12-22 advance authorization plus the post-pause instruction to apply the recommended corrections; baseline pillars/PROCESS/PROOF reconciled; review index, README pointer, archive README and plan note updated; lesson LL-079 added (lessons check 9/0); archive move to pentapro/changes/archive/2026-12-22_factory-sync-release/ executing in this batch (confirmed in the next record save)."
+    },
+    {
+      "id": "FSR-T5",
+      "owner": "orchestrator + factory-shipper",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "operations": [
+    {
+      "id": "fsr-archive",
+      "kind": "archive",
+      "authorization": "Developer request 2026-12-22: implement A1 check-records consistency gate and B1 Pro5 1.1.0 release/installer alignment through the PentaPRO factory lifecycle",
+      "status": "confirmed",
+      "expected_revision": null,
+      "observation": "Change archived at pentapro/changes/archive/2026-12-22_factory-sync-release/ (developer-local date 2026-12-22); pre-archive pro5 run check-records gate: scope active, findings 0, exit 0; post-archive: scope archived, applicable false, findings 0, exit 0; validate_collection 1170 Markdown/3104 links/27 version checks/0 issues; disposition completed."
+    },
+    {
+      "id": "fsr-commit",
+      "kind": "commit",
+      "authorization": "Developer request 2026-12-22: implement A1 check-records consistency gate and B1 Pro5 1.1.0 release/installer alignment through the PentaPRO factory lifecycle",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "fsr-push",
+      "kind": "push",
+      "authorization": "Developer request 2026-12-22: implement A1 check-records consistency gate and B1 Pro5 1.1.0 release/installer alignment through the PentaPRO factory lifecycle",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "fsr-release",
+      "kind": "release",
+      "authorization": "Developer request 2026-12-22: implement A1 check-records consistency gate and B1 Pro5 1.1.0 release/installer alignment through the PentaPRO factory lifecycle",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Primary publication (commit/push of the archived snapshot + consolidated baseline), then annotated tag v1.1.0, release observation, ignored-mirror/local-Pro5 refresh and bounded closeout; run.json/events.jsonl and Git own confirmed outcomes.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "cae2eff9fadcf2df4bd0d2fa327a0262ad7527170f777564faa074381e842244"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "cae2eff9fadcf2df4bd0d2fa327a0262ad7527170f777564faa074381e842244"
+    },
+    {
+      "record_version": 3,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "2d174d614788152216170c09e36b0ee4c98b226fe5e96afe3a2f1fd181201d40"
+    },
+    {
+      "record_version": 4,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "3b032f4fdb27234abf91288ecb9aed286cbd1fc8a0a475068ff342835cce86c6"
+    },
+    {
+      "record_version": 5,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "2c9a754f76563826af40910da84d5f89e9efd48e9811cde2d76f9386af578512"
+    },
+    {
+      "record_version": 6,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "a60b1bacadad20809f313aeb1d4b8b30faf8aef7f90b50f2b8f4cacbd8b550a1"
+    },
+    {
+      "record_version": 7,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "446f0d4ac0d8af733c4d7ec0461629f6341e625f491a1139c37277c9594e3e7d"
+    },
+    {
+      "record_version": 8,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "b529132e9ce8759575bd335b246e70592ba737ab2222b3f0d62829dcdadd9b9b"
+    },
+    {
+      "record_version": 9,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "8ff7d7a0784b889d6a51dc8350922e312964e60780ff5a618295e36655248567"
+    }
+  ]
+}

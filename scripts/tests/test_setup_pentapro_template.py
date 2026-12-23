@@ -89,7 +89,7 @@ class SetupPentaProTemplateTests(unittest.TestCase):
     def test_run_directory_template_matches_current_contract_without_repo_specific_ci(self):
         runs = (SKILL_DIR / "assets" / "runs-readme.md").read_text(encoding="utf-8")
         self.assertIn(
-            "`snapshot`, `scope`, `init`, `check`, `save`, `status`, `reconcile`",
+            "`snapshot`, `scope`, `init`, `check`, `check-records`, `save`, `status`, `reconcile`",
             runs,
         )
         self.assertIn(

@@ -8,8 +8,9 @@
 # PRO5_RELEASES_URL  releases page to read (default: teknolista/pentapro on GitHub)
 # PRO5_DOWNLOAD_URL  one folder holding the release files (mirrors, testing)
 #
-# Test-only release channel: Linux x86_64 glibc only. The script prints a PATH
-# hint instead of editing shell profiles. See README.md for limits.
+# Release channel: Linux x86_64 glibc only; checksums verify integrity, not
+# signatures. The script prints a PATH hint instead of editing shell profiles.
+# See README.md for limits.
 set -eu
 
 fail() { echo "pro5 install: $*" >&2; exit 1; }
@@ -103,7 +104,7 @@ main() {
   version="${PRO5_VERSION:-latest}"
   if [ "$version" != latest ]; then
     case "$version" in v*) ;; *) version="v$version" ;; esac
-    valid_tag "$version" || fail "not a release version: ${PRO5_VERSION:-}. Use latest or a tag like v1.0.0 or v1.0.0-test.1."
+    valid_tag "$version" || fail "not a release version: ${PRO5_VERSION:-}. Use latest or a tag like v1.1.0 or v1.0.0-test.1."
   fi
 
   releases="${PRO5_RELEASES_URL:-https://github.com/teknolista/pentapro/releases}"

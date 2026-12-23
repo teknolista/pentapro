@@ -192,7 +192,7 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         self.assertIn("not shipped by this collection; retained as dated evidence", routing)
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         for clause in (
-            "current bundle 3.9.0",
+            "current bundle 3.10.0",
             "actively maintained and evolving",
             "preserves an identical passed pre-archive `change`-basis gate through archival",
             "specific history failure",
@@ -204,10 +204,28 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         self.assertIn("host-profile check", agents)
         self.assertIn("tracked and untracked non-ignored files", agents)
         distribution = (ROOT / "docs/reference/plugin-distribution.md").read_text(encoding="utf-8")
-        self.assertIn("3.9.0 is the current bundle", distribution)
+        self.assertIn("3.10.0 is the current bundle", distribution)
         self.assertIn("Factory review follow-up bundle 3.9.0", distribution)
+        self.assertIn("Factory record-sync and Pro5 1.1.0 release bundle 3.10.0", distribution)
         parity = (ROOT / "docs/reference/pro5-runtime-parity.md").read_text(encoding="utf-8")
         self.assertIn("Archive gate preservation and diagnostics", parity)
+        self.assertIn("Record-prose consistency", parity)
+
+    def test_check_records_wiring_is_documented(self):
+        factory = (ROOT / "skills/software-factory/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("pro5 run check-records --run-id <run-id>", factory)
+        self.assertIn("never `--version`", factory)
+        records = (ROOT / "skills/software-factory/references/run-records.md").read_text(encoding="utf-8")
+        self.assertIn("pro5 run check-records --run-id <id>", records)
+        self.assertIn("Run/change prose consistency", records)
+        closure = (ROOT / "skills/software-factory/references/closure.md").read_text(encoding="utf-8")
+        self.assertIn("pro5 run check-records --run-id <run-id>", closure)
+        packaged = (ROOT / "skills/setup-pentapro/assets/runs-readme.md").read_text(encoding="utf-8")
+        self.assertIn("`check-records`", packaged)
+        tracked = (ROOT / "docs/agents/runs/README.md").read_text(encoding="utf-8")
+        self.assertIn("`check-records`", tracked)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("check-records", readme)
 
 
 if __name__ == "__main__":
