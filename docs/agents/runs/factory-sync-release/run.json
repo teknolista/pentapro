@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "factory-sync-release",
-  "record_version": 9,
+  "record_version": 11,
   "objective": "Implement Pro5 check-records consistency gate (A1), wire it, publish Pro5 1.1.0 release and align installer docs (B1), close via native factory lifecycle",
   "contracts": [
     "pentapro/changes/factory-sync-release/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "34b223099bc63e6e439475728634553386d6926a"
   },
   "orchestrator": "main-session",
-  "state": "RECORDS",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "8ff7d7a0784b889d6a51dc8350922e312964e60780ff5a618295e36655248567",
-    "head": "34b223099bc63e6e439475728634553386d6926a"
+    "head": "847a65f2ee420fc8c62a88f29e423c12bed47041"
   },
   "gates": [
     {
@@ -87,8 +87,8 @@
     {
       "id": "FSR-T5",
       "owner": "orchestrator + factory-shipper",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "Primary commit 847a65f2ee420fc8c62a88f29e423c12bed47041 pushed to origin/main (ls-remote confirmed) after the factory-shipper dispatch failed on the OpenCode Go monthly usage limit; orchestrator direct delivery with an ordinary full-checked commit (no receipt-only lane claimed; event fsr-ship-01-failed recorded). Annotated tag v1.1.0 (object ffaf022) peeled to the primary SHA; release workflow 51203795086 completed success; gh release view v1.1.0 isDraft=false isPrerelease=false with the expected 8 assets, all verified against SHA256SUMS (rc 0); v1.0.0-test.1 unchanged (tag 23746ec, prerelease, 2026-12-19, 8 assets); public one-liner (latest) and pinned PRO5_VERSION=v1.1.0 installer smokes into temporary PRO5_INSTALL_DIR both installed pro5 1.1.0 + openspec 2.4.1 and their run help lists check-records; ignored mirrors refreshed (.agents/skills identical to canonical skills/, .agents/plugin identical, agent mirrors current with the three OpenCode model lines preserved) and the local Pro5 reinstalled from accepted source (cargo install --path . --locked --root ~/.local --force; installed binary verified: run help lists check-records; live invocation returns scope archived, findings 0, exit 0). CI at freeze: Validate skill collection 51203685401 success; Validate Pro5 51203685447 rust+windows jobs success with macos still queued (the successful release workflow covers the full Linux gate suite natively)."
     }
   ],
   "operations": [
@@ -104,29 +104,29 @@
       "id": "fsr-commit",
       "kind": "commit",
       "authorization": "Developer request 2026-12-22: implement A1 check-records consistency gate and B1 Pro5 1.1.0 release/installer alignment through the PentaPRO factory lifecycle",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "847a65f2ee420fc8c62a88f29e423c12bed47041",
+      "observation": "Primary commit 847a65f2ee420fc8c62a88f29e423c12bed47041 created by the orchestrator directly after the factory-shipper dispatch failed on the OpenCode Go monthly usage limit (event fsr-ship-01-failed; no shipper outcome fabricated). 45 files staged explicitly by path; the unrelated untracked user file docs/pentapro-agent-scale-engineering-proposal.md was excluded and left untouched. Pre-commit gates: cargo fmt clean, cargo test 1175 passed/0 failed, verify.sh green for change content (sole local failure: the unrelated user file whitespace), validate_collection 0 issues."
     },
     {
       "id": "fsr-push",
       "kind": "push",
       "authorization": "Developer request 2026-12-22: implement A1 check-records consistency gate and B1 Pro5 1.1.0 release/installer alignment through the PentaPRO factory lifecycle",
-      "status": "planned",
-      "expected_revision": null,
-      "observation": null
+      "status": "confirmed",
+      "expected_revision": "847a65f2ee420fc8c62a88f29e423c12bed47041",
+      "observation": "Pushed 34b2230..847a65f to origin/main via explicit refspec (no tag following); confirmed with git ls-remote --heads origin refs/heads/main = 847a65f2ee420fc8c62a88f29e423c12bed47041. Annotated tag v1.1.0 created at the same commit and pushed (peeled commit equals the primary SHA); package_release.py --check-tag v1.1.0 OK against Cargo.toml 1.1.0. Release workflow run 51203795086 observed in progress at save time; release observation completes in the final record."
     },
     {
       "id": "fsr-release",
       "kind": "release",
       "authorization": "Developer request 2026-12-22: implement A1 check-records consistency gate and B1 Pro5 1.1.0 release/installer alignment through the PentaPRO factory lifecycle",
-      "status": "planned",
+      "status": "confirmed",
       "expected_revision": null,
-      "observation": null
+      "observation": "Tag v1.1.0 pushed at primary 847a65f (peeled equals primary); Release Pro5 (Linux) workflow 51203795086 completed success; release v1.1.0 published 2026-12-23T00:05:39Z non-draft non-prerelease with 8 assets; downloaded assets verified against SHA256SUMS (all OK, rc 0); latest and pinned installer smokes into temp PRO5_INSTALL_DIR reported pro5 1.1.0 + openspec 2.4.1 with check-records present; v1.0.0-test.1 confirmed unchanged (tag object 23746ec, prerelease, published 2026-12-19T18:44:10Z, 8 assets)."
     }
   ],
   "blockers": [],
-  "next_action": "Primary publication (commit/push of the archived snapshot + consolidated baseline), then annotated tag v1.1.0, release observation, ignored-mirror/local-Pro5 refresh and bounded closeout; run.json/events.jsonl and Git own confirmed outcomes.",
+  "next_action": "Delivery complete; this record is frozen. Later pro5 run check snapshot/head drift against this completed delivery is expected historical state (the closeout commit moves HEAD beyond the recorded snapshot); do not reopen or restamp. Independent verify/review reruns remain a successor-sprint candidate when host capacity returns (lesson LL-079).",
   "history": [
     {
       "record_version": 1,
@@ -179,6 +179,18 @@
     {
       "record_version": 9,
       "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "8ff7d7a0784b889d6a51dc8350922e312964e60780ff5a618295e36655248567"
+    },
+    {
+      "record_version": 10,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "8ff7d7a0784b889d6a51dc8350922e312964e60780ff5a618295e36655248567"
+    },
+    {
+      "record_version": 11,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "8ff7d7a0784b889d6a51dc8350922e312964e60780ff5a618295e36655248567"
     }
