@@ -165,6 +165,8 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         closeout = (ROOT / "skills/software-factory/references/delivery-closeout.md").read_text(encoding="utf-8")
         self.assertIn("pro5 events summary --run-id <run-id>", closeout)
         self.assertIn("expected historical state; do not reopen or restamp it", closeout)
+        self.assertIn("never the working tree", closeout)
+        self.assertIn("Malformed, unreadable or unfinished record/event data stays in the lightweight lane", closeout)
 
     def test_retrospective_role_is_read_only_for_metrics(self):
         roles = (ROOT / "skills/software-factory/references/roles.md").read_text(encoding="utf-8")
@@ -192,21 +194,23 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         self.assertIn("not shipped by this collection; retained as dated evidence", routing)
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         for clause in (
-            "current bundle 3.10.0",
+            "current bundle 3.10.1",
             "actively maintained and evolving",
             "preserves an identical passed pre-archive `change`-basis gate through archival",
             "specific history failure",
             "untracked non-ignored files",
             "host-profile check",
+            "target history contains a finished primary factory-shipper invocation",
         ):
             self.assertIn(clause, readme)
         agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
         self.assertIn("host-profile check", agents)
         self.assertIn("tracked and untracked non-ignored files", agents)
         distribution = (ROOT / "docs/reference/plugin-distribution.md").read_text(encoding="utf-8")
-        self.assertIn("3.10.0 is the current bundle", distribution)
+        self.assertIn("3.10.1 is the current bundle", distribution)
         self.assertIn("Factory review follow-up bundle 3.9.0", distribution)
         self.assertIn("Factory record-sync and Pro5 1.1.0 release bundle 3.10.0", distribution)
+        self.assertIn("Delivery closeout classifier bundle 3.10.1", distribution)
         parity = (ROOT / "docs/reference/pro5-runtime-parity.md").read_text(encoding="utf-8")
         self.assertIn("Archive gate preservation and diagnostics", parity)
         self.assertIn("Record-prose consistency", parity)

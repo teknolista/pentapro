@@ -3,7 +3,7 @@ name: software-factory
 description: Guide a native PentaPRO spec-driven sprint from discovery and specification review through implementation, verification, developer acceptance, consolidation, archival and authorized Git delivery. Use for a requested factory workflow or end-to-end feature/change delivery; preserve exploration-only and other explicitly narrower requests.
 license: MIT
 metadata:
-  version: "1.9.0"
+  version: "1.9.1"
 ---
 
 # Coordinate native PentaPRO delivery

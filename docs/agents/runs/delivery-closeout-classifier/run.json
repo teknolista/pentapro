@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "run_id": "delivery-closeout-classifier",
+  "record_version": 4,
+  "objective": "Fix Pro5 delivery-receipt direct-delivery eligibility classifier, sync docs/tests/versions, close factory lifecycle and refresh local collection/Pro5",
+  "contracts": [
+    "pentapro/changes/delivery-closeout-classifier/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "d32fe980574a2f3bb5bda44288ccb5ac679ec219"
+  },
+  "orchestrator": "main-session",
+  "state": "RECORDS",
+  "snapshot": {
+    "fingerprint": "6d43675728d80347e6eb84a2aa38e88f2a217816680341478cf071880e412ee5",
+    "head": "d32fe980574a2f3bb5bda44288ccb5ac679ec219"
+  },
+  "gates": [
+    {
+      "id": "dcc-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "34514229fa965f5d971176ee2daff06934b05eccc18fe455b072dc50f29afa85",
+      "evidence": "docs/agents/runs/delivery-closeout-classifier/spec-review-dcc-01.md; events.jsonl",
+      "reason": "dcc-spec-01 READY WITH NOTES (0 blocking; N-01..N-05 applied: target run.json+events validation, staged/committed/events-only/failed-shipper/absent-events/malformed fixtures, defensive message note). Reviewed change hash 6805cfd7aa1baf117316ca61b56a0e5329b403b2aea6522ee29bad80876d4eec; contract/bookkeeping edits through closure are non-normative clarifications, status/evidence and task checkboxes tracked to current change hash; normative requirements unchanged."
+    },
+    {
+      "id": "dcc-verify",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "cac4aac0c32d6286f6ba70135a3f4a5c897a62a6ec54f899fd8ed503567e4e23",
+      "evidence": "docs/agents/runs/delivery-closeout-classifier/verify-dcc-01.md; verify-dcc-02.md; events.jsonl",
+      "reason": "dcc-verify-01 PASS WITH NOTES (0 blocking) on source 98f91047…; coverage observations resolved; dcc-verify-02 delta PASS WITH NOTES (0 blocking) on corrected source cac4aac0…; src/delivery_receipts.rs unchanged between them; only expected pre-archive links remained pending closure."
+    },
+    {
+      "id": "dcc-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "cac4aac0c32d6286f6ba70135a3f4a5c897a62a6ec54f899fd8ed503567e4e23",
+      "evidence": "docs/agents/runs/delivery-closeout-classifier/review-dcc-01.md; review-dcc-02.md; events.jsonl",
+      "reason": "Fresh dcc-review-01 NO BLOCKING FINDINGS (R-01..R-04 non-blocking) on source 98f91047…; R-01..R-04 corrected in one batch; dcc-review-02 delta NO BLOCKING FINDINGS on corrected source cac4aac0…; strengthened tests remain meaningful/parallel-safe."
+    },
+    {
+      "id": "dcc-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "6d43675728d80347e6eb84a2aa38e88f2a217816680341478cf071880e412ee5",
+      "evidence": "Developer request 2026-12-23 (full review + corrections + pre-approval + archive/publication/refresh); docs/agents/runs/delivery-closeout-classifier/verify-dcc-02.md; review-dcc-02.md; events.jsonl",
+      "reason": "Acceptance covers the implemented delivery-closeout-classifier set, consolidation, archive at pentapro/changes/archive/2026-12-23_delivery-closeout-classifier/, primary normal branch commit/push via factory-shipper (or disclosed direct full-checked delivery if unavailable), bounded closeout, ignored collection mirror refresh and local Pro5 rebuild; grounded in dcc-verify-02 PASS WITH NOTES and dcc-review-02 NO BLOCKING FINDINGS (0 blocking)."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "DCC-T1",
+      "owner": "orchestrator + factory-spec",
+      "status": "done",
+      "evidence": "spec-review-dcc-01.md READY WITH NOTES (0 blocking; N-01..N-05 applied); dcc-spec change gate passed; events.jsonl"
+    },
+    {
+      "id": "DCC-T2",
+      "owner": "orchestrator + factory-implementer",
+      "status": "done",
+      "evidence": "src/delivery_receipts.rs classifier eligibility; 4 new tests in test/factory_primitives.rs (15 pass; baseline mutation fails 3/4); delivery-closeout.md/SKILL.md 1.9.1, bundle 3.10.1 metadata sync, README/parity/plugin-distribution/tests/LL-080; .agents/skills mirror refreshed."
+    },
+    {
+      "id": "DCC-T3",
+      "owner": "orchestrator + factory-verifier + factory-reviewer",
+      "status": "done",
+      "evidence": "dcc-verify-01 PASS WITH NOTES (0 blocking) and dcc-review-01 NO BLOCKING FINDINGS (R-01..R-04); corrections applied; dcc-verify-02 delta PASS WITH NOTES and dcc-review-02 delta NO BLOCKING FINDINGS (0 blocking); reports verify-dcc-01/02.md, review-dcc-01/02.md; events.jsonl; full local gates green (1179 Rust, parity 10, Python 250 OK/14 skipped, Node 27+4, host 18/18, lessons 10/0)."
+    },
+    {
+      "id": "DCC-T4",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "Developer 2026-12-23 pre-approval recorded; baseline pillars/review index/archive README/README pointer reconciled; pre-archive check-records active findings 0; archived at pentapro/changes/archive/2026-12-23_delivery-closeout-classifier/ preserving pre-archive change gate; post-archive check-records scope archived applicable false exit 0; validate_collection 1182 Markdown/3122 links/27 versions/0 issues; dcc-accept gate stamped all scope."
+    },
+    {
+      "id": "DCC-T5",
+      "owner": "orchestrator + factory-shipper",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "operations": [
+    {
+      "id": "dcc-archive",
+      "kind": "archive",
+      "authorization": "Developer request 2026-12-23: review and correct genuinely pending items, publish via factory-shipper, approve/archive the change, publish again and refresh installed collection/local Pro5",
+      "status": "confirmed",
+      "expected_revision": null,
+      "observation": "Archived at pentapro/changes/archive/2026-12-23_delivery-closeout-classifier/ (2026-12-23 developer-local date); pre-archive check-records scope active findings 0; post-archive scope archived applicable false exit 0; validate_collection 0 issues."
+    },
+    {
+      "id": "dcc-commit",
+      "kind": "commit",
+      "authorization": "Developer request 2026-12-23: review and correct genuinely pending items, publish via factory-shipper, approve/archive the change, publish again and refresh installed collection/local Pro5",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    },
+    {
+      "id": "dcc-push",
+      "kind": "push",
+      "authorization": "Developer request 2026-12-23: review and correct genuinely pending items, publish via factory-shipper, approve/archive the change, publish again and refresh installed collection/local Pro5",
+      "status": "planned",
+      "expected_revision": null,
+      "observation": null
+    }
+  ],
+  "blockers": [],
+  "next_action": "Dispatch factory-shipper for primary normal-branch commit/push of the reviewed archived snapshot, then update records with confirmed commit/push, complete bounded closeout, refresh mirrors and rebuild/install local Pro5.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "15c8ab05505deb18a5f6342457c05703ed5e183b27cda7c0f73951686e7896a9"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "47ed39c1b8c26725df5c0397ff3a79c6de863a2a3fa2b6fb8feff995247fd99f"
+    },
+    {
+      "record_version": 3,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "220c08397247597c5849cdb18f168b821eb0696a5e62bc3b8ac6a990e9ef4fee"
+    },
+    {
+      "record_version": 4,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "6d43675728d80347e6eb84a2aa38e88f2a217816680341478cf071880e412ee5"
+    }
+  ]
+}

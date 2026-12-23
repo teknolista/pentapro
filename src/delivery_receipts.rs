@@ -77,7 +77,7 @@ fn event_rows(data: &[u8]) -> std::result::Result<Vec<Value>, String> {
     Ok(rows)
 }
 
-fn event_list(data: &[u8], run_id: &str) -> std::result::Result<Vec<Value>, String> {
+fn validated_events(data: &[u8], run_id: &str) -> std::result::Result<(Vec<Value>, bool), String> {
     let events_out = event_rows(data)?;
     let invocations = events::validate_history(&events_out, run_id).map_err(|e| e.message)?;
     for series in invocations.values() {
@@ -100,72 +100,151 @@ fn event_list(data: &[u8], run_id: &str) -> std::result::Result<Vec<Value>, Stri
             Some("completed" | "result_accepted")
         )
     });
+    Ok((events_out, shipper))
+}
+
+fn event_list(data: &[u8], run_id: &str) -> std::result::Result<Vec<Value>, String> {
+    let (events_out, shipper) = validated_events(data, run_id)?;
     if !shipper {
         return Err("Missing finished primary shipper invocation".into());
     }
     Ok(events_out)
 }
 
+fn target_blob(
+    repo: &Path,
+    run_id: &str,
+    filename: &str,
+    target: Option<&str>,
+    staged: bool,
+) -> std::result::Result<Option<Vec<u8>>, String> {
+    let path = format!("docs/agents/runs/{run_id}/{filename}");
+    let listed = if staged {
+        git_bytes(repo, &["ls-files", "--stage", "--", &path])?
+    } else {
+        let target = target.ok_or("Missing comparison target".to_owned())?;
+        git_bytes(repo, &["ls-tree", target, "--", &path])?
+    };
+    if listed.is_empty() {
+        return Ok(None);
+    }
+    let object = if staged {
+        format!(":{path}")
+    } else {
+        format!(
+            "{}:{path}",
+            target.ok_or("Missing comparison target".to_owned())?
+        )
+    };
+    git_bytes(repo, &["show", &object]).map(Some)
+}
+
+enum ReceiptLaneState {
+    Receipts,
+    DirectDelivery,
+    Invalid,
+}
+
+fn receipt_lane_state(
+    repo: &Path,
+    run_id: &str,
+    target: Option<&str>,
+    staged: bool,
+) -> ReceiptLaneState {
+    let record_data = match target_blob(repo, run_id, "run.json", target, staged) {
+        Ok(Some(data)) => data,
+        _ => return ReceiptLaneState::Invalid,
+    };
+    let Ok(record) = strict_json::parse(&record_data) else {
+        return ReceiptLaneState::Invalid;
+    };
+    if run_state::validate(&record, None).is_err() {
+        return ReceiptLaneState::Invalid;
+    }
+    let events_data = match target_blob(repo, run_id, "events.jsonl", target, staged) {
+        Ok(Some(data)) => data,
+        Ok(None) => return ReceiptLaneState::DirectDelivery,
+        Err(_) => return ReceiptLaneState::Invalid,
+    };
+    match validated_events(&events_data, run_id) {
+        Ok((_, true)) => ReceiptLaneState::Receipts,
+        Ok((_, false)) => ReceiptLaneState::DirectDelivery,
+        Err(_) => ReceiptLaneState::Invalid,
+    }
+}
+
 fn check(repo: &Path, base_arg: &str, head_arg: &str, staged: bool, validate: bool) -> Value {
-    let classify = || -> std::result::Result<(String, Vec<String>, String), String> {
-        let base =
-            revision(repo, base_arg).map_err(|reason| format!("{reason}; run full checks"))?;
-        let target = if staged {
-            None
-        } else {
-            Some(revision(repo, head_arg).map_err(|reason| format!("{reason}; run full checks"))?)
-        };
-        let mut args = vec!["diff"];
-        if staged {
-            args.push("--cached");
-        }
-        args.extend(["--raw", "-z", "--no-renames", &base]);
-        if let Some(target) = &target {
-            args.push(target);
-        }
-        args.push("--");
-        let raw = git_bytes(repo, &args)
-            .map_err(|_| "Unknown comparison history; run full checks".to_owned())?;
-        let rows: Vec<&[u8]> = raw
-            .split(|b| *b == 0)
-            .filter(|part| !part.is_empty())
-            .collect();
-        if rows.is_empty() || !rows.len().is_multiple_of(2) {
-            return Err("Empty or unrecognized comparison; run full checks".into());
-        }
-        let mut paths = Vec::new();
-        let mut run_ids = std::collections::BTreeSet::new();
-        for chunk in rows.chunks(2) {
-            let meta = String::from_utf8_lossy(chunk[0]);
-            let name = String::from_utf8_lossy(chunk[1]).into_owned();
-            let fields: Vec<&str> = meta.split_whitespace().collect();
-            let matched = if fields.len() == 5
-                && fields[0] == ":100644"
-                && fields[1] == "100644"
-                && fields[4] == "M"
-            {
-                record_name(&name)
-            } else {
+    let classify =
+        || -> std::result::Result<(String, Vec<String>, String, Option<String>), String> {
+            let base =
+                revision(repo, base_arg).map_err(|reason| format!("{reason}; run full checks"))?;
+            let target = if staged {
                 None
+            } else {
+                Some(
+                    revision(repo, head_arg)
+                        .map_err(|reason| format!("{reason}; run full checks"))?,
+                )
             };
-            let Some((run_id, _)) = matched else {
-                return Err(
+            let mut args = vec!["diff"];
+            if staged {
+                args.push("--cached");
+            }
+            args.extend(["--raw", "-z", "--no-renames", &base]);
+            if let Some(target) = &target {
+                args.push(target);
+            }
+            args.push("--");
+            let raw = git_bytes(repo, &args)
+                .map_err(|_| "Unknown comparison history; run full checks".to_owned())?;
+            let rows: Vec<&[u8]> = raw
+                .split(|b| *b == 0)
+                .filter(|part| !part.is_empty())
+                .collect();
+            if rows.is_empty() || !rows.len().is_multiple_of(2) {
+                return Err("Empty or unrecognized comparison; run full checks".into());
+            }
+            let mut paths = Vec::new();
+            let mut run_ids = std::collections::BTreeSet::new();
+            for chunk in rows.chunks(2) {
+                let meta = String::from_utf8_lossy(chunk[0]);
+                let name = String::from_utf8_lossy(chunk[1]).into_owned();
+                let fields: Vec<&str> = meta.split_whitespace().collect();
+                let matched = if fields.len() == 5
+                    && fields[0] == ":100644"
+                    && fields[1] == "100644"
+                    && fields[4] == "M"
+                {
+                    record_name(&name)
+                } else {
+                    None
+                };
+                let Some((run_id, _)) = matched else {
+                    return Err(
                     "Changes include source, unknown records, additions, removals or mode changes"
                         .into(),
                 );
-            };
-            paths.push(name);
-            run_ids.insert(run_id);
-        }
-        if run_ids.len() != 1 {
-            return Err("Closeout must concern exactly one run".into());
-        }
-        Ok((run_ids.into_iter().next().unwrap(), paths, base))
-    };
-    let (run_id, paths, resolved_base) = match classify() {
+                };
+                paths.push(name);
+                run_ids.insert(run_id);
+            }
+            if run_ids.len() != 1 {
+                return Err("Closeout must concern exactly one run".into());
+            }
+            Ok((run_ids.into_iter().next().unwrap(), paths, base, target))
+        };
+    let (run_id, paths, resolved_base, target) = match classify() {
         Ok(value) => value,
         Err(reason) => return full(&reason),
     };
+    if matches!(
+        receipt_lane_state(repo, &run_id, target.as_deref(), staged),
+        ReceiptLaneState::DirectDelivery
+    ) {
+        return full(
+            "Records-only change has no finished primary factory-shipper invocation; run full checks",
+        );
+    }
     let base_arg = resolved_base.as_str();
     let mut result = Value::object([
         ("mode", Value::string("receipts")),
