@@ -44,6 +44,105 @@ def sentences(text):
     return result
 
 
+def normalized(text):
+    return " ".join(text.split())
+
+
+def missing_phrases(text, phrases):
+    haystack = normalized(text).lower()
+    return [phrase for phrase in phrases if normalized(phrase).lower() not in haystack]
+
+
+def closure_sync_errors(text):
+    return missing_phrases(
+        text,
+        (
+            "verify-ffr-02.md",
+            "review-ffr-02.md",
+            "PASS WITH NOTES",
+            "NO BLOCKING FINDINGS",
+            "c8935c4e",
+            "0c51f026",
+            "post-closure",
+            "bca34fbf",
+            "fee1803a",
+            "51639782132",
+            "18:03:35Z",
+            "51639782247",
+            "18:19:58Z",
+            "2026-12-24T19:13Z",
+            "18:08:42Z",
+            "historical",
+            "three OpenCode model",
+            "pro5 1.1.2",
+            "openspec 2.4.1",
+        ),
+    )
+
+
+STATE_PATHS = (
+    ".pentapro-engine.lock",
+    ".pentapro-stage-*",
+    ".pentapro-tx-*.tmp",
+    ".pentapro/",
+)
+
+
+def state_paths_errors(text):
+    return [path for path in STATE_PATHS if path not in text]
+
+
+def readme_structure_errors(text):
+    errors = []
+    if len(re.findall(r"(?m)^## Install PentaPRO$", text)) != 1:
+        errors.append("exactly one ## Install PentaPRO heading required")
+    if len(re.findall(r"(?m)^### Installation and activation$", text)) != 1:
+        errors.append("exactly one ### Installation and activation heading required")
+    for anchor in (
+        "- [Install PentaPRO](#install-pentapro)",
+        "  - [Installation and activation](#installation-and-activation)",
+    ):
+        if anchor not in text:
+            errors.append(f"missing TOC anchor: {anchor}")
+    markers = ("## AI development workflow", "## License and attribution", "## Data privacy")
+    positions = [text.find(marker) for marker in markers]
+    if any(position < 0 for position in positions) or positions != sorted(positions):
+        errors.append("AI workflow, License and Data privacy order invalid")
+    footer = '<p align="center"><small>'
+    if text.count(footer) != 1 or not text.rstrip().endswith("</small></p>"):
+        errors.append("single centered footer must close the README")
+    elif positions[-1] >= 0 and text.index(footer) < positions[-1]:
+        errors.append("footer must follow Data privacy")
+    return errors
+
+
+def metrics_semantics_errors(text):
+    haystack = normalized(text)
+    checks = {
+        "pre-primary cutoff": r"pre-primary observation cutoff",
+        "complete only declared window": r"`?(?:coverage:\s*)?complete`? only for the declared pre-primary window",
+        "partial for omitted/unavailable": r"`?partial`? for (?:any )?omitted(?:/| or )unavailable",
+        "later events excluded/disclosed": (
+            r"exclude(?:/| and )disclose later[^.]{0,100}"
+            r"|later[^.]{0,180}(?:excluded|exclude)[^.]{0,140}disclos"
+        ),
+    }
+    return [name for name, pattern in checks.items() if not re.search(pattern, haystack, re.I)]
+
+
+def lesson_errors(text):
+    headings = re.findall(r"(?m)^## (LL-\d{3}) — .+$", text)
+    errors = []
+    if len(headings) != 28:
+        errors.append(f"expected 28 lesson headings, got {len(headings)}")
+    if len(set(headings)) != len(headings):
+        errors.append("duplicate lesson headings")
+    for lesson_id in ("LL-096", "LL-097", "LL-098"):
+        if lesson_id not in headings:
+            errors.append(f"missing {lesson_id}")
+    return errors
+
+
 def owner(path):
     path = Path(path)
     if path == ROOT / "AGENTS.md":
@@ -363,7 +462,7 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         self.assertIn("not shipped by this collection; retained as dated evidence", routing)
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         for clause in (
-            "current bundle 3.11.2",
+            "current bundle 3.11.3",
             "actively maintained and evolving",
             "preserves an identical passed pre-archive `change`-basis gate through archival",
             "specific history failure",
@@ -376,9 +475,10 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         self.assertIn("host-profile check", agents)
         self.assertIn("tracked and untracked non-ignored files", agents)
         distribution = (ROOT / "docs/reference/plugin-distribution.md").read_text(encoding="utf-8")
-        self.assertIn("3.11.2 is the current bundle", distribution)
+        self.assertIn("3.11.3 is the current bundle", distribution)
         self.assertIn("Comprehensive review bundle 3.11.1", distribution)
         self.assertIn("Follow-up review bundle 3.11.2", distribution)
+        self.assertIn("Final audit bundle 3.11.3", distribution)
         self.assertIn("Factory review follow-up bundle 3.9.0", distribution)
         self.assertIn("Factory record-sync and Pro5 1.1.0 release bundle 3.10.0", distribution)
         self.assertIn("Delivery closeout classifier bundle 3.10.1", distribution)
@@ -598,8 +698,186 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         scenarios = (ROOT / "skills/software-factory/evals/scenarios.md").read_text(encoding="utf-8")
         self.assertIn("pre-primary observation cutoff", scenarios)
         for path in ("pentapro/product/features.md", "pentapro/production/operations.md"):
-            self.assertIn("3.11.2", (ROOT / path).read_text(encoding="utf-8"))
-        self.assertEqual((ROOT / "skills/software-factory/SKILL.md").read_text(encoding="utf-8").split('version: "', 1)[1].split('"', 1)[0], "1.9.5")
+            self.assertIn("3.11.3", (ROOT / path).read_text(encoding="utf-8"))
+        self.assertEqual((ROOT / "skills/software-factory/SKILL.md").read_text(encoding="utf-8").split('version: "', 1)[1].split('"', 1)[0], "1.9.6")
+
+    def test_final_audit_closure_sync_and_metadata(self):
+        maintained_docs = (
+            "docs/history/reviews/README.md",
+            "pentapro/proof/verification.md",
+            "pentapro/process/index.md",
+            "pentapro/production/operations.md",
+        )
+        for path in maintained_docs:
+            text = (ROOT / path).read_text(encoding="utf-8")
+            errors = closure_sync_errors(text)
+            self.assertEqual(errors, [], f"{path}: {errors}")
+            self.assertTrue(closure_sync_errors(text.replace("review-ffr-02.md", "review-ffr-01.md")))
+            self.assertTrue(closure_sync_errors(text.replace("2026-12-24T19:13Z", "")))
+            self.assertTrue(closure_sync_errors(text.replace("three OpenCode model", "OpenCode models")))
+        reviews = (ROOT / "docs/history/reviews/README.md").read_text(encoding="utf-8")
+        self.assertTrue(
+            closure_sync_errors(
+                "Factory follow-up review: verify-ffr-01 PASS WITH NOTES; publication/CI pending."
+            )
+        )
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for phrase in (
+            "2026-12-24 factory final audit",
+            "records earlier bounded corrections",
+        ):
+            self.assertIn(phrase, readme)
+        state_lines = [
+            next(line for line in readme.splitlines() if marker in line)
+            for marker in (
+                "After an interrupted operation,",
+                "- **Pro5 binary:**",
+                "- **Stale Pro5 state.**",
+            )
+        ]
+        for line in state_lines:
+            self.assertEqual(state_paths_errors(line), [])
+            self.assertTrue(state_paths_errors(line.replace(".pentapro-tx-*.tmp", "")))
+            self.assertTrue(state_paths_errors(line.replace(".pentapro/", "")))
+        stale_state = "inspect stale `.pentapro-engine.lock` or `.pentapro-stage-*` state before manual recovery"
+        self.assertTrue(state_paths_errors(stale_state))
+        runs_readme = (ROOT / "docs/agents/runs/README.md").read_text(encoding="utf-8")
+        exception_clauses = (
+            "Preserved pre-dispatch timestamp gap",
+            "ffr-spec-01-request",
+            "2026-12-24T15:00:00Z",
+            "2026-12-24T17:15:44Z",
+            "8,144-second",
+            "pre-filled",
+            "not invocation duration",
+            "preserved without rewriting",
+            "LL-096",
+        )
+        self.assertEqual(missing_phrases(runs_readme, exception_clauses), [])
+        self.assertTrue(missing_phrases("Known historical exceptions: none.", exception_clauses))
+        for path in (
+            "plugin.json",
+            ".codex-plugin/plugin.json",
+            ".antigravity-plugin/plugin.json",
+            "package.json",
+        ):
+            self.assertEqual(json.loads((ROOT / path).read_text(encoding="utf-8"))["version"], "3.11.3")
+        self.assertIn("| [Software Factory](skills/software-factory/SKILL.md) | 1.9.6 |", readme)
+        self.assertEqual(
+            (ROOT / "skills/software-factory/SKILL.md").read_text(encoding="utf-8").split('version: "', 1)[1].split('"', 1)[0],
+            "1.9.6",
+        )
+        self.assertNotIn("current bundle 3.11.2", readme)
+        distribution = (ROOT / "docs/reference/plugin-distribution.md").read_text(encoding="utf-8")
+        self.assertNotIn("3.11.2 is the current bundle", distribution)
+        self.assertIn("Final audit bundle 3.11.3", distribution)
+        for path in ("pentapro/product/features.md", "pentapro/production/operations.md"):
+            self.assertIn("current bundle is 3.11.3", (ROOT / path).read_text(encoding="utf-8"))
+
+    def test_readme_structure_and_negative_controls(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertEqual(readme_structure_errors(readme), [])
+        variants = (
+            readme.replace(
+                "## Install PentaPRO\n",
+                "## Install PentaPRO\n\n## Install PentaPRO\n",
+                1,
+            ),
+            readme.replace(
+                "### Installation and activation\n",
+                "### Installation and activation\n\n### Installation and activation\n",
+                1,
+            ),
+            readme.replace("## AI development workflow", "## Workflow removed", 1),
+            readme.replace("</small></p>", "", 1),
+            readme.replace("- [Install PentaPRO](#install-pentapro)", "- [Install PentaPRO]", 1),
+        )
+        for variant in variants:
+            self.assertTrue(readme_structure_errors(variant))
+
+    def test_metrics_semantics_across_six_software_factory_files_and_guidance(self):
+        six_files = (
+            "skills/software-factory/SKILL.md",
+            "skills/software-factory/references/roles.md",
+            "skills/software-factory/references/retrospective.md",
+            "skills/software-factory/references/delivery-closeout.md",
+            "skills/software-factory/references/execution.md",
+            "skills/software-factory/evals/scenarios.md",
+        )
+        for path in six_files:
+            text = (ROOT / path).read_text(encoding="utf-8")
+            errors = metrics_semantics_errors(text)
+            self.assertEqual(errors, [], f"{path}: {errors}")
+            self.assertTrue(metrics_semantics_errors(text.replace("pre-primary observation cutoff", "completion snapshot")))
+            self.assertTrue(metrics_semantics_errors(text.replace("`partial`", "`complete`", 1)))
+        self.assertTrue(metrics_semantics_errors("Record whole-run metrics as complete when convenient."))
+
+        events = (ROOT / "skills/software-factory/references/invocation-events.md").read_text(encoding="utf-8")
+        event_clauses = (
+            "Capture `occurred_at` from the actual host clock when appending each event.",
+            "Never prefill, backdate, copy from a plan or prior event",
+            "Request→dispatch waiting is handoff latency, not invocation duration.",
+            "Invocation elapsed time is available only from observed dispatch→terminal timestamps",
+            "request→dispatch handoff waits separately",
+            "request→dispatch gap or placeholder timestamp",
+            "preserve its bytes",
+            "component intervals",
+        )
+        self.assertEqual(missing_phrases(events, event_clauses), [])
+        self.assertTrue(missing_phrases("Request timestamps may be prefilled; use request-to-terminal elapsed time.", event_clauses))
+
+        retrospective = (ROOT / "skills/software-factory/references/retrospective.md").read_text(encoding="utf-8")
+        retrospective_clauses = (
+            "Compute timelines from observed timestamps",
+            "report request→dispatch handoff wait separately from dispatch→terminal invocation duration",
+            "never fold an unexplained, placeholder or pre-filled timestamp gap into invocation duration",
+            "disclose component intervals and treat unknown causes as unknown",
+            "phase/wall duration from observed timestamps",
+            "request→dispatch handoff wait reported separately from dispatch→terminal invocation duration",
+        )
+        self.assertEqual(missing_phrases(retrospective, retrospective_clauses), [])
+
+        execution = (ROOT / "skills/software-factory/references/execution.md").read_text(encoding="utf-8")
+        execution_clauses = (
+            "a new feature or material behavior change uses the reviewed change contract",
+            "a clearly localized, reversible bug fix or improvement with known expected behavior uses the direct implementation route with a regression or affected check",
+            "an unclear-cause defect routes through `diagnose-defect` before editing",
+            "preflight the contract's verbatim acceptance commands against installed CLI help",
+            "verify lifecycle, timing and owner claims against the owning references on the current snapshot",
+            "serialize or isolate full build/test suites that use shared target/cache directories when timing-sensitive",
+            "record the observation and isolated/full rerun results without claiming an unproven cause from temporal correlation",
+        )
+        self.assertEqual(missing_phrases(execution, execution_clauses), [])
+        self.assertTrue(missing_phrases("Run Cargo concurrently and treat any flake as contention.", execution_clauses))
+
+        scenarios = (ROOT / "skills/software-factory/evals/scenarios.md").read_text(encoding="utf-8")
+        scenario_clauses = (
+            "Final audit controls (authored, not executed model trials)",
+            "Event timestamp and dispatch-wait integrity",
+            "Parallel build/test isolation",
+            "Contract command and timing preflight",
+            "Autonomous bug-fix/improvement routing",
+            "never prefill/backdate/reuse timestamps",
+            "do not claim unproven cause from temporal correlation",
+            "Clear localized reversible bug/improvement uses direct route with regression/affected checks",
+        )
+        self.assertEqual(missing_phrases(scenarios, scenario_clauses), [])
+
+    def test_final_audit_lessons_are_complete_and_unique(self):
+        lessons = (ROOT / "docs/agents/lessons-learned.md").read_text(encoding="utf-8")
+        self.assertEqual(lesson_errors(lessons), [])
+        for clause in (
+            "## LL-096 — Capture event timestamps from the host clock and separate handoff wait from invocation duration",
+            "## LL-097 — Serialize or isolate concurrent full build/test suites sharing a target",
+            "## LL-098 — Distinguish aggregate change-scope hash from single-file digest when stamping change gates",
+            "cause unconfirmed",
+            "pro5 run scope",
+            "change-basis gates",
+            "preserved the frozen ledger unchanged",
+        ):
+            self.assertIn(clause, lessons)
+        self.assertTrue(lesson_errors(lessons.replace("## LL-098", "## LL-097")))
+        self.assertTrue(lesson_errors(lessons.replace("## LL-097 — Serialize or isolate concurrent full build/test suites sharing a target\n", "")))
 
     def test_archive_readme_indexes_every_archived_change(self):
         archive_root = ROOT / "pentapro/changes/archive"

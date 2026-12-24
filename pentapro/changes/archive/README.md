@@ -86,5 +86,6 @@ All archived change directories present in this directory are indexed below; eac
 - [2026-12-23_delivery-closeout-classifier](2026-12-23_delivery-closeout-classifier/change.md)
 - [2026-12-23_factory-metrics-pilot](2026-12-23_factory-metrics-pilot/change.md)
 - [2026-12-24_factory-comprehensive-review](2026-12-24_factory-comprehensive-review/change.md)
+- [2026-12-24_factory-final-audit](2026-12-24_factory-final-audit/change.md)
 - [2026-12-24_factory-followup-review](2026-12-24_factory-followup-review/change.md)
 - [2026-12-24_factory-review-consolidation](2026-12-24_factory-review-consolidation/change.md)

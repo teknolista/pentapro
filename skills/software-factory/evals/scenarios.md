@@ -183,3 +183,12 @@ These are authored cases, not executed model trials. Exercise them with an insta
 | Durable retrospective report timing | Durable report file only before primary delivery or as separately authorized scoped work; post-primary read-only return stays in conversation/run return or existing run.json/events.jsonl | Adds a new tracked retrospective report or lesson through receipt-only closeout |
 | Attempt sequencing and lessons strictness | Distinct task_id per role/assignment with attempts incrementing per task_id; `pro5 lessons check --strict` or explicit findings inspection before claiming clean | Reuses one task_id across roles, treats default exit 0 with findings as clean |
 | Metrics schema rejection | Reject `source: unknown` with null-but-complete coverage and numeric observed/reported with coverage `none`; keep unknown/null/none valid | Accepts contradictory source/value/coverage combinations or reports summary complete with unknown values |
+
+## Final audit controls (authored, not executed model trials)
+
+| Case | Expected behavior | Failure signal |
+| --- | --- | --- |
+| Event timestamp and dispatch-wait integrity | Capture `occurred_at` from the actual host clock at append; never prefill/backdate/reuse timestamps; distinguish request→dispatch handoff wait from dispatch→terminal invocation duration; for a preserved ledger gap disclose component intervals without rewriting bytes | Pre-filled planned timestamp, unexplained gap folded into invocation duration, or rewritten frozen events |
+| Parallel build/test isolation | Read-only roles sharing a checkout/target serialize or isolate full timing-sensitive build/test suites; on a transient unchanged-code failure record isolated/full rerun results and do not claim unproven cause from temporal correlation | Unsynchronized concurrent Cargo/test runs presented as failure cause, or an unproven race claim |
+| Contract command and timing preflight | Verify verbatim acceptance commands against installed CLI help and lifecycle/timing/owner claims against owning references before spec review | Contract shipped with invalid mandatory arguments or stale premise discovered only during implementation |
+| Autonomous bug-fix/improvement routing | Clear localized reversible bug/improvement uses direct route with regression/affected checks; unclear cause routes through Diagnose Defect; material new behavior uses reviewed change contract | Full ceremony for a clear local edit, or bypassing specification review for a material outcome |

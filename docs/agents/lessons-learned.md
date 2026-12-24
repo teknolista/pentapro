@@ -343,3 +343,42 @@ The previous living record, entries `LL-001` through `LL-070` (`LL-001`–`LL-06
 - Proposed prevention and applicability limits: record command lines with their own exit statuses (or explicit expected-findings annotations) in new evidence; do not rewrite frozen reports; distinguish expected validation findings from tool/usage failures. Applies to evidence reporting, not command exit semantics themselves.
 - Status: validated in context
 - Next verification or supersession reference: inspect the next run's verification/closure evidence for per-command statuses or explicit expected-nonzero annotations and confirm no required CLI argument is abbreviated in contract acceptance commands.
+
+## LL-096 — Capture event timestamps from the host clock and separate handoff wait from invocation duration
+
+- ID and date: LL-096, 2026-12-24.
+- Source role and task: `factory-retrospective` `ffr-retro-01` finding P2 in `factory-followup-review`; guidance, scenario, exception note and lesson persisted in `factory-final-audit`.
+- Project, environment and snapshot: PentaPRO collection at `fee1803a55a7d33076ecaa4b2bf462ee8b2439cf`; frozen `docs/agents/runs/factory-followup-review/events.jsonl`; Software Factory invocation-event and retrospective references.
+- Trigger and observation: `ffr-spec-01-request` recorded `occurred_at` `2026-12-24T15:00:00Z` while its observed `dispatched` event was `2026-12-24T17:15:44Z` (an artificial 8,144-second gap); the request time had been pre-filled rather than captured when appended, skewing phase-duration interpretation.
+- Evidence reference and gaps: `docs/agents/runs/factory-followup-review/events.jsonl` lines 1–2 and `run.json` retrospective outcome; maintained exception note in `docs/agents/runs/README.md`; updated `skills/software-factory/references/{invocation-events.md,retrospective.md}` and authored scenario. The actual request instant and reason for the wait are unrecoverable from the frozen bytes; do not infer them.
+- Cause and confidence (confirmed or hypothesis): confirmed that the recorded request timestamp was pre-filled (it predates dispatch by more than two hours); the cause of the artificial gap is a synchronization defect and any real handoff wait is unknown.
+- Correction and observed result: preserved the frozen ledger unchanged, documented the known historical exception, and added guidance requiring actual host-clock `occurred_at` at append (no prefill/backdate/copy/rounding), separate request→dispatch handoff-wait reporting, dispatch→terminal invocation duration only, and disclosure of component intervals for preserved gaps.
+- Proposed prevention and applicability limits: capture event timestamps at append from the observed host clock; compute invocation durations only from dispatched→terminal observations; report request→dispatch waits separately and never fold unexplained gaps into duration; disclose preserved historical gaps rather than rewriting bytes. Applies to factory telemetry/evidence timing, not clock authentication or recovery of lost timestamps.
+- Status: validated in context
+- Next verification or supersession reference: audit the next factory run's event ledger for monotonically observed timestamps, real dispatch/terminal intervals, separate handoff-wait reporting and no placeholder timestamps; preserve documented exceptions unchanged.
+
+## LL-097 — Serialize or isolate concurrent full build/test suites sharing a target
+
+- ID and date: LL-097, 2026-12-24.
+- Source role and task: `factory-verifier` `ffr-verify-01` N-02 and `factory-retrospective` `ffr-retro-01` finding P3 in `factory-followup-review`; guidance/scenario/lesson persisted in `factory-final-audit`.
+- Project, environment and snapshot: PentaPRO collection working tree during `factory-followup-review` implementation verification on source `8cc40265…`; `test/i17.rs:4898` (`update_switch_hosted_copilot_confirmation_paths`); local Linux Rust/Cargo environment.
+- Trigger and observation: one transient PTY test failure occurred while another factory role was active in the shared checkout/target; the unchanged code passed isolated and full reruns during the same verification round.
+- Evidence reference and gaps: `docs/agents/runs/factory-followup-review/verify-ffr-01.md` N-02 and rerun evidence; prior retrospective P3; updated `skills/software-factory/references/execution.md` and authored scenario. Parallel activity is temporal correlation only; the underlying PTY race/cause was not proven.
+- Cause and confidence (confirmed or hypothesis): confirmed transient failure and passing isolated/full reruns; cause unconfirmed and not proven to be concurrent Cargo/target contention.
+- Correction and observed result: added guidance that parallel read-only roles sharing a checkout serialize or isolate full timing-sensitive build/test suites using shared target/cache directories; on an unchanged-code transient failure record the observation and isolated/full rerun outcomes without claiming an unproven cause; scenario/tests pin the rule. This change uses serialized full Cargo gates to avoid overlap.
+- Proposed prevention and applicability limits: name shared target/cache/exclusive resources in delegation and choose serial or isolated full-suite execution when timing-sensitive; rerun unchanged-code failures isolated/full and keep test integrity (never weaken/skip). Applies to shared-workspace concurrency, not a claim that all PTY flakes stem from load.
+- Status: in test
+- Next verification or supersession reference: in the next verification/review pairing, confirm full Cargo/test suites are serialized or isolated and record any transient unchanged-code failures with isolated/full reruns and cause confidence.
+
+## LL-098 — Distinguish aggregate change-scope hash from single-file digest when stamping change gates
+
+- ID and date: LL-098, 2026-12-24.
+- Source role and task: `factory-spec` `ffa-spec-02` lesson candidate in `factory-final-audit`.
+- Project, environment and snapshot: PentaPRO collection at `fee1803a55a7d33076ecaa4b2bf462ee8b2439cf` plus `factory-final-audit` contract; `sha256(change.md)` `3bb4946…` versus `pro5 run scope` aggregate `change` `eeb7ec5b…`; `src/run_state.rs` gate-basis validation and `skills/software-factory/references/run-records.md`.
+- Trigger and observation: role packets quoted a file-only contract digest while `ffa-spec` uses `basis: change`, which Pro5 validates against the six-file aggregate `change` hash; stamping the single-file digest would fail or misrepresent the exercised scope.
+- Evidence reference and gaps: `docs/agents/runs/factory-final-audit/spec-review-ffa-02.md` N-01 and `run.json` `ffa-spec` gate evidence; LL-072 already covers reviewed-vs-final contract hash recording.
+- Cause and confidence (confirmed or hypothesis): confirmed confusion between a single file digest and the aggregate change-scope gate hash; the semantic review scope was the full six-file contract.
+- Correction and observed result: report both hashes distinctly, apply non-normative clarity notes before stamping, recapture `pro5 run scope --json`, and stamp `ffa-spec` initially with the aggregate `change` hash (`6e16c478…`) while recording the reviewed aggregate hash (`eeb7ec5b…`) in the gate reason/report; later non-normative task/closure bookkeeping recaptured the aggregate contract snapshot (observed `bc9cc016…` after T2 bookkeeping; `run.json` is authoritative for the current gate value).
+- Proposed prevention and applicability limits: capture `pro5 run scope --json` before specification dispatch and gate stamping, label the aggregate `change` hash separately from the per-file contracts map, stamp change-basis gates with the aggregate value, and recapture after any contract edit; record reviewed-vs-final hashes and distinguish initial spec stamp from later non-normative bookkeeping snapshots. Applies to gate bookkeeping, not semantic review or evidence truth.
+- Status: validated in context
+- Next verification or supersession reference: on the next active change, verify every passed `change`-basis gate snapshot equals the final `pro5 run scope` aggregate `change` value and that reports/lessons distinguish aggregate and file digests as well as initial versus bookkeeping snapshots.
