@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "factory-final-audit",
-  "record_version": 11,
+  "record_version": 14,
   "objective": "Perform a comprehensive final review of the PentaPRO collection, factory process, skills/agents/harness, Pro5 deterministic usage, script test coverage and project documentation; correct confirmed issues, archive and publish via factory-shipper, refresh installed collection and local Pro5 1.1.2",
   "contracts": [
     "pentapro/changes/factory-final-audit/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "fee1803a55a7d33076ecaa4b2bf462ee8b2439cf"
   },
   "orchestrator": "main-session",
-  "state": "SHIP",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "5dd4bbe945b48f2878f8d3626ad4c6b3d099fff68cc2a56bf34b6fec9e4801e7",
-    "head": "fee1803a55a7d33076ecaa4b2bf462ee8b2439cf"
+    "head": "3be106cd0a53b2b4aaff8ade826160567e7864ab"
   },
   "gates": [
     {
@@ -87,8 +87,8 @@
     {
       "id": "FFA-T5",
       "owner": "orchestrator + factory-shipper + factory-retrospective",
-      "status": "running",
-      "evidence": "Ready to dispatch factory-shipper for primary commit/push; local refresh/Pro5 install, retrospective and bounded receipt closeout pending."
+      "status": "done",
+      "evidence": "Primary publication by factory-shipper ffa-ship-01 (fresh, session ses_d5660f76affeoC9YXisGDfzv2F): commit 3be106cd0a53b2b4aaff8ade826160567e7864ab pushed normally to origin/main, ls-remote exact match, 38 files; verify.sh exit 0 (1265 MD/3336 links/27 versions/0 issues); CI bounded observations 19:57:51Z-19:59:19Z pending; re-query 20:00:37Z: Validate skill collection run 51657199415 success 19:59:41Z; Validate Pro5 run 51657199439 queued/in_progress (rust/windows in_progress, macos queued; pending external follow-up, not inferred success). Local refresh BEFORE retrospective: ignored mirrors synced from canonical (skills/plugin diff empty; .agents/agents matches Antigravity templates; .opencode/agents matches OpenCode templates plus exactly three model: opencode-go/deepseek-v4.1-flash#high lines for implementer/shipper/verifier); host check 18/18 current/3 metadata_customized; cargo build --release --locked and cargo install --path . --locked --root ~/.local --force --no-track exit 0 installed pro5 1.1.2 (sha256 9f5627f03e06de94c4b3a761873aa91bef93c2506b0832d949637a3b160a0d32 matching target/release/pro5) and openspec 2.4.1 (sha256 d0262f5e702b1becb5ff3a5c0de338b1feb711dd23f65d5a7ac182ed48cdfea6 matching target/release/openspec); installed-binary smoke host check 18/18/3 customized, lessons 28/0, archived run check-records applicable false/0 findings. Read-only retrospective ffa-retro-01 delivered (fresh assignment, session ses_d565ba981ffeskevlyg0lqJ2ez): provisional for closeout/pending Pro5 CI; FFA-R1..R3 satisfied/verified, FFA-R4 through publication; no escaped product defect; 1 spec rejection corrected, P3 test/narrative corrections, closure report ID distinct mapping; metrics 8 records partial cutoff; proposals preflight/unique closure IDs/post-report counts/early-or-explicit-once mirror refresh; no retire; late lesson candidates retained in return/conversation for separate scope. Final events summary observed: 9 invocations (2 spec, 2 verifier, 3 reviewer, 1 shipper, 1 retrospective), 0 open, 8 result_accepted, 1 result_rejected, retry_count 2. Bounded receipt-only closeout/freeze pending."
     }
   ],
   "operations": [
@@ -99,10 +99,26 @@
       "status": "confirmed",
       "expected_revision": null,
       "observation": "Archived at pentapro/changes/archive/2026-12-24_factory-final-audit/ on 2026-12-24; acceptance recorded from developer 2026-12-24 request; pre-archive active check-records 0 findings (state RECORDS, 5 tasks); post-archive archived check-records scope archived/applicable false/0 findings; archive README complete index 49/49 sorted unique dirs; pre-archive ffa-spec change-basis gate snapshot aa8b0efad1e8d3e1bea387323fe0c1d8327447cb30063ae2f0ef310e773244b3 preserved across archival."
+    },
+    {
+      "id": "ffa-commit",
+      "kind": "commit",
+      "authorization": "Developer request 2026-12-24: fix confirmed items, treat implemented set as approved, archive change, publish via factory-shipper, refresh project-installed collection preserving model overrides and rebuild/install local Pro5 1.1.2; no tag/release",
+      "status": "confirmed",
+      "expected_revision": "3be106cd0a53b2b4aaff8ade826160567e7864ab",
+      "observation": "Primary commit 3be106cd0a53b2b4aaff8ade826160567e7864ab created by factory-shipper ffa-ship-01 over base fee1803a55a7d33076ecaa4b2bf462ee8b2439cf; 38 files (21 modified + 17 new incl archived change and run evidence/metrics); verify.sh exit 0 (1265 MD/3336 links/27 versions/0 issues; 59 inventory; 20 cases; 268 Python OK/14 skipped; Node 27+4); secret/whitespace/mode checks clean; frozen history unchanged; ignored mirrors/target/binaries excluded; no tag/release."
+    },
+    {
+      "id": "ffa-push",
+      "kind": "push",
+      "authorization": "Developer request 2026-12-24: fix confirmed items, treat implemented set as approved, archive change, publish via factory-shipper, refresh project-installed collection preserving model overrides and rebuild/install local Pro5 1.1.2; no tag/release",
+      "status": "confirmed",
+      "expected_revision": "3be106cd0a53b2b4aaff8ade826160567e7864ab",
+      "observation": "git push --no-tags origin 3be106cd0a53b2b4aaff8ade826160567e7864ab:refs/heads/main exit 0; git ls-remote --heads origin refs/heads/main confirmed exact 3be106cd0a53b2b4aaff8ade826160567e7864ab; working tree clean; tags unchanged v1.0.0-test.1 and v1.1.0. CI bounded observations on exact commit: first query 2026-12-24T19:57:51Z runs 51657199415 (collection)/51657199439 (Pro5) queued; re-queries 19:58:30Z and 19:59:19Z collection in_progress/Pro5 queued; pending external follow-up, not inferred success."
     }
   ],
   "blockers": [],
-  "next_action": "Dispatch factory-shipper for primary commit/push including run/events/metrics; observe remote SHA/CI, then T5 local refresh/Pro5 install, read-only retrospective and bounded receipt closeout.",
+  "next_action": "Delivery complete; bounded receipt-only closeout commit/push records final state/events and freezes tracked records. Pro5 CI run 51657199439 terminal status remains external follow-up (last observed 2026-12-24T20:00:37Z queued/in_progress; collection run 51657199415 success 19:59:41Z). Late lesson candidates remain in retrospective return/conversation for separately authorized work.",
   "history": [
     {
       "record_version": 1,
@@ -167,6 +183,24 @@
     {
       "record_version": 11,
       "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "5dd4bbe945b48f2878f8d3626ad4c6b3d099fff68cc2a56bf34b6fec9e4801e7"
+    },
+    {
+      "record_version": 12,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "5dd4bbe945b48f2878f8d3626ad4c6b3d099fff68cc2a56bf34b6fec9e4801e7"
+    },
+    {
+      "record_version": 13,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "5dd4bbe945b48f2878f8d3626ad4c6b3d099fff68cc2a56bf34b6fec9e4801e7"
+    },
+    {
+      "record_version": 14,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "5dd4bbe945b48f2878f8d3626ad4c6b3d099fff68cc2a56bf34b6fec9e4801e7"
     }
