@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "factory-review-consolidation",
-  "record_version": 9,
+  "record_version": 10,
   "objective": "Evaluate attached review responses, fix confirmed factory/Pro5/documentation gaps, publish via factory-shipper and refresh local collection/Pro5",
   "contracts": [
     "pentapro/changes/factory-review-consolidation/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "9c5af73d60339fce1f6b0fd362ddff9b46fb7a3e"
   },
   "orchestrator": "main-session",
-  "state": "RECORDS",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "a2cd5c7a4c7c2b0e4ae25c7023cc6aa1e157daf9d9e63c109293de857a471954",
-    "head": "9c5af73d60339fce1f6b0fd362ddff9b46fb7a3e"
+    "head": "86c573b0a184f0cd83c8363ab3a496fab0df569b"
   },
   "gates": [
     {
@@ -87,8 +87,8 @@
     {
       "id": "FRC-T5",
       "owner": "orchestrator + factory-shipper",
-      "status": "running",
-      "evidence": "Primary publication via factory-shipper frc-ship-01 pending; then verify remote SHA/CI, refresh ignored mirrors and install Pro5 1.1.1, complete read-only retrospective, record confirmed operations/events and bounded receipt-only closeout."
+      "status": "done",
+      "evidence": "Primary commit 86c573b0a184f0cd83c8363ab3a496fab0df569b created by factory-shipper frc-ship-01 (86 files: 60 modified, 26 added incl run.json/events.jsonl/metrics.jsonl and archived change) and pushed via git push --no-tags origin 86c573...:refs/heads/main; ls-remote confirmed exact SHA; ignored mirrors/target/local Pro5 preserved. CI observed: Validate skill collection run 51573975974 completed success; Validate Pro5 run 51573975901 windows+rust completed success, macos queued at final record observation (pending status external). Pre-commit checks: cargo fmt/clippy/test/parity/Windows-target green and inherited on unchanged source, verify.sh exit 0 (1216 MD/3211 links/27 versions/0 issues, 59 inventory, 20 cases, 257 Python OK/14 skipped, Node 27+4, host 18/18), run check/check-records clean, metrics summarize 8 records/7 numeric groups/unknown 1/partial, git diff/cached --check clean. Ignored mirrors refreshed: .agents/skills and .agents/plugin identical to source, .agents/agents antigravity current, .opencode/agents current with three model overrides preserved; host check 18/18 current/3 customized. Local Pro5 rebuilt/installed 1.1.1 at ~/.local/bin (openspec 2.4.1); installed binary audit report shows closed invocations open=false, metrics summarize 8/unknown 1/partial, host check current. Read-only retrospective frc-retro-01 completed (provisional due to pending closeout/macos CI): no confirmed escaped defect, 13 accepted invocations/retry 8/4 correction batches/factory-loop 3,673,000 ms, late candidates CI observation timing and fresh-vs-continued session labeling deferred to separately scoped work because receipt-only closeout forbids source/lesson/metrics edits. Bounded receipt-only closeout records final state/events and freezes tracked records."
     }
   ],
   "operations": [
@@ -99,10 +99,26 @@
       "status": "confirmed",
       "expected_revision": null,
       "observation": "Archived at pentapro/changes/archive/2026-12-24_factory-review-consolidation/ (2026-12-24); pre-archive check-records active 0 findings; post-archive archived/applicable false/0 findings; complete archive README index 46/46; validate_collection 1214 Markdown/3211 links/27 versions/0 issues; closure verify-04 PASS and review-05 no blocking findings."
+    },
+    {
+      "id": "frc-commit",
+      "kind": "commit",
+      "authorization": "Developer request 2026-12-24: verify attached review responses, correct confirmed items, accept/archive, publish via factory-shipper, refresh installed collection/local Pro5; no tag/release",
+      "status": "confirmed",
+      "expected_revision": "86c573b0a184f0cd83c8363ab3a496fab0df569b",
+      "observation": "Primary commit 86c573b0a184f0cd83c8363ab3a496fab0df569b created by factory-shipper frc-ship-01 over base 9c5af73d60339fce1f6b0fd362ddff9b46fb7a3e; 86 intended files (60 modified, 26 added incl run.json/events.jsonl/metrics.jsonl and archived change); ignored .agents/.opencode/target/local Pro5 excluded; tracked/candidate whitespace, secret/binary/mode scans, verify.sh and run checks clean; no tag/release."
+    },
+    {
+      "id": "frc-push",
+      "kind": "push",
+      "authorization": "Developer request 2026-12-24: verify attached review responses, correct confirmed items, accept/archive, publish via factory-shipper, refresh installed collection/local Pro5; no tag/release",
+      "status": "confirmed",
+      "expected_revision": "86c573b0a184f0cd83c8363ab3a496fab0df569b",
+      "observation": "git push --no-tags origin 86c573b0a184f0cd83c8363ab3a496fab0df569b:refs/heads/main exit 0; git ls-remote --heads origin refs/heads/main = 86c573b0a184f0cd83c8363ab3a496fab0df569b; tags unchanged v1.0.0-test.1 and v1.1.0. CI: Validate skill collection run 51573975974 completed success; Validate Pro5 run 51573975901 windows+rust completed success, macos queued at 2026-12-24T11:33:56Z (subsequent status external)."
     }
   ],
   "blockers": [],
-  "next_action": "Dispatch factory-shipper frc-ship-01 for reviewed primary commit/push to origin/main (all intended source/archive/run files including metrics.jsonl; no tag/release); then verify remote SHA/CI, refresh ignored mirrors and install Pro5 1.1.1, complete read-only retrospective, record confirmed operations/events and receipt-only closeout.",
+  "next_action": "Delivery complete; bounded receipt-only closeout commit/push records final state/events and freezes tracked records. Later pro5 run check snapshot/head drift is expected historical state; do not reopen/restamp. Primary CI observations and late lesson candidates remain external/for separately scoped work.",
   "history": [
     {
       "record_version": 1,
@@ -155,6 +171,12 @@
     {
       "record_version": 9,
       "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "a2cd5c7a4c7c2b0e4ae25c7023cc6aa1e157daf9d9e63c109293de857a471954"
+    },
+    {
+      "record_version": 10,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "a2cd5c7a4c7c2b0e4ae25c7023cc6aa1e157daf9d9e63c109293de857a471954"
     }
