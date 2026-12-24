@@ -1,4 +1,16 @@
 {
+  ".github/workflows/engine.yml": {
+    "classification": "check",
+    "test_status": "direct: scripts/tests/test_release_distribution.py (workflow structure/order/mutation controls and version rewrite patterns)"
+  },
+  ".github/workflows/release.yml": {
+    "classification": "check",
+    "test_status": "direct: scripts/tests/test_release_distribution.py (workflow structure/order/tag-package controls)"
+  },
+  ".github/workflows/validate.yml": {
+    "classification": "check",
+    "test_status": "direct: scripts/tests/test_verify_sh.py (verify/CI parity and mutation controls)"
+  },
   "evals/check_factory_journey.py": {
     "classification": "check",
     "test_status": "direct: scripts/tests/test_factory_journey.py (PTY/seeded controls)"
@@ -206,6 +218,10 @@
   "scripts/verify.sh": {
     "classification": "check",
     "test_status": "orchestrates existing validated checks; structural/CI parity test: scripts/tests/test_verify_sh.py"
+  },
+  "skills/pr-quiz/assets/pr-quiz.yml": {
+    "classification": "helper",
+    "test_status": "direct: skills/pr-quiz/scripts/tests/workflow.cjs (embedded grader scenarios with API doubles)"
   },
   "skills/pr-quiz/scripts/tests/workflow.cjs": {
     "classification": "test",

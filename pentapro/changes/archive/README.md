@@ -21,8 +21,64 @@ The 2026-12-21 factory lessons follow-up is archived at [2026-12-21_factory-less
 
 The 2026-12-21 factory review follow-up is archived at [2026-12-21_factory-review-followup](2026-12-21_factory-review-followup/change.md); it closes confirmed review findings for the transition-aware Pro5 archive-gate guard/receipt diagnostics, active skill/guide/template wiring, capability-probed host/untracked-whitespace harness checks, historical notices, README/AGENTS/version sync and lessons LL-077/LL-078 without adding a compatibility surface or release.
 
-The 2026-12-22 factory sync release is archived at [2026-12-22_factory-sync-release](2026-12-22_factory-sync-release/change.md); it adds the read-only `pro5 run check-records` consistency gate with factory/guide wiring and aligns README/installer/release-distribution documentation for the pending Pro5 `v1.1.0` Linux release without new dependencies, skills or OpenSpec compatibility surfaces. Publication, tag/release and receipt evidence are owned by the run record `docs/agents/runs/factory-sync-release/run.json`.
+The 2026-12-22 factory sync release is archived at [2026-12-22_factory-sync-release](2026-12-22_factory-sync-release/change.md); it adds the read-only `pro5 run check-records` consistency gate with factory/guide wiring and aligns README/installer/release-distribution documentation for the published Pro5 `v1.1.0` Linux release without new dependencies, skills or OpenSpec compatibility surfaces. Publication, tag/release and receipt evidence are owned by the run record `docs/agents/runs/factory-sync-release/run.json`.
 
 The 2026-12-23 delivery closeout classifier change is archived at [2026-12-23_delivery-closeout-classifier](2026-12-23_delivery-closeout-classifier/change.md); it fixes `pro5 delivery receipt` classification for direct orchestrator delivery without a finished primary `factory-shipper` invocation, adds regression coverage and synchronizes delivery-closeout guidance, docs, versions (Software Factory 1.9.1, bundle 3.10.1) and lesson LL-080 without adding a dependency, skill, OpenSpec compatibility surface or release/tag.
 
 The 2026-12-23 factory metrics pilot change is archived at [2026-12-23_factory-metrics-pilot](2026-12-23_factory-metrics-pilot/change.md); it records bounded metrics-pilot guidance over existing Pro5 `metrics record|summarize`, shared/exclusive-resource delegation wording, authored scenarios/tests, lessons LL-081/LL-082 and versions Software Factory 1.9.2/bundle 3.10.2 without changing Pro5 runtime, CI, intake or release state.
+
+
+The 2026-12-24 factory review consolidation is archived at [2026-12-24_factory-review-consolidation](2026-12-24_factory-review-consolidation/change.md); it evaluates attached read-only review responses, fixes provenance/audit/OpenCode-permission/CI/inventory/documentation findings, advances Pro5 source to `1.1.1` without a new tag/release, updates Software Factory `1.9.3`/Setup PentaPRO `2.14.0`/Git Ship `2.2.2`/PentaPRO Engine `1.6.2`/bundle `3.11.0`, and records lessons LL-083–LL-091 (21 entries/0 findings) with closure verification/review, publication/CI and local refresh evidence owned by the run record.
+
+**Post-archive provenance exception (2026-12-24).** A dated disclosure note (`docs/agents/runs/factory-metrics-pilot/inputs-disclosure.md`) records hash normalization of two source inputs and replaces the full third-party post under `2026-12-23_factory-metrics-pilot/inputs/` with an attributed summary and source link; frozen contract pillars and run records remain unchanged. This archive index lists every archived change directory as a complete directory-derived index (see the complete list below); links are validated by the collection validator.
+
+## Complete archive index
+
+All archived change directories present in this directory are indexed below; each link points to its preserved `change.md`.
+
+- [2026-11-22_native-sdd-process](2026-11-22_native-sdd-process/change.md)
+- [2026-11-26_engine-foundation](2026-11-26_engine-foundation/change.md)
+- [2026-11-27_openspec-reading](2026-11-27_openspec-reading/change.md)
+- [2026-12-02_factory-invocation-history](2026-12-02_factory-invocation-history/change.md)
+- [2026-12-02_factory-quality-upgrade](2026-12-02_factory-quality-upgrade/change.md)
+- [2026-12-02_harness-review-hardening](2026-12-02_harness-review-hardening/change.md)
+- [2026-12-02_openspec-validation](2026-12-02_openspec-validation/change.md)
+- [2026-12-02_receipt-closeout](2026-12-02_receipt-closeout/change.md)
+- [2026-12-04_engine-stores-worksets](2026-12-04_engine-stores-worksets/change.md)
+- [2026-12-05_engine-extended-parity](2026-12-05_engine-extended-parity/change.md)
+- [2026-12-07_engine-baseline-reconciliation](2026-12-07_engine-baseline-reconciliation/change.md)
+- [2026-12-07_engine-task-state](2026-12-07_engine-task-state/change.md)
+- [2026-12-08_engine-approved-delivery](2026-12-08_engine-approved-delivery/change.md)
+- [2026-12-09_engine-host-automation](2026-12-09_engine-host-automation/change.md)
+- [2026-12-10_collection-engine-skill](2026-12-10_collection-engine-skill/change.md)
+- [2026-12-10_engine-full-parity](2026-12-10_engine-full-parity/change.md)
+- [2026-12-10_engine-i10-reconciliation](2026-12-10_engine-i10-reconciliation/change.md)
+- [2026-12-10_engine-release-readiness](2026-12-10_engine-release-readiness/change.md)
+- [2026-12-10_engine-runtime-hardening](2026-12-10_engine-runtime-hardening/change.md)
+- [2026-12-11_engine-transaction-assurance](2026-12-11_engine-transaction-assurance/change.md)
+- [2026-12-14_openspec-parity-refresh](2026-12-14_openspec-parity-refresh/change.md)
+- [2026-12-15_openspec-presets-store](2026-12-15_openspec-presets-store/change.md)
+- [2026-12-16_openspec-replacement](2026-12-16_openspec-replacement/change.md)
+- [2026-12-17_openspec-global-skills](2026-12-17_openspec-global-skills/change.md)
+- [2026-12-17_openspec-repo-presets](2026-12-17_openspec-repo-presets/change.md)
+- [2026-12-18_openspec-config-editor](2026-12-18_openspec-config-editor/change.md)
+- [2026-12-18_openspec-network-telemetry](2026-12-18_openspec-network-telemetry/change.md)
+- [2026-12-18_pro5-cli-rename](2026-12-18_pro5-cli-rename/change.md)
+- [2026-12-19_collection-harness-review](2026-12-19_collection-harness-review/change.md)
+- [2026-12-19_factory-pro5-convergence](2026-12-19_factory-pro5-convergence/change.md)
+- [2026-12-19_factory-review-reconciliation](2026-12-19_factory-review-reconciliation/change.md)
+- [2026-12-19_harness-review-followup](2026-12-19_harness-review-followup/change.md)
+- [2026-12-19_harness-review-second-pass](2026-12-19_harness-review-second-pass/change.md)
+- [2026-12-19_pro5-linux-installer](2026-12-19_pro5-linux-installer/change.md)
+- [2026-12-19_sprint-delivery](2026-12-19_sprint-delivery/change.md)
+- [2026-12-19_sprint-followup](2026-12-19_sprint-followup/change.md)
+- [2026-12-20_factory-readiness-followup](2026-12-20_factory-readiness-followup/change.md)
+- [2026-12-20_harness-final-review](2026-12-20_harness-final-review/change.md)
+- [2026-12-21_factory-determinism-followup](2026-12-21_factory-determinism-followup/change.md)
+- [2026-12-21_factory-hygiene-followup](2026-12-21_factory-hygiene-followup/change.md)
+- [2026-12-21_factory-lessons-followup](2026-12-21_factory-lessons-followup/change.md)
+- [2026-12-21_factory-review-followup](2026-12-21_factory-review-followup/change.md)
+- [2026-12-22_factory-sync-release](2026-12-22_factory-sync-release/change.md)
+- [2026-12-23_delivery-closeout-classifier](2026-12-23_delivery-closeout-classifier/change.md)
+- [2026-12-23_factory-metrics-pilot](2026-12-23_factory-metrics-pilot/change.md)
+- [2026-12-24_factory-review-consolidation](2026-12-24_factory-review-consolidation/change.md)

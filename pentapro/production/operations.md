@@ -2,7 +2,9 @@
 
 Status: accepted scoped baseline, 2026-11-22.
 
-At the 2026-11-22 baseline, bundle 2.0.0 contained Setup PentaPRO 2.0.0, PentaPRO 4.0.0, Software Delivery 2.0.0, Software Factory 1.0.0 and UI Design 2.0.0. The current bundle is 3.10.2 with 27 skills; the [collection catalog](../../README.md#available-skills) owns current versions and supported installation routes.
+Current-state note (2026-12-24): this pillar is chronological; later accepted sections supersede earlier dated release statements. The latest published Pro5 release is `v1.1.0` (Linux x86_64, checksums only); current source is `1.1.1`, not yet tagged or released. The current bundle is 3.11.0 with 27 skills; the [collection catalog](../../README.md#available-skills) owns current versions and supported installation routes.
+
+At the 2026-11-22 baseline, bundle 2.0.0 contained Setup PentaPRO 2.0.0, PentaPRO 4.0.0, Software Delivery 2.0.0, Software Factory 1.0.0 and UI Design 2.0.0.
 
 Adopt updates deliberately at project scope. Preserve customized guidance/profiles, logs, historical records, active contracts and staged selections. Map prior work into native records with provenance rather than fabricating a baseline. No global tool uninstall, hooks, permission weakening or application deployment is part of this migration. See the [adoption guide](../../docs/guides/native-sdd-migration.md).
 
@@ -13,7 +15,7 @@ Collection-local installed copies/profiles have been reconciled with source; for
 
 ## Engine I1 operation
 
-Build and run the local Engine using the Rust commands in the [repository README](../../README.md#pro5-110). The first increment targets observed Linux behavior; other platforms and hosted CI remain unverified. Managed files are preserved, and interrupted lock/staging state requires inspection. Installation/removal does not migrate or delete project records. [Operating contract](../changes/archive/2026-11-26_engine-foundation/production.md).
+Build and run the local Engine using the Rust commands in the [repository README](../../README.md#pro5-111). The first increment targets observed Linux behavior; other platforms and hosted CI remain unverified. Managed files are preserved, and interrupted lock/staging state requires inspection. Installation/removal does not migrate or delete project records. [Operating contract](../changes/archive/2026-11-26_engine-foundation/production.md).
 
 
 ## OpenSpec read compatibility I2
@@ -172,3 +174,7 @@ The archived [delivery-closeout-classifier change](../changes/archive/2026-12-23
 ## Factory metrics pilot operation (accepted 2026-12-23)
 
 The archived [factory-metrics-pilot change](../changes/archive/2026-12-23_factory-metrics-pilot/change.md) keeps installation and runtime compatibility unchanged. Operators continue using existing `pro5 metrics record|summarize`, `events summary` and `audit report`; guidance defines an optional bounded pilot at representative change completion with orchestrator-only writes, read-only retrospective, unknown/null/none semantics and no new ledger/dashboard/gate. The current bundle statement advances to `3.10.2`; ignored collection mirrors refresh preserving model customizations and local `~/.local/bin/pro5` is rebuilt from accepted source (`1.1.0`) verifying metrics and existing behavior. Limits: hosted CI/native non-Linux runtime/model trials and multi-run efficiency comparisons remain external; the pilot provides process and first observed data only.
+
+## Factory review consolidation operation (accepted 2026-12-24)
+
+The archived [factory-review-consolidation change](../changes/archive/2026-12-24_factory-review-consolidation/change.md) keeps published `v1.1.0` and `v1.0.0-test.1` immutable while advancing source to Pro5 `1.1.1` (not yet tagged/released). Operators build from source with `cargo build --release --locked` and install locally with `cargo install --path . --locked --root "$HOME/.local" --force --no-track`; verify `pro5 --version` `1.1.1` and `openspec --version` `2.4.1`. Source includes the direct-delivery classifier correction and `audit report` terminal-status fix absent from published `v1.1.0`; capability remains probed by command availability. OpenCode projects adopting refreshed read-only profiles receive `permission: edit: deny` on the four read-only roles while preserving local model metadata; shell remains available for verification and other hosts keep instruction-level boundaries. Run-local `metrics.jsonl` and reviewed lessons belong in the primary commit; receipt-only closeout touches only existing `run.json`/`events.jsonl`, and post-delivery retrospective is read-only before freeze. Local ignored mirrors refresh and `~/.local/bin/pro5` `1.1.1` rebuild/install are performed in the run's closure T5; recovery is reinstalling prior source/release binaries or reverting package updates. Limits: no tag/release/signing/installers, no native Windows/macOS local runtime or model/host trials; publication, hosted CI and local refresh outcomes are owned by the [run record](../../docs/agents/runs/factory-review-consolidation/run.json) and are not claimed before observed.

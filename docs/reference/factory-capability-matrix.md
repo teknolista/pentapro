@@ -16,6 +16,6 @@
 | Pro5/Git/Python/Node/Rust toolchains | Runtime automation, validation and tests as applicable | Skip with explicit “not run” and reason; use an approved equivalent rather than claiming the automatic check | versions, command output |
 | Bubblewrap/libseccomp | Some eval isolation paths | Skip isolated evals with explicit reason | probe result/test skip |
 
-## Known observed gap (this environment)
+## Known observed gap (host-dependent)
 
-- GitHub MCP (`tools.github.*`) exposed repository/PR/issue/file operations but **no Actions workflow run/log/rerun tools**. CI inspection required `gh` CLI. Record this as `Unavailable/Partial` for MCP-based CI operations until re-probed.
+- Some host sessions have exposed GitHub MCP (`tools.github.*`) repository/PR/issue/file operations but **no Actions workflow run/log/rerun tools**, requiring the `gh` CLI for CI inspection; other harnesses expose no `tools.github.*` namespace at all. Treat MCP CI availability as `Unavailable/Partial/Unknown` until probed in the actual host/session, record the probe evidence, and use the approved `gh` CLI or another verified route rather than assuming the namespace exists.

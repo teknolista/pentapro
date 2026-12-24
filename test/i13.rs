@@ -1889,7 +1889,7 @@ fn i13_version_reports_the_static_target() {
     assert_eq!(text(&out), "OpenSpec 2.4.1 (standalone)\n");
     let out = t.run(&["--version"]);
     assert!(out.status.success());
-    assert_eq!(text(&out), "pro5 1.1.0\n");
+    assert_eq!(text(&out), "pro5 1.1.1\n");
     let out = t.run(&["compat", "--help"]);
     assert!(out.status.success());
     assert!(text(&out).contains("lifecycle actions"));

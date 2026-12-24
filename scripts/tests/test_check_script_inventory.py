@@ -146,5 +146,76 @@ class ScriptInventoryTests(unittest.TestCase):
             self.assertIn("OK: 1 in-scope", r.stdout)
 
 
+    def test_workflow_yaml_in_scope_and_metadata_config_out(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            (tmp / "scripts").mkdir()
+            (tmp / "scripts" / "check_script_inventory.py").write_text(SCRIPT.read_text())
+            (tmp / ".github" / "workflows").mkdir(parents=True)
+            (tmp / ".github" / "workflows" / "ci.yml").write_text("name: CI\n")
+            (tmp / "skills" / "pr-quiz" / "assets").mkdir(parents=True)
+            (tmp / "skills" / "pr-quiz" / "assets" / "quiz.yaml").write_text("name: Quiz\n")
+            (tmp / "skills" / "cybersec" / "agents").mkdir(parents=True)
+            (tmp / "skills" / "cybersec" / "agents" / "openai.yaml").write_text("interface: {}\n")
+            (tmp / "docs").mkdir()
+            (tmp / "docs" / "config.yaml").write_text("name: docs\n")
+            (tmp / "scripts" / "script-inventory-manifest.json").write_text("{}\n")
+            r = subprocess.run(
+                [sys.executable, str(tmp / "scripts" / "check_script_inventory.py")],
+                cwd=tmp,
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn(".github/workflows/ci.yml", r.stderr)
+            self.assertIn("skills/pr-quiz/assets/quiz.yaml", r.stderr)
+            self.assertNotIn("skills/cybersec/agents/openai.yaml", r.stderr)
+            self.assertNotIn("docs/config.yaml", r.stderr)
+
+    def test_github_referenced_test_path_missing_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            (tmp / "scripts").mkdir()
+            (tmp / "scripts" / "check_script_inventory.py").write_text(SCRIPT.read_text())
+            (tmp / "scripts" / "script-inventory-manifest.json").write_text(json.dumps({
+                "scripts/check_script_inventory.py": {
+                    "classification": "helper",
+                    "test_status": "direct: .github/workflows/missing.yml",
+                },
+            }))
+            r = subprocess.run(
+                [sys.executable, str(tmp / "scripts" / "check_script_inventory.py")],
+                cwd=tmp,
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("references missing path .github/workflows/missing.yml", r.stderr)
+
+    def test_stale_manifest_entry_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            (tmp / "scripts").mkdir()
+            (tmp / "scripts" / "check_script_inventory.py").write_text(SCRIPT.read_text())
+            (tmp / "scripts" / "script-inventory-manifest.json").write_text(json.dumps({
+                "scripts/check_script_inventory.py": {
+                    "classification": "helper",
+                    "test_status": "test",
+                },
+                "scripts/stale.py": {
+                    "classification": "helper",
+                    "test_status": "test",
+                },
+            }))
+            r = subprocess.run(
+                [sys.executable, str(tmp / "scripts" / "check_script_inventory.py")],
+                cwd=tmp,
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("scripts/stale.py: manifest entry not in scope (stale)", r.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

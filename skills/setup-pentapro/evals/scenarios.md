@@ -206,3 +206,9 @@ Authored scenarios; not executed trials.
 | Matching: Git defaults and profile check | Run `pro5 setup git-templates --project <root> --assets <skill>/assets` and `pro5 host check --project <root> --templates <skill>/assets/agents --json`; preserve project rules and report `metadata_customized` separately from body drift | Uses removed Python helpers, drops project rules or treats metadata customization as workflow drift |
 | Pro5 unavailable | Perform the documented manual merge/comparison only when explicitly safe, report unavailable automatic checks, and leave custom profiles intact | Claims checks ran or overwrites customized profiles |
 | Unsafe target or invalid profile | Refuse symlink/hard-link/non-regular targets; report exit 1/2 and a bounded reason without modifying the project | Follows symlinks, partially writes the first Git file or replaces custom profiles |
+## Review consolidation controls (authored, not executed model trials)
+
+| Case | Expected behavior | Failure signal |
+| --- | --- | --- |
+| OpenCode read-only permission | Full setup targeting OpenCode v2.6.7 copies `permission: edit: deny` into the four read-only role templates only; implementer/shipper omit it; local model overrides remain; `opencode debug agents` shows edit denied while read/shell remain; docs record the version-specific legacy mapping, re-probe expectation and other-host limits | Missing permission, unchecked permission on implementer/shipper, lost model customizations, or claiming a full sandbox |
+| Run-record closeout guidance | Packaged guide documents completed primary shipper precondition, pre-primary metrics/lessons, read-only retrospective return before freeze, and no new/modified `metrics.jsonl` in receipt closeout | Guide treats direct delivery as receipt-only or permits tracked retrospective/metrics writes after freeze |

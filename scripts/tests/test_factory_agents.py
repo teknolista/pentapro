@@ -177,13 +177,25 @@ class FactoryAgentTests(unittest.TestCase):
                     metadata = yaml.load(header, Loader=UniqueLoader)
                     self.assertEqual(metadata["description"], canonical["description"])
                     self.assertEqual(body.strip(), canonical["developer_instructions"].strip())
+                    readonly = directory.name in {
+                        "factory-spec",
+                        "factory-verifier",
+                        "factory-reviewer",
+                        "factory-retrospective",
+                    }
                     expected = {"description", "mode"} if path.name == "opencode.md" else {"name", "description"}
+                    if path.name == "opencode.md" and readonly:
+                        expected.add("permission")
                     if path.name == "antigravity.md":
                         expected.add("subagent")
                         self.assertIs(metadata["subagent"], True)
                     self.assertEqual(set(metadata), expected)
                     if path.name == "opencode.md":
                         self.assertEqual(metadata["mode"], "subagent")
+                        if readonly:
+                            self.assertEqual(metadata["permission"], {"edit": "deny"})
+                        else:
+                            self.assertNotIn("permission", metadata)
                     else:
                         self.assertEqual(metadata["name"], directory.name if path.name == "cursor.md" else canonical["name"])
 

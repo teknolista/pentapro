@@ -15,11 +15,13 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "scripts" / "script-inventory-manifest.json"
 ALLOWED = {"test", "fixture-or-overlay", "helper", "check", "optional-smoke", "optional-example"}
-SUFFIXES = {".py", ".mjs", ".cjs", ".js", ".ts", ".tsx", ".sh", ".bash"}
+SCRIPT_SUFFIXES = {".py", ".mjs", ".cjs", ".js", ".ts", ".tsx", ".sh", ".bash"}
+YAML_SUFFIXES = {".yml", ".yaml"}
+YAML_ROOTS = (".github/workflows/", "skills/pr-quiz/assets/")
 EXCLUDED_PARTS = {".git", "target", "node_modules", "__pycache__", ".agents", ".opencode", ".codex"}
 EXCLUDED_PREFIXES = ("pentapro/changes/archive/",)
 REFERENCED_PATH = re.compile(
-    r"(?<![\w/.-])((?:scripts|test|evals|skills|src)/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*\.(?:py|mjs|cjs|js|ts|tsx|sh|bash|rs))\b"
+    r"(?<![\w/.-])((?:scripts|test|evals|skills|src|\.github)/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*\.(?:py|mjs|cjs|js|ts|tsx|sh|bash|rs|yml|yaml))\b"
 )
 
 
@@ -35,10 +37,14 @@ def in_scope(root: Path) -> set[str]:
         candidates = list(root.rglob("*"))
     files: set[str] = set()
     for f in candidates:
-        if not f.is_file() or f.suffix not in SUFFIXES:
+        if not f.is_file():
             continue
         rel = f.relative_to(root)
         rp = rel.as_posix()
+        suffix = f.suffix.lower()
+        executable_yaml = suffix in YAML_SUFFIXES and rp.startswith(YAML_ROOTS)
+        if suffix not in SCRIPT_SUFFIXES and not executable_yaml:
+            continue
         if any(part in EXCLUDED_PARTS for part in rel.parts) or rp.startswith(EXCLUDED_PREFIXES):
             continue
         files.add(rp)
@@ -72,15 +78,14 @@ def main() -> int:
         for reference in sorted(set(REFERENCED_PATH.findall(status))):
             if not (ROOT / reference).is_file():
                 bad.append(f"{f}: test_status references missing path {reference}")
+    for e in extra:
+        bad.append(f"{e}: manifest entry not in scope (stale)")
     if missing or bad:
         for m in missing:
             print(f"FAIL: in-scope file missing from manifest: {m}", file=sys.stderr)
         for b in bad:
             print(f"FAIL: {b}", file=sys.stderr)
         return 1
-    if extra:
-        for e in extra:
-            print(f"WARN: manifest entry not in scope (stale?): {e}", file=sys.stderr)
     print(f"OK: {len(scope)} in-scope files classified in {MANIFEST.relative_to(ROOT)}")
     return 0
 

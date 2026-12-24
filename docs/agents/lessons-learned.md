@@ -133,8 +133,8 @@ The previous living record, entries `LL-001` through `LL-070` (`LL-001`–`LL-06
 - Cause and confidence (confirmed or hypothesis): confirmed; an external billing limit, not a process or code defect, prevented the delegated roles from executing.
 - Correction and observed result: the orchestrator performed the verification/review directly, labeled both reports as disclosed self-reviews, recorded the failed dispatches as events, and presented the limitation to the developer, who paused and then authorized the recommended corrections; all objective gates were rerun and green.
 - Proposed prevention and applicability limits: when a host limit blocks a required independent role, record the dispatch failure, perform a disclosed self-review with objective rerunnable evidence, keep the independence limit explicit in gates and reports, and rerun an independent review in a successor sprint when capacity returns; never present a self-review as independent. Applies to delegation unavailability, not to roles that executed and produced findings.
-- Status: validated in context
-- Next verification or supersession reference: a successor sprint or capacity-restored host should produce the independent verify/review reports; supersede this lesson when independent role execution is reliably available.
+- Status: superseded
+- Next verification or supersession reference: independent role execution was reliably available in later runs (`delivery-closeout-classifier`, `factory-metrics-pilot`) and in the successor `factory-review-consolidation` (`verify-frc-01/02.md`, `review-frc-01/02/03.md`), including independent re-verification of `pro5 run check-records`; the fallback guidance remains historical and is not a routine substitute for available delegation.
 
 ## LL-080 — Classify lightweight lanes by eligibility, not only diff shape
 
@@ -174,3 +174,120 @@ The previous living record, entries `LL-001` through `LL-070` (`LL-001`–`LL-06
 - Proposed prevention and applicability limits: when authoring a new change's proof, recompute every count affected by added/removed artifacts and copy exact verified command arguments from current checks; never paste prior proof summaries as current evidence. Applies to evidence/status bookkeeping, not runtime behavior.
 - Status: validated in context
 - Next verification or supersession reference: recheck proof counts against actual command output at verification/acceptance whenever artifacts are added or removed.
+
+## LL-083 — Validate declared write-scope paths against the filesystem before specification review
+
+- ID and date: LL-083, 2026-12-24.
+- Source role and task: `factory-spec` `frc-spec-01` B-01 and lesson candidate in `factory-review-consolidation`.
+- Project, environment and snapshot: PentaPRO collection at `9c5af73d60339fce1f6b0fd362ddff9b46fb7a3e` plus the active corrected contract; `pentapro/changes/factory-review-consolidation/process.md`, archived inputs.
+- Trigger and observation: the first contract listed `docs/agents/runs/factory-metrics-pilot/inputs/*` in write scope even though the input files had moved under `pentapro/changes/archive/2026-12-23_factory-metrics-pilot/inputs/`, and omitted the change's future archive destination.
+- Evidence reference and gaps: `docs/agents/runs/factory-review-consolidation/spec-review-frc-01.md` B-01; corrected `process.md`; filesystem `test -e`/Git status checks.
+- Cause and confidence (confirmed or hypothesis): confirmed; the path was inferred from the related run directory without checking the post-archive location.
+- Correction and observed result: write scope now names existing archive input/new note/archive destination paths and states other frozen files stay byte-unchanged; later spec delta accepted the correction.
+- Proposed prevention and applicability limits: before spec review, verify every declared write-scope path/glob and exception against the actual filesystem/Git and future archive destination. Applies to narrow exceptions over moved/frozen records.
+- Status: validated in context
+- Next verification or supersession reference: recheck declared paths whenever records move or write scope changes; record the exact filesystem evidence in the contract/proof.
+
+## LL-084 — Disclose hash normalization and third-party redistribution changes before relying on preservation hashes
+
+- ID and date: LL-084, 2026-12-24.
+- Source role and task: attached external review FMP-REV-01/N-05 evaluated in `factory-review-consolidation`.
+- Project, environment and snapshot: PentaPRO collection at `9c5af73d60339fce1f6b0fd362ddff9b46fb7a3e`; `docs/agents/runs/factory-metrics-pilot/` and archived `inputs/`.
+- Trigger and observation: inputs preserved as untracked developer files had recorded hash prefixes `4d12eb61…`/`968c0b72…`, but committing them after whitespace normalization produced different hashes (`f1e0e154…`/`bff4f6b3…`); the third-party post was also stored in full under the archive.
+- Evidence reference and gaps: `docs/agents/runs/factory-metrics-pilot/inputs-disclosure.md`; `sha256sum` of current inputs; frozen run/change records unchanged; original full digests unavailable locally.
+- Cause and confidence (confirmed or hypothesis): confirmed; normalization occurred between hash observation and commit, and no prohibition on full third-party text was recorded.
+- Correction and observed result: added a dated disclosure note with available prefixes/sources, committed/current hashes, cause and irrecoverability limit; replaced only the full third-party post with an attributed summary and source link, preserving attribution; froze all other records.
+- Proposed prevention and applicability limits: treat preservation hashes as evidence to recheck before committing moved inputs; disclose any byte normalization with old/new digests and avoid redistributing full external copyrighted text in repository records; record only evidence actually available. Applies to provenance of externally supplied inputs, not product behavior.
+- Status: validated in context
+- Next verification or supersession reference: recompute and disclose hashes whenever archived inputs change; validate links and confirm frozen files unchanged.
+
+## LL-085 — Record run-local metrics before the primary commit and keep receipt-only closeout to existing run records
+
+- ID and date: LL-085, 2026-12-24.
+- Source role and task: `factory-spec` `frc-spec-01` B-02/NB-01/NB-03 and `frc-spec-02` NB-01/NB-03 in `factory-review-consolidation`.
+- Project, environment and snapshot: PentaPRO collection at `9c5af73d60339fce1f6b0fd362ddff9b46fb7a3e`; `skills/software-factory` guidance and `src/delivery_receipts.rs`.
+- Trigger and observation: new metrics-before-primary guidance initially conflicted with existing SKILL/execution/retrospective timing that placed retrospective/metrics after primary delivery/closeout; receipt-only lane accepts only existing run.json/events.jsonl, so a new/modified metrics.jsonl would be rejected or escape the lane; a dispatched retrospective return also must precede the freeze.
+- Evidence reference and gaps: spec reviews `spec-review-frc-01.md` B-02 and `spec-review-frc-02.md` NB-01/NB-03; `src/delivery_receipts.rs`; updated guidance/tests.
+- Cause and confidence (confirmed or hypothesis): confirmed; ordering rule was added locally without tracing all owner instructions and event-recording boundaries.
+- Correction and observed result: aligned SKILL/execution/retrospective/delivery-closeout/roles and this change's tasks: record final run metrics before primary commit and include metrics.jsonl there; primary delivery → read-only retrospective return and event recording in existing run.json/events.jsonl → bounded receipt-only closeout/freeze; no post-closeout metrics record.
+- Proposed prevention and applicability limits: for any artifact/lane ordering rule, search every owning guidance file and task sequence for temporal conflicts, place artifact creation before a lane that cannot carry it, and finish dispatched-role returns/events before freeze. Applies to multi-artifact closeout and receipt workflows.
+- Status: validated in context
+- Next verification or supersession reference: test closeout validation on staged records and check guidance/ordering consistency when metrics or retrospective steps change.
+
+## LL-086 — Enforce read-only role boundaries at host permissions where supported without assuming shell isolation
+
+- ID and date: LL-086, 2026-12-24.
+- Source role and task: attached external review read-only-permissions finding evaluated in `factory-review-consolidation`.
+- Project, environment and snapshot: PentaPRO collection at `9c5af73d60339fce1f6b0fd362ddff9b46fb7a3e`; Setup PentaPRO OpenCode templates and `scripts/tests/test_factory_agents.py`; OpenCode v2.6.7 probe.
+- Trigger and observation: four read-only OpenCode role templates had no host permission restriction, so the host treated them like implementer with edit/write/patch allowed; instruction-only read-only is not a security boundary.
+- Evidence reference and gaps: `opencode debug agents` probe on v2.6.7; template metadata tests; local mirror with three preserved model overrides; docs record legacy top-level `permission:` mapping and shell limitation.
+- Cause and confidence (confirmed or hypothesis): confirmed; role templates expressed boundaries in prose only, and the host supports an edit-deny permission.
+- Correction and observed result: added `permission: edit: deny` to the four read-only OpenCode templates only, tests assert positive/negative metadata and implementer/shipper omission; refreshed local mirror preserves model lines and host probe reports host edit denied while read/shell remain.
+- Proposed prevention and applicability limits: where a host exposes role permission controls, enforce read-only edit/write denial at the host layer as defense-in-depth, keep tests for allowed roles, document host version/legacy mapping and re-probe after upgrades; shell remains allowed for checks and is not a full sandbox. Applies to host-specific role adapters, not a substitute for sandboxing or human approval.
+- Status: validated in context
+- Next verification or supersession reference: re-probe `opencode debug agents` after host version/template changes and keep metadata/tests synchronized.
+
+## LL-087 — Generate and assert completeness for directory-derived indexes and mirrored guides
+
+- ID and date: LL-087, 2026-12-24.
+- Source role and task: `factory-verifier` `frc-verify-01` B02/B03/N03 and `factory-reviewer` `frc-review-01` B-01/B-02 in `factory-review-consolidation`.
+- Project, environment and snapshot: PentaPRO collection working tree over `9c5af73d60339fce1f6b0fd362ddff9b46fb7a3e`.
+- Trigger and observation: archive README claimed a complete directory-derived index while linking only part of the 45 archived directories, and the packaged run-directory guide lacked the historical-exceptions section present in the tracked guide; the collection validator only checks existing links, and existing tests did not assert index completeness or packaged-guide exception clauses.
+- Evidence reference and gaps: `verify-frc-01.md` B02/B03/N03; `review-frc-01.md` B-01/B-02; updated `pentapro/changes/archive/README.md`, `skills/setup-pentapro/assets/runs-readme.md`, and `scripts/tests/test_instruction_ownership.py`/`test_setup_pentapro_template.py`.
+- Cause and confidence (confirmed or hypothesis): confirmed; completeness and cross-copy sync were assumed from prose rather than mechanically derived/asserted.
+- Correction and observed result: generated the complete archive index from the directory listing, added a test requiring every archive directory link, copied the matching historical-exceptions section into the packaged guide, and added template assertions; focused tests pass.
+- Proposed prevention and applicability limits: generate directory-derived lists from the filesystem, add completeness/sync assertions and negative controls, and verify mirrored guidance copies together; do not equate link validity with index completeness. Applies to derived documentation/indexes and packaged copies of tracked guides.
+- Status: validated in context
+- Next verification or supersession reference: rerun completeness tests whenever archive directories or packaged guides change; update the index on archival before acceptance.
+
+## LL-088 — Recompute every recorded provenance hash after the last artifact edit
+
+- ID and date: LL-088, 2026-12-24.
+- Source role and task: `factory-verifier` `frc-verify-01` B01 and `factory-reviewer` `frc-review-01` B-03 in `factory-review-consolidation`.
+- Project, environment and snapshot: PentaPRO collection working tree over `9c5af73d60339fce1f6b0fd362ddff9b46fb7a3e`; archived inputs disclosure.
+- Trigger and observation: the disclosure note recorded `84ec647e…` for the replacement summary, but editing the summary's relative link afterward changed the actual SHA-256 to `41a8acd9…`; verification found the documented digest did not reproduce.
+- Evidence reference and gaps: `verify-frc-01.md` FRC-V3-B01; `review-frc-01.md` B-03; `sha256sum` and `git show HEAD:<path> | sha256sum` checks.
+- Cause and confidence (confirmed or hypothesis): confirmed; the hash was captured before the final content edit and not recomputed before acceptance.
+- Correction and observed result: recomputed the final file digest and updated the disclosure note; verified proposal/current/committed hashes against filesystem and base Git blob; validation passes.
+- Proposed prevention and applicability limits: compute all recorded hashes from final artifact bytes after the last edit and include an explicit hash-verification command in proof; distinguish recoverable current hashes from unavailable historical digests. Applies to provenance/evidence records, not cryptographic authenticity.
+- Status: validated in context
+- Next verification or supersession reference: rerun sha256sum/evidence comparisons whenever a referenced artifact changes; record final values in the acceptance proof.
+
+## LL-089 — Verify full recorded digests, not prefixes
+
+- ID and date: LL-089, 2026-12-24.
+- Source role and task: `factory-reviewer` `frc-review-02` B-04 in `factory-review-consolidation`.
+- Project, environment and snapshot: PentaPRO collection working tree over `9c5af73d60339fce1f6b0fd362ddff9b46fb7a3e`; provenance disclosure and archived third-party summary.
+- Trigger and observation: the recorded historical committed post digest began with the correct `bff4f6b3…` prefix but was 62 hex characters (missing `cc`) and failed exact comparison with the base Git blob; the archived summary repeated the wrong token.
+- Evidence reference and gaps: `review-frc-02.md` B-04; exact `git show 9c5af73…:<path> | sha256sum` comparison; `sha256sum` of current files.
+- Cause and confidence (confirmed or hypothesis): confirmed; prefix matching was mistaken for full-digest verification, and the typo propagated into two documents.
+- Correction and observed result: corrected both records to the full 64-character historical digest, recomputed and updated the current replacement post hash, and added a test checking only the complete archive index list; exact hash checks pass.
+- Proposed prevention and applicability limits: extract recorded hex tokens, require 64 characters, and compare exact equality with `sha256sum`/`git show` for every recorded digest; do not treat prefix agreement as verification. Applies to provenance/evidence documentation, not cryptographic authenticity.
+- Status: validated in context
+- Next verification or supersession reference: rerun exact digest verification whenever referenced bytes or provenance notes change and record the commands/results in proof.
+
+## LL-090 — Run the tracked whitespace check after accountability edits
+
+- ID and date: LL-090, 2026-12-24.
+- Source role and task: `factory-verifier` `frc-verify-03` FRC3-B01 and `factory-reviewer` `frc-review-04` B-01 in `factory-review-consolidation`.
+- Project, environment and snapshot: PentaPRO collection working tree over `9c5af73d60339fce1f6b0fd362ddff9b46fb7a3e`; five reconciled baseline pillar files after archival.
+- Trigger and observation: appending sections to already newline-terminated Markdown left an extra blank line at EOF in five files (`pentapro/process/index.md`, `product/features.md`, `production/operations.md`, `project/architecture.md`, `proof/verification.md`); `git diff HEAD --check` exited 2 with `new blank line at EOF` while untracked whitespace checks passed.
+- Evidence reference and gaps: `verify-frc-03.md` FRC3-B01; `review-frc-04.md` B-01; `git diff HEAD --check` before/after fix.
+- Cause and confidence (confirmed or hypothesis): confirmed; reconciliation edits appended a final newline without trimming the existing trailing terminator, and whitespace gates were not rerun after those documentation edits.
+- Correction and observed result: trimmed each file to one trailing newline; `git diff HEAD --check` exit 0; `validate_collection.py` remained 0 issues.
+- Proposed prevention and applicability limits: run the tracked whitespace/diff check (and repository verify script when proportionate) after the final documentation reconciliation edit; catches whitespace only, not content accuracy or snapshot bookkeeping. Applies to Markdown/prose closure edits.
+- Status: validated in context
+- Next verification or supersession reference: rerun whitespace and collection checks after every post-acceptance record/document edit and before closing the delivery receipt lane.
+
+## LL-091 — Describe operational effects from observed state, not anticipated completion
+
+- ID and date: LL-091, 2026-12-24.
+- Source role and task: `factory-verifier` `frc-verify-03` FRC3-B02 and `factory-reviewer` `frc-review-04` B-02/B-03 in `factory-review-consolidation`.
+- Project, environment and snapshot: PentaPRO collection working tree over `9c5af73d60339fce1f6b0fd362ddff9b46fb7a3e`; production operations baseline and closure run record.
+- Trigger and observation: the accepted production baseline claimed local mirrors were refreshed and `~/.local/bin/pro5` rebuilt/installed `1.1.1` plus hosted CI evidence recorded, while the installed binary was still `1.1.0`, `run.json.operations` was empty, T5 was pending and `pro5 run check` reported a stale snapshot and pending `frc-accept`.
+- Evidence reference and gaps: `verify-frc-03.md` FRC3-B02; `review-frc-04.md` B-02/B-03; `pro5 run status`/`run check` and `~/.local/bin/pro5 --version`.
+- Cause and confidence (confirmed or hypothesis): confirmed; closure prose described intended T5 outcomes as present state before execution, and final acceptance/save ordering left the record stale.
+- Correction and observed result: reworded operations to state T5 performs refresh/install and outcomes are owned by the run record after observation; fixed whitespace, then reconciled the run record snapshot/gates/tasks and reran `pro5 run check` clean.
+- Proposed prevention and applicability limits: phrase post-acceptance operations as pending or procedure until the run record confirms observed effects, and perform the final run-record snapshot/gate save after the last document edit; limits: local record checks cannot authenticate external binary/CI claims. Applies to closure baselines and run records.
+- Status: validated in context
+- Next verification or supersession reference: verify final mirror/binary/remote/CI state directly and record observations in the run record before receipt-only closeout freezes it.

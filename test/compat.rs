@@ -2219,6 +2219,95 @@ fn audit_report_composes_one_run_read_only() {
 }
 
 #[test]
+fn audit_report_classifies_only_pending_dispatch_states_as_open() {
+    let t = Temp::new();
+    let run_dir = t.project().join("docs/agents/runs/r1");
+    fs::create_dir_all(&run_dir).unwrap();
+    fs::write(
+        run_dir.join("run.json"),
+        r#"{"schema_version":1,"run_id":"r1","record_version":2,"objective":"Test run","repository":{"root":"/x","branch":"main","base_commit":"abc"},"orchestrator":"main-session","state":"VERIFY","snapshot":{"fingerprint":"f","head":"abc"},"gates":[],"tasks":[],"operations":[],"blockers":[],"next_action":"Continue","history":[]}"#,
+    )
+    .unwrap();
+    let events = [
+        ("i-open-request", "dispatch_requested"),
+        ("i-open-dispatched", "dispatch_requested"),
+        ("i-open-dispatched", "dispatched"),
+        ("i-interrupted", "dispatch_requested"),
+        ("i-interrupted", "dispatched"),
+        ("i-interrupted", "interrupted"),
+        ("i-dispatch-failed", "dispatch_requested"),
+        ("i-dispatch-failed", "dispatch_failed"),
+        ("i-failed", "dispatch_requested"),
+        ("i-failed", "dispatched"),
+        ("i-failed", "failed"),
+        ("i-cancelled", "dispatch_requested"),
+        ("i-cancelled", "dispatched"),
+        ("i-cancelled", "cancelled"),
+        ("i-accepted", "dispatch_requested"),
+        ("i-accepted", "dispatched"),
+        ("i-accepted", "completed"),
+        ("i-accepted", "result_accepted"),
+        ("i-rejected", "dispatch_requested"),
+        ("i-rejected", "dispatched"),
+        ("i-rejected", "completed"),
+        ("i-rejected", "result_rejected"),
+    ];
+    let mut lines = String::new();
+    for (index, (invocation, event_type)) in events.iter().enumerate() {
+        lines.push_str(
+            &serde_json::json!({
+                "event_id": format!("e{index}"),
+                "invocation_id": invocation,
+                "event_type": event_type,
+            })
+            .to_string(),
+        );
+        lines.push('\n');
+    }
+    fs::write(run_dir.join("events.jsonl"), lines).unwrap();
+
+    let out = t.run(&["audit", "report", "--run", "r1", "--json"]);
+    assert!(out.status.success());
+    let report = v(&out);
+    let invocations = report["invocations"].as_array().unwrap();
+    assert_eq!(invocations.len(), 8);
+    for (invocation, open) in [
+        ("i-open-request", true),
+        ("i-open-dispatched", true),
+        ("i-interrupted", false),
+        ("i-dispatch-failed", false),
+        ("i-failed", false),
+        ("i-cancelled", false),
+        ("i-accepted", false),
+        ("i-rejected", false),
+    ] {
+        let entry = invocations
+            .iter()
+            .find(|entry| entry["invocationId"] == invocation)
+            .unwrap_or_else(|| panic!("missing invocation {invocation}"));
+        assert_eq!(entry["open"], open, "{invocation}");
+    }
+    let gaps: Vec<_> = report["coverageGaps"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|gap| gap.as_str())
+        .collect();
+    assert_eq!(
+        gaps,
+        vec![
+            "invocation 'i-open-request' is open",
+            "invocation 'i-open-dispatched' is open"
+        ]
+    );
+
+    let out = t.run(&["audit", "report", "--run", "r1"]);
+    assert!(out.status.success());
+    let human = String::from_utf8_lossy(&out.stdout);
+    assert!(human.contains("Invocations: 8 (2 open)"), "{human}");
+}
+
+#[test]
 fn audit_report_rejects_unsafe_paths_and_identity_mismatch() {
     fn write_run(dir: &Path, id: &str, objective: &str) {
         fs::create_dir_all(dir).unwrap();

@@ -2,6 +2,8 @@ import copy
 import json
 import pathlib
 import re
+import tempfile
+import tomllib
 import unittest
 
 import yaml
@@ -81,6 +83,11 @@ def assert_engine_workflow_contract(workflow):
         ):
             if command not in active:
                 raise AssertionError(f"{name}: missing active command {command!r}")
+        combined = "\n".join(active)
+        if 'version = "1\\.1\\.1"' not in combined:
+            raise AssertionError(f"{name}: missing 1.1.1 predecessor rewrite pattern")
+        if 'pro5 1.1.1' not in combined:
+            raise AssertionError(f"{name}: missing pro5 1.1.1 version assertion")
         if name == "windows":
             if "cargo test --locked --test parity" not in active:
                 raise AssertionError("windows: missing active parity command")
@@ -344,6 +351,23 @@ class ReleaseDistributionTests(unittest.TestCase):
         variant["jobs"]["rust"]["steps"].reverse()
         mutations.append(("reverse Rust step order", variant))
 
+        for job_name in ("rust", "macos", "windows"):
+            variant = mutated()
+            step = next(
+                step for step in variant["jobs"][job_name]["steps"]
+                if step.get("name") == "Build previous artifact for upgrade smoke"
+            )
+            step["run"] = step["run"].replace(r"1\.1\.1", r"1\.1\.0")
+            mutations.append((f"{job_name}: rollback predecessor rewrite pattern", variant))
+
+            variant = mutated()
+            step = next(
+                step for step in variant["jobs"][job_name]["steps"]
+                if step.get("name") == "Install, upgrade, remove, rollback smoke"
+            )
+            step["run"] = step["run"].replace("pro5 1.1.1", "pro5 1.1.0")
+            mutations.append((f"{job_name}: rollback expected version", variant))
+
         for label, variant in mutations:
             with self.assertRaises(AssertionError, msg=label):
                 assert_engine_workflow_contract(variant)
@@ -356,6 +380,38 @@ class ReleaseDistributionTests(unittest.TestCase):
         self.assertIn("PRO5_DOWNLOAD_URL=http://127.0.0.1", smoke)
         self.assertIn("sh scripts/install/install.sh", smoke)
         self.assertIn("--version", smoke)
+
+    def test_every_rust_test_target_is_declared_and_present(self):
+        cargo_text = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
+        actual = sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / "test").glob("*.rs"))
+        data = tomllib.loads(cargo_text)
+        declared = sorted(entry["path"] for entry in data.get("test", []))
+
+        def mismatches(cargo, files):
+            tests = tomllib.loads(cargo).get("test", [])
+            declared_paths = sorted(entry["path"] for entry in tests)
+            actual_paths = sorted(files)
+            return (
+                sorted(set(actual_paths) - set(declared_paths)),
+                sorted(set(declared_paths) - set(actual_paths)),
+            )
+
+        self.assertEqual(mismatches(cargo_text, actual), ([], []))
+        for path in declared:
+            self.assertTrue((ROOT / path).is_file(), path)
+        self.assertIn("[[test]]", cargo_text)
+        with tempfile.TemporaryDirectory() as temp:
+            root = pathlib.Path(temp)
+            (root / "test").mkdir()
+            (root / "test" / "declared.rs").write_text("")
+            (root / "test" / "undeclared.rs").write_text("")
+            cargo = '[[test]]\nname = "declared"\npath = "test/declared.rs"\n'
+            self.assertEqual(
+                mismatches(cargo, sorted(p.relative_to(root).as_posix() for p in (root / "test").glob("*.rs"))),
+                (["test/undeclared.rs"], []),
+            )
+            missing = '[[test]]\nname = "declared"\npath = "test/declared.rs"\n[[test]]\nname = "gone"\npath = "test/gone.rs"\n'
+            self.assertEqual(mismatches(missing, ["test/declared.rs"]), ([], ["test/gone.rs"]))
 
 
 if __name__ == "__main__":

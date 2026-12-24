@@ -2,7 +2,7 @@
 
 **Status:** proposta consolidada de trabalho; não é baseline aceita nem autorização de implementação, publicação, release ou adoção em consumidores.
 
-**Data:** 2026-12-12; entregas reconciliadas em 2026-12-19; pendências diferidas de lições aprendidas registradas em 2026-12-21; pendências da proposta de engenharia em escala de agentes registradas em 2026-12-23.
+**Data:** 2026-12-12; entregas reconciliadas em 2026-12-19; pendências diferidas de lições aprendidas registradas em 2026-12-21; pendências da proposta de engenharia em escala de agentes registradas em 2026-12-23; correções de revisão e status de release reconciliados em 2026-12-24.
 
 **Baseline de referência:** `29af871895e36ebce7fbda40138c47fc0d2fc5b1` (`main`, PentaPRO Engine `1.0.0` candidato, coleção 3.6.6 com 27 skills) para os links históricos abaixo. Estado reconciliado em 2026-12-18: Engine I1–I19 aceitos e arquivados; o utilitário Rust foi renomeado para Pro5 (comando `pro5`) pela change arquivada [pro5-cli-rename](../pentapro/changes/archive/2026-12-18_pro5-cli-rename/change.md); a coleção vigente e as versões por skill estão em `plugin.json` e no README.
 
@@ -63,12 +63,12 @@ Cada item é uma proposta. A prioridade indica a ordem sugerida de estudo e impl
 
 #### PDP-01 — Release 1.0, distribuição verificável e expansão de plataformas
 
-**Origem:** especificação inicial do Engine (8.1, 8.2, 8.4 e 10.1), I10 (candidato histórico 1.0), convergência de runtime 1.1.0, TSF-01 (paridade de interfaces), matriz de plataformas.
+**Origem:** especificação inicial do Engine (8.1, 8.2, 8.4 e 10.1), I10 (candidato histórico 1.0), convergência de runtime 1.1.0, publicação da release Linux `v1.1.0` em 2026-12-22, TSF-01 (paridade de interfaces), matriz de plataformas.
 
-**Objetivo:** transformar o candidato atual (série `1.1.0`, a partir do candidato histórico `1.0.0` do I10) em release autorizada e distribuível, com evidência verificável por alvo.
+**Objetivo:** consolidar a distribuição verificável da série 1.1.x — `v1.1.0` já está publicada como release Linux x86_64 e a fonte atual `1.1.1` aguarda autoridade separada de tag/release — com artefatos assinados/proveniência, canais adicionais e evidência verificável por alvo.
 
 **Escopo remanescente:**
-- autorização explícita de tag/release; o plano não a concede;
+- autorização explícita para novas tags/releases (o plano não a concede; `v1.1.0` é a release publicada atual e a fonte `1.1.1` permanece não publicada até autorização separada);
 - binários assinados ou com proveniência verificável, checksums, SBOM, licenças e notas de release por alvo;
 - instaladores ou canais para Cargo, Homebrew, Scoop, WinGet e gerenciadores Linux, sem exigir todos de uma vez;
 - política de suporte, depreciação, migração, reporte de vulnerabilidades e janela de compatibilidade;
@@ -92,7 +92,7 @@ Cada item é uma proposta. A prioridade indica a ordem sugerida de estudo e impl
 - distinção entre executado agora, herdado válido, apenas inspecionado, alegado e desconhecido;
 - distinção entre autorização concedida, capacidade de executar e evidência para avançar; autonomia não é consequência automática de teste verde (GOV-05);
 - recusa de promoção automática por arquivo existente, campo `PASS` ou matriz completa;
-- validação mecânica pré-spec-review de contratos e provas: SHAs completos contra o Git, fechamento do escopo de escrita contra owners de aceitação/prova/testes, placeholders/relatórios planejados e sincronização da próxima ação/checkboxes com o run record (origem: `LL-063`, diferida na Seção 10).
+- validação mecânica pré-spec-review de contratos e provas: SHAs completos contra o Git, fechamento do escopo de escrita contra owners de aceitação/prova/testes e placeholders/relatórios planejados (origem: `LL-063`, diferida na Seção 10); a sincronização de próxima ação/checkboxes com o run record foi mecanizada por `pro5 run check-records` (ver nota na Seção 10).
 
 **Aceitação mínima:** transição válida avança; transição sem precondição mostra bloqueador; evidência de snapshot antigo é rejeitada ou justificada; consulta é somente leitura e não publica; nenhuma evidência desconhecida vira sucesso; a checagem pré-review é somente leitura e falha em SHA/escopo/placeholder inválidos sem substituir a revisão semântica.
 
@@ -439,7 +439,7 @@ As pendências diferidas de `LL-063`, `LL-066` e `LL-068` não criam itens novos
 | ChuteGo adoption | Nenhum (adotado) | — |
 | Retrospectiva do piloto | Próximo experimento de setup real/agente | PDP-12 |
 | Lições aprendidas (2026-12-21) | `LL-063`, `LL-066`, `LL-068` diferidas na Seção 10 | PDP-02, PDP-03, PDP-18/PDP-19 |
-| Proposta de engenharia em escala de agentes (avaliada em 2026-12-23) | Itens não desenvolvidos de §5–§6 (§11): isolamento/integração de escrita paralela, métricas comparativas contínuas, seleção conservadora de testes/CI, quarentena controlada de flaky, colisões de migrations em consumidores, promoção/proveniência | PDP-13, PDP-02, PDP-03, PDP-12, PDP-16, PDP-07, PDP-06, PDP-01, PDP-04 |
+| Proposta de engenharia em escala de agentes (avaliada em 2026-12-23) | Itens não desenvolvidos de §5–§7 (§11): isolamento/integração de escrita paralela, métricas comparativas contínuas, seleção conservadora de testes/CI, quarentena controlada de flaky, colisões de migrations em consumidores, promoção/proveniência | PDP-13, PDP-02, PDP-03, PDP-12, PDP-16, PDP-07, PDP-06, PDP-01, PDP-04 |
 
 ## 6. Regras de execução
 
@@ -517,7 +517,7 @@ Esta seção mapeia explicitamente o que ainda está pendente no anexo históric
 | Classificação de risco e autonomia proporcional (§13) | Classificação explícita de risco/superfícies e roteamento proporcional para decisões e gates da sprint, sem interromper tarefas rotineiras. | `PDP-04` (com `PDP-02`/`PDP-03` como fundações). |
 | Isolamento operacional, sandbox, credenciais e limites (§12) | Separação runtime×sandbox, credenciais de curta duração, isolamento de recursos e fallback honesto quando o host não isola. | `PDP-08` (superfície de confiança/host), `PDP-09` (matriz de capacidades por host), `PDP-12` (isolamento de avaliação) e `PDP-13` (recursos paralelos). |
 | Revisão adversarial e validação comportamental (§10.2, §11) | A lente adversarial, a proteção contra testes enfraquecidos e a comparação base×alterada já foram incorporadas como dever de revisão em `sprint-followup`; falta evidência comparativa/replay e isolamento de avaliação em escala. | `PDP-12` (avaliação comparativa, replay histórico, diversidade de modelos e isolamento por trial); `PDP-03` para integridade dos checks. |
-| Métricas, melhoria contínua e revisão periódica (§16) | Coleta formal de métricas observáveis por sprint/run e revisão periódica de padrões de falha, retrabalho e intervenções humanas, sem auto-modificação não autorizada. | `PDP-12` (medição comparável) e `PDP-16` (orçamento/manutenção proativa); retrospectiva por run já existe em `software-factory`. |
+| Métricas, melhoria contínua e revisão periódica (§16) | Coleta formal de métricas observáveis por sprint/run e revisão periódica de padrões de falha, retrabalho e intervenções humanas, sem auto-modificação não autorizada; o [piloto de métricas aceito](../pentapro/changes/archive/2026-12-23_factory-metrics-pilot/change.md) (ver §11) e [LL-081](agents/lessons-learned.md) já usam o ledger local existente antes de controles estruturais. | `PDP-12` (medição comparável) e `PDP-16` (orçamento/manutenção proativa); retrospectiva por run já existe em `software-factory`. |
 | Limites de orçamento, operação recorrente e eventos (§16.1, §14) | Limites reais de tempo/tentativas/tokens/custo e política permanente para execução recorrente ou orientada a eventos, quando o host oferecer controle. | `PDP-14` (autoridade recorrente/standing policy), `PDP-16` (limites/manutenção proativa) e `PDP-17` (execução orientada a eventos). |
 | Proteção dos checks de aceitação e testes da governança (§6.3, §11) | Mecanismos determinísticos para impedir remoção/afrouxamento de testes e provar que os próprios controles de governança falham quando devem falhar. | `PDP-03` (`PDP-02` para prontidão/evidências). |
 | Integridade de ativação de skills e cadeia de suprimentos (§14) | Matriz de ativação por host, proveniência/digests e fixtures adversariais para skills, hooks, plugins e scripts externos. | `PDP-08`; `PDP-09` para instalação/recapacidades reconciliáveis. |

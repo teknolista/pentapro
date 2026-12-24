@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "run_id": "factory-review-consolidation",
+  "record_version": 9,
+  "objective": "Evaluate attached review responses, fix confirmed factory/Pro5/documentation gaps, publish via factory-shipper and refresh local collection/Pro5",
+  "contracts": [
+    "pentapro/changes/factory-review-consolidation/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "9c5af73d60339fce1f6b0fd362ddff9b46fb7a3e"
+  },
+  "orchestrator": "main-session",
+  "state": "RECORDS",
+  "snapshot": {
+    "fingerprint": "a2cd5c7a4c7c2b0e4ae25c7023cc6aa1e157daf9d9e63c109293de857a471954",
+    "head": "9c5af73d60339fce1f6b0fd362ddff9b46fb7a3e"
+  },
+  "gates": [
+    {
+      "id": "frc-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "4ceed8624dc68bbccdb7b6af946deaaf5a17b4982f7c16452ebefa61e8426144",
+      "evidence": "docs/agents/runs/factory-review-consolidation/spec-review-frc-01.md; spec-review-frc-02.md; events.jsonl",
+      "reason": "frc-spec-01 NOT READY (B-01..B-03/N-01..N-06) corrected in one batch; frc-spec-02 READY WITH NOTES (0 blocking; NB-01..NB-04 applied as editorial/bookkeeping notes). Reviewed contract hash 5e34872a1f21ab6712d5ad15b28808be896899c62b40b16c23157eb84522b7cf; final contract snapshot b8519442b1f42ee613813d77247774e2b510bdaa7782c90f5750a3dc3fd61694 recorded after notes. Editorial FRC-T2 task-checkbox edit after review updated the contract hash; implementation source/files were reviewed by frc-spec-02 and no normative contract change occurred. Post-review acceptance/proof/process status bookkeeping edited contract-only hashes; no normative contract change."
+    },
+    {
+      "id": "frc-verify",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "7d8e4024cbfbb15ea43e19d975f8a34112597dfe0d2f16183c7e8cb6ecdbfc78",
+      "evidence": "docs/agents/runs/factory-review-consolidation/verify-frc-01.md; verify-frc-02.md; verify-frc-03.md; verify-frc-04.md; events.jsonl",
+      "reason": "frc-verify-01 FAIL (3 evidence/test gaps) corrected in one batch; frc-verify-02 delta PASS WITH NOTES (0 blocking) on implementation source 3c19b80e…; closure frc-verify-03 FAIL (EOF whitespace, T5 overclaim) corrected; final closure frc-verify-04 PASS (0 blocking) on source 7d8e4024…; full Cargo/clippy/tests/parity/Windows/verify/host/lessons evidence on unchanged code/tests inherited from verify-02, targeted collection/ownership/lessons/archive/whitespace/frozen checks green."
+    },
+    {
+      "id": "frc-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "7d8e4024cbfbb15ea43e19d975f8a34112597dfe0d2f16183c7e8cb6ecdbfc78",
+      "evidence": "docs/agents/runs/factory-review-consolidation/review-frc-01.md; review-frc-02.md; review-frc-03.md; review-frc-04.md; review-frc-05.md; events.jsonl",
+      "reason": "frc-review-01 changes requested (3 blocking + 3 nonblocking) corrected; frc-review-02 B-04/N-04 corrected (full 64-char historical digest, section-scoped archive index test); frc-review-03 NO BLOCKING FINDINGS on implementation source 3c19b80e…; closure frc-review-04 changes requested (B-01 whitespace, B-02 T5 overclaim, B-03 stale record) corrected; final closure frc-review-05 NO BLOCKING FINDINGS/PASS on source 7d8e4024…."
+    },
+    {
+      "id": "frc-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "a2cd5c7a4c7c2b0e4ae25c7023cc6aa1e157daf9d9e63c109293de857a471954",
+      "evidence": "Developer request 2026-12-24; docs/agents/runs/factory-review-consolidation/spec-review-frc-01/02.md; verify-frc-01..04.md; review-frc-01..05.md; run.json; metrics.jsonl; events.jsonl",
+      "reason": "Acceptance covers verification of attached review responses, implemented/corrected factory/Pro5/documentation set, archive at pentapro/changes/archive/2026-12-24_factory-review-consolidation/, normal branch commit/push via factory-shipper without tag/release, bounded closeout, ignored collection mirror refresh and local Pro5 1.1.1 rebuild/install; grounded in frc-spec-02 READY WITH NOTES, frc-verify-04 PASS (0 blocking), frc-review-05 NO BLOCKING FINDINGS and 8-record metrics summary (unknown 1/partial coverage)."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FRC-T1",
+      "owner": "orchestrator + factory-spec",
+      "status": "done",
+      "evidence": "spec-review-frc-01.md NOT READY corrected; spec-review-frc-02.md READY WITH NOTES (0 blocking; NB-01..NB-04 applied); frc-spec change gate passed; events.jsonl"
+    },
+    {
+      "id": "FRC-T2",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "Implemented FRC-R1..R4 corrections in docs/skills/templates/CI/inventory/Pro5 audit/version/tests/scenarios/root files; lessons LL-083..LL-086 appended; lessons check 16 entries/0 findings; local mirrors refreshed preserving model overrides."
+    },
+    {
+      "id": "FRC-T3",
+      "owner": "orchestrator + factory-verifier + factory-reviewer",
+      "status": "done",
+      "evidence": "frc-verify-01 FAIL + frc-review-01 changes requested corrected; frc-verify-02 PASS WITH NOTES (0 blocking) + frc-review-02/03 rounds; closure frc-verify-03 FAIL + frc-review-04 changes requested corrected; final closure frc-verify-04 PASS + frc-review-05 NO BLOCKING FINDINGS; reports verify/review-frc-01..05; full local gates green and inherited on unchanged source."
+    },
+    {
+      "id": "FRC-T4",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "Developer 2026-12-24 acceptance recorded; archived at pentapro/changes/archive/2026-12-24_factory-review-consolidation/ preserving pre-archive change gate; post-archive check-records archived/applicable false/0 findings; complete archive index 46/46; baseline pillars/review index/archive README/lessons LL-083–LL-091 (21 entries/0 findings) reconciled; LL-079 superseded; validate_collection 1214 MD/3211 links/27 versions/0 issues; whitespace clean; metrics.jsonl 8 records summarized (7 numeric groups, unknown 1, coverage partial)."
+    },
+    {
+      "id": "FRC-T5",
+      "owner": "orchestrator + factory-shipper",
+      "status": "running",
+      "evidence": "Primary publication via factory-shipper frc-ship-01 pending; then verify remote SHA/CI, refresh ignored mirrors and install Pro5 1.1.1, complete read-only retrospective, record confirmed operations/events and bounded receipt-only closeout."
+    }
+  ],
+  "operations": [
+    {
+      "id": "frc-archive",
+      "kind": "archive",
+      "authorization": "Developer request 2026-12-24: verify attached review responses, correct confirmed items, accept/archive, publish via factory-shipper, refresh installed collection/local Pro5; no tag/release",
+      "status": "confirmed",
+      "expected_revision": null,
+      "observation": "Archived at pentapro/changes/archive/2026-12-24_factory-review-consolidation/ (2026-12-24); pre-archive check-records active 0 findings; post-archive archived/applicable false/0 findings; complete archive README index 46/46; validate_collection 1214 Markdown/3211 links/27 versions/0 issues; closure verify-04 PASS and review-05 no blocking findings."
+    }
+  ],
+  "blockers": [],
+  "next_action": "Dispatch factory-shipper frc-ship-01 for reviewed primary commit/push to origin/main (all intended source/archive/run files including metrics.jsonl; no tag/release); then verify remote SHA/CI, refresh ignored mirrors and install Pro5 1.1.1, complete read-only retrospective, record confirmed operations/events and receipt-only closeout.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "ad55107d46b7aa55a7c0bc097a802fb09482d0149fbd294d618a8abd19a1f506"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "ad55107d46b7aa55a7c0bc097a802fb09482d0149fbd294d618a8abd19a1f506"
+    },
+    {
+      "record_version": 3,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "40afc1c5f64adc356906b440ac8d4e872f43a6e9f6b641c455701a2e9a7cfa92"
+    },
+    {
+      "record_version": 4,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "d9962fb8f2c7dc092eba80ba37d6e363e47000cbc958248ad6068f11f927e7a0"
+    },
+    {
+      "record_version": 5,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "3f49a689c13234e03c66e748e13568862d8ab367e6fd6930c4ac46052f56d5fa"
+    },
+    {
+      "record_version": 6,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "5ff0384a699965ce34f3bee6506b8b86a6ba9059e78ffaa280a737f0a34195b7"
+    },
+    {
+      "record_version": 7,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "ae29c666b21cc1caa1ce2b33e4941b476c9a329e611475d7e0e4a24a0853b65c"
+    },
+    {
+      "record_version": 8,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "a2cd5c7a4c7c2b0e4ae25c7023cc6aa1e157daf9d9e63c109293de857a471954"
+    },
+    {
+      "record_version": 9,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "a2cd5c7a4c7c2b0e4ae25c7023cc6aa1e157daf9d9e63c109293de857a471954"
+    }
+  ]
+}

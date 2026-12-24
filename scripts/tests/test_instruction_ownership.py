@@ -3,6 +3,7 @@ from collections import defaultdict
 from pathlib import Path
 import datetime
 import json
+import math
 import re
 import unittest
 
@@ -239,6 +240,7 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
             elif (
                 isinstance(value, bool)
                 or not isinstance(value, (int, float))
+                or not math.isfinite(value)
                 or value < 0
             ):
                 return False
@@ -256,7 +258,9 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
                 if not isinstance(details, dict) or len(details) > 16:
                     return False
                 for value in details.values():
-                    if isinstance(value, (dict, list)):
+                    if value is not None and not isinstance(value, (bool, int, float, str)):
+                        return False
+                    if isinstance(value, float) and not math.isfinite(value):
                         return False
                 if len(json.dumps(details, separators=(",", ":"))) > 8192:
                     return False
@@ -287,7 +291,19 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         bad["value"] = None
         self.assertFalse(valid_example(bad))
         bad = dict(record)
+        bad["value"] = float("nan")
+        self.assertFalse(valid_example(bad))
+        bad = dict(record)
+        bad["value"] = float("inf")
+        self.assertFalse(valid_example(bad))
+        bad = dict(record)
         bad["details"] = {"nested": {"x": 1}}
+        self.assertFalse(valid_example(bad))
+        bad = dict(record)
+        bad["details"] = {"nested": [1]}
+        self.assertFalse(valid_example(bad))
+        bad = dict(record)
+        bad["details"] = {"number": float("nan")}
         self.assertFalse(valid_example(bad))
         bad = dict(record)
         bad["details"] = {f"k{i}": i for i in range(17)}
@@ -326,7 +342,7 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         self.assertIn("not shipped by this collection; retained as dated evidence", routing)
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         for clause in (
-            "current bundle 3.10.2",
+            "current bundle 3.11.0",
             "actively maintained and evolving",
             "preserves an identical passed pre-archive `change`-basis gate through archival",
             "specific history failure",
@@ -339,11 +355,12 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         self.assertIn("host-profile check", agents)
         self.assertIn("tracked and untracked non-ignored files", agents)
         distribution = (ROOT / "docs/reference/plugin-distribution.md").read_text(encoding="utf-8")
-        self.assertIn("3.10.2 is the current bundle", distribution)
+        self.assertIn("3.11.0 is the current bundle", distribution)
         self.assertIn("Factory review follow-up bundle 3.9.0", distribution)
         self.assertIn("Factory record-sync and Pro5 1.1.0 release bundle 3.10.0", distribution)
         self.assertIn("Delivery closeout classifier bundle 3.10.1", distribution)
         self.assertIn("Metrics pilot and shared-resource delegation bundle 3.10.2", distribution)
+        self.assertIn("Review consolidation bundle 3.11.0", distribution)
         self.assertIn("lightweight metrics pilot", readme)
         parity = (ROOT / "docs/reference/pro5-runtime-parity.md").read_text(encoding="utf-8")
         self.assertIn("Archive gate preservation and diagnostics", parity)
@@ -364,6 +381,59 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         self.assertIn("`check-records`", tracked)
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("check-records", readme)
+
+    def test_review_consolidation_contracts_and_scenarios(self):
+        factory = (ROOT / "skills/software-factory/SKILL.md").read_text(encoding="utf-8")
+        for clause in (
+            "read-only retrospective",
+            "metrics.jsonl",
+            "self-review",
+            "inline orchestrator retrospective",
+        ):
+            self.assertIn(clause, factory)
+        execution = (ROOT / "skills/software-factory/references/execution.md").read_text(encoding="utf-8")
+        for clause in ("metrics.jsonl", "read-only retrospective", "receipt-only"):
+            self.assertIn(clause, execution)
+        closeout = (ROOT / "skills/software-factory/references/delivery-closeout.md").read_text(encoding="utf-8")
+        for clause in ("metrics.jsonl", "Do not add or modify", "read-only retrospective"):
+            self.assertIn(clause, closeout)
+        retrospective = (ROOT / "skills/software-factory/references/retrospective.md").read_text(encoding="utf-8")
+        for clause in ("Record run-local metrics before the primary commit", "after primary delivery", "read-only"):
+            self.assertIn(clause, retrospective)
+        roles = (ROOT / "skills/software-factory/references/roles.md").read_text(encoding="utf-8")
+        self.assertIn("Planner — orchestrator default", roles)
+        self.assertIn("inline", roles)
+        git_ship = (ROOT / "skills/git-ship/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("pro5 delivery receipt --base <sha> --staged --validate --json", git_ship)
+        setup = (ROOT / "skills/setup-pentapro/references/factory-setup.md").read_text(encoding="utf-8")
+        for clause in ("OpenCode v2.6.7", "permission: edit: deny", "shell remains", "re-probe"):
+            self.assertIn(clause, setup)
+        scenarios = (ROOT / "skills/software-factory/evals/scenarios.md").read_text(encoding="utf-8")
+        for clause in ("Metrics before primary commit", "Self-review disclosure", "Shipper handshake"):
+            self.assertIn(clause, scenarios)
+        setup_scenarios = (ROOT / "skills/setup-pentapro/evals/scenarios.md").read_text(encoding="utf-8")
+        self.assertIn("OpenCode read-only permission", setup_scenarios)
+        git_scenarios = (ROOT / "skills/git-ship/evals/scenarios.md").read_text(encoding="utf-8")
+        self.assertIn("Shipper receipt closeout", git_scenarios)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for clause in ("## Pro5 (1.1.1)", "latest published release", "rustup default 1.100.0", "Removing PentaPRO"):
+            self.assertIn(clause, readme)
+        for path in ("SECURITY.md", "CONTRIBUTING.md", ".editorconfig"):
+            self.assertTrue((ROOT / path).is_file(), path)
+
+    def test_archive_readme_indexes_every_archived_change(self):
+        archive_root = ROOT / "pentapro/changes/archive"
+        readme = (archive_root / "README.md").read_text(encoding="utf-8")
+        directories = sorted(path.name for path in archive_root.iterdir() if path.is_dir())
+        self.assertGreater(len(directories), 0)
+        self.assertIn("## Complete archive index", readme)
+        index = readme.split("## Complete archive index", 1)[1]
+        listed = re.findall(r"^- \[([^]]+)\]\(([^)]+)/change\.md\)$", index, re.M)
+        self.assertEqual([name for name, _ in listed], directories)
+        self.assertTrue(all(target == name for name, target in listed))
+        self.assertEqual(len({name for name, _ in listed}), len(directories))
+        for name in directories:
+            self.assertTrue((archive_root / name / "change.md").is_file(), name)
 
 
 if __name__ == "__main__":

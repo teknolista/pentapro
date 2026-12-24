@@ -3,7 +3,7 @@ name: pentapro-engine
 description: Implement, test, verify, measure or release Pro5, the PentaPRO Engine Rust CLI. Use for changes in src/, test/, scripts/engine/, the parity ledger, the OpenSpec compatibility facade, platform portability or the engine CI and release tooling; use software-factory for the change lifecycle, peer-review for independent assessment and cybersec for security audits.
 license: MIT
 metadata:
-  version: "1.6.1"
+  version: "1.6.2"
 ---
 
 # Develop Pro5 (PentaPRO Engine)
@@ -45,7 +45,7 @@ Read the repository `AGENTS.md`, the active change under `pentapro/changes/`, th
 
 ## 5. Respect the release gate
 
-`Cargo.toml`, `Cargo.lock` and `pro5 --version` report the current `1.1.0` runtime version after the accepted 1.0 candidate baseline plus the native runtime convergence families; any future version advance still requires parity, cross-platform, distribution, licence, performance, verification and review gates. A versioned source build is not a release: tag, release, deployment and registry publication stay separately authorized. The facade keeps reporting the pinned OpenSpec target (2.4.1 since I14).
+`Cargo.toml`, `Cargo.lock` and `pro5 --version` report the current `1.1.1` source runtime version after the accepted 1.0 candidate baseline, native runtime convergence families and post-release correctness fixes; the latest published release remains `v1.1.0` and source `1.1.1` awaits separate tag/release authority. Any future version advance still requires parity, cross-platform, distribution, licence, performance, verification and review gates. A versioned source build is not a release: tag, release, deployment and registry publication stay separately authorized. The facade keeps reporting the pinned OpenSpec target (2.4.1 since I14). When bumping versions, update Cargo/workflow expected-version assertions and escaped predecessor rewrite patterns together; `test_release_distribution.py` also guards declared `test/*.rs` targets.
 
 ## 6. Definition of done
 

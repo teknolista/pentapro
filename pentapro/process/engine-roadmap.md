@@ -96,7 +96,7 @@ A change [openspec-config-editor](../changes/archive/2026-12-18_openspec-config-
 
 ## Política de versão do Engine
 
-- `Cargo.toml` declara o pacote `pro5` **1.1.0** como versão/candidata atual de teste (a partir da convergência de runtime aceita em 2026-12-19, com correções de aceitação da reconciliação sucessora ainda sem tag/release; a skill continua `pentapro-engine`); a versão `1.0.0` foi o candidato histórico I10 e não foi promovida a GA. A fachada de compatibilidade reporta o OpenSpec fixado `2.4.1` desde a I14. A publicação de tag/release (incluindo `v1.1.0-test.1`) permanece autoridade separada; `v1.0.0-test.1` é pré-release imutável.
+- `Cargo.toml` declara o pacote `pro5` **1.1.1** como versão atual do fonte, incluindo as correções pós-release do classificador direct-delivery e do `audit report` (a skill continua `pentapro-engine`); a versão `1.0.0` foi o candidato histórico I10 e não foi promovida a GA. A última release publicada é **`v1.1.0`** (Linux x86_64, publicada em 2026-12-22/23) e a fonte `1.1.1` ainda não tem tag/release. A fachada de compatibilidade reporta o OpenSpec fixado `2.4.1` desde a I14. A publicação de novas tags/releases (incluindo `v1.1.1`) permanece autoridade separada; `v1.0.0-test.1` é pré-release imutável e `v1.1.0` é release publicado imutável.
 - Bumps de versão devem ser deliberados, alinhados a marcos aceitos/fechados e documentados em roadmap/change/release notes. Uma versão candidata só se torna release com aceite explícito e autoridade separada.
 
 ## Reconciliação pós-I10 (2026-12-10)

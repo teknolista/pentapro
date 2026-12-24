@@ -3,7 +3,7 @@ name: git-ship
 description: Review and package a requested Git commit, normal branch push, or pull request, preserving unrelated work and verifying the published revision. Use for commit, ship, push, or PR preparation. Implementation completion alone does not authorize publication, merge, or deployment.
 license: MIT
 metadata:
-  version: "2.2.1"
+  version: "2.2.2"
 ---
 
 # Ship reviewed Git changes
@@ -50,7 +50,7 @@ After push, query the actual push destination and compare its branch ID with the
 
 When a factory orchestrator owns execution records, a direct shipping request also permits its one optional receipt-only follow-up unless explicitly narrowed. Return the verified primary commit/ref/CI and actual role outcome first; the orchestrator serializes final records and uses git-ship directly for that administrative commit/push, without another agent invocation or approval. Follow the installed software-factory closeout procedure when available; standalone Git work with no managed records needs no extra commit.
 
-Only existing run.json/events.jsonl in the selected run qualify. Inspect actual staged bytes, schemas, original primary SHA, immutable gates/source identity, append-only histories, scope and whitespace. Use an available reviewed receipt checker or equivalent validation; absent a deliberately configured lightweight lane, preserve existing required CI. The message explains the follow-up, primary SHA, run and files. Publish at most one nonempty administrative commit; verify its exact remote SHA/checks, report externally and freeze tracked delivery records. Do not append its own confirmation or another lesson/event that triggers a third commit. Preserve unrelated work and stop/reconcile real failures; retry the same unfinished commit/push rather than repeating confirmed source delivery. A path outside this narrow metadata scope uses ordinary review and applicable full checks, with actual authority.
+Only existing run.json/events.jsonl in the selected run qualify. Inspect actual staged bytes, schemas, original primary SHA, immutable gates/source identity, append-only histories, scope and whitespace. Use `pro5 delivery receipt --base <sha> --staged --validate --json` as the standard deterministic receipt validation route when an installed Pro5 provides it; if Pro5 or that command is unavailable or incompatible, record the reason and missing automatic check, use an approved equivalent validation, and absent a deliberately configured lightweight lane preserve existing required CI. The message explains the follow-up, primary SHA, run and files. Publish at most one nonempty administrative commit; verify its exact remote SHA/checks, report externally and freeze tracked delivery records. Do not append its own confirmation or another lesson/event that triggers a third commit. Preserve unrelated work and stop/reconcile real failures; retry the same unfinished commit/push rather than repeating confirmed source delivery. A path outside this narrow metadata scope uses ordinary review and applicable full checks, with actual authority.
 
 ## Environment and failure handling
 

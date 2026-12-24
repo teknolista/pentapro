@@ -55,7 +55,19 @@ Current project-local install: `.agents/skills` (27 skills), `.agents/agents` an
 | OpenCode v2.6.4 | `opencode debug agents` | 6/6 factory roles (`factory-spec`, `-implementer`, `-verifier`, `-reviewer`, `-shipper`, `-retrospective`) |
 | Antigravity CLI 1.6.1 | `agy agent` | 6/6 factory roles from `.agents/agents` |
 
-Not probed on this host: Codex CLI, Claude Code and Cursor (not installed). The 2026-12-11 table above remains a dated historical observation. These observations establish discovery of the current project install on the named versions; they do not establish model behavior, permissions or skill selection quality. Re-probe after a host or scope change.
+Not probed on this host: Codex CLI, Claude Code and Cursor (not installed). The 2026-12-11 table above remains a dated historical observation. This 2026-12-20 table is also historical after later host version changes; see the 2026-12-24 observations below. These observations establish discovery of the current project install on the named versions; they do not establish model behavior, permissions or skill selection quality. Re-probe after a host or scope change.
+
+## Revalidation observations (2026-12-24)
+
+Current project-local install: `.agents/skills` (27 skills), `.agents/agents` and `.opencode/agents` (six roles), `.github/agents` (six tracked Copilot roles). Read-only discovery probes on this host:
+
+| Host / version | Probe | Observed |
+| --- | --- | --- |
+| GitHub Copilot CLI 1.0.129 | `copilot skill list` | 27/27 PentaPRO project skills listed |
+| OpenCode v2.6.7 | `opencode debug agents` | 6/6 factory roles (`factory-spec`, `-implementer`, `-verifier`, `-reviewer`, `-shipper`, `-retrospective`) |
+| Antigravity CLI 1.6.4 | `agy agent` | 6/6 factory roles from `.agents/agents` |
+
+Not probed on this host: Codex CLI, Claude Code and Cursor (not installed). Re-probe after host or scope changes. The readable host-version observations above establish discovery only; model behavior, permission enforcement and skill-selection quality require separate evidence (for OpenCode read-only `permission: edit: deny`, see the factory setup guidance and verify with `opencode debug agents`).
 
 ## Evidence template
 

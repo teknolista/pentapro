@@ -404,9 +404,9 @@ fn group_invocations(events: &[Value]) -> Vec<Value> {
         .into_iter()
         .map(|id| {
             let mut entry = grouped.remove(&id).unwrap_or_default();
-            let open = !matches!(
+            let open = matches!(
                 entry.get("lastEventType").and_then(Value::as_str),
-                Some("result_accepted" | "completed" | "failed" | "cancelled")
+                Some("dispatch_requested" | "dispatched")
             );
             entry.insert("open".to_owned(), Value::Bool(open));
             for field in [

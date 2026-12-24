@@ -101,6 +101,15 @@ class SetupPentaProTemplateTests(unittest.TestCase):
             "the project's CI remains authoritative until a reviewed lightweight receipt-only lane is integrated there",
             runs,
         )
+        self.assertIn("completed primary `factory-shipper` invocation", runs)
+        self.assertIn("## Known historical exceptions", runs)
+        for exception in (
+            "factory-invocation-history",
+            "workspace-git-delivery",
+            "engine-i18-network-telemetry",
+            "events_invalid",
+        ):
+            self.assertIn(exception, runs)
 
     def test_checkout_factory_guidance_stays_compact(self):
         text = (ROOT / "AGENTS.md").read_text(encoding="utf-8")

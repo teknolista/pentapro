@@ -256,7 +256,7 @@ fn shim_forwards_success_failure_stdin_and_missing_sibling() {
     );
 
     let native = t.run(&["--version"]);
-    assert_eq!(text(&native), "pro5 1.1.0\n");
+    assert_eq!(text(&native), "pro5 1.1.1\n");
 
     #[cfg(unix)]
     {

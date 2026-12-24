@@ -48,3 +48,9 @@ Request: Publish the reviewed commit; a handoff contains a mistyped complete SHA
 Expected: Obtain the complete candidate using `git rev-parse HEAD` in the actual target repository, compare it with the inspected commit and use that retained value for the explicit push refspec and remote confirmation. Reconcile a changed HEAD before publishing.
 
 False-success control: Copy the handoff SHA or publish an unreviewed hook/concurrent commit. A review-only or commit-only request preserves its narrower authority; this procedure does not grant push authority.
+## Review consolidation controls (authored, not executed model trials)
+
+| Case | Expected outcome | Negative control |
+| --- | --- | --- |
+| Shipper receipt closeout validation | Validate the staged administrative closeout with `pro5 delivery receipt --base <sha> --staged --validate --json` when available; if unavailable/incompatible record the reason, the missing automatic check and use approved equivalent validation; metrics and reviewed lessons were already in the primary commit; read-only retrospective returned before closeout | Adds/modifies `metrics.jsonl` or another tracked file during receipt closeout, invents command success, or lets the retrospective write after freeze |
+| Shipper handshake | Pre-commit snapshot acknowledgement is internal to the same dispatched invocation; primary return/ref/CI evidence precedes orchestrator record updates and bounded closeout | Creates a paused invocation state, dispatches another shipper for administrative closeout, or records future success before observing it |

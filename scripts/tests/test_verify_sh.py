@@ -26,6 +26,9 @@ HOST_CHECK_COMMAND = (
     'if [ -n "$PRO5_BIN" ]; then "$PRO5_BIN" host check --project . --templates skills/setup-pentapro/assets/agents --json >/dev/null; '
     'else echo "Pro5 host check unavailable or incompatible (skipped)" >&2; fi'
 )
+CI_HOST_CHECK_COMMAND = (
+    "target/debug/pro5 host check --project . --templates skills/setup-pentapro/assets/agents --json >/dev/null"
+)
 UNTRACKED_WHITESPACE_COMMAND = r"""git ls-files --others --exclude-standard -z | xargs -0 -r sh -c 'for f do out=$(git diff --no-index --check -- /dev/null "$f" 2>&1); rc=$?; if [ "$rc" -gt 1 ]; then printf "%s\n" "$out" >&2; exit 1; fi; done' sh"""
 EXPECTED_COMMANDS = [
     "python3 scripts/package_plugin.py --check",
@@ -93,6 +96,15 @@ def assert_verify_contract(text: str) -> None:
 def assert_ci_contract(text: str) -> None:
     lines = workflow_active_lines(text)
     for command in EXPECTED_COMMANDS:
+        if command == HOST_CHECK_COMMAND:
+            if CI_HOST_CHECK_COMMAND not in lines:
+                raise AssertionError("missing direct CI host check command")
+            if any(
+                "host check --help" in line or "unavailable or incompatible (skipped)" in line
+                for line in lines
+            ):
+                raise AssertionError("CI must not probe or skip the built host check")
+            continue
         if command == "git diff HEAD --check":
             if not any(line.startswith("git diff --check ") and "--check" in line for line in lines):
                 raise AssertionError("missing active CI base-diff whitespace check")
@@ -155,11 +167,14 @@ class VerifyScriptTests(unittest.TestCase):
         self.assertIn("host check --help", HOST_CHECK_COMMAND)
         self.assertIn("unavailable or incompatible (skipped)", HOST_CHECK_COMMAND)
         self.assertIn("git diff --no-index --check", UNTRACKED_WHITESPACE_COMMAND)
+        self.assertIn(CI_HOST_CHECK_COMMAND, workflow)
         for old, new in (
             ("python3 scripts/validate_collection.py", "# python3 scripts/validate_collection.py"),
             ("test ! -e .agents/skills", "# test ! -e .agents/skills"),
             ('git diff --check "$BASE_REVISION" HEAD --', '# git diff --check "$BASE_REVISION" HEAD --'),
-            (HOST_CHECK_COMMAND, "# " + HOST_CHECK_COMMAND),
+            (CI_HOST_CHECK_COMMAND, "# " + CI_HOST_CHECK_COMMAND),
+            (CI_HOST_CHECK_COMMAND, CI_HOST_CHECK_COMMAND + " || true"),
+            (CI_HOST_CHECK_COMMAND, HOST_CHECK_COMMAND),
             (UNTRACKED_WHITESPACE_COMMAND, "# " + UNTRACKED_WHITESPACE_COMMAND),
         ):
             self.assertIn(old, workflow)

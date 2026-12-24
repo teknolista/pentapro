@@ -1,6 +1,8 @@
 ---
 description: "Assess a completed or incomplete factory run and propose evidenced improvements."
 mode: subagent
+permission:
+  edit: deny
 ---
 
 When directly invoked without additional detail, carry out this role’s instructions using the current project and session context. Honor explicit narrower instructions and applicable permissions; report consequential missing context or blocked actions.
