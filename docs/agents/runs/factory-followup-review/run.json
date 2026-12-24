@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "factory-followup-review",
-  "record_version": 9,
+  "record_version": 11,
   "objective": "Evaluate attached read-only review responses, correct confirmed documentation/factory follow-up items, archive and publish the change, and refresh the project-installed PentaPRO collection and local Pro5 1.1.2",
   "contracts": [
     "pentapro/changes/factory-followup-review/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "bb5a59bb9e02f119e85af889e8c9afdae0277d13"
   },
   "orchestrator": "main-session",
-  "state": "RECORDS",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "0c51f02611ba21ad9f2efd7a3dbf3f9e30ea83cdda20ccbcaac3cfac4c7f7e7a",
-    "head": "bb5a59bb9e02f119e85af889e8c9afdae0277d13"
+    "head": "bca34fbf10e62a6176e2f54ee931fe9797e0bed2"
   },
   "gates": [
     {
@@ -87,8 +87,8 @@
     {
       "id": "FFR-T5",
       "owner": "orchestrator + factory-shipper + factory-retrospective",
-      "status": "running",
-      "evidence": null
+      "status": "done",
+      "evidence": "Primary publication by factory-shipper ffr-ship-01 (fresh, session ses_d56ca9860ffe3VPnljkqYKyuzf): commit bca34fbf10e62a6176e2f54ee931fe9797e0bed2 pushed normally to origin/main, ls-remote confirmed; CI Validate skill collection run 51639782132 completed success 2026-12-24T18:03:35Z; Validate Pro5 run 51639782247 rust/windows jobs success and macos queued at 2026-12-24T18:08:42Z (overall pending external follow-up, not inferred success). Local refresh BEFORE retrospective: ignored mirrors refreshed from canonical sources preserving exactly three OpenCode model lines (skills/plugin diffs empty; .agents/agents matches Antigravity templates; .opencode/agents differs only by three model lines; host check current 18/18/3 metadata_customized); cargo build --release --locked and cargo install --path . --locked --root ~/.local --force --no-track exit 0 installed pro5 1.1.2 (sha256 9f5627f0... matches target/release/pro5) and openspec 2.4.1 (sha256 d0262f5e... matches target/release/openspec); installed-binary probes host check current 18/18/3, lessons check strict 25/0, run check-records archived/applicable false/0. Read-only retrospective ffr-retro-01 delivered (fresh assignment, session ses_d56c4ab21ffeSGp24Ayh25OwYv): FFR-R1..R3 satisfied, FFR-R4 provisionally satisfied through publication/local refresh with closeout/CI pending; no escaped blocking defect or authorization issue; retry_count 1; metrics ledger 7 records/1 unknown/partial cutoff disclosed; P1 keep cutoff, P2 modify dispatch-timestamp/duration accounting, P3 keep fresh roles/modify concurrent Cargo handling, P4 keep exact-command validation/modify authoring checklist, P5 defer test-strength, P6 retire old final-summary, P7 keep bounded CI; late lesson candidates retained in return/conversation for separate scope. events summary: 8 invocations, 0 open, 8 result_accepted, retry_count 1 (2 spec, 2 verifier, 2 reviewer, 1 shipper, 1 retrospective). Bounded receipt-only closeout commit/push records final state/events and freezes tracked records."
     }
   ],
   "operations": [
@@ -99,10 +99,26 @@
       "status": "confirmed",
       "expected_revision": null,
       "observation": "Archived at pentapro/changes/archive/2026-12-24_factory-followup-review/ on 2026-12-24; pre-archive active check-records 0 findings; post-archive archived check-records scope archived/applicable false/0 findings; archive README complete index 48/48 sorted unique dirs; pre-archive ffr-spec gate snapshot 67144110... preserved; closure verify-ffr-02 PASS WITH NOTES and fresh review-ffr-02 NO BLOCKING FINDINGS on final source c8935c4e..."
+    },
+    {
+      "id": "ffr-commit",
+      "kind": "commit",
+      "authorization": "Developer request 2026-12-24: evaluate attached review responses, fix confirmed items, treat implemented set approved, archive change, publish via factory-shipper, refresh installed collection and compile/install local Pro5 1.1.2; no tag/release",
+      "status": "confirmed",
+      "expected_revision": "bca34fbf10e62a6176e2f54ee931fe9797e0bed2",
+      "observation": "Primary commit bca34fbf10e62a6176e2f54ee931fe9797e0bed2 created by factory-shipper ffr-ship-01 (fresh session ses_d56ca9860ffe3VPnljkqYKyuzf) over base bb5a59bb9e02f119e85af889e8c9afdae0277d13; 41 files changed (25 modified + 16 added incl archived contract, run.json/events.jsonl/metrics.jsonl and reports); mode/conflict/secret/whitespace scans clean; verify.sh exit 0 (1251 Markdown/3295 links/27 versions/0 issues; 59 inventory; 20 cases; 264 Python OK/14 skipped; Node 27+4); run check/check-records clean; pre-existing frozen archive/run records unchanged; ignored local mirrors/target/binaries excluded; no tag/release."
+    },
+    {
+      "id": "ffr-push",
+      "kind": "push",
+      "authorization": "Developer request 2026-12-24: evaluate attached review responses, fix confirmed items, treat implemented set approved, archive change, publish via factory-shipper, refresh installed collection and compile/install local Pro5 1.1.2; no tag/release",
+      "status": "confirmed",
+      "expected_revision": "bca34fbf10e62a6176e2f54ee931fe9797e0bed2",
+      "observation": "git push --no-tags origin HEAD:refs/heads/main exit 0; git ls-remote --heads origin refs/heads/main confirmed bca34fbf10e62a6176e2f54ee931fe9797e0bed2; working tree clean after commit; tags unchanged v1.0.0-test.1 and v1.1.0. CI for exact commit: Validate skill collection run 51639782132 completed success 2026-12-24T18:03:35Z; Validate Pro5 run 51639782247 windows in_progress/macos queued at 2026-12-24T18:05:48Z (pending external follow-up, not inferred success)."
     }
   ],
   "blockers": [],
-  "next_action": "Dispatch factory-shipper for primary commit/push including metrics.jsonl, run.json and events.jsonl; verify remote SHA and CI within bounded interval; then refresh local mirrors and rebuild/install Pro5 1.1.2, dispatch read-only retrospective, and perform bounded receipt-only closeout.",
+  "next_action": "Delivery complete; bounded receipt-only closeout commit/push records final state/events and freezes tracked records. Validate Pro5 macOS job/overall status remains external follow-up; later pro5 run check snapshot/head drift is expected historical state and must not reopen/restamp. Late lesson candidates/P2/P5 proposals remain for separately scoped work.",
   "history": [
     {
       "record_version": 1,
@@ -155,6 +171,18 @@
     {
       "record_version": 9,
       "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "0c51f02611ba21ad9f2efd7a3dbf3f9e30ea83cdda20ccbcaac3cfac4c7f7e7a"
+    },
+    {
+      "record_version": 10,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "0c51f02611ba21ad9f2efd7a3dbf3f9e30ea83cdda20ccbcaac3cfac4c7f7e7a"
+    },
+    {
+      "record_version": 11,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "0c51f02611ba21ad9f2efd7a3dbf3f9e30ea83cdda20ccbcaac3cfac4c7f7e7a"
     }
