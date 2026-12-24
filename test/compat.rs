@@ -2176,7 +2176,7 @@ fn audit_report_composes_one_run_read_only() {
     .unwrap();
     fs::write(
         run_dir.join("events.jsonl"),
-        "{\"event_id\":\"e1\",\"invocation_id\":\"i1\",\"event_type\":\"dispatch_requested\",\"role\":\"factory-verifier\",\"task_id\":\"t1\",\"attempt\":1,\"occurred_at\":\"2026-01-01T00:00:00+00:00\"}\n{\"event_id\":\"e2\",\"invocation_id\":\"i1\",\"event_type\":\"completed\",\"outcome\":\"PASS; lesson LL-019\",\"occurred_at\":\"2026-01-01T00:01:00+00:00\"}\n",
+        "{\"event_id\":\"e1\",\"invocation_id\":\"i1\",\"event_type\":\"dispatch_requested\",\"role\":\"factory-verifier\",\"task_id\":\"t1\",\"attempt\":1,\"occurred_at\":\"2026-01-01T00:00:00+00:00\"}\n{\"event_id\":\"e1d\",\"invocation_id\":\"i1\",\"event_type\":\"dispatched\",\"agent_id\":\"agent-1\",\"occurred_at\":\"2026-01-01T00:00:10+00:00\"}\n{\"event_id\":\"e2\",\"invocation_id\":\"i1\",\"event_type\":\"completed\",\"outcome\":\"PASS; lesson LL-019\",\"occurred_at\":\"2026-01-01T00:01:10+00:00\"}\n",
     )
     .unwrap();
     fs::write(
@@ -2193,6 +2193,8 @@ fn audit_report_composes_one_run_read_only() {
     assert_eq!(json["invocations"][0]["invocationId"], "i1");
     assert_eq!(json["invocations"][0]["open"], false);
     assert_eq!(json["invocations"][0]["modelRequested"], "unknown");
+    assert_eq!(json["invocations"][0]["durationSeconds"], 60.0);
+    assert_eq!(json["invocations"][0]["agentId"], "agent-1");
     assert_eq!(json["lessonReferences"][0], "LL-019");
     assert_eq!(json["skillUsage"], "unknown");
     assert_eq!(json["metrics"]["malformedLines"], 1);
@@ -2305,6 +2307,74 @@ fn audit_report_classifies_only_pending_dispatch_states_as_open() {
     assert!(out.status.success());
     let human = String::from_utf8_lossy(&out.stdout);
     assert!(human.contains("Invocations: 8 (2 open)"), "{human}");
+}
+
+#[test]
+fn audit_report_duration_uses_first_terminal_and_unknown_fallbacks() {
+    let t = Temp::new();
+    let run_dir = t.project().join("docs/agents/runs/r1");
+    fs::create_dir_all(&run_dir).unwrap();
+    fs::write(
+        run_dir.join("run.json"),
+        r#"{"schema_version":1,"run_id":"r1","record_version":2,"objective":"Test run","repository":{"root":"/x","branch":"main","base_commit":"abc"},"orchestrator":"main-session","state":"VERIFY","snapshot":{"fingerprint":"f","head":"abc"},"gates":[],"tasks":[],"operations":[],"blockers":[],"next_action":"Continue","history":[]}"#,
+    )
+    .unwrap();
+    let events = [
+        ("i-failed", "dispatched", "2026-01-01T00:00:00+00:00"),
+        ("i-failed", "failed", "2026-01-01T00:00:05+00:00"),
+        ("i-cancelled", "dispatched", "2026-01-01T00:00:00+00:00"),
+        ("i-cancelled", "cancelled", "2026-01-01T00:00:01.5+00:00"),
+        ("i-interrupted", "dispatched", "2026-01-01T00:00:00+00:00"),
+        ("i-interrupted", "interrupted", "2026-01-01T00:00:02+00:00"),
+        ("i-open", "dispatch_requested", "2026-01-01T00:00:00+00:00"),
+        (
+            "i-missing",
+            "dispatch_requested",
+            "2026-01-01T00:00:00+00:00",
+        ),
+        ("i-unparseable", "dispatched", "not-a-time"),
+        ("i-unparseable", "completed", "also-not-a-time"),
+        ("i-order", "dispatched", "2026-01-01T00:00:10+00:00"),
+        ("i-order", "failed", "2026-01-01T00:00:12+00:00"),
+        ("i-order", "completed", "2026-01-01T00:00:20+00:00"),
+        ("i-negative", "dispatched", "2026-01-01T00:00:10+00:00"),
+        ("i-negative", "completed", "2026-01-01T00:00:05+00:00"),
+    ];
+    let mut lines = String::new();
+    for (index, (invocation, event_type, occurred_at)) in events.iter().enumerate() {
+        lines.push_str(
+            &serde_json::json!({
+                "event_id": format!("e{index}"),
+                "invocation_id": invocation,
+                "event_type": event_type,
+                "occurred_at": occurred_at,
+            })
+            .to_string(),
+        );
+        lines.push('\n');
+    }
+    fs::write(run_dir.join("events.jsonl"), lines).unwrap();
+    let out = t.run(&["audit", "report", "--run", "r1", "--json"]);
+    assert!(out.status.success());
+    let report = v(&out);
+    let invocations = report["invocations"].as_array().unwrap();
+    for (id, expected) in [
+        ("i-failed", serde_json::json!(5.0)),
+        ("i-cancelled", serde_json::json!(1.5)),
+        ("i-interrupted", serde_json::json!(2.0)),
+        ("i-open", serde_json::json!("unknown")),
+        ("i-missing", serde_json::json!("unknown")),
+        ("i-unparseable", serde_json::json!("unknown")),
+        ("i-order", serde_json::json!(2.0)),
+        ("i-negative", serde_json::json!("unknown")),
+    ] {
+        let entry = invocations
+            .iter()
+            .find(|entry| entry["invocationId"] == id)
+            .unwrap_or_else(|| panic!("missing invocation {id}"));
+        assert_eq!(entry["durationSeconds"], expected, "{id}");
+    }
+    assert_eq!(report["skillUsage"], "unknown");
 }
 
 #[test]

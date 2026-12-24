@@ -5,7 +5,7 @@ Use one owner for each durable rule. Other layers link to that owner or state on
 | Layer | Owns | Does not own |
 | --- | --- | --- |
 | Root `AGENTS.md` | Durable local commands, repository-specific conventions, project facts and scope | Portable workflow rules already owned by a skill or the setup template |
-| Setup template (`skills/setup-pentapro/assets/AGENTS.md`) | Portable project guidance installed into new projects | Facts that only the target project can confirm |
+| Setup template (`skills/setup-pentapro/assets/AGENTS.md` in the collection checkout; installed as `assets/AGENTS.md` in that skill) | Portable project guidance installed into new projects | Facts that only the target project can confirm |
 | Skill `SKILL.md` | Activation, workflow, stop conditions and essential invariants for that skill | Conditional detail or another owner's contract |
 | Skill `references/` | Conditional procedures, formats and detailed checks belonging to that skill | Rules that must apply without loading the skill |
 | `penta-pro/` records | Requirements, architecture, operations, evidence and process facts for the project | Reusable workflow instructions |
@@ -26,4 +26,4 @@ Standalone packages may repeat family guidance. The native Android packages and 
 
 ## Check
 
-`scripts/tests/test_instruction_ownership.py` scans the root instructions, the setup template and every `skills/*/SKILL.md` entrypoint. It fails on new long duplicate sentences across owners while allowing the documented Token Efficiency and package-family exceptions. It does not scan skill `references/`; conditional detail there may restate an owner contract for standalone use. A failure means either move the rule to its owner and link it, or record an explicit exception with the reason.
+The PentaPRO collection checkout's maintenance script `scripts/tests/test_instruction_ownership.py` (not installed with the skill package) scans the root instructions, the setup template and every `skills/*/SKILL.md` entrypoint. It fails on new long duplicate sentences across owners while allowing the documented Token Efficiency and package-family exceptions. It does not scan skill `references/`; conditional detail there may restate an owner contract for standalone use. A failure means either move the rule to its owner and link it, or record an explicit exception with the reason.

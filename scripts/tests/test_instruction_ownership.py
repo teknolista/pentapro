@@ -234,18 +234,22 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
             if item["unit"] not in units or item["source"] not in sources or item["coverage"] not in coverages:
                 return False
             value = item["value"]
+            coverage = item["coverage"]
             if item["source"] == "unknown":
-                if value is not None:
+                if value is not None or coverage != "none":
                     return False
-            elif (
-                isinstance(value, bool)
-                or not isinstance(value, (int, float))
-                or not math.isfinite(value)
-                or value < 0
-            ):
-                return False
+            else:
+                if coverage not in {"complete", "partial"}:
+                    return False
+                if (
+                    isinstance(value, bool)
+                    or not isinstance(value, (int, float))
+                    or not math.isfinite(value)
+                    or value < 0
+                ):
+                    return False
             if not isinstance(item["recorded_at"], str) or not re.fullmatch(
-                r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})",
+                r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}(?::?\d{2})?)",
                 item["recorded_at"],
             ):
                 return False
@@ -286,6 +290,23 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         bad = dict(record)
         bad["source"] = "unknown"
         bad["value"] = 1
+        self.assertFalse(valid_example(bad))
+        bad = dict(record)
+        bad["source"] = "unknown"
+        bad["value"] = None
+        self.assertFalse(valid_example(bad))
+        bad = dict(record)
+        bad["source"] = "unknown"
+        bad["value"] = None
+        bad["coverage"] = "complete"
+        self.assertFalse(valid_example(bad))
+        bad = dict(record)
+        bad["source"] = "unknown"
+        bad["value"] = None
+        bad["coverage"] = "partial"
+        self.assertFalse(valid_example(bad))
+        bad = dict(record)
+        bad["coverage"] = "none"
         self.assertFalse(valid_example(bad))
         bad = dict(record)
         bad["value"] = None
@@ -342,7 +363,7 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         self.assertIn("not shipped by this collection; retained as dated evidence", routing)
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         for clause in (
-            "current bundle 3.11.0",
+            "current bundle 3.11.1",
             "actively maintained and evolving",
             "preserves an identical passed pre-archive `change`-basis gate through archival",
             "specific history failure",
@@ -355,7 +376,8 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         self.assertIn("host-profile check", agents)
         self.assertIn("tracked and untracked non-ignored files", agents)
         distribution = (ROOT / "docs/reference/plugin-distribution.md").read_text(encoding="utf-8")
-        self.assertIn("3.11.0 is the current bundle", distribution)
+        self.assertIn("3.11.1 is the current bundle", distribution)
+        self.assertIn("Comprehensive review bundle 3.11.1", distribution)
         self.assertIn("Factory review follow-up bundle 3.9.0", distribution)
         self.assertIn("Factory record-sync and Pro5 1.1.0 release bundle 3.10.0", distribution)
         self.assertIn("Delivery closeout classifier bundle 3.10.1", distribution)
@@ -416,10 +438,101 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         git_scenarios = (ROOT / "skills/git-ship/evals/scenarios.md").read_text(encoding="utf-8")
         self.assertIn("Shipper receipt closeout", git_scenarios)
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        for clause in ("## Pro5 (1.1.1)", "latest published release", "rustup default 1.100.0", "Removing PentaPRO"):
+        for clause in ("## Pro5 (1.1.2)", "latest published release", "rustup default 1.100.0", "Removing PentaPRO", "--json --strict"):
             self.assertIn(clause, readme)
         for path in ("SECURITY.md", "CONTRIBUTING.md", ".editorconfig"):
             self.assertTrue((ROOT / path).is_file(), path)
+
+    def test_comprehensive_review_contracts_and_docs(self):
+        factory = (ROOT / "skills/software-factory/SKILL.md").read_text(encoding="utf-8")
+        for clause in (
+            "fresh assignment",
+            "continued-session delta",
+            "disclosed self-review, not independent",
+            "inline orchestrator retrospective is not a factory-role invocation",
+            "re-query within a bounded interval",
+        ):
+            self.assertIn(clause, factory)
+        closure = (ROOT / "skills/software-factory/references/closure.md").read_text(encoding="utf-8")
+        for clause in ("disclosed self-review, not independent", "emits no dispatch/terminal events"):
+            self.assertIn(clause, closure)
+        roles = (ROOT / "skills/software-factory/references/roles.md").read_text(encoding="utf-8")
+        for clause in ("fresh assignment", "continued-session delta", "disclosed self-review, not independent", "bounded interval"):
+            self.assertIn(clause, roles)
+        execution = (ROOT / "skills/software-factory/references/execution.md").read_text(encoding="utf-8")
+        self.assertIn("inline orchestrator retrospective is not a factory-role invocation", execution)
+        closeout = (ROOT / "skills/software-factory/references/delivery-closeout.md").read_text(encoding="utf-8")
+        for clause in ("re-query within a bounded interval", "inline orchestrator retrospective is not a factory-role invocation"):
+            self.assertIn(clause, closeout)
+        retrospective = (ROOT / "skills/software-factory/references/retrospective.md").read_text(encoding="utf-8")
+        for clause in (
+            "not a factory-role invocation",
+            "restricted timestamp grammar",
+            "source: unknown` requires `value: null` and `coverage: none",
+            "cannot enter the receipt-only closeout",
+        ):
+            self.assertIn(clause, retrospective)
+        events = (ROOT / "skills/software-factory/references/invocation-events.md").read_text(encoding="utf-8")
+        for clause in ("keyed by `task_id` within the run", "inline orchestrator retrospective is analysis"):
+            self.assertIn(clause, events)
+        records = (ROOT / "skills/software-factory/references/run-records.md").read_text(encoding="utf-8")
+        self.assertIn("pro5 lessons check --strict", records)
+        git_ship = (ROOT / "skills/git-ship/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("re-query within a bounded interval", git_ship)
+        setup = (ROOT / "skills/setup-pentapro/references/factory-setup.md").read_text(encoding="utf-8")
+        for clause in (
+            "installed skill's `assets/agents/`",
+            "create only the missing `pentapro/changes/` and `pentapro/changes/archive/` directories",
+            "permission-key inventory",
+        ):
+            self.assertIn(clause, setup)
+        repository = (ROOT / "skills/setup-pentapro/references/repository-setup.md").read_text(encoding="utf-8")
+        self.assertIn("Setup-only runs create only missing `pentapro/changes/` and `pentapro/changes/archive/` directories", repository)
+        ownership = (ROOT / "skills/agent-instructions/references/instruction-ownership.md").read_text(encoding="utf-8")
+        self.assertIn("not installed with the skill package", ownership)
+        setup_scenarios = (ROOT / "skills/setup-pentapro/evals/scenarios.md").read_text(encoding="utf-8")
+        for clause in ("session-model/effort inheritance", "Inline retrospective fallback", "without creating pillar scaffolds"):
+            self.assertIn(clause, setup_scenarios)
+        sf_scenarios = (ROOT / "skills/software-factory/evals/scenarios.md").read_text(encoding="utf-8")
+        for clause in ("Continued-session delta labeling", "Post-push CI observation", "Durable retrospective report timing", "Attempt sequencing and lessons strictness", "Metrics schema rejection"):
+            self.assertIn(clause, sf_scenarios)
+        git_scenarios = (ROOT / "skills/git-ship/evals/scenarios.md").read_text(encoding="utf-8")
+        self.assertIn("CI observation timing", git_scenarios)
+        distribution = (ROOT / "docs/reference/plugin-distribution.md").read_text(encoding="utf-8")
+        for clause in ("2026-12-24", "OpenCode v2.6.7", "Antigravity CLI 1.6.4", "local host/mirror verification confirmed"):
+            self.assertIn(clause, distribution)
+        self.assertNotIn("tests cover positive/negative metadata plus preserved local model overrides", distribution)
+        proof = (ROOT / "pentapro/proof/verification.md").read_text(encoding="utf-8")
+        for clause in ("verify-frc-04", "review-frc-05", "7d8e4024", "implementation-review snapshot"):
+            self.assertIn(clause, proof)
+        reviews = (ROOT / "docs/history/reviews/README.md").read_text(encoding="utf-8")
+        self.assertIn("final closure review", reviews)
+        self.assertNotIn("with [final review](../../agents/runs/factory-review-consolidation/review-frc-03.md)", reviews)
+        editorconfig = (ROOT / ".editorconfig").read_text(encoding="utf-8")
+        self.assertIn("[*.py]\nindent_style = space\nindent_size = 4", editorconfig)
+        for path in ("docs/reference/host-readiness-checklist.md", "docs/reference/factory-capability-matrix.md"):
+            self.assertTrue((ROOT / path).read_bytes().endswith(b"\n"), path)
+            self.assertFalse((ROOT / path).read_bytes().endswith(b"\n\n"), path)
+        for path in ("docs/guides/pentapro-cenarios-sdd.md", "docs/guides/pentapro-simulacao.md"):
+            text = (ROOT / path).read_text(encoding="utf-8")
+            self.assertNotIn("factory_", text)
+            self.assertNotIn("/home/dever", text)
+        for path in ("README.md", "docs/reference/factory-run-persistence.md", "docs/reference/SKILL-EVALUATION.md"):
+            text = (ROOT / path).read_text(encoding="utf-8")
+            self.assertIn("does not run Cargo", text)
+        evaluation = (ROOT / "docs/reference/SKILL-EVALUATION.md").read_text(encoding="utf-8")
+        for clause in ("Porting journey plan", "Factory recovery plan", "Terminal UI boundary", "Web UI boundary", "Android UI boundary"):
+            self.assertIn(clause, evaluation)
+        coverage = (ROOT / "docs/reference/evaluation-coverage.md").read_text(encoding="utf-8")
+        for clause in ("no recorded model trial", "read-only cases the automatic grader checks only mutation boundaries", "Registered graders differ by case"):
+            self.assertIn(clause, coverage)
+        parity = (ROOT / "docs/reference/pro5-runtime-parity.md").read_text(encoding="utf-8")
+        for clause in ("Audit report invocation fields", "skillUsage", "Metrics validation", "Host-check template path", "1.1.2"):
+            self.assertIn(clause, parity)
+        for path in ("skills",):
+            for file in (ROOT / path).rglob("*"):
+                if file.is_file():
+                    self.assertNotIn("/home/dever", file.read_text(encoding="utf-8", errors="ignore"), str(file))
 
     def test_archive_readme_indexes_every_archived_change(self):
         archive_root = ROOT / "pentapro/changes/archive"

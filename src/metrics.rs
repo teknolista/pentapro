@@ -324,21 +324,33 @@ fn validate(record: &Value, run: &str) -> Result<()> {
     let value = record
         .get("value")
         .ok_or_else(|| error("invalid_content", "value is required"))?;
-    match (source, value) {
-        ("unknown", Value::Null) => {}
-        ("unknown", _) => {
+    match (source, value, coverage) {
+        ("unknown", Value::Null, "none") => {}
+        ("unknown", Value::Null, _) => {
+            return Err(error(
+                "invalid_content",
+                "source unknown requires coverage none",
+            ));
+        }
+        ("unknown", _, _) => {
             return Err(error(
                 "invalid_content",
                 "source unknown requires value null",
             ));
         }
-        (_, Value::Null) => {
+        (_, Value::Null, _) => {
             return Err(error(
                 "invalid_content",
                 "observed/reported metrics require a numeric value",
             ));
         }
-        (_, Value::Number(raw)) => {
+        (_, Value::Number(_), "none") => {
+            return Err(error(
+                "invalid_content",
+                "numeric metrics require complete or partial coverage",
+            ));
+        }
+        (_, Value::Number(raw), _) => {
             let number: f64 = raw
                 .parse()
                 .map_err(|_| error("invalid_content", "value must be numeric"))?;

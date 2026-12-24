@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "run_id": "factory-comprehensive-review",
+  "record_version": 13,
+  "objective": "Comprehensive PentaPRO collection/factory/Pro5 review and fixes, publication and local refresh",
+  "contracts": [
+    "pentapro/changes/factory-comprehensive-review/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "994f8193f99c7cd895928e54e83690b639acbc10"
+  },
+  "orchestrator": "main-session",
+  "state": "RECORDS",
+  "snapshot": {
+    "fingerprint": "985c2d10be811aaee520ff8b9973db004b370e2197a732da36fd11d9c82762c3",
+    "head": "994f8193f99c7cd895928e54e83690b639acbc10"
+  },
+  "gates": [
+    {
+      "id": "fcr-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "2491bf7ec6979651478342cf3b52785c5743fb1314d5df694dc6be87e6ac7a08",
+      "evidence": "docs/agents/runs/factory-comprehensive-review/spec-review-fcr-01.md; spec-review-fcr-02.md; events.jsonl",
+      "reason": "fcr-spec-01 NOT READY (B1..B4, N1..N10) corrected in one batch; fcr-spec-02 continued-session delta READY WITH NOTES (0 blocking; N11..N13 editorial wording/timing notes applied after review; no normative change); reviewed/corrected contract hashes captured. Editorial FCR-T2 task-checkbox/status bookkeeping after review updated the contract hash; no normative contract change. Post-verification review wording correction (FCR-REV-03/04) updated active contract status and parent-symlink acceptance text to match the early behavior; no normative requirement changed. Current gate snapshot refreshed to the post-verification editorial/acceptance wording and status update; reviewed specification requirements unchanged. Final delta correction updated process.md phase/next action and change.md status/lifecycle/next action plus SPDX release-tooling contract wording; no normative requirement changed. Final micro-batch aligned process/change wording and added double-plus SPDX fallback/tests; no normative change. Acceptance/lifecycle/proof/baseline reconciliation wording before archive refreshed the change snapshot; normative requirements and reviewed gates unchanged."
+    },
+    {
+      "id": "fcr-verify",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "a27178b415db45adbfcaf14c1bbd0a6aa0a9957282cc0e92cf3f37eeee4974ee",
+      "evidence": "docs/agents/runs/factory-comprehensive-review/verify-fcr-01.md; verify-fcr-02.md; verify-fcr-03.md; verify-fcr-04.md; verify-fcr-05.md; verify-fcr-06.md; events.jsonl",
+      "reason": "Implementation verification fcr-verify-01 FAIL corrected → fcr-verify-02 PASS WITH NOTES/REV-08..10 → fcr-verify-03 PASS WITH NOTES/REV-11 → fcr-verify-04 PASS on implementation source 03605cdf…; fresh closure fcr-verify-05 PASS and final fresh closure fcr-verify-06 PASS WITH NOTES (FCR-CL-N01 stale next_action clause aligned in final record; report-only exit-summary note retained without rewriting frozen report); all findings resolved on final source a27178b4…."
+    },
+    {
+      "id": "fcr-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "a27178b415db45adbfcaf14c1bbd0a6aa0a9957282cc0e92cf3f37eeee4974ee",
+      "evidence": "docs/agents/runs/factory-comprehensive-review/review-fcr-01.md; review-fcr-02.md; review-fcr-03.md; review-fcr-04.md; review-fcr-05.md; review-fcr-06.md; events.jsonl",
+      "reason": "Fresh implementation review fcr-review-01 CHANGES REQUESTED corrected; continued-session delta review-fcr-02 CHANGES REQUESTED corrected; review-fcr-03 NO BLOCKING (REV-11 non-blocking double-plus edge corrected) and review-fcr-04 NO BLOCKING on implementation source 03605cdf…; fresh closure review-fcr-05 CHANGES REQUESTED (CL-01..03) corrected; final fresh closure review-fcr-06 NO BLOCKING FINDINGS on final source a27178b4…."
+    },
+    {
+      "id": "fcr-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "985c2d10be811aaee520ff8b9973db004b370e2197a732da36fd11d9c82762c3",
+      "evidence": "Developer request 2026-12-24; docs/agents/runs/factory-comprehensive-review/spec-review-fcr-01/02.md; verify-fcr-01..06.md; review-fcr-01..06.md; run.json; events.jsonl; metrics.jsonl; pentapro/changes/archive/2026-12-24_factory-comprehensive-review/change.md",
+      "reason": "Acceptance recorded from developer 2026-12-24 request (comprehensive review/fixes, archive/publication via factory-shipper, local mirrors refresh preserving three OpenCode model overrides and Pro5 1.1.2 install; no tag/release). Implementation verification/review and fresh closure verification/review passed on final archived/reconciled snapshot; archive confirmed, pre/post check-records 0 findings, 47-dir archive index, metrics 8 records summarized partial. Publication/CI/local refresh/retrospective/closeout outcomes owned by T5 operations/events."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FCR-T1",
+      "owner": "orchestrator + factory-spec",
+      "status": "done",
+      "evidence": "spec-review-fcr-01.md NOT READY corrected; spec-review-fcr-02.md READY WITH NOTES (0 blocking; N11..N13 applied); fcr-spec change gate passed; events.jsonl"
+    },
+    {
+      "id": "FCR-T2",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "Implemented FCR-R1..R4 across docs/config/templates/skills/Pro5 1.1.2 source/tests/release tooling/CI/versions; added LL-092/LL-093 (23/0) and scenarios; metadata synced (bundle 3.11.1, SF 1.9.4, Setup 2.14.1, Git Ship 2.2.3, Agent Instructions 1.2.3, Engine 1.6.3); fresh 1.1.2 capability artifacts generated. Local checks: cargo fmt/clippy/test/parity/Windows-target, verify.sh 261 tests OK/14 skipped, host check 18/18 current/3 customized, lessons --strict 23/0, validate_collection 0 issues, release tooling tests, check-tag v1.1.2."
+    },
+    {
+      "id": "FCR-T3",
+      "owner": "orchestrator + factory-verifier + factory-reviewer",
+      "status": "done",
+      "evidence": "fcr-verify-01 FAIL/fresh fcr-review-01 CHANGES REQUESTED corrected; fcr-verify-02 PASS WITH NOTES/fcr-review-02 CHANGES REQUESTED corrected (mirrors, SPDX official list/parser); fcr-verify-03 PASS WITH NOTES/fcr-review-03 NO BLOCKING FINDINGS corrected (REV-11 double-plus/process wording); final fcr-verify-04 PASS/fcr-review-04 NO BLOCKING FINDINGS on implementation source 03605cdf...; all reports verify/review-fcr-01..04 and spec-review-fcr-01/02 saved; public gates remain unstamped until closure-delta verification/fresh closure review."
+    },
+    {
+      "id": "FCR-T4",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "Developer acceptance recorded from 2026-12-24 request; accepted archived change at pentapro/changes/archive/2026-12-24_factory-comprehensive-review/ (pre-archive fcr-spec gate 2491bf7e... preserved); baseline pillars/process index/review index/README pointer/archive README 47/47 reconciled; pre-primary metrics 8 records summarized partial; pre-archive check-records active 0 findings; post-archive check-records archived/applicable false/0 findings; collection validator/verify.sh 0 issues. Fresh closure verify-05 PASS/review-05 CHANGES REQUESTED (CL-01..03) corrected; final fresh closure verify-06 PASS WITH NOTES (0 blocking; next_action aligned)/review-06 NO BLOCKING FINDINGS on final source a27178b4...; final fcr-verify/fcr-review/fcr-accept gates stamped; confirmed fcr-archive operation recorded."
+    },
+    {
+      "id": "FCR-T5",
+      "owner": "orchestrator + factory-shipper + factory-retrospective",
+      "status": "running",
+      "evidence": null
+    }
+  ],
+  "operations": [
+    {
+      "id": "fcr-archive",
+      "kind": "archive",
+      "authorization": "Developer request 2026-12-24: comprehensive PentaPRO collection/factory/Pro5 review, fixes, archive/publication via factory-shipper, refresh project-installed collection preserving local model overrides and install latest Pro5; no tag/release",
+      "status": "confirmed",
+      "expected_revision": null,
+      "observation": "Archived at pentapro/changes/archive/2026-12-24_factory-comprehensive-review/ on 2026-12-24 preserving pre-archive fcr-spec change gate snapshot 2491bf7e...; pre-archive check-records active 0 findings; post-archive check-records archived/applicable false/0 findings; complete archive README index 47/47; collection validator 1234 Markdown/3241 links/27 versions/0 issues; pre-primary metrics 8 records summarized partial; closure verify-05 PASS and fresh review-05 changes requested (CL-01..03) corrected in final batch."
+    }
+  ],
+  "blockers": [],
+  "next_action": "Dispatch factory-shipper for reviewed primary commit/push containing all intended source/docs/skills/templates/archive/run files including metrics.jsonl (no tag/release), verify remote/CI, refresh local mirrors preserving three OpenCode model overrides and rebuild/install Pro5 1.1.2/openspec 2.4.1, dispatch read-only retrospective, record outcomes/events and complete bounded receipt-only closeout/freeze.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "79c269437942d0fe8c27dcf328e12153979404e8f3da3bbab798579ee0406d0b"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "79c269437942d0fe8c27dcf328e12153979404e8f3da3bbab798579ee0406d0b"
+    },
+    {
+      "record_version": 3,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "5a11d7462dea56adb0278b29a1d7e7e3accea1e5eaf1e97dc445d1c76586c587"
+    },
+    {
+      "record_version": 4,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "6d40c51cc8e3fc072b18fabf9052f9d732ee8944443df1a33f1886766bb21688"
+    },
+    {
+      "record_version": 5,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "d8441cffb2c59c048af01e5e65074ca9d2aada89ccb7943bf68dae6584880ff6"
+    },
+    {
+      "record_version": 6,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "70fbf6133c19453f4b856f3ed7379ff6b9521afae7e8aa0f62a92d2bc465e320"
+    },
+    {
+      "record_version": 7,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "e30e5652ae4849622047909d505873592331271c9c97b13166ed4095f3754c1a"
+    },
+    {
+      "record_version": 8,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "30a904cc6739bdf15b43fc72cbc7fb7aebc79494c449fd6bb4cf55fdd3432b37"
+    },
+    {
+      "record_version": 9,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "c560cb093e6ccf4761d2ca6d09965c93f20c0bc3927dd7534d3799759fdbb191"
+    },
+    {
+      "record_version": 10,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "ddf4a7123cab66cbc17797d796d6b5e54a305df1bc65b040aed715b68bb0ac24"
+    },
+    {
+      "record_version": 11,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "be177f2f5e18b1a06ec8e2e760771142c090de1e6e3f1c370d027daee622bdfc"
+    },
+    {
+      "record_version": 12,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "985c2d10be811aaee520ff8b9973db004b370e2197a732da36fd11d9c82762c3"
+    },
+    {
+      "record_version": 13,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "985c2d10be811aaee520ff8b9973db004b370e2197a732da36fd11d9c82762c3"
+    }
+  ]
+}

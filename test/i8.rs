@@ -1021,6 +1021,67 @@ fn metrics_rejects_symlinked_run_and_observed_null() {
 }
 
 #[test]
+fn metrics_rejects_inconsistent_source_value_coverage() {
+    let temp = Temp::new();
+    fs::create_dir_all(temp.join("docs/agents/runs/demo")).unwrap();
+    fs::write(temp.join("docs/agents/runs/demo/run.json"), "{}\n").unwrap();
+    let base = serde_json::json!({
+        "schema_version": 1,
+        "metric_id": "m-01",
+        "run_id": "demo",
+        "role": "factory-implementer",
+        "phase": "implementation",
+        "metric": "duration_ms",
+        "value": 10,
+        "unit": "ms",
+        "source": "observed",
+        "coverage": "complete",
+        "recorded_at": "2026-12-08T12:00:00+00:00"
+    });
+    let path = temp.join("record.json");
+    for (label, source, value, coverage) in [
+        (
+            "unknown complete",
+            "unknown",
+            serde_json::Value::Null,
+            "complete",
+        ),
+        (
+            "unknown partial",
+            "unknown",
+            serde_json::Value::Null,
+            "partial",
+        ),
+        ("numeric none", "observed", serde_json::json!(10), "none"),
+        ("reported none", "reported", serde_json::json!(10), "none"),
+    ] {
+        let mut record = base.clone();
+        record["source"] = serde_json::json!(source);
+        record["value"] = value;
+        record["coverage"] = serde_json::json!(coverage);
+        fs::write(&path, serde_json::to_vec(&record).unwrap()).unwrap();
+        let output = run(
+            temp.path(),
+            &[
+                "metrics",
+                "record",
+                "--run",
+                "demo",
+                "--input",
+                path.to_str().unwrap(),
+                "--json",
+            ],
+        );
+        assert_eq!(output.status.code(), Some(1), "{label}");
+        assert_eq!(error_code(&output), "invalid_content", "{label}");
+    }
+    assert!(
+        !temp.join("docs/agents/runs/demo/metrics.jsonl").exists(),
+        "rejected records must not append a ledger"
+    );
+}
+
+#[test]
 fn setup_rejects_symlinked_target_parent() {
     let temp = Temp::new();
     seed_setup_project(&temp);

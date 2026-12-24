@@ -41,11 +41,12 @@ jobs:
           set -eu
           cp Cargo.toml "$RUNNER_TEMP/Cargo.toml.keep"
           cp Cargo.lock "$RUNNER_TEMP/Cargo.lock.keep"
-          sed -i.bak 's/^version = "1\.1\.1"/version = "0.9.0"/' Cargo.toml
+          sed -i.bak 's/^version = "1\.1\.2"/version = "0.9.0"/' Cargo.toml
           cargo build --release
           cp target/release/pro5 "$RUNNER_TEMP/pro5-previous"
           cp "$RUNNER_TEMP/Cargo.toml.keep" Cargo.toml
           cp "$RUNNER_TEMP/Cargo.lock.keep" Cargo.lock
+          rm -f Cargo.toml.bak
           "$RUNNER_TEMP/pro5-previous" --version
       - name: Build release artifact
         run: |
@@ -68,7 +69,7 @@ jobs:
           test "$("$root/bin/pro5" --version)" = "pro5 0.9.0"
           prev_sha="$(sha "$root/bin/pro5")"
           cp target/release/pro5 "$root/bin/pro5"
-          test "$("$root/bin/pro5" --version)" = "pro5 1.1.1"
+          test "$("$root/bin/pro5" --version)" = "pro5 1.1.2"
           ( cd "$root/project" && "$root/bin/pro5" --version >/dev/null && test -f data.txt )
           cp "$prev" "$root/bin/pro5"
           test "$(sha "$root/bin/pro5")" = "$prev_sha"
@@ -113,11 +114,12 @@ jobs:
           set -eu
           cp Cargo.toml "$RUNNER_TEMP/Cargo.toml.keep"
           cp Cargo.lock "$RUNNER_TEMP/Cargo.lock.keep"
-          sed -i.bak 's/^version = "1\.1\.1"/version = "0.9.0"/' Cargo.toml
+          sed -i.bak 's/^version = "1\.1\.2"/version = "0.9.0"/' Cargo.toml
           cargo build --release
           cp target/release/pro5 "$RUNNER_TEMP/pro5-previous"
           cp "$RUNNER_TEMP/Cargo.toml.keep" Cargo.toml
           cp "$RUNNER_TEMP/Cargo.lock.keep" Cargo.lock
+          rm -f Cargo.toml.bak
           "$RUNNER_TEMP/pro5-previous" --version
       - name: Build release artifact
         run: |
@@ -140,7 +142,7 @@ jobs:
           test "$("$root/bin/pro5" --version)" = "pro5 0.9.0"
           prev_sha="$(sha "$root/bin/pro5")"
           cp target/release/pro5 "$root/bin/pro5"
-          test "$("$root/bin/pro5" --version)" = "pro5 1.1.1"
+          test "$("$root/bin/pro5" --version)" = "pro5 1.1.2"
           ( cd "$root/project" && "$root/bin/pro5" --version >/dev/null && test -f data.txt )
           cp "$prev" "$root/bin/pro5"
           test "$(sha "$root/bin/pro5")" = "$prev_sha"
@@ -183,7 +185,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           Copy-Item Cargo.toml "$env:RUNNER_TEMP/Cargo.toml.keep" -Force
           Copy-Item Cargo.lock "$env:RUNNER_TEMP/Cargo.lock.keep" -Force
-          (Get-Content Cargo.toml -Raw) -replace 'version = "1\.1\.1"', 'version = "0.9.0"' | Set-Content Cargo.toml -NoNewline
+          (Get-Content Cargo.toml -Raw) -replace 'version = "1\.1\.2"', 'version = "0.9.0"' | Set-Content Cargo.toml -NoNewline
           cargo build --release
           if ($LASTEXITCODE -ne 0) { throw "previous build failed" }
           Copy-Item target/release/pro5.exe "$env:RUNNER_TEMP/pro5-previous.exe" -Force
@@ -225,7 +227,7 @@ jobs:
           $previousHash = (Get-FileHash $installed -Algorithm SHA256).Hash
           Copy-Item target/release/pro5.exe $installed -Force
           $version = & $installed --version
-          if ($LASTEXITCODE -ne 0 -or $version -ne "pro5 1.1.1") { throw "upgrade failed: $version" }
+          if ($LASTEXITCODE -ne 0 -or $version -ne "pro5 1.1.2") { throw "upgrade failed: $version" }
           Push-Location $project
           try {
             & $installed --version | Out-Null

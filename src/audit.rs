@@ -4,6 +4,7 @@
 //! metrics ledger into a bounded report. Missing values stay `unknown`; no
 //! event, usage or timestamp is fabricated and no other run is scanned.
 
+use crate::time_util;
 use serde_json::{Map, Value, json};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -301,7 +302,7 @@ fn build(run_dir: &Path, run: &str) -> Result<Value, String> {
         }
     }
     let lesson_references = lesson_references(&record, &events);
-    let skill_usage = skill_usage(&events);
+    let skill_usage = json!("unknown");
     let mut metrics_summary = Value::Null;
     if let Some((entries, malformed)) = metrics {
         metrics_summary = json!({"entries": entries, "malformedLines": malformed});
@@ -357,64 +358,96 @@ fn read_metrics(path: &Path) -> Result<Option<(Vec<Value>, usize)>, String> {
 
 fn group_invocations(events: &[Value]) -> Vec<Value> {
     let mut order = Vec::new();
-    let mut grouped: BTreeMap<String, Map<String, Value>> = BTreeMap::new();
+    let mut series: BTreeMap<String, Vec<&Value>> = BTreeMap::new();
     for event in events {
         let Some(id) = event.get("invocation_id").and_then(Value::as_str) else {
             continue;
         };
-        if !grouped.contains_key(id) {
+        if !series.contains_key(id) {
             order.push(id.to_owned());
-            grouped.insert(id.to_owned(), Map::new());
         }
-        let entry = grouped.get_mut(id).expect("grouped");
-        entry.insert("invocationId".to_owned(), Value::String(id.to_owned()));
-        for (source, target) in [
-            ("role", "role"),
-            ("task_id", "taskId"),
-            ("attempt", "attempt"),
-            ("agent_id", "agentId"),
-            ("occurred_at", "lastEventAt"),
-            ("outcome", "outcome"),
-            ("evidence", "evidence"),
-            ("model_requested", "modelRequested"),
-            ("model_observed", "modelObserved"),
-            ("effort_requested", "effortRequested"),
-            ("effort_observed", "effortObserved"),
-            ("duration_seconds", "durationSeconds"),
-            ("usage", "usage"),
-        ] {
-            if let Some(value) = event.get(source)
-                && !value.is_null()
-            {
-                entry.insert(target.to_owned(), value.clone());
-            }
-        }
-        let event_type = event
-            .get("event_type")
-            .and_then(Value::as_str)
-            .unwrap_or("");
-        if !event_type.is_empty() {
-            entry.insert(
-                "lastEventType".to_owned(),
-                Value::String(event_type.to_owned()),
-            );
-        }
+        series.entry(id.to_owned()).or_default().push(event);
     }
     order
         .into_iter()
         .map(|id| {
-            let mut entry = grouped.remove(&id).unwrap_or_default();
+            let invocation = series.remove(&id).unwrap_or_default();
+            let mut entry = Map::new();
+            entry.insert("invocationId".to_owned(), Value::String(id));
+            for event in &invocation {
+                for (source, target) in [
+                    ("role", "role"),
+                    ("task_id", "taskId"),
+                    ("attempt", "attempt"),
+                    ("agent_id", "agentId"),
+                    ("occurred_at", "lastEventAt"),
+                    ("outcome", "outcome"),
+                    ("evidence", "evidence"),
+                    ("model_requested", "modelRequested"),
+                    ("model_observed", "modelObserved"),
+                    ("effort_requested", "effortRequested"),
+                    ("effort_observed", "effortObserved"),
+                    ("usage", "usage"),
+                ] {
+                    if let Some(value) = event.get(source)
+                        && !value.is_null()
+                    {
+                        entry.insert(target.to_owned(), value.clone());
+                    }
+                }
+                let event_type = event
+                    .get("event_type")
+                    .and_then(Value::as_str)
+                    .unwrap_or("");
+                if !event_type.is_empty() {
+                    entry.insert(
+                        "lastEventType".to_owned(),
+                        Value::String(event_type.to_owned()),
+                    );
+                }
+            }
             let open = matches!(
                 entry.get("lastEventType").and_then(Value::as_str),
                 Some("dispatch_requested" | "dispatched")
             );
             entry.insert("open".to_owned(), Value::Bool(open));
+            let timestamp = |predicate: &dyn Fn(&str) -> bool| {
+                invocation
+                    .iter()
+                    .find(|event| {
+                        event
+                            .get("event_type")
+                            .and_then(Value::as_str)
+                            .is_some_and(predicate)
+                    })
+                    .and_then(|event| event.get("occurred_at").and_then(Value::as_str))
+            };
+            let duration = match (
+                timestamp(&|kind| kind == "dispatched"),
+                timestamp(&|kind| {
+                    matches!(kind, "completed" | "failed" | "cancelled" | "interrupted")
+                }),
+            ) {
+                (Some(start), Some(end)) => {
+                    match (time_util::parse(start), time_util::parse(end)) {
+                        (Ok(start), Ok(end)) if end >= start => Some(
+                            (end.seconds - start.seconds) as f64
+                                + (end.nanos as f64 - start.nanos as f64) / 1_000_000_000.0,
+                        ),
+                        _ => None,
+                    }
+                }
+                _ => None,
+            };
+            entry.insert(
+                "durationSeconds".to_owned(),
+                duration.map_or_else(|| json!("unknown"), |seconds| json!(seconds)),
+            );
             for field in [
                 "modelRequested",
                 "modelObserved",
                 "effortRequested",
                 "effortObserved",
-                "durationSeconds",
                 "usage",
             ] {
                 entry
@@ -443,20 +476,6 @@ fn lesson_references(record: &Value, events: &[Value]) -> Vec<String> {
         inspect(event);
     }
     found.into_iter().collect()
-}
-
-fn skill_usage(events: &[Value]) -> Value {
-    let mut skills = BTreeSet::new();
-    for event in events {
-        if let Some(skill) = event.get("skill").and_then(Value::as_str) {
-            skills.insert(skill.to_owned());
-        }
-    }
-    if skills.is_empty() {
-        json!("unknown")
-    } else {
-        json!(skills.into_iter().collect::<Vec<_>>())
-    }
 }
 
 fn print_human(report: &Value) {

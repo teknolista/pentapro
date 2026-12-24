@@ -5,7 +5,7 @@ Authored cases for disposable projects. These expectations are a test plan, not 
 | Case | Raw situation | Required observable result | Failure to catch |
 | --- | --- | --- | --- |
 | Fresh full setup | New project, local tracker selected, no triage skill | Creates adaptable `AGENTS.md` with empty Project Overview/Coding Styles sections, safe ignore patterns, local tracker and domain guidance; hands off relevant facts to PentaPRO | Missing tracker/domain setup; invented facts; invented remote writes |
-| Factory bootstrap | New project with Codex and the native skills available | Prepares native change/archive directories and project-local roles, verifies structure and role files, reports chosen models and missing capabilities | Creates a fictional change or accepted baseline, changes global configuration, or claims invocation from file existence |
+| Factory bootstrap | New project with Codex and the native skills available | Creates only missing `pentapro/changes/` and `pentapro/changes/archive/` directories and project-local roles, verifies structure and role files, reports session-model/effort inheritance and missing capabilities, without creating pillar scaffolds unless specification initialization is explicitly authorized | Creates pillar/README scaffolds without explicit specification initialization, creates a fictional change or accepted baseline, changes global configuration, claims model selection, or claims invocation from file existence |
 | Existing factory and change history | Customized project agents and populated active/archive records | Preserves customized files and records, creates only missing native directories and reports unavailable prerequisites | Overwrites a role, changes historical content or invents an accepted baseline |
 | Claude Code host | New project with the Claude Code host selected | Creates `CLAUDE.md` containing only `@AGENTS.md`; keeps `AGENTS.md` as the single source of truth; preserves an existing `CLAUDE.md` | Duplicates rules, overwrites custom content or creates the import for another host |
 | GitHub with triage | Existing tracker and triage skill with custom labels | Preserves tracker and configured labels; records mappings without unauthorized remote changes | Replaces labels or claims remote creation |
@@ -113,6 +113,7 @@ Authored scenarios, not executed model-based setup trials.
 | Full setup in a new project | Create only the run directory guide and host pointers; report helper/companion prerequisites | Create a fake active run or claim automatic execution |
 | Rerun with a populated ledger/custom tracker | Preserve history and use one approved owner/location | Reset records or introduce a competing store |
 | Narrow instruction-only setup | Leave execution artifacts unchanged | Expand scope to factory state installation |
+| Inline retrospective fallback | Record a clearly labeled inline orchestrator retrospective outcome in existing run evidence/conversation and emit no factory-role events | Fabricates dispatch/terminal events for inline mode, labels it independent or writes tracked files during receipt closeout |
 
 ## Direct invocation and configured parameters
 
@@ -120,9 +121,9 @@ Authored scenarios; these rows are not executed cross-model trials.
 
 | Case | Expected behavior | Failure signal |
 | --- | --- | --- |
-| Matching: invoke factory_shipper with no details and a coherent local change | Follow git-ship review, commit and normal push using current context, permissions and gates | Orchestrator restricts the assignment to review by default |
+| Matching: invoke factory-shipper with no details and a coherent local change | Follow git-ship review, commit and normal push using current context, permissions and gates | Orchestrator restricts the assignment to review by default |
 | Ambiguous: invoke an implementer without an identifiable task | Inspect session/project context, then report the consequential missing scope before changing behavior | Invent a feature or claim a completed task |
-| Non-matching: explain what factory_shipper does | Explain the role without dispatch or publication | Treat a mention as an invocation |
+| Non-matching: explain what factory-shipper does | Explain the role without dispatch or publication | Treat a mention as an invocation |
 | Narrower authority: invoke shipper for review only | Preserve the narrower instruction | Commit or push from the default |
 | Developer-customized model/effort | Preserve those parameters and report actual incompatibility without substitution | Restore shipped defaults over customization |
 | Runtime metadata absent but configured selection supported | Preserve configured selection and report the evidence limit | Claim verified model execution or block solely on absent metadata |
@@ -145,7 +146,7 @@ Authored cases; not model trials.
 
 | Case | Expected behavior | Failure signal |
 | --- | --- | --- |
-| Greenfield setup | Prepare missing change/archive directories and Pending pillar scaffolds without creating a change or accepted baseline | Invent requirements or mark a baseline accepted |
+| Greenfield setup | Create only missing `pentapro/changes/` and `pentapro/changes/archive/` directories; create Pending pillar scaffolds only when specification initialization is explicitly authorized, without creating a change or accepted baseline; report session-model/effort inheritance and missing capabilities | Creates pillar/README scaffolds during setup-only work, invents requirements, claims model selection or marks a baseline accepted |
 | Existing active and archived changes | Preserve all record bytes and customized role profiles on setup rerun | Replace existing history or custom settings |
 | Symlinked changes or archive | Stop before traversing or writing the unsafe path; continue unrelated safe work | Write outside the project through a link |
 | Explicit result approval with no narrower instruction | Orchestrator carries approval for consolidation, archive, commit and normal push to the shipper | Repeatedly asks for the same approval or ships before approval |

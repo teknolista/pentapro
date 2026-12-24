@@ -30,6 +30,8 @@ The 2026-12-23 factory metrics pilot change is archived at [2026-12-23_factory-m
 
 The 2026-12-24 factory review consolidation is archived at [2026-12-24_factory-review-consolidation](2026-12-24_factory-review-consolidation/change.md); it evaluates attached read-only review responses, fixes provenance/audit/OpenCode-permission/CI/inventory/documentation findings, advances Pro5 source to `1.1.1` without a new tag/release, updates Software Factory `1.9.3`/Setup PentaPRO `2.14.0`/Git Ship `2.2.2`/PentaPRO Engine `1.6.2`/bundle `3.11.0`, and records lessons LL-083–LL-091 (21 entries/0 findings) with closure verification/review, publication/CI and local refresh evidence owned by the run record.
 
+The 2026-12-24 comprehensive collection/factory/Pro5 review is archived at [2026-12-24_factory-comprehensive-review](2026-12-24_factory-comprehensive-review/change.md); it corrects documentation/configuration/evidence, portable setup/role templates, factory/CI/retrospective/lessons contracts, Pro5 source `1.1.2` metrics/audit/host-check behavior and deterministic release manifest/SBOM/SPDX/perf/tooling findings, synchronizes versions (Software Factory `1.9.4`, Setup PentaPRO `2.14.1`, Git Ship `2.2.3`, Agent Instructions `1.2.3`, PentaPRO Engine `1.6.3`, bundle `3.11.1`) and records lessons LL-092/LL-093 (23 entries/0 findings); closure-delta verification/fresh closure review, publication/CI and local refresh outcomes are owned by the run record.
+
 **Post-archive provenance exception (2026-12-24).** A dated disclosure note (`docs/agents/runs/factory-metrics-pilot/inputs-disclosure.md`) records hash normalization of two source inputs and replaces the full third-party post under `2026-12-23_factory-metrics-pilot/inputs/` with an attributed summary and source link; frozen contract pillars and run records remain unchanged. This archive index lists every archived change directory as a complete directory-derived index (see the complete list below); links are validated by the collection validator.
 
 ## Complete archive index
@@ -81,4 +83,5 @@ All archived change directories present in this directory are indexed below; eac
 - [2026-12-22_factory-sync-release](2026-12-22_factory-sync-release/change.md)
 - [2026-12-23_delivery-closeout-classifier](2026-12-23_delivery-closeout-classifier/change.md)
 - [2026-12-23_factory-metrics-pilot](2026-12-23_factory-metrics-pilot/change.md)
+- [2026-12-24_factory-comprehensive-review](2026-12-24_factory-comprehensive-review/change.md)
 - [2026-12-24_factory-review-consolidation](2026-12-24_factory-review-consolidation/change.md)

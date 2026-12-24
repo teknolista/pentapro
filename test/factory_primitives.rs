@@ -1077,6 +1077,73 @@ fn host_check_validates_toml_tables_and_rejects_unterminated_profiles() {
 }
 
 #[test]
+fn host_check_rejects_invalid_explicit_template_path() {
+    let temp = Temp::new();
+    temp.write(
+        ".opencode/agents/factory-spec.md",
+        "---\ndescription: \"Spec\"\nmode: subagent\n---\nbody\n",
+    );
+    let missing = temp.0.join("missing-templates");
+    let regular = temp.0.join("templates-file");
+    fs::write(&regular, "not a directory\n").unwrap();
+    #[cfg(unix)]
+    let cases = {
+        let real =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("skills/setup-pentapro/assets/agents");
+        let mut cases = vec![("missing", missing), ("regular-file", regular)];
+        let link = temp.0.join("linked-templates");
+        std::os::unix::fs::symlink(&real, &link).unwrap();
+        cases.push(("symlink-directory", link));
+        let linked_parent = temp.0.join("linked-parent");
+        let parent_target = temp.0.join("real-parent");
+        fs::create_dir_all(parent_target.join("agents")).unwrap();
+        std::os::unix::fs::symlink(&parent_target, &linked_parent).unwrap();
+        cases.push(("symlink-parent", linked_parent.join("agents")));
+        cases
+    };
+    #[cfg(not(unix))]
+    let cases = vec![("missing", missing), ("regular-file", regular)];
+    for (label, path) in cases {
+        for json_flag in [true, false] {
+            let mut args = vec![
+                "host",
+                "check",
+                "--project",
+                temp.0.to_str().unwrap(),
+                "--templates",
+                path.to_str().unwrap(),
+                "--host",
+                "opencode",
+            ];
+            if json_flag {
+                args.push("--json");
+            }
+            let out = run(&temp.0, &args);
+            assert_eq!(
+                out.status.code(),
+                Some(2),
+                "{label} json={json_flag}: {}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+            let value: Value = serde_json::from_slice(&out.stdout).unwrap_or_else(|_| {
+                panic!(
+                    "{label} json={json_flag}: {}",
+                    String::from_utf8_lossy(&out.stdout)
+                )
+            });
+            assert_eq!(value["status"], "invalid", "{label} json={json_flag}");
+            assert!(
+                value["reason"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .contains("template directory"),
+                "{label} json={json_flag}: {value}"
+            );
+        }
+    }
+}
+
+#[test]
 fn setup_git_templates_refuses_unsafe_targets_without_partial_writes() {
     #[cfg(unix)]
     {

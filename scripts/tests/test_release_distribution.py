@@ -84,10 +84,12 @@ def assert_engine_workflow_contract(workflow):
             if command not in active:
                 raise AssertionError(f"{name}: missing active command {command!r}")
         combined = "\n".join(active)
-        if 'version = "1\\.1\\.1"' not in combined:
-            raise AssertionError(f"{name}: missing 1.1.1 predecessor rewrite pattern")
-        if 'pro5 1.1.1' not in combined:
-            raise AssertionError(f"{name}: missing pro5 1.1.1 version assertion")
+        if 'version = "1\\.1\\.2"' not in combined:
+            raise AssertionError(f"{name}: missing 1.1.2 predecessor rewrite pattern")
+        if 'pro5 1.1.2' not in combined:
+            raise AssertionError(f"{name}: missing pro5 1.1.2 version assertion")
+        if name != "windows" and "rm -f Cargo.toml.bak" not in active:
+            raise AssertionError(f"{name}: missing Cargo.toml.bak cleanup after restore")
         if name == "windows":
             if "cargo test --locked --test parity" not in active:
                 raise AssertionError("windows: missing active parity command")
@@ -164,6 +166,10 @@ class ReleaseDistributionTests(unittest.TestCase):
         self.assertIn("package_release.py", engine)
         self.assertIn("--check-tag", engine)
         self.assertIn("verbatim", engine.lower())
+        cargo_version = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
+        self.assertIn(f"package_release.py --check-tag v{cargo_version}", engine)
+        self.assertIn("800 artifacts", engine)
+        self.assertNotIn("1,000 artifacts", engine)
         self.assertIn("pro5-linux-x64.tar.gz", engine)
         manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
         for path in (
@@ -183,6 +189,9 @@ class ReleaseDistributionTests(unittest.TestCase):
             "scripts/tests/test_release_distribution.py",
         ):
             self.assertIn(path, doc)
+        self.assertIn("feed-probe/checksum/archive-member/version failure cases", doc)
+        self.assertNotIn("upload failure", doc)
+        self.assertNotIn("idempotent upgrades", doc)
 
     def test_workflow_static_structure_and_order(self):
         self.assertTrue(WORKFLOW.is_file(), "release workflow missing")
@@ -357,7 +366,7 @@ class ReleaseDistributionTests(unittest.TestCase):
                 step for step in variant["jobs"][job_name]["steps"]
                 if step.get("name") == "Build previous artifact for upgrade smoke"
             )
-            step["run"] = step["run"].replace(r"1\.1\.1", r"1\.1\.0")
+            step["run"] = step["run"].replace(r"1\.1\.2", r"1\.1\.0")
             mutations.append((f"{job_name}: rollback predecessor rewrite pattern", variant))
 
             variant = mutated()
@@ -365,8 +374,17 @@ class ReleaseDistributionTests(unittest.TestCase):
                 step for step in variant["jobs"][job_name]["steps"]
                 if step.get("name") == "Install, upgrade, remove, rollback smoke"
             )
-            step["run"] = step["run"].replace("pro5 1.1.1", "pro5 1.1.0")
+            step["run"] = step["run"].replace("pro5 1.1.2", "pro5 1.1.0")
             mutations.append((f"{job_name}: rollback expected version", variant))
+
+        for job_name in ("rust", "macos"):
+            variant = mutated()
+            step = next(
+                step for step in variant["jobs"][job_name]["steps"]
+                if step.get("name") == "Build previous artifact for upgrade smoke"
+            )
+            step["run"] = step["run"].replace("rm -f Cargo.toml.bak", "true")
+            mutations.append((f"{job_name}: leave Cargo.toml.bak", variant))
 
         for label, variant in mutations:
             with self.assertRaises(AssertionError, msg=label):

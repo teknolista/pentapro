@@ -65,10 +65,10 @@ Cada item é uma proposta. A prioridade indica a ordem sugerida de estudo e impl
 
 **Origem:** especificação inicial do Engine (8.1, 8.2, 8.4 e 10.1), I10 (candidato histórico 1.0), convergência de runtime 1.1.0, publicação da release Linux `v1.1.0` em 2026-12-22, TSF-01 (paridade de interfaces), matriz de plataformas.
 
-**Objetivo:** consolidar a distribuição verificável da série 1.1.x — `v1.1.0` já está publicada como release Linux x86_64 e a fonte atual `1.1.1` aguarda autoridade separada de tag/release — com artefatos assinados/proveniência, canais adicionais e evidência verificável por alvo.
+**Objetivo:** consolidar a distribuição verificável da série 1.1.x — `v1.1.0` já está publicada como release Linux x86_64 e a fonte atual `1.1.2` aguarda autoridade separada de tag/release — com artefatos assinados/proveniência, canais adicionais e evidência verificável por alvo.
 
 **Escopo remanescente:**
-- autorização explícita para novas tags/releases (o plano não a concede; `v1.1.0` é a release publicada atual e a fonte `1.1.1` permanece não publicada até autorização separada);
+- autorização explícita para novas tags/releases (o plano não a concede; `v1.1.0` é a release publicada atual e a fonte `1.1.2` permanece não publicada até autorização separada);
 - binários assinados ou com proveniência verificável, checksums, SBOM, licenças e notas de release por alvo;
 - instaladores ou canais para Cargo, Homebrew, Scoop, WinGet e gerenciadores Linux, sem exigir todos de uma vez;
 - política de suporte, depreciação, migração, reporte de vulnerabilidades e janela de compatibilidade;

@@ -3,7 +3,7 @@ name: git-ship
 description: Review and package a requested Git commit, normal branch push, or pull request, preserving unrelated work and verifying the published revision. Use for commit, ship, push, or PR preparation. Implementation completion alone does not authorize publication, merge, or deployment.
 license: MIT
 metadata:
-  version: "2.2.2"
+  version: "2.2.3"
 ---
 
 # Ship reviewed Git changes
@@ -44,7 +44,7 @@ Record the reviewed commit ID and destination branch ref before push. Query the 
 
 Check the outgoing range for credentials and private data, including values introduced and then deleted before the tip. If discovered, stop publication and report the affected path and revision without the value. Coordinate revocation or rotation and any history repair under the actual authority for those actions.
 
-After push, query the actual push destination and compare its branch ID with the intended commit; a success message alone is insufficient. Confirm this without changing local state. Query `git ls-remote --heads <resolved-push-url> refs/heads/<branch>` and compare the result with the recorded commit ID. Use a secret-safe transport or tool when the endpoint contains credentials. A later change to local HEAD does not change the commit expected at the destination. If the push fails, retain the local commit and report the error. If remote confirmation is unavailable, report publication as unverified. A no-op requires evidence that the intended branch already points to the commit.
+After push, query the actual push destination and compare its branch ID with the intended commit; a success message alone is insufficient. Confirm this without changing local state. Query `git ls-remote --heads <resolved-push-url> refs/heads/<branch>` and compare the result with the recorded commit ID. Use a secret-safe transport or tool when the endpoint contains credentials. A later change to local HEAD does not change the commit expected at the destination. If the push fails, retain the local commit and report the error. If remote confirmation is unavailable, report publication as unverified. A no-op requires evidence that the intended branch already points to the commit. Query CI for the exact published commit after push; a first query can be empty or report queued/in-progress workflows, so re-query within a bounded interval and record observed run IDs/status/time. Never infer success from an absent or queued run, do not wait indefinitely, and report pending CI as an external follow-up without reopening frozen delivery records.
 
 ## Managed factory receipt closeout
 

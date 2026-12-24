@@ -291,3 +291,29 @@ The previous living record, entries `LL-001` through `LL-070` (`LL-001`–`LL-06
 - Proposed prevention and applicability limits: phrase post-acceptance operations as pending or procedure until the run record confirms observed effects, and perform the final run-record snapshot/gate save after the last document edit; limits: local record checks cannot authenticate external binary/CI claims. Applies to closure baselines and run records.
 - Status: validated in context
 - Next verification or supersession reference: verify final mirror/binary/remote/CI state directly and record observations in the run record before receipt-only closeout freezes it.
+
+## LL-092 — Re-query CI for the exact commit and record observed status
+
+- ID and date: LL-092, 2026-12-24.
+- Source role and task: `factory-shipper` `frc-ship-01` lesson candidate and `factory-retrospective` `frc-retro-01` in `factory-review-consolidation`; guidance/scenario added in `factory-comprehensive-review`.
+- Project, environment and snapshot: PentaPRO collection published primary `86c573b0a184f0cd83c8363ab3a496fab0df569b` on `origin/main`; GitHub Actions API queries through `gh`.
+- Trigger and observation: the shipper's first `gh run list --commit` after push returned empty before GitHub created workflow entries (reported, not independently reproduced); subsequent queries observed `Validate skill collection` success and `Validate Pro5` queued/in-progress, with Windows/Rust later succeeding and macOS cancelled by hosted-runner capacity before steps. Pending CI at shipper return was recorded truthfully rather than inferred.
+- Evidence reference and gaps: `frc-ship-01` completion event and `frc-retro-01` retrospective return; `docs/agents/runs/factory-review-consolidation/run.json` operations/events; workflow runs `51573975974`/`51573975901`; new guidance in `skills/git-ship/SKILL.md`/evals and software-factory closeout/SKILL references.
+- Cause and confidence (confirmed or hypothesis): confirmed that queued/in-progress CI must not be treated as success and capacity cancellation is external; transient-empty query behavior is reported only, not locally reproducible. GitHub Actions entry creation is asynchronous relative to push/CLI return.
+- Correction and observed result: added bounded post-push CI query/re-query guidance requiring exact commit run IDs/status/time, truthful pending external follow-up and no inference from absence/queue; added authored scenarios and mirror assertions. Not a claim of hosted workflow reliability.
+- Proposed prevention and applicability limits: after push, query CI for the exact commit; if empty or queued/in-progress, re-query within a bounded interval and record observed state; never claim no CI triggered or success from absence/queued status; report unresolved CI externally without reopening frozen records. Applies to GitHub CLI/API observation timing; other providers need equivalent queries.
+- Status: validated in context
+- Next verification or supersession reference: on the next three comparable pushes, record initial and bounded re-query states; verify no premature success/no-CI claims and no excessive polling.
+
+## LL-093 — Label fresh review assignments versus continued-session deltas
+
+- ID and date: LL-093, 2026-12-24.
+- Source role and task: `factory-retrospective` `frc-retro-01` finding on `factory-review-consolidation` reports; guidance/lesson adopted in `factory-comprehensive-review`.
+- Project, environment and snapshot: PentaPRO collection working tree over `9c5af73d60339fce1f6b0fd362ddff9b46fb7a3e`; phase-1 run `factory-review-consolidation` events/reports and earlier runs `delivery-closeout-classifier`/`factory-metrics-pilot`.
+- Trigger and observation: delta review reports (`review-frc-02.md`, `review-dcc-02.md`, `review-fmp-02.md`) called themselves "fresh" while their `events.jsonl` `agent_id` matched the prior review invocation in the same session. Final closure reviews `frc-verify-04`/`frc-review-05` did use new session IDs, but report labels did not distinguish context status.
+- Evidence reference and gaps: `docs/agents/runs/factory-review-consolidation/events.jsonl` + `review-frc-02.md`; `docs/agents/runs/delivery-closeout-classifier/{events.jsonl,review-dcc-02.md}`; `docs/agents/runs/factory-metrics-pilot/{events.jsonl,review-fmp-02.md}`; updated roles/SKILL/scenarios in `factory-comprehensive-review`.
+- Cause and confidence (confirmed or hypothesis): confirmed; report prose treated delta continuation as fresh and omitted observed agent/session IDs, while guidance only required a fresh reviewer without defining how delta continuations must be labeled.
+- Correction and observed result: guidance now requires reports/gates to state `fresh assignment` or `continued-session delta` plus observed agent/session ID, permits same-session only as labeled continuation and requires fresh context for initial implementation and final closure reviews when available; this run's `fcr-spec-02` report labels itself continued-session delta; tests/scenarios pin wording. Frozen reports remain unchanged.
+- Proposed prevention and applicability limits: record context status and observed agent ID from actual dispatch events in every review/gate report; verify event IDs when auditing independence; fresh context is still not proof of independent human/model or correctness. Applies to factory review/delta reporting, not to developer acceptance which is a human decision.
+- Status: validated in context
+- Next verification or supersession reference: audit the next multi-round run's reports/gates against events agent IDs; success means truthful context labels, fresh initial/final review where available and no misleading independence claim.

@@ -19,6 +19,11 @@ import sys
 import tempfile
 import time
 
+CORPUS_SPECS = 100
+CORPUS_REQUIREMENTS_PER_SPEC = 100
+CORPUS_CHANGES = 100
+CORPUS_ARTIFACTS_PER_CHANGE = 8
+
 
 def percentile(samples: list[float], fraction: float) -> float:
     if not samples:
@@ -149,6 +154,15 @@ def write_plan_fixture(root: pathlib.Path, binary: pathlib.Path, env: dict[str, 
         raise SystemExit(f"task plan init failed: {completed.stderr.strip()}")
 
 
+def write_default_corpus(root: pathlib.Path) -> None:
+    write_corpus(
+        root,
+        specs=CORPUS_SPECS,
+        requirements_per_spec=CORPUS_REQUIREMENTS_PER_SPEC,
+        changes=CORPUS_CHANGES,
+    )
+
+
 def write_corpus(root: pathlib.Path, specs: int, requirements_per_spec: int, changes: int) -> None:
     openspec = root / "openspec"
     (openspec / "specs").mkdir(parents=True, exist_ok=True)
@@ -194,7 +208,7 @@ def write_corpus(root: pathlib.Path, specs: int, requirements_per_spec: int, cha
         )
         artifacts = directory / "artifacts"
         artifacts.mkdir(parents=True, exist_ok=True)
-        for note in range(8):
+        for note in range(CORPUS_ARTIFACTS_PER_CHANGE):
             (artifacts / f"note-{note}.md").write_text(
                 f"# Change {change} note {note}\n", encoding="utf-8"
             )
@@ -368,7 +382,7 @@ def main(argv: list[str] | None = None) -> int:
     root = pathlib.Path(tempfile.mkdtemp(prefix="pentapro-perf-"))
     work = root
     try:
-        write_corpus(work, specs=100, requirements_per_spec=100, changes=100)
+        write_default_corpus(work)
         env = os.environ.copy()
         env["HOME"] = str(work / "home")
         (work / "home").mkdir(exist_ok=True)

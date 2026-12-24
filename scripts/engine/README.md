@@ -20,7 +20,7 @@ uploading remain separate authority.
 `package_release.py` turns `release_manifest.py` metadata plus the built `pro5` and `openspec` binaries into deterministic Linux release assets and validates release tags against `Cargo.toml` (`v<version>` or `v<version>-<prerelease>`):
 
 ```sh
-python3 scripts/engine/package_release.py --check-tag v1.0.0-test.1
+python3 scripts/engine/package_release.py --check-tag v1.1.2
 python3 scripts/engine/package_release.py --metadata dist/meta \
   --binary target/release/pro5 --shim target/release/openspec \
   --asset pro5-linux-x64.tar.gz --prefix pro5-linux-x64 --output dist/release
@@ -34,7 +34,7 @@ committed artifacts are stale. Pass `--commit <sha>` so the generated header
 names the source revision being certified.
 
 `perf.py` measures the recorded release budgets against a generated corpus
-(100 specs, 10,000 requirements, 100 changes, 1,000 artifacts). It is
+(100 specs, 10,000 requirements, 100 changes, 800 artifacts). It is
 stdlib-only, spawns one fresh process per sample, performs no network call and
 writes a machine-readable result file.
 

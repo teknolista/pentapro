@@ -37,6 +37,24 @@ class PerfTests(unittest.TestCase):
             self.assertEqual(body.count("### Requirement:"), 3)
             self.assertTrue((changes[0] / "specs").is_dir())
             self.assertTrue((root / "openspec/config.yaml").is_file())
+            self.assertEqual(
+                sum(1 for change in changes for _ in (change / "artifacts").iterdir()),
+                len(changes) * perf.CORPUS_ARTIFACTS_PER_CHANGE,
+            )
+
+    def test_default_corpus_has_800_artifacts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            perf.write_default_corpus(root)
+            changes = sorted((root / "openspec/changes").glob("change-*"))
+            artifacts = sum(
+                1 for change in changes for _ in (change / "artifacts").iterdir()
+            )
+            self.assertEqual(perf.CORPUS_SPECS, 100)
+            self.assertEqual(perf.CORPUS_REQUIREMENTS_PER_SPEC, 100)
+            self.assertEqual(perf.CORPUS_CHANGES, 100)
+            self.assertEqual(len(changes), 100)
+            self.assertEqual(artifacts, 800)
 
     def test_measure_records_samples(self):
         with tempfile.TemporaryDirectory() as directory:

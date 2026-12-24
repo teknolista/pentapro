@@ -281,7 +281,7 @@ fn native_version_stays_engine_version() {
     let t = Temp::new();
     let out = t.run(&["--version"]);
     assert!(out.status.success());
-    assert_eq!(String::from_utf8_lossy(&out.stdout), "pro5 1.1.1\n");
+    assert_eq!(String::from_utf8_lossy(&out.stdout), "pro5 1.1.2\n");
 }
 
 #[test]

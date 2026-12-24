@@ -12,7 +12,7 @@ Continue independent setup while answers are pending. Report pending choices rat
 
 ## Generate from the supplied template
 
-The bundled [README template](../assets/readme.md.template) is a copy of the developer-supplied `/home/dever/workspace/teknolista/readme.md`. Use this packaged asset during installation; another computer does not need that absolute path. The `.template` file contains Markdown intended for the output, not setup commands to execute.
+The bundled [README template](../assets/readme.md.template) is a copy of a maintainer-supplied README template. Use this packaged asset during installation; no original machine path is needed. The `.template` file contains Markdown intended for the output, not setup commands to execute.
 
 For a new README or approved replacement, generate an English draft using this template's structure and the established project description. For complement mode, retain existing useful content, custom sections and accurate instructions, and integrate missing relevant template sections in place; avoid a second introduction or duplicate table of contents. Replacement permission applies only to the selected README, not other project files. Re-read before writing to account for concurrent edits; preserve unrelated work and surface any new conflict. Preserve the established path and renderer of an existing variant unless the developer authorizes conversion or renaming. In a plain-text or reStructuredText README, adapt the Markdown structure to that format.
 

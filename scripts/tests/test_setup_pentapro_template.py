@@ -102,14 +102,57 @@ class SetupPentaProTemplateTests(unittest.TestCase):
             runs,
         )
         self.assertIn("completed primary `factory-shipper` invocation", runs)
-        self.assertIn("## Known historical exceptions", runs)
+        self.assertIn("inline orchestrator retrospective is not a factory-role invocation", runs)
+        self.assertNotIn("## Known historical exceptions", runs)
+        for forbidden in (
+            "factory-invocation-history",
+            "workspace-git-delivery",
+            "engine-i18-network-telemetry",
+            "events_invalid",
+            "/home/dever",
+        ):
+            self.assertNotIn(forbidden, runs)
+        tracked = (ROOT / "docs/agents/runs/README.md").read_text(encoding="utf-8")
+        self.assertIn("## Known historical exceptions", tracked)
         for exception in (
             "factory-invocation-history",
             "workspace-git-delivery",
             "engine-i18-network-telemetry",
             "events_invalid",
         ):
-            self.assertIn(exception, runs)
+            self.assertIn(exception, tracked)
+        self.assertNotIn("/home/dever", tracked)
+        self.assertIn("inline orchestrator retrospective is not a factory-role invocation", tracked)
+
+    def test_shipped_references_are_portable_and_privacy_clean(self):
+        for path in (ROOT / "skills").rglob("*"):
+            if path.is_file():
+                self.assertNotIn(
+                    "/home/dever",
+                    path.read_text(encoding="utf-8", errors="ignore"),
+                    str(path),
+                )
+        self.assertIn(
+            "this installed skill's `assets/agents/`",
+            (SKILL_DIR / "references" / "factory-setup.md").read_text(encoding="utf-8"),
+        )
+        setup = (SKILL_DIR / "references" / "factory-setup.md").read_text(encoding="utf-8")
+        self.assertIn("create only the missing `pentapro/changes/` and `pentapro/changes/archive/` directories", setup)
+        self.assertIn("permission-key inventory", setup)
+        self.assertIn(
+            "Create only missing `pentapro/changes/` and `pentapro/changes/archive/` directories (no pillar or README scaffolds unless specification initialization is explicitly authorized)",
+            (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8"),
+        )
+        scenarios = (SKILL_DIR / "evals" / "scenarios.md").read_text(encoding="utf-8")
+        for clause in (
+            "session-model/effort inheritance",
+            "without creating pillar scaffolds unless specification initialization is explicitly authorized",
+            "Create only missing `pentapro/changes/` and `pentapro/changes/archive/` directories",
+            "Inline retrospective fallback",
+        ):
+            self.assertIn(clause, scenarios)
+        self.assertNotIn("reports chosen models", scenarios)
+        self.assertNotIn("Prepare missing change/archive directories and Pending pillar scaffolds", scenarios)
 
     def test_checkout_factory_guidance_stays_compact(self):
         text = (ROOT / "AGENTS.md").read_text(encoding="utf-8")

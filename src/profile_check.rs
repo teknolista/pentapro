@@ -1170,16 +1170,35 @@ fn validated_project(project: &Path) -> Result<PathBuf, String> {
     Ok(absolute)
 }
 
-fn discover_templates(project: &Path, explicit: Option<&str>) -> Option<PathBuf> {
+fn discover_templates(project: &Path, explicit: Option<&str>) -> Result<Option<PathBuf>, String> {
     if let Some(path) = explicit {
-        return Some(PathBuf::from(path));
+        let candidate = PathBuf::from(path);
+        for ancestor in candidate.ancestors() {
+            if ancestor.as_os_str().is_empty() {
+                continue;
+            }
+            if fs::symlink_metadata(ancestor)
+                .is_ok_and(|metadata| metadata.file_type().is_symlink())
+            {
+                return Err(
+                    "template directory must be a real directory without symlink parents".into(),
+                );
+            }
+        }
+        if !fs::metadata(&candidate)
+            .map(|metadata| metadata.is_dir())
+            .unwrap_or(false)
+        {
+            return Err("template directory must be an existing real directory".into());
+        }
+        return Ok(Some(candidate));
     }
-    [
+    Ok([
         project.join("skills/setup-pentapro/assets/agents"),
         project.join(".agents/skills/setup-pentapro/assets/agents"),
     ]
     .into_iter()
-    .find(|candidate| candidate.is_dir())
+    .find(|candidate| candidate.is_dir()))
 }
 
 pub(crate) fn run(parsed: &Opts) -> i32 {
@@ -1194,9 +1213,16 @@ pub(crate) fn run(parsed: &Opts) -> i32 {
         }
     };
     let templates = match discover_templates(&root, parsed.get("templates")) {
-        Some(path) => path,
-        None => {
+        Ok(Some(path)) => path,
+        Ok(None) => {
             println!("{}", serde_json::to_string_pretty(&json!({"status":"invalid","reason":"template directory not found; pass --templates"})).unwrap());
+            return 2;
+        }
+        Err(reason) => {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&json!({"status":"invalid","reason":reason})).unwrap()
+            );
             return 2;
         }
     };

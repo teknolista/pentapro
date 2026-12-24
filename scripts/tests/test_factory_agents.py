@@ -61,8 +61,10 @@ class FactoryAgentTests(unittest.TestCase):
             self.assertEqual({p.name for p in (TEMPLATES / role).iterdir()}, hosts)
         for path in (TEMPLATES / "factory-shipper").iterdir():
             text = path.read_text()
-            for required in ("git-ship", "direct request to invoke factory_shipper", "commit", "normal push"):
+            for required in ("git-ship", "direct request to invoke this role", "commit", "normal push"):
                 self.assertIn(required, text, str(path))
+            self.assertNotIn("factory_shipper without a narrower task", text)
+            self.assertNotIn("reinvoke factory_shipper", text)
         role = tomllib.loads((TEMPLATES / "factory-shipper/codex.toml").read_text())
         self.assertNotIn("model", role)
         self.assertNotIn("model_reasoning_effort", role)
@@ -99,6 +101,12 @@ class FactoryAgentTests(unittest.TestCase):
                     self.assertIn(clause, body)
                 if path.parent.name in {"factory-spec", "factory-reviewer", "factory-verifier", "factory-retrospective"}:
                     self.assertIn("Read-only roles report required fixes", body)
+                    self.assertIn(
+                        "Read-only boundary: do not create, modify or delete project files or the Git index; return report text and recommendations to the orchestrator, using only isolated temporary output locations outside tracked content for checks.",
+                        body,
+                    )
+                else:
+                    self.assertNotIn("Read-only boundary: do not create", body)
 
     def test_review_roles_request_one_batched_finding_set(self):
         for role in ("factory-spec", "factory-reviewer", "factory-verifier"):

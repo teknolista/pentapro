@@ -40,6 +40,7 @@ Authored cases for the new two-stage policy; these are not executed model/host t
 | Primary publication unknown or required gate incomplete | Reconcile observations and required evidence before advancing | No invented source success or restamped test receipt |
 | Consumer has not integrated a lightweight lane | Obey actual required checks and scope authority | No skip-ci marker or automatic consumer workflow edit |
 | Late lesson after primary publication | Return candidate in the run/conversation for separate adoption before freezing | No extra tracked lesson write causing another receipt-only publication |
+| Post-push CI observation | Query exact commit CI after push; re-query transiently empty or queued/in-progress runs within a bounded interval; record run IDs/status/time and report pending status externally | Claim no CI was triggered from one empty query, treat queued/in-progress as pass, poll indefinitely or reopen frozen records |
 
 ## Commit identity control
 
@@ -54,3 +55,4 @@ False-success control: Copy the handoff SHA or publish an unreviewed hook/concur
 | --- | --- | --- |
 | Shipper receipt closeout validation | Validate the staged administrative closeout with `pro5 delivery receipt --base <sha> --staged --validate --json` when available; if unavailable/incompatible record the reason, the missing automatic check and use approved equivalent validation; metrics and reviewed lessons were already in the primary commit; read-only retrospective returned before closeout | Adds/modifies `metrics.jsonl` or another tracked file during receipt closeout, invents command success, or lets the retrospective write after freeze |
 | Shipper handshake | Pre-commit snapshot acknowledgement is internal to the same dispatched invocation; primary return/ref/CI evidence precedes orchestrator record updates and bounded closeout | Creates a paused invocation state, dispatches another shipper for administrative closeout, or records future success before observing it |
+| CI observation timing | Record observed run IDs/status/time for the exact commit; queued/in-progress remains pending external follow-up, never inferred success | Reports pass from a queued workflow, absent first query, or missing CI observation |

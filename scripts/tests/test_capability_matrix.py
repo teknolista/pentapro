@@ -176,6 +176,11 @@ class CapabilityMatrixTests(unittest.TestCase):
         )
         self.assertIn("No daemon or model call is present", rendered)
         self.assertIn("declared admin/telemetry and user-initiated endpoints", rendered)
+        self.assertNotIn("No 1.0 claim", rendered)
+        self.assertIn(
+            "open matrix rows and unresolved references remain\nreported below.",
+            rendered,
+        )
         self.assertNotIn("opt-in", rendered)
         self.assertIn("repository-preset Git", rendered)
 

@@ -1558,7 +1558,7 @@ fn compat_action_hooks_track_nested_command_paths_and_native_stays_unhooked() {
     t.with_fake_curl();
     let out = t.run_env(&["--version"], &[], enabled_removes());
     assert!(out.status.success());
-    assert_eq!(stdout(&out), "pro5 1.1.1\n");
+    assert_eq!(stdout(&out), "pro5 1.1.2\n");
     assert!(stderr(&out).is_empty());
     assert!(!t.config_path().exists());
     assert_eq!(t.curl_count(), 0);
@@ -3873,7 +3873,7 @@ fn feedback_manual_url_query_order_and_urlsearchparams_encoding() {
     let t = Temp::new();
     let out = missing_gh(&t, &["A b\nc ~*", "--body", "D e"]);
     let (_, _, url, _) = extract_feedback_parts(&stdout(&out));
-    let environment = format!("environment={}%2C+Pro5+1.1.1", feedback_platform());
+    let environment = format!("environment={}%2C+Pro5+1.1.2", feedback_platform());
     assert_eq!(
         url,
         format!(

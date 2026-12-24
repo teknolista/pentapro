@@ -6,7 +6,7 @@ Os prompts adicionais abaixo cobrem situações que podem surgir — dúvidas, c
 
 A simulação parte destas premissas:
 
-- O novo projeto já existe no GitHub e será desenvolvido em outra pasta, por exemplo `/home/dever/workspace/teknolista/chutegpt-novo`.
+- O novo projeto já existe no GitHub e será desenvolvido em outra pasta, por exemplo `~/projetos/chutegpt-novo`.
 - O ambiente de codificação é o **Codex**. Em outro host, mudam os identificadores de instalação e os nomes pelos quais os agentes são descobertos.
 - A especificação do ChuteGPT atual será **material de referência**, não prova de que o novo aplicativo está implementado ou testado.
 - O conteúdo de [PRODUCT do ChuteGPT](https://github.com/teknolista/chutegpt/blob/main/pentapro/product/overview.md) descreve uma aplicação de terminal para resultados históricos do Dia de Sorte, com **22 análises**. A geração de jogos, pontuação de candidatos e simulação estão explicitamente fora da primeira versão e serão tratadas como uma nova change.
@@ -18,7 +18,7 @@ A simulação parte destas premissas:
 
 O desenvolvedor abre no Codex o clone do repositório novo. Para evitar que o agente confunda a pasta da coleção de skills com a pasta da aplicação, o primeiro prompt pode informar os dois caminhos:
 
-> O projeto que iremos desenvolver está em `/home/dever/workspace/teknolista/chutegpt-novo`. Ele já está versionado no GitHub.
+> O projeto que iremos desenvolver está em `~/projetos/chutegpt-novo`. Ele já está versionado no GitHub.
 >
 > Quero usar a coleção PentaPRO e sua fábrica de software neste projeto. Verifique o estado do repositório, a branch, o remoto e as instruções existentes. Depois, disponibilize as skills da coleção no escopo deste projeto e configure a fábrica para Codex.
 >
@@ -47,13 +47,13 @@ Essas perguntas fazem parte da configuração. O agente deve continuar as partes
 
 Depois de revisar os arquivos criados pelo setup:
 
-> Acione o agente `factory_shipper` para revisar as alterações de configuração do PentaPRO, criar um commit e fazer push normal para a branch atual.
+> Acione o agente `factory-shipper` para revisar as alterações de configuração do PentaPRO, criar um commit e fazer push normal para a branch atual.
 >
 > Inclua apenas os arquivos relacionados à configuração que acabamos de revisar. Preserve quaisquer outras alterações locais.
 
 Esse prompt é opcional. Ele produz um checkpoint de configuração; a implementação da aplicação virá depois.
 
-O `factory_shipper` deve revisar o conjunto exato, executar os checks aplicáveis, criar o commit, fazer o push e confirmar a referência remota. Não deve incluir arquivos ignorados ou alterações alheias.
+O `factory-shipper` deve revisar o conjunto exato, executar os checks aplicáveis, criar o commit, fazer o push e confirmar a referência remota. Não deve incluir arquivos ignorados ou alterações alheias.
 
 ---
 
@@ -67,7 +67,7 @@ Este é o prompt principal. Ele já pede exploração, especificação, implemen
 
 > Use `$software-factory` para desenvolver a primeira versão deste projeto.
 >
-> Use como referência a especificação em `/home/dever/workspace/teknolista/chutegpt/pentapro` e os documentos locais aos quais ela faz referência. O projeto de destino é este repositório; não altere o ChuteGPT original.
+> Use como referência a especificação em `~/projetos/chutegpt/pentapro` e os documentos locais aos quais ela faz referência. O projeto de destino é este repositório; não altere o ChuteGPT original.
 >
 > Quero reproduzir o escopo da primeira versão descrita naquela especificação: aplicação de terminal em português para carregar uma planilha local de resultados do Dia de Sorte e executar as 22 análises históricas especificadas, com navegação, apresentação dos resultados, tratamento de erros, progresso e cancelamento quando aplicáveis.
 >
@@ -105,11 +105,11 @@ O agente escolhe um nome único com duas ou três palavras em minúsculas, separ
 | --- | --- | --- |
 | Exploração | Sessão principal/orquestrador | Lê a referência, identifica lacunas e conversa com o desenvolvedor |
 | Especificação | `penta-pro` | Registra a change nas cinco dimensões |
-| Revisão da especificação | `factory_spec` | Verifica requisitos, cenários, riscos e critérios antes da implementação |
-| Planejamento e implementação | `factory_implementer` e `software-delivery` | Divide o trabalho e implementa incrementos verificáveis |
+| Revisão da especificação | `factory-spec` | Verifica requisitos, cenários, riscos e critérios antes da implementação |
+| Planejamento e implementação | `factory-implementer` e `software-delivery` | Divide o trabalho e implementa incrementos verificáveis |
 | Testes | Especialistas adequados ao projeto | Executam testes numéricos, de leitura de dados, terminal e integração |
-| Verificação | `factory_verifier` | Compara critérios com evidências do novo projeto |
-| Revisão | `factory_reviewer` | Procura defeitos e inconsistências no snapshot integrado |
+| Verificação | `factory-verifier` | Compara critérios com evidências do novo projeto |
+| Revisão | `factory-reviewer` | Procura defeitos e inconsistências no snapshot integrado |
 | Correções | Implementador e revisores | Corrigem achados e repetem os checks afetados |
 | Validação final | Desenvolvedor | Examina o resultado e decide se o aceita |
 
@@ -144,7 +144,7 @@ A aprovação libera a sequência padrão:
    pentapro/changes/archive/AAAA-MM-DD_implementacao-inicial/
    ```
 
-3. Acionar `factory_shipper`.
+3. Acionar `factory-shipper`.
 4. Criar o commit, fazer push e confirmar o commit no remoto.
 5. Verificar o CI aplicável e informar as limitações.
 6. Realizar a retrospectiva do trabalho.
@@ -182,7 +182,7 @@ A change anterior não é reaberta silenciosamente. Se ainda estava aguardando a
 
 A aprovação final da change e os commits intermediários são coisas diferentes. Se você quiser commits periódicos antes do encerramento, pode autorizá-los sem declarar que a feature está aceita:
 
-> Acione o `factory_shipper` para revisar o progresso atual desta change, criar um commit de checkpoint e fazer push normal da branch.
+> Acione o `factory-shipper` para revisar o progresso atual desta change, criar um commit de checkpoint e fazer push normal da branch.
 >
 > A change continua em andamento. Não a arquive nem apresente este checkpoint como aprovação da funcionalidade.
 
@@ -192,11 +192,11 @@ O commit deve representar um estado coerente e revisado. Se houver um teste obri
 
 Para um checkpoint apenas local:
 
-> Acione o `factory_shipper` para criar um commit local do progresso revisado. Não faça push.
+> Acione o `factory-shipper` para criar um commit local do progresso revisado. Não faça push.
 
 Quando chegar o momento de enviar:
 
-> Acione o `factory_shipper` para revisar os commits locais pendentes e fazer push normal da branch atual.
+> Acione o `factory-shipper` para revisar os commits locais pendentes e fazer push normal da branch atual.
 
 ---
 
@@ -299,7 +299,7 @@ Depois que você decidir seguir:
 
 Se quiser revisar uma change antes de aceitá-la:
 
-> Acione o `factory_reviewer` para revisar a implementação da change `gerar-palpites` contra seus requisitos e testes.
+> Acione o `factory-reviewer` para revisar a implementação da change `gerar-palpites` contra seus requisitos e testes.
 >
 > Faça uma revisão somente de leitura. Apresente defeitos comprovados, riscos e limites de cobertura; não altere os arquivos.
 
@@ -365,7 +365,7 @@ Para visualizar apenas os prompts indispensáveis, supondo que não haja dúvida
 | Ordem | Prompt resumido | Resultado |
 | --- | --- | --- |
 | 1 | “Configure este repositório com `$setup-pentapro` para Codex.” | Skills, instruções e agentes preparados |
-| 2 | “Acione `factory_shipper` para commitar e publicar a configuração.” | Checkpoint opcional no GitHub |
+| 2 | “Acione `factory-shipper` para commitar e publicar a configuração.” | Checkpoint opcional no GitHub |
 | 3 | “Use `$software-factory` para implementar a primeira versão com base na especificação do ChuteGPT.” | Change implementada e apresentada para validação |
 | 4 | “Aprovo. Consolide, arquive e publique.” | Primeira versão consolidada e enviada |
 | 5 | “Use `$software-factory` para desenvolver a geração de palpites; explore comigo as decisões necessárias.” | Nova change implementada e apresentada |
