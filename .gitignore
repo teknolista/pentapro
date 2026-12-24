@@ -280,3 +280,9 @@ skills-lock.json
 
 # Rust build output
 /target/
+
+# Pro5 local runtime state and recovery artifacts
+.pentapro-engine.lock
+.pentapro-stage-*
+.pentapro-tx-*.tmp
+.pentapro/

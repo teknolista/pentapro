@@ -317,3 +317,29 @@ The previous living record, entries `LL-001` through `LL-070` (`LL-001`–`LL-06
 - Proposed prevention and applicability limits: record context status and observed agent ID from actual dispatch events in every review/gate report; verify event IDs when auditing independence; fresh context is still not proof of independent human/model or correctness. Applies to factory review/delta reporting, not to developer acceptance which is a human decision.
 - Status: validated in context
 - Next verification or supersession reference: audit the next multi-round run's reports/gates against events agent IDs; success means truthful context labels, fresh initial/final review where available and no misleading independence claim.
+
+## LL-094 — Define the pre-primary metrics cutoff explicitly before recording the ledger
+
+- ID and date: LL-094, 2026-12-24.
+- Source role and task: `factory-retrospective` `fcr-retro-01` finding and `factory-spec` `ffr-spec-01` B-03/B-04 in `factory-followup-review`.
+- Project, environment and snapshot: PentaPRO collection at `bb5a59bb9e02f119e85af889e8c9afdae0277d13`; `docs/agents/runs/factory-comprehensive-review/{metrics.jsonl,events.jsonl,run.json}`; `skills/software-factory/` guidance.
+- Trigger and observation: the comprehensive-review ledger was captured before closure-delta verification/review and reported 7 retries/4 verifier/4 reviewer invocations while the final event summary reported 9 retries/6 verifier/6 reviewer; an initial follow-up contract requirement to capture the "final event summary" before the primary commit was infeasible because shipper, local-refresh, retrospective and closeout events occur after that commit and receipt-only closeout cannot modify `metrics.jsonl`.
+- Evidence reference and gaps: `fcr-retro-01` return in `docs/agents/runs/factory-comprehensive-review/{run.json,events.jsonl}`; `verify-fcr-06.md`/`review-fcr-06.md`; `spec-review-ffr-01.md` B-03/B-04; updated `skills/software-factory/{SKILL.md,references/roles.md,references/retrospective.md,references/delivery-closeout.md,references/execution.md,evals/scenarios.md}`.
+- Cause and confidence (confirmed or hypothesis): confirmed; pre-primary ledgers cannot contain later events, and ambiguous timing/coverage wording allowed an inconsistent "final summary" expectation.
+- Correction and observed result: guidance now defines an explicit pre-primary observation cutoff after the last source-changing verification/review/closure-delta step and before the primary commit, requires capturing/reporting the event summary at that cutoff, excludes and discloses later shipper/retrospective/closeout events, allows `coverage: complete` only for the declared pre-primary window covering the full intended scope, requires `partial` for omitted/unavailable portions, and requires an earlier capture to declare its cutoff with `partial`. This run applies the cutoff after closure-delta review and before shipping.
+- Proposed prevention and applicability limits: before recording a pre-commit ledger, list later events that cannot be included, declare the observation window in the record/return, and choose coverage for that window only; never present a pre-primary ledger as whole-run coverage. Applies to metrics/evidence timing, not gate truth or post-publication accounting.
+- Status: validated in context
+- Next verification or supersession reference: on the next representative run, compare pre-primary metrics counts/cutoff with `pro5 events summary`, verify later shipper/retrospective/closeout events are disclosed separately, and confirm no `complete` claim covers omitted events.
+
+## LL-095 — Report per-command exit status and expected nonzero outcomes in evidence summaries
+
+- ID and date: LL-095, 2026-12-24.
+- Source role and task: `factory-reviewer` `fcr-review-06` FCR-CL-06-N1 and `factory-spec` `ffr-spec-02` N-01 in `factory-followup-review`.
+- Project, environment and snapshot: PentaPRO collection at `bb5a59bb9e02f119e85af889e8c9afdae0277d13`; `docs/agents/runs/factory-comprehensive-review/{verify-fcr-05.md,verification evidence}`; `pentapro/changes/factory-followup-review/{production.md,proof.md}`.
+- Trigger and observation: `verify-fcr-05.md` reported a batch including `pro5 run reconcile` as exit 0, but `run reconcile` intentionally exits 1 while required gates or closure invocations are open; separately, shorthand acceptance commands omitted mandatory `--base`/`--lessons`/`--run-id` arguments and failed with exit 2 despite matching intended concepts.
+- Evidence reference and gaps: `review-fcr-06.md` FCR-CL-06-N1 (frozen report preserved); reproduced exit 1 for open-gate `run reconcile` and exit 2 for missing required arguments; corrected full commands in `factory-followup-review` contract/proof/guidance.
+- Cause and confidence (confirmed or hypothesis): confirmed; aggregated batch summaries hid a command-specific nonzero status, and abbreviated command descriptions omitted required arguments.
+- Correction and observed result: contract/proof/guidance use exact full commands; verification summaries should capture each command's exit code and annotate expected nonzero outcomes instead of aggregating heterogeneous Pro5 commands into one status. Frozen historical reports remain unchanged.
+- Proposed prevention and applicability limits: record command lines with their own exit statuses (or explicit expected-findings annotations) in new evidence; do not rewrite frozen reports; distinguish expected validation findings from tool/usage failures. Applies to evidence reporting, not command exit semantics themselves.
+- Status: validated in context
+- Next verification or supersession reference: inspect the next run's verification/closure evidence for per-command statuses or explicit expected-nonzero annotations and confirm no required CLI argument is abbreviated in contract acceptance commands.

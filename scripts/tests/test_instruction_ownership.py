@@ -363,7 +363,7 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         self.assertIn("not shipped by this collection; retained as dated evidence", routing)
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         for clause in (
-            "current bundle 3.11.1",
+            "current bundle 3.11.2",
             "actively maintained and evolving",
             "preserves an identical passed pre-archive `change`-basis gate through archival",
             "specific history failure",
@@ -376,8 +376,9 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         self.assertIn("host-profile check", agents)
         self.assertIn("tracked and untracked non-ignored files", agents)
         distribution = (ROOT / "docs/reference/plugin-distribution.md").read_text(encoding="utf-8")
-        self.assertIn("3.11.1 is the current bundle", distribution)
+        self.assertIn("3.11.2 is the current bundle", distribution)
         self.assertIn("Comprehensive review bundle 3.11.1", distribution)
+        self.assertIn("Follow-up review bundle 3.11.2", distribution)
         self.assertIn("Factory review follow-up bundle 3.9.0", distribution)
         self.assertIn("Factory record-sync and Pro5 1.1.0 release bundle 3.10.0", distribution)
         self.assertIn("Delivery closeout classifier bundle 3.10.1", distribution)
@@ -533,6 +534,72 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
             for file in (ROOT / path).rglob("*"):
                 if file.is_file():
                     self.assertNotIn("/home/dever", file.read_text(encoding="utf-8", errors="ignore"), str(file))
+
+    def test_followup_review_docs_guidance_and_metadata(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for clause in (
+            "[CONTRIBUTING.md](CONTRIBUTING.md)",
+            "[SECURITY.md](SECURITY.md)",
+            "PENTAPRO_PARITY_STRICT=1 cargo test --locked --test parity",
+            "cargo check --locked --tests --target x86_64-pc-windows-msvc",
+            "cargo clippy --locked --all-targets --target x86_64-pc-windows-msvc -- -D warnings",
+            "dated 2026-11-06 (not the current 27-skill collection)",
+            "Native Rust recovery-control suites",
+            "`evals/scenarios.md` maintenance cases",
+            "### Installation and activation",
+            "#### Install with the skills CLI",
+            "#### Manual installation",
+        ):
+            self.assertIn(clause, readme)
+        self.assertNotIn("cargo clippy --locked --offline", readme)
+        self.assertNotIn("cargo test --locked --offline", readme)
+        self.assertLess(
+            readme.index("## AI development workflow"),
+            readme.index("## License and attribution"),
+        )
+        self.assertTrue(readme.rstrip().endswith("</small></p>"))
+        gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
+        for pattern in (
+            ".pentapro-engine.lock",
+            ".pentapro-stage-*",
+            ".pentapro-tx-*.tmp",
+            ".pentapro/",
+        ):
+            self.assertIn(pattern, gitignore)
+        archive = (ROOT / "pentapro/changes/archive/README.md").read_text(encoding="utf-8")
+        for clause in ("Status", "Current phase", "Historical snapshot notice", "frozen"):
+            self.assertIn(clause, archive)
+        routing = (ROOT / "docs/reference/SKILL-ROUTING.md").read_text(encoding="utf-8")
+        generic = routing.split("## Generic owners", 1)[1].split("The earlier closure round", 1)[0]
+        for skill in sorted(path.parent.name for path in (ROOT / "skills").glob("*/SKILL.md")):
+            self.assertIn(f"](../../skills/{skill}/SKILL.md)", generic, skill)
+        inventory = (ROOT / "docs/reference/factory-script-inventory.md").read_text(encoding="utf-8")
+        self.assertIn("Nine package-local Python runtime helpers were removed", inventory)
+        self.assertIn("Justified maintenance, evaluation, release, installer and host-adapter scripts remain below", inventory)
+        reviews = (ROOT / "docs/history/reviews/README.md").read_text(encoding="utf-8")
+        for report in ("verify-fcr-05.md", "review-fcr-05.md", "verify-fcr-06.md", "review-fcr-06.md"):
+            self.assertIn(report, reviews)
+        for path in ("pentapro/proof/verification.md", "pentapro/process/index.md"):
+            text = (ROOT / path).read_text(encoding="utf-8")
+            self.assertIn("verify-fcr-06.md", text)
+            self.assertIn("review-fcr-06.md", text)
+        factory = (ROOT / "skills/software-factory/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("pre-primary observation cutoff", factory)
+        self.assertIn("never represent the ledger as whole-run coverage", factory)
+        roles = (ROOT / "skills/software-factory/references/roles.md").read_text(encoding="utf-8")
+        self.assertIn("pre-primary observation cutoff", roles)
+        retrospective = (ROOT / "skills/software-factory/references/retrospective.md").read_text(encoding="utf-8")
+        self.assertIn("pre-primary observation cutoff", retrospective)
+        self.assertIn("Use `coverage: complete` only for the declared pre-primary window", retrospective)
+        closeout = (ROOT / "skills/software-factory/references/delivery-closeout.md").read_text(encoding="utf-8")
+        self.assertIn("pre-primary observation cutoff", closeout)
+        execution = (ROOT / "skills/software-factory/references/execution.md").read_text(encoding="utf-8")
+        self.assertIn("pre-primary observation cutoff", execution)
+        scenarios = (ROOT / "skills/software-factory/evals/scenarios.md").read_text(encoding="utf-8")
+        self.assertIn("pre-primary observation cutoff", scenarios)
+        for path in ("pentapro/product/features.md", "pentapro/production/operations.md"):
+            self.assertIn("3.11.2", (ROOT / path).read_text(encoding="utf-8"))
+        self.assertEqual((ROOT / "skills/software-factory/SKILL.md").read_text(encoding="utf-8").split('version: "', 1)[1].split('"', 1)[0], "1.9.5")
 
     def test_archive_readme_indexes_every_archived_change(self):
         archive_root = ROOT / "pentapro/changes/archive"

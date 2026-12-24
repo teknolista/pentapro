@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "run_id": "factory-followup-review",
+  "record_version": 9,
+  "objective": "Evaluate attached read-only review responses, correct confirmed documentation/factory follow-up items, archive and publish the change, and refresh the project-installed PentaPRO collection and local Pro5 1.1.2",
+  "contracts": [
+    "pentapro/changes/factory-followup-review/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "bb5a59bb9e02f119e85af889e8c9afdae0277d13"
+  },
+  "orchestrator": "main-session",
+  "state": "RECORDS",
+  "snapshot": {
+    "fingerprint": "0c51f02611ba21ad9f2efd7a3dbf3f9e30ea83cdda20ccbcaac3cfac4c7f7e7a",
+    "head": "bb5a59bb9e02f119e85af889e8c9afdae0277d13"
+  },
+  "gates": [
+    {
+      "id": "ffr-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "671441109f80b4b01915f8e66c40aa9ce8f463791989bd4a47287ce9f7956043",
+      "evidence": "docs/agents/runs/factory-followup-review/spec-review-ffr-01.md; spec-review-ffr-02.md; events.jsonl",
+      "reason": "ffr-spec-01 NOT READY (B-01..B-04, N-01..N-10) corrected in one batch; ffr-spec-02 continued-session delta READY WITH NOTES (0 blocking; reviewed change 556aebb7...); N-01 editorial shorthand corrected after review; T4 lifecycle/acceptance/task/proof bookkeeping refreshed contract snapshot without normative requirement change (reviewed normative requirements unchanged)."
+    },
+    {
+      "id": "ffr-verify",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "c8935c4e3570fe9cf101ef484bc2f2d0e1dab301cbd12174439c3d7121c6f46b",
+      "evidence": "docs/agents/runs/factory-followup-review/verify-ffr-01.md; verify-ffr-02.md; events.jsonl",
+      "reason": "Fresh implementation verification ffr-verify-01 PASS WITH NOTES (0 blocking) on source 8cc40265... and closure-delta ffr-verify-02 PASS WITH NOTES (0 blocking) on final source c8935c4e...; coverage notes only (pre-archive check and Cargo gates inherited; pending closure lifecycle steps)."
+    },
+    {
+      "id": "ffr-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "c8935c4e3570fe9cf101ef484bc2f2d0e1dab301cbd12174439c3d7121c6f46b",
+      "evidence": "docs/agents/runs/factory-followup-review/review-ffr-01.md; review-ffr-02.md; events.jsonl",
+      "reason": "Fresh implementation review ffr-review-01 NO BLOCKING FINDINGS on source 8cc40265... and fresh closure review ffr-review-02 NO BLOCKING FINDINGS on final source c8935c4e...; P3 notes handled (archive operation/next_action updated; test-strength gap deferred without content defect)."
+    },
+    {
+      "id": "ffr-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "0c51f02611ba21ad9f2efd7a3dbf3f9e30ea83cdda20ccbcaac3cfac4c7f7e7a",
+      "evidence": "Developer request 2026-12-24; docs/agents/runs/factory-followup-review/{spec-review-ffr-01/02.md,verify-ffr-01/02.md,review-ffr-01/02.md,review-response-dispositions.md,metrics.jsonl,run.json,events.jsonl}; pentapro/changes/archive/2026-12-24_factory-followup-review/change.md",
+      "reason": "Acceptance recorded from developer 2026-12-24 request (evaluate attached responses, fix confirmed items, treat implemented set approved, archive, publish via factory-shipper, refresh installed collection and local Pro5 1.1.2; no tag/release). Spec/implementation/closure verification and review passed on final archived snapshot; archive confirmed; pre-archive active and post-archive archived check-records 0 findings; archive index 48 dirs; metrics 7 records summarized partial with declared pre-primary cutoff. Publication/CI/local refresh/retrospective/closeout outcomes owned by T5 operations/events."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FFR-T1",
+      "owner": "orchestrator + factory-spec",
+      "status": "done",
+      "evidence": "spec-review-ffr-01.md NOT READY corrected; spec-review-ffr-02.md READY WITH NOTES (0 blocking); ffr-spec change gate passed; events.jsonl"
+    },
+    {
+      "id": "FFR-T2",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "Implemented FFR-R1/R2 in docs/config/skills/lessons/versions/tests; disposition doc, README restructure/links/commands, 27-owner routing, script-inventory wording, archive notice, prior closure links, metrics cutoff guidance (SKILL/roles/retrospective/closeout/execution/scenario), LL-094/LL-095 (25/0), .gitignore, Software Factory 1.9.5/bundle 3.11.2 metadata sync, focused tests. Checks: verify.sh exit 0 (1247 MD/3276 links/27 versions/0 issues; 264 Python OK/14 skipped; Node 27+4), cargo fmt/clippy/test/parity/Windows-target green, lessons check strict 25/0, host check 18/18 current/3 customized, mirrors diff empty."
+    },
+    {
+      "id": "FFR-T3",
+      "owner": "orchestrator + factory-verifier + factory-reviewer",
+      "status": "done",
+      "evidence": "verify-ffr-01.md PASS WITH NOTES (0 blocking); review-ffr-01.md NO BLOCKING FINDINGS; disposition accuracy corrections applied; full T2 checks inherited on unchanged source 8cc40265...; T4 closure work pending."
+    },
+    {
+      "id": "FFR-T4",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "Developer acceptance recorded from 2026-12-24 request; baseline pillars/process/review indexes/README pointer/archive README index (48 dirs) reconciled; pre-archive active check-records 0 findings; archived at pentapro/changes/archive/2026-12-24_factory-followup-review/; post-archive archived check-records 0 findings; closure-delta verify-ffr-02 PASS WITH NOTES and fresh closure review-ffr-02 NO BLOCKING FINDINGS on final source c8935c4e...; pre-primary metrics 7 records recorded after closure review with declared pre-primary cutoff (summary partial); final ffr-verify/ffr-review/ffr-accept gates stamped; archive operation recorded."
+    },
+    {
+      "id": "FFR-T5",
+      "owner": "orchestrator + factory-shipper + factory-retrospective",
+      "status": "running",
+      "evidence": null
+    }
+  ],
+  "operations": [
+    {
+      "id": "ffr-archive",
+      "kind": "archive",
+      "authorization": "Developer request 2026-12-24: evaluate attached review responses, fix confirmed items, treat implemented set approved, archive change, publish via factory-shipper, refresh installed collection and compile/install local Pro5 1.1.2; no tag/release",
+      "status": "confirmed",
+      "expected_revision": null,
+      "observation": "Archived at pentapro/changes/archive/2026-12-24_factory-followup-review/ on 2026-12-24; pre-archive active check-records 0 findings; post-archive archived check-records scope archived/applicable false/0 findings; archive README complete index 48/48 sorted unique dirs; pre-archive ffr-spec gate snapshot 67144110... preserved; closure verify-ffr-02 PASS WITH NOTES and fresh review-ffr-02 NO BLOCKING FINDINGS on final source c8935c4e..."
+    }
+  ],
+  "blockers": [],
+  "next_action": "Dispatch factory-shipper for primary commit/push including metrics.jsonl, run.json and events.jsonl; verify remote SHA and CI within bounded interval; then refresh local mirrors and rebuild/install Pro5 1.1.2, dispatch read-only retrospective, and perform bounded receipt-only closeout.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "70079102f70a933fa33f80a23d860545c2050e8c9ecf111779bd54613eef2043"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "a8d9b1093241c21946196e9f4335aadf16fa64555c8aa0d8af1162a95b865651"
+    },
+    {
+      "record_version": 3,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "dd4939ba8c54f7678b742388893b8af6a008529945d26ed45837eabcac3b53c1"
+    },
+    {
+      "record_version": 4,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "206f908ef9758af8b4686cd37621f1915da3839a94b55e8e4048952d6e8f02e8"
+    },
+    {
+      "record_version": 5,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "206f908ef9758af8b4686cd37621f1915da3839a94b55e8e4048952d6e8f02e8"
+    },
+    {
+      "record_version": 6,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "7c294290bce39ff649219c7916f3142db349bff907f35c90a48bc3595c70c24e"
+    },
+    {
+      "record_version": 7,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "0c51f02611ba21ad9f2efd7a3dbf3f9e30ea83cdda20ccbcaac3cfac4c7f7e7a"
+    },
+    {
+      "record_version": 8,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "0c51f02611ba21ad9f2efd7a3dbf3f9e30ea83cdda20ccbcaac3cfac4c7f7e7a"
+    },
+    {
+      "record_version": 9,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "0c51f02611ba21ad9f2efd7a3dbf3f9e30ea83cdda20ccbcaac3cfac4c7f7e7a"
+    }
+  ]
+}
