@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "factory-comprehensive-review",
-  "record_version": 13,
+  "record_version": 15,
   "objective": "Comprehensive PentaPRO collection/factory/Pro5 review and fixes, publication and local refresh",
   "contracts": [
     "pentapro/changes/factory-comprehensive-review/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "994f8193f99c7cd895928e54e83690b639acbc10"
   },
   "orchestrator": "main-session",
-  "state": "RECORDS",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "985c2d10be811aaee520ff8b9973db004b370e2197a732da36fd11d9c82762c3",
-    "head": "994f8193f99c7cd895928e54e83690b639acbc10"
+    "head": "57a9267d3d51b87d45ebac98b5a1547efd782b86"
   },
   "gates": [
     {
@@ -87,8 +87,8 @@
     {
       "id": "FCR-T5",
       "owner": "orchestrator + factory-shipper + factory-retrospective",
-      "status": "running",
-      "evidence": null
+      "status": "done",
+      "evidence": "Primary implementation delivery by factory-shipper fcr-ship-01: commit 57a9267d3d51b87d45ebac98b5a1547efd782b86 pushed normally to origin/main and ls-remote confirmed; working tree clean after commit; CI Validate skill collection run 51599461349 completed success, Validate Pro5 run 51599461226 in_progress at 2026-12-24T14:04:14Z (pending external follow-up). Local refresh BEFORE retrospective: ignored mirrors refreshed from canonical sources preserving exactly three OpenCode model lines (skills/plugin diffs empty; .agents/agents matches Antigravity templates; .opencode/agents differs only by three model lines; host check current 18/18/3 metadata_customized); cargo install --path . --locked --root ~/.local --force --no-track exit 0 installed pro5 1.1.2 (sha256 9f5627f0... matches target/release/pro5) and openspec 2.4.1 (sha256 d0262f5e... matches target/release/openspec); installed-binary probes: metrics invalid unknown+value, observed+coverage none, reported+null rejected invalid_content while valid probe ledger appended 2 records/unknown_count 1 and summarized partial; audit report exit 0 (15 invocations, numeric duration e.g. fcr-spec-01 1123.0, skillUsage unknown); host check missing/file/symlink-dir/symlink-parent templates raw JSON status invalid exit 2 and valid templates current 18/18/3; run check-records archived 0 findings; lessons check strict 23/0. Read-only retrospective/events and bounded receipt-only closeout/freeze pending. Retrospective fcr-retro-01 delivered read-only (fresh assignment, session ses_d57a1adebffeqcNmwI04d7yxSa): all blocking findings caught pre-publication, no confirmed escaped defect; 16 invocations at assessment (15 accepted + open retrospective), retry_count 9 correction deltas, 1 reported intervention, pre-closure metrics ledger 8 records/7 numeric/1 unknown partial (final events 6 verifier/6 reviewer/9 retries/5 correction batches disclosed as post-ledger), no workflow rewrite justified; late lesson candidates retained in return/conversation for separately scoped work. Later observation: Validate Pro5 run 51599461226 completed success 2026-12-24T14:04:17Z (alongside Validate skill collection 51599461349 success). Bounded receipt-only closeout commit/push records final state/events and freezes tracked records; later pro5 run check snapshot/head drift is expected historical state and must not reopen/restamp."
     }
   ],
   "operations": [
@@ -99,10 +99,26 @@
       "status": "confirmed",
       "expected_revision": null,
       "observation": "Archived at pentapro/changes/archive/2026-12-24_factory-comprehensive-review/ on 2026-12-24 preserving pre-archive fcr-spec change gate snapshot 2491bf7e...; pre-archive check-records active 0 findings; post-archive check-records archived/applicable false/0 findings; complete archive README index 47/47; collection validator 1234 Markdown/3241 links/27 versions/0 issues; pre-primary metrics 8 records summarized partial; closure verify-05 PASS and fresh review-05 changes requested (CL-01..03) corrected in final batch."
+    },
+    {
+      "id": "fcr-commit",
+      "kind": "commit",
+      "authorization": "Developer request 2026-12-24: comprehensive PentaPRO collection/factory/Pro5 review, fixes, archive/publication via factory-shipper, refresh project-installed collection preserving local model overrides and install latest Pro5; no tag/release",
+      "status": "confirmed",
+      "expected_revision": "57a9267d3d51b87d45ebac98b5a1547efd782b86",
+      "observation": "Primary commit 57a9267d3d51b87d45ebac98b5a1547efd782b86 created by factory-shipper fcr-ship-01 (fresh session ses_d57ab2a3affeI8o2fWaz4pshkf) over base 994f8193f99c7cd895928e54e83690b639acbc10; 133 files changed (108 modified, 25 added incl run.json/events.jsonl/metrics.jsonl and archived change); ignored .agents/.opencode/.vscode/__pycache__/target/local binary excluded; whitespace/conflict/secret/mode scans clean; verify.sh exit 0 (1238 Markdown/3241 links/27 versions/0 issues; 263 Python OK/14 skipped; Node 27+4); run check/check-records clean; tags unchanged; no tag/release."
+    },
+    {
+      "id": "fcr-push",
+      "kind": "push",
+      "authorization": "Developer request 2026-12-24: comprehensive PentaPRO collection/factory/Pro5 review, fixes, archive/publication via factory-shipper, refresh project-installed collection preserving local model overrides and install latest Pro5; no tag/release",
+      "status": "confirmed",
+      "expected_revision": "57a9267d3d51b87d45ebac98b5a1547efd782b86",
+      "observation": "git push --no-tags origin HEAD:refs/heads/main exit 0; git ls-remote --heads origin refs/heads/main = 57a9267d3d51b87d45ebac98b5a1547efd782b86; tags unchanged v1.0.0-test.1 and v1.1.0. CI for exact commit: Validate skill collection run 51599461349 completed success; Validate Pro5 run 51599461226 still in_progress at bounded observation 2026-12-24T14:04:14Z (pending external follow-up, not inferred success). Later observed Validate Pro5 run 51599461226 completed success at 2026-12-24T14:04:17Z; both exact-commit primary CI runs succeeded."
     }
   ],
   "blockers": [],
-  "next_action": "Dispatch factory-shipper for reviewed primary commit/push containing all intended source/docs/skills/templates/archive/run files including metrics.jsonl (no tag/release), verify remote/CI, refresh local mirrors preserving three OpenCode model overrides and rebuild/install Pro5 1.1.2/openspec 2.4.1, dispatch read-only retrospective, record outcomes/events and complete bounded receipt-only closeout/freeze.",
+  "next_action": "Delivery complete; bounded receipt-only closeout commit/push records final state/events and freezes tracked records. Later pro5 run check snapshot/head drift is expected historical state; do not reopen/restamp. Hosted CI collection and Pro5 runs both succeeded on primary commit; late lesson candidates remain external/for separately scoped work.",
   "history": [
     {
       "record_version": 1,
@@ -179,6 +195,18 @@
     {
       "record_version": 13,
       "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "985c2d10be811aaee520ff8b9973db004b370e2197a732da36fd11d9c82762c3"
+    },
+    {
+      "record_version": 14,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "985c2d10be811aaee520ff8b9973db004b370e2197a732da36fd11d9c82762c3"
+    },
+    {
+      "record_version": 15,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "985c2d10be811aaee520ff8b9973db004b370e2197a732da36fd11d9c82762c3"
     }
