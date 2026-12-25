@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "factory-review-residuals",
-  "record_version": 7,
+  "record_version": 9,
   "objective": "Resolve verified multi-model review residuals: retire historical dirty-tree guard, enforce deterministic mirror/override guards, add Engine receipt-only CI lane, fix confirmed docs/metadata residuals, refresh local collection and Pro5, archive and publish",
   "contracts": [
     "pentapro/changes/archive/2026-12-25_factory-review-residuals/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "42e204e93b2edd60e32457703439fae107abc8e1"
   },
   "orchestrator": "main-session",
-  "state": "SHIP",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "934ca07fe635bc0f2f3c572d9ae1fd65c903ff5bbd7fc2123ec024f5b7076b0c",
-    "head": "42e204e93b2edd60e32457703439fae107abc8e1"
+    "head": "c17211741a6be87ed894ae038154211c76ed3e6a"
   },
   "gates": [
     {
@@ -87,14 +87,14 @@
     {
       "id": "FXR-T5",
       "owner": "orchestrator + factory-shipper + factory-retrospective",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "Primary publication by factory-shipper fxr-ship-01 (fresh session ses_d5168f88dffePgAzw0fzsLZGbT): commit c17211741a6be87ed894ae038154211c76ed3e6a pushed normally to origin/main, ls-remote exact match, 47 files; gates pass (verify.sh 280 Python OK/14 skipped, Node 27+4; package/validate 1295 MD/3389 links/0; inventory 59; Pro5 validate/host/lessons/run check/archived check-records; mirror/whitespace clean); CI observation 2026-12-25T19:07:59Z runs 51833927220 in_progress/51833927174 queued (pending external follow-up). Ignored .agents/skills/.agents/plugin mirrors current matching canonical, .opencode/agents preserves exactly three model lines, role templates untouched; cargo build --release --locked and cargo install --path . --locked --root ~/.local --force --no-track exit 0 installed pro5 1.1.2 sha256 9f5627f03e06de94c4b3a761873aa91bef93c2506b0832d949637a3b160a0d32 and openspec 2.4.1 sha256 d0262f5e702b1becb5ff3a5c0de338b1feb711dd23f65d5a7ac182ed48cdfea6 matching target/release; host check 18/18 current/3 customized; lessons 29/0; archived check-records 0. Fresh read-only retrospective fxr-retro-01 completed (ses_d5164f805ffeLQKMhFG3sesz4N): no escaped published defect observed, 3 blocking issues caught pre-publication, 14 total invocations (11 accepted/3 rejected, no open), pre-primary metrics 8 partial cutoff 19:01:47Z, later facts disclosed separately; improvement candidates retained in return/conversation for separate adoption; no file/metrics writes."
     },
     {
       "id": "FXR-T6",
       "owner": "orchestrator",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "Bounded receipt-only closeout prepared: final run.json/events.jsonl only (existing confirmed archive/commit/push operations preserved verbatim, metrics.jsonl untouched), staged validation via pro5 delivery receipt --base c17211741a6be87ed894ae038154211c76ed3e6a --staged --validate; one administrative commit/normal push and external final remote SHA/CI report follow; tracked records freeze after push."
     }
   ],
   "operations": [
@@ -105,10 +105,26 @@
       "status": "confirmed",
       "expected_revision": null,
       "observation": "Archived at pentapro/changes/archive/2026-12-25_factory-review-residuals/ on 2026-12-25; archived proof link depth repaired to repo root; pre-archive active run check-records 0 findings/6 tasks checked; validate_collection.py 1291 MD/3389 links/27 versions/0 issues; pro5 validate --root . valid; archive README complete index updated and review history entry added."
+    },
+    {
+      "id": "fxr-commit",
+      "kind": "commit",
+      "authorization": "Developer request 2026-12-25: evaluate attached reviews, fix confirmed residuals, treat implemented set approved, archive change and invoke factory-shipper for repository publication.",
+      "status": "confirmed",
+      "expected_revision": "c17211741a6be87ed894ae038154211c76ed3e6a",
+      "observation": "Primary commit c17211741a6be87ed894ae038154211c76ed3e6a created by factory-shipper fxr-ship-01 over base 42e204e93b2edd60e32457703439fae107abc8e1; 47 files (27 modified tracked + 14 run record/report files + 6 archived change files); verify.sh/package/validate/inventory/Pro5 validate/host/lessons/run check/archived check-records/mirror/whitespace clean; Pro5 source/runtime unchanged."
+    },
+    {
+      "id": "fxr-push",
+      "kind": "push",
+      "authorization": "Developer request 2026-12-25: evaluate attached reviews, fix confirmed residuals, treat implemented set approved, archive change and invoke factory-shipper for repository publication.",
+      "status": "confirmed",
+      "expected_revision": "c17211741a6be87ed894ae038154211c76ed3e6a",
+      "observation": "git push --no-follow-tags origin c17211741a6be87ed894ae038154211c76ed3e6a:refs/heads/main exit 0; git ls-remote origin refs/heads/main exact match c17211741a6be87ed894ae038154211c76ed3e6a; CI runs 51833927220 (Validate skill collection in_progress) and 51833927174 (Validate Pro5 queued) observed 2026-12-25T19:07:59Z, pending external follow-up, not inferred success."
     }
   ],
   "blockers": [],
-  "next_action": "Dispatch factory-shipper (FXR-T5) for primary commit/normal push of reviewed archived snapshot source b820d373.../all 934ca07f..., ask to verify remote/CI; then refresh ignored mirrors, build/install fresh local Pro5 1.1.2/openspec 2.4.1, complete read-only retrospective and bounded receipt closeout.",
+  "next_action": "Delivery complete; one bounded receipt-only administrative commit/push via git-ship records final run.json/events.jsonl and freezes tracked records. Published primary commit c17211741a6be87ed894ae038154211c76ed3e6a; CI status 51833927220/51833927174 observed pending at 2026-12-25T19:07:59Z and confirmed externally after closeout. Late retrospective improvement candidates remain in return/conversation for separately authorized adoption.",
   "history": [
     {
       "record_version": 1,
@@ -149,6 +165,18 @@
     {
       "record_version": 7,
       "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "934ca07fe635bc0f2f3c572d9ae1fd65c903ff5bbd7fc2123ec024f5b7076b0c"
+    },
+    {
+      "record_version": 8,
+      "state": "DONE",
+      "orchestrator": "main-session",
+      "snapshot": "934ca07fe635bc0f2f3c572d9ae1fd65c903ff5bbd7fc2123ec024f5b7076b0c"
+    },
+    {
+      "record_version": 9,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "934ca07fe635bc0f2f3c572d9ae1fd65c903ff5bbd7fc2123ec024f5b7076b0c"
     }
