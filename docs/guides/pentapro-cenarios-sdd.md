@@ -36,6 +36,18 @@ O ciclo de revisão, implementação autorizada, verificação, aceitação e en
 3. Nas dimensões sem impacto, explique por que permanecem iguais e aponte para seu registro real. Nas dimensões afetadas, registre compatibilidade, migração, recuperação, critérios e verificações necessárias.
 4. Depois da aceitação explícita, confira cada alteração contra a baseline anterior, reconcilie os cinco pilares e verifique os links a partir do destino de arquivo. Um movimento de pasta bem-sucedido não demonstra consistência nem funcionamento do software.
 
+## Cenário 3: pedido amplo com várias changes planejadas
+
+Um único pedido pode conter mais de uma entrega separável:
+
+```text
+Use software-factory para implementar três melhorias: exportar favoritos, corrigir a restauração do terminal e adicionar busca no histórico. Apresente o resultado de cada change para minha aprovação.
+```
+
+Na descoberta, o agente verifica se há duas ou mais features, modificações ou correções separáveis. Uma feature ou incremento coeso continua sendo uma só change, mesmo com muitas camadas ou tarefas. Se houver várias changes, anuncia antes de abrir a primeira os nomes únicos de duas ou três palavras (conferidos contra ativas e arquivadas), o resultado/escopo de cada uma e a ordem por dependência com justificativa; só pergunta se a decomposição ou a ordem forem materialmente ambíguas. A fábrica cria cada diretório quando sua sprint começa e mantém apenas uma change ativa por vez, registrando o plano no `process.md`/`change.md` e a próxima ação no registro de execução existente, sem backlog nem estado paralelo.
+
+Cada change percorre o ciclo normal completo. Depois que uma fecha e é arquivada, a próxima planejada começa imediatamente na mesma sessão, sem novo pedido; perguntas consequentes e bloqueios normais continuam valendo. A aceitação explícita do resultado permanece por change, salvo autorização explícita registrada para processar toda a sequência até o fechamento/entrega sem decisões por change — o pedido amplo ou o anúncio do plano não bastam. Se uma identidade planejada colidir depois, escolhe-se um nome novo e registra-se o mapeamento na change ativa/sucessora sem reescrever a arquivada. Não se pula, reordena nem abandona silenciosamente uma change planejada.
+
 ## Retomada, cancelamento e melhoria contínua
 
 Em trabalho substancial ou com agentes da fábrica, o orquestrador mantém um registro em `docs/agents/runs/<run-id>/`. Reutilize a mesma execução para a mesma tarefa através de prompts, sessões e tentativas. Cada despacho recebe uma identidade e um evento; não crie um diretório por prompt. Apenas o orquestrador escreve o estado, os eventos e as lições.

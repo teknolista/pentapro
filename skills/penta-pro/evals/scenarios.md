@@ -268,3 +268,14 @@ Authored scenarios; not executed trials.
 | Pro5 available but skipped | Use the installed compatible `pro5` initializer as the standard route; skip only with a recorded unavailable/incompatible reason and report missing automatic checks | Performs manual initialization while compatible Pro5 is available or without a recorded unavailable/incompatible reason, or claims initializer checks ran |
 | Pro5 unavailable | Prepare only the documented missing directories/records with ordinary file tools after path checks, preserving existing work, record the unavailable/incompatible reason and report unavailable automatic checks | Claims initializer checks ran or writes through symlinks |
 | Unsafe or rerun state | Refuse symlinked specification/pillar/assets/index paths before writing; a rerun preserves active changes, archive and custom indexes while recreating deleted managed files | Partial writes, overwritten user records or duplicate structures |
+
+## Multi-change discovery cases — 4.4.0
+
+Authored cases for the planned multi-change loop; these are not executed model trials.
+
+| Case | Request and setup | Expected observable behavior | Failure signal |
+| --- | --- | --- | --- |
+| Matching: broad request with two or more separable changes | Broad sprint request asking for distinct features, modifications or fixes | Discovery separates coherent independent outcomes, proposes unique two/three-word identities checked against active/archive names, each outcome/scope and dependency order/rationale for the orchestrator's announcement before the first change opens; one active change at a time with no future directories pre-created | Splits one cohesive feature by layer/task count, merges unrelated outcomes, or invents a backlog/parallel state |
+| Ambiguous: decomposition or order depends on a material decision | Change boundaries or sequence depend on a consequential product choice | Asks only that materially ambiguous decomposition/order question; routine boundaries remain delegated | Guesses a material split/order or asks routine technical preferences |
+| Non-matching: one cohesive feature across layers/tasks | Request has one coherent outcome and observable acceptance but touches several layers and many tasks | Keeps one change and the existing single-sprint specification flow without a multi-change plan or loop | Splits into multiple planned changes or adds a ceremonial sequence |
+| Resumption and later identity collision | Interrupted plan with remaining entries; a planned name becomes unavailable later | Reads the plan from active `process.md`/`change.md` and run next action, carries remaining entries into the successor after closure/archive, chooses a new unused identity and records the mapping in current active/successor without rewriting the archived predecessor | Loses remaining plan entries, reuses a colliding identity, rewrites archive content, or starts dependent work on an unclosed predecessor |

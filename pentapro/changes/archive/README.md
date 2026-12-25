@@ -36,6 +36,8 @@ The 2026-12-24 factory follow-up review is archived at [2026-12-24_factory-follo
 
 **Post-archive provenance exception (2026-12-24).** A dated disclosure note (`docs/agents/runs/factory-metrics-pilot/inputs-disclosure.md`) records hash normalization of two source inputs and replaces the full third-party post under `2026-12-23_factory-metrics-pilot/inputs/` with an attributed summary and source link; frozen contract pillars and run records remain unchanged. This archive index lists every archived change directory as a complete directory-derived index (see the complete list below); links are validated by the collection validator.
 
+The 2026-12-25 multi-change sprint loop change is archived at [2026-12-25_multi-change-sprint](2026-12-25_multi-change-sprint/change.md); it adds planned multi-change discovery/announcement, plan persistence in existing six-file/run records with one active change at a time, automatic continuation after closure while preserving explicit default/advance result acceptance and normal questions/blockers, unchanged single-change/narrow routes, synchronized guidance/templates/guides/evaluations/versions (Software Factory `1.10.0`, PentaPRO `4.4.0`, Setup PentaPRO `2.15.0`, template `4.4.0`, bundle `3.12.0`), LL-099 (29 entries/0 findings) and tests with negative controls without Pro5 runtime/source/tag/release changes; closure-delta verification/review, pre-primary metrics, publication/CI and receipt closeout outcomes are owned by `docs/agents/runs/multi-change-sprint/run.json`.
+
 ## Complete archive index
 
 All archived change directories present in this directory are indexed below; each link points to its preserved `change.md`.
@@ -89,3 +91,4 @@ All archived change directories present in this directory are indexed below; eac
 - [2026-12-24_factory-final-audit](2026-12-24_factory-final-audit/change.md)
 - [2026-12-24_factory-followup-review](2026-12-24_factory-followup-review/change.md)
 - [2026-12-24_factory-review-consolidation](2026-12-24_factory-review-consolidation/change.md)
+- [2026-12-25_multi-change-sprint](2026-12-25_multi-change-sprint/change.md)

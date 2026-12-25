@@ -6,6 +6,8 @@ Link baseline process and owners. Mark unchanged dimensions with a baseline link
 
 Keep the existing change as the sprint state home: original request, authority, predecessor/successor link when applicable, tasks, decisions, evidence locators, Sprint phase, last confirmed effect, blockers and exact resume action. Use the existing run record as an execution checkpoint/index for substantial or delegated runs; do not add a sixth dimension or competing state store.
 
+A single change keeps the ordinary sprint flow without an extra sequence. For an announced multi-change sequence, record the ordered plan here: unique identities, intended outcome/scope for each entry, dependency order, current position and remaining entries. Create each future change directory only when its turn starts, open a successor only after the predecessor closes/archives, and carry the remaining entries into that successor. Record a later identity collision and replacement mapping here or in the successor without rewriting an archived predecessor. Never add a backlog file, new schema field or parallel plan store.
+
 ## Tasks
 
 - [ ] 1.1 <outcome, owner, dependencies, observable completion check and evidence location>

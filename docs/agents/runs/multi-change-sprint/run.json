@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "run_id": "multi-change-sprint",
+  "record_version": 13,
+  "objective": "Add the planned multi-change sprint loop to the PentaPRO software factory while preserving single-change, acceptance, closure and publication gates",
+  "contracts": [
+    "pentapro/changes/archive/2026-12-25_multi-change-sprint/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "229059b7182f773b4a78320e3d963aa037ca9220"
+  },
+  "orchestrator": "main-session",
+  "state": "SHIP",
+  "snapshot": {
+    "fingerprint": "f6f431bac2c566e80a10e984b1c24c1df78402b46fee342dc53e0b5585f73ba1",
+    "head": "229059b7182f773b4a78320e3d963aa037ca9220"
+  },
+  "gates": [
+    {
+      "id": "mcl-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "72a85f3561e5589bdb8d0c2a27f63052d59f6738df35a27d582c665806bf2918",
+      "evidence": "docs/agents/runs/multi-change-sprint/spec-review-mcl-01.md; spec-review-mcl-02.md; spec-review-mcl-03.md; events.jsonl",
+      "reason": "mcl-spec-01 NOT READY (6 blocking/4 non-blocking) corrected -> mcl-spec-02 NOT READY (2 blocking/5 non-blocking) corrected -> mcl-spec-03 READY WITH NOTES (0 blocking; reviewed aggregate change hash a7afc64d8ba57f1763bbb50ac36478c87039cbea2d13bb6dcb7f1b80421ebe02); notes, task checkboxes, acceptance disposition and T4 closure/review-batch bookkeeping recaptured the aggregate contract snapshot; normative requirements unchanged (LL-072)."
+    },
+    {
+      "id": "mcl-verify",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "59e43ae55cc76ac4112d9b3f95a0b31708d29eb948294b05da5be09559c33ae1",
+      "evidence": "docs/agents/runs/multi-change-sprint/verify-mcl-01.md; verify-mcl-closure-01.md; events.jsonl",
+      "reason": "Implementation verification mcl-verify-01 PASS WITH NOTES; closure verification mcl-verify-02 NOT PASS (stale ignored mirror) corrected by mirror refresh/contract-path fix; recheck mcl-verify-03 PASS WITH NOTES (0 blocking) on final archived source 59e43ae55cc76ac4112d9b3f95a0b31708d29eb948294b05da5be09559c33ae1/all f6f431bac2c566e80a10e984b1c24c1df78402b46fee342dc53e0b5585f73ba1; mirrors current; root validation valid/0 diagnostics; by-ID validate is historical pre-archive evidence."
+    },
+    {
+      "id": "mcl-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "59e43ae55cc76ac4112d9b3f95a0b31708d29eb948294b05da5be09559c33ae1",
+      "evidence": "docs/agents/runs/multi-change-sprint/review-mcl-01.md; review-mcl-closure-01.md; events.jsonl",
+      "reason": "Fresh implementation review mcl-review-01 NO BLOCKING FINDINGS on source 5bff13b4...; fresh closure review mcl-review-02 NO BLOCKING FINDINGS (observed session ses_d52aacebeffeg9X2Dcd50KliHR) on final archived source 59e43ae55.../all f6f431ba...; accepted P3 fixes verified; 4 non-blocking documentation/test-precision notes recorded."
+    },
+    {
+      "id": "mcl-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "f6f431bac2c566e80a10e984b1c24c1df78402b46fee342dc53e0b5585f73ba1",
+      "evidence": "Developer request 2026-12-25 (advance approval wording recorded in archived change.md/process.md); docs/agents/runs/multi-change-sprint/{run.json,events.jsonl,metrics.jsonl,verify-mcl-closure-01.md,review-mcl-closure-01.md}; archived change pentapro/changes/archive/2026-12-25_multi-change-sprint/",
+      "reason": "Acceptance/advance delivery authority recorded from exact developer wording: “Em seguida, considere aprovado todo o conjunto que você implementou para esta modificação e arquive essa change. Ao final, acione o factory-shipper para publicarmos no repositório.” Covers consolidation, archive, commit and normal push via factory-shipper for this bounded change; excludes merge/tag/release/deploy/force-push/history rewrite. Final archived/reconciled snapshot source 59e43ae55.../all f6f431ba...; mcl-spec preserved pre-archive change snapshot 72a85f35...; closure-delta verification/review passed; pre-primary metrics 8 records partial at cutoff 2026-12-25T13:23:55Z; publication/CI/T5 outcomes owned by operations/events."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "MCL-T1",
+      "owner": "orchestrator + factory-spec",
+      "status": "done",
+      "evidence": "spec-review-mcl-01.md/02.md/03.md; spec-review-mcl-03 READY WITH NOTES (0 blocking); mcl-spec gate passed on aggregate change scope"
+    },
+    {
+      "id": "MCL-T2",
+      "owner": "orchestrator + factory-implementer",
+      "status": "done",
+      "evidence": "MCL-R1..R5 implemented in scoped skills/references/templates/docs/tests/metadata; verify.sh green (1274 MD/3337 links/27 versions/0 issues; 273 Python OK/14 skipped; Node 27+4), package check, Pro5 host/lessons and focused 38 tests pass; ignored mirrors refreshed preserving three OpenCode model lines"
+    },
+    {
+      "id": "MCL-T3",
+      "owner": "orchestrator + factory-verifier + factory-reviewer",
+      "status": "done",
+      "evidence": "verify-mcl-01.md PASS WITH NOTES (0 blocking) and fresh review-mcl-01.md NO BLOCKING FINDINGS (6 P3 accepted for closure batch); source 5bff13b4...; implementation verify/review reports + events"
+    },
+    {
+      "id": "MCL-T4",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "Accepted under developer 2026-12-25 wording; baseline pillars/indexes/README/archive README/LL-099 reconciled; archived at pentapro/changes/archive/2026-12-25_multi-change-sprint/; pre-archive check-records active 0 and post-archive archived/applicable false 0; closure verification verify-mcl-closure-01 PASS WITH NOTES 0 blocking (mirror block corrected); closure review review-mcl-closure-01 NO BLOCKING (4 P3 notes accepted); pre-primary metrics 8 records partial cutoff 2026-12-25T13:23:55Z; final gates stamped on source 59e43ae5.../all f6f431ba..."
+    },
+    {
+      "id": "MCL-T5",
+      "owner": "orchestrator + factory-shipper",
+      "status": "running",
+      "evidence": null
+    },
+    {
+      "id": "MCL-T6",
+      "owner": "orchestrator + factory-retrospective",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "operations": [
+    {
+      "id": "mcl-archive",
+      "kind": "archive",
+      "authorization": "Developer request 2026-12-25: implement multi-change sprint loop, treat implemented set approved, archive change, invoke factory-shipper for repository publication.",
+      "status": "confirmed",
+      "expected_revision": null,
+      "observation": "Archived at pentapro/changes/archive/2026-12-25_multi-change-sprint/ on 2026-12-25; active directory absent; archive README index 50/50 and collection links valid; pre-archive active check-records 0 findings; post-archive check-records scope archived/applicable false/0 findings; mcl-spec change gate preserved pre-archive snapshot 72a85f3561e5589bdb8d0c2a27f63052d59f6738df35a27d582c665806bf2918."
+    }
+  ],
+  "blockers": [],
+  "next_action": "Dispatch factory-shipper mcl-ship-01 for primary commit and normal branch push using final pre-primary record snapshot; observe remote SHA/CI; then mirror refresh, retrospective and bounded receipt closeout.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "412dff115ecca3e8a038466f58def6721941268fabe2fa1f86e25f2c1faf1dbc"
+    },
+    {
+      "record_version": 2,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "b109272a01049bf903ce7e20d2d943a07874a2a60752680bb313552c915fff0f"
+    },
+    {
+      "record_version": 3,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "9188d416e9b1ecd1bcdb3297fbffa7fcc084f5f04bfcde52a7b14f6e6f66454d"
+    },
+    {
+      "record_version": 4,
+      "state": "CONTRACT",
+      "orchestrator": "main-session",
+      "snapshot": "66ad1d277adebf3ea202b7d3f7e3df968af075bdcd6e8747900f19637cc69081"
+    },
+    {
+      "record_version": 5,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "0c9c69763509a378d157af3f6e342149d2f7d1aa8864ac74fca1a9fbec955096"
+    },
+    {
+      "record_version": 6,
+      "state": "BUILD",
+      "orchestrator": "main-session",
+      "snapshot": "0c9c69763509a378d157af3f6e342149d2f7d1aa8864ac74fca1a9fbec955096"
+    },
+    {
+      "record_version": 7,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "1144c798696dedacf62e05cc60c2dc1499faf35d5e42128debe84585f9b1e533"
+    },
+    {
+      "record_version": 8,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "1144c798696dedacf62e05cc60c2dc1499faf35d5e42128debe84585f9b1e533"
+    },
+    {
+      "record_version": 9,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "cc0a4d8b200e380d2ea71492d77459cb2935ec4b3a6f7969f1eb5162af0cc5ac"
+    },
+    {
+      "record_version": 10,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "f6f431bac2c566e80a10e984b1c24c1df78402b46fee342dc53e0b5585f73ba1"
+    },
+    {
+      "record_version": 11,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "f6f431bac2c566e80a10e984b1c24c1df78402b46fee342dc53e0b5585f73ba1"
+    },
+    {
+      "record_version": 12,
+      "state": "REVIEW",
+      "orchestrator": "main-session",
+      "snapshot": "f6f431bac2c566e80a10e984b1c24c1df78402b46fee342dc53e0b5585f73ba1"
+    },
+    {
+      "record_version": 13,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "f6f431bac2c566e80a10e984b1c24c1df78402b46fee342dc53e0b5585f73ba1"
+    }
+  ]
+}

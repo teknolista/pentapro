@@ -16,6 +16,29 @@ REMOVED_MARKERS = (
 )
 
 
+def pointer_clause_errors(text, clauses):
+    haystack = " ".join(text.split())
+    errors = []
+    for label, phrase in clauses.items():
+        index = haystack.find(phrase)
+        if index < 0:
+            errors.append(label)
+            continue
+        prefix = haystack[max(0, index - 28):index]
+        if re.search(r"(?:^|[^A-Za-z])(?:not|never|no|without|cannot)\s+(?:\w+\s+){0,3}$", prefix, re.I):
+            errors.append(label)
+    return errors
+
+
+def assert_pointer_matrix(test, source, text, clauses):
+    test.assertEqual(pointer_clause_errors(text, clauses), [], source)
+    for label, phrase in clauses.items():
+        removed = " ".join(text.replace(phrase, "").split())
+        negated = " ".join(text.replace(phrase, "never " + phrase).split())
+        test.assertIn(label, pointer_clause_errors(removed, clauses), f"{source}: removal of {label} was not detected")
+        test.assertIn(label, pointer_clause_errors(negated, clauses), f"{source}: negation of {label} was not detected")
+
+
 class SetupPentaProTemplateTests(unittest.TestCase):
     def test_template_and_checkout_drop_prompt_logging_and_manifesto(self):
         for path in (TEMPLATE, ROOT / "AGENTS.md"):
@@ -206,6 +229,28 @@ class SetupPentaProTemplateTests(unittest.TestCase):
         self.assertIn("preserving sources, dates", consumer)
         self.assertIn("mark reconciled notes with canonical links", maintenance)
         self.assertIn("Remove the `Setup status: temporary` marker only", maintenance)
+
+    def test_multi_change_pointer_version_and_budget_controls(self):
+        skill = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn('version: "2.15.0"', skill)
+        template = TEMPLATE.read_text(encoding="utf-8")
+        self.assertIn("## Factory execution\n", template)
+        section = template[template.index("## Factory execution\n"):]
+        assert_pointer_matrix(self, "setup template pointer", section, {
+            "sequence": "announced sequential multi-change plan with one active change at a time",
+            "per-change default": "default result acceptance stays per change and only exact recorded advance wording waives that gate",
+            "single unchanged": "Single-change routes stay unchanged",
+        })
+        root = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("## PentaPRO factory guidance", root)
+        root_section = root[root.index("## PentaPRO factory guidance"):]
+        assert_pointer_matrix(self, "root factory guidance", root_section, {
+            "sequence": "one sprint or its announced sequential multi-change plan—one active change at a time",
+            "routes unchanged": "single-change and narrow routes stay unchanged",
+            "no inferred advance": "Broad requests, plans, silence and elapsed time never grant advance acceptance—only exact recorded wording for the whole planned sequence does",
+        })
+        self.assertLessEqual(len(template.encode()), 19500)
+        self.assertLessEqual(len(root_section.encode()), 1800)
 
 
 if __name__ == "__main__":

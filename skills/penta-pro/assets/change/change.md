@@ -4,7 +4,7 @@
 - Baseline revision and authoritative records: Pending
 - Owner and decision authority: Pending
 - Problem, expected outcome and why now: Pending
-- Original request and predecessor/successor sprint: [quote or link the developer request; link predecessor change or archive for a correction sprint]
+- Original request and predecessor/successor sprint: [quote or link the developer request; link the announced plan record and your position in it; link predecessor change/archive and any successor when applicable]
 - Scope and non-goals: Pending
 - Affected requirements, consumers, data, interfaces and files: Pending
 - Overlapping changes and ordering: Pending

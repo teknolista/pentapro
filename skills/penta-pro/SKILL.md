@@ -3,14 +3,14 @@ name: penta-pro
 description: "Create and maintain a project's five-pillar PentaPRO specification in the repository-root pentapro/ directory. Use for new software, change-impact updates, specification resumption, and requirements or readiness review."
 license: MIT
 metadata:
-  version: "4.3.2"
+  version: "4.4.0"
 ---
 
 # PentaPRO
 
 Turn user intent and accepted software changes into a maintained English specification organized as **PRODUCT → PROJECT → PRODUCTION → PROOF → PROCESS**. The five pillars live under the project repository's root `pentapro/`, with topic files in each pillar and supporting resources in `pentapro/assets/`. Use [document maintenance](references/document-maintenance.md) for ownership, change reconciliation, and existing projects. Consult the [five-pillar coverage map](references/coverage-map.md) when screening a new or material change for cross-cutting concerns.
 
-In a developer-invoked sprint, run focused discovery only until the material decisions needed to start are settled: result, affected users/consumers, scope/non-goals, constraints/dependencies/risks, authority and what may be decided autonomously, observable acceptance and verification approach. Ask only consequential gaps; routine technical choices remain delegated during execution and non-trivial decisions are recorded in the owning change record or pillar. Do not create a sixth dimension or a parallel specification store: keep state in the five pillars, the six active-change files and the existing run record. Treat a correction requested after human evaluation as a new linked change rather than reopening the evaluated sprint. Direct small updates skip renewed discovery and need no factory sprint record.
+In a developer-invoked sprint, run focused discovery only until the material decisions needed to start are settled: result, affected users/consumers, scope/non-goals, constraints/dependencies/risks, authority and what may be decided autonomously, observable acceptance and verification approach. Ask only consequential gaps; routine technical choices remain delegated during execution and non-trivial decisions are recorded in the owning change record or pillar. Do not create a sixth dimension or a parallel specification store: keep state in the five pillars, the six active-change files and the existing run record. Treat a correction requested after human evaluation as a new linked change rather than reopening the evaluated sprint. Direct small updates skip renewed discovery and need no factory sprint record. In a broad sprint request, identify whether it contains two or more separable features, modifications or fixes; one cohesive feature or increment stays a single change even across layers or many tasks. Contribute candidate identities, outcomes and dependency order for the orchestrator's plan announcement, ask only when decomposition or ordering is materially ambiguous, and create future change directories only when each sprint starts. Software Factory owns the outer sequence and continuation; PentaPRO keeps the plan and one active change's five-pillar content in the existing records.
 
 ## Choose the task and resources
 

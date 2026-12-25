@@ -10,6 +10,10 @@ Use penta-pro for five-pillar reconciliation. Compare the identified baseline, a
 
 Record files updated and reconciliation pending before the first write. Inspect each saved result and compare intended versus actual diff. Only after all affected dimensions and links are reconciled, and required rechecks pass, mark ready to move. Never call a partial reconciliation Consistent. Do not rerun unrelated expensive checks solely for a harmless record edit; re-evaluate what the edit can affect.
 
+## Planned sequence closeout
+
+When a planned change's accepted closure completes, start the next planned change in the same request and session only at its turn. Link the archived predecessor path and carry the remaining plan entries from the predecessor's `process.md`; keep the next action in the existing run record and open no future change directory early. Each successor runs its own full lifecycle and gates with default per-change result acceptance unless exact recorded wording granted advance authority for the whole sequence. A later identity collision maps to a new unused name in the current active or successor record without editing a frozen archived predecessor. Cancellation or a blocker records partial effects, plan position and resume action; no planned item is dropped, skipped, reordered or used to start dependent work on an unclosed predecessor.
+
 ## Evaluation feedback and successor sprints
 
 Result acceptance remains the explicit decision that authorizes consolidation, archive, commit and normal push by default. If the developer requests corrections after evaluating a delivered sprint, preserve the predecessor and its evidence rather than silently reopening or rewriting it; open a linked successor sprint as a new active change.

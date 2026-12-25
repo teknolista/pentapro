@@ -5,6 +5,7 @@ import datetime
 import json
 import math
 import re
+import subprocess
 import unittest
 
 
@@ -133,11 +134,11 @@ def metrics_semantics_errors(text):
 def lesson_errors(text):
     headings = re.findall(r"(?m)^## (LL-\d{3}) — .+$", text)
     errors = []
-    if len(headings) != 28:
-        errors.append(f"expected 28 lesson headings, got {len(headings)}")
+    if len(headings) != 29:
+        errors.append(f"expected 29 lesson headings, got {len(headings)}")
     if len(set(headings)) != len(headings):
         errors.append("duplicate lesson headings")
-    for lesson_id in ("LL-096", "LL-097", "LL-098"):
+    for lesson_id in ("LL-096", "LL-097", "LL-098", "LL-099"):
         if lesson_id not in headings:
             errors.append(f"missing {lesson_id}")
     return errors
@@ -462,7 +463,7 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         self.assertIn("not shipped by this collection; retained as dated evidence", routing)
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         for clause in (
-            "current bundle 3.11.3",
+            "current bundle 3.12.0",
             "actively maintained and evolving",
             "preserves an identical passed pre-archive `change`-basis gate through archival",
             "specific history failure",
@@ -475,7 +476,7 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         self.assertIn("host-profile check", agents)
         self.assertIn("tracked and untracked non-ignored files", agents)
         distribution = (ROOT / "docs/reference/plugin-distribution.md").read_text(encoding="utf-8")
-        self.assertIn("3.11.3 is the current bundle", distribution)
+        self.assertIn("3.12.0 is the current bundle", distribution)
         self.assertIn("Comprehensive review bundle 3.11.1", distribution)
         self.assertIn("Follow-up review bundle 3.11.2", distribution)
         self.assertIn("Final audit bundle 3.11.3", distribution)
@@ -698,8 +699,8 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         scenarios = (ROOT / "skills/software-factory/evals/scenarios.md").read_text(encoding="utf-8")
         self.assertIn("pre-primary observation cutoff", scenarios)
         for path in ("pentapro/product/features.md", "pentapro/production/operations.md"):
-            self.assertIn("3.11.3", (ROOT / path).read_text(encoding="utf-8"))
-        self.assertEqual((ROOT / "skills/software-factory/SKILL.md").read_text(encoding="utf-8").split('version: "', 1)[1].split('"', 1)[0], "1.9.6")
+            self.assertIn("3.12.0", (ROOT / path).read_text(encoding="utf-8"))
+        self.assertEqual((ROOT / "skills/software-factory/SKILL.md").read_text(encoding="utf-8").split('version: "', 1)[1].split('"', 1)[0], "1.10.0")
 
     def test_final_audit_closure_sync_and_metadata(self):
         maintained_docs = (
@@ -761,18 +762,18 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
             ".antigravity-plugin/plugin.json",
             "package.json",
         ):
-            self.assertEqual(json.loads((ROOT / path).read_text(encoding="utf-8"))["version"], "3.11.3")
-        self.assertIn("| [Software Factory](skills/software-factory/SKILL.md) | 1.9.6 |", readme)
+            self.assertEqual(json.loads((ROOT / path).read_text(encoding="utf-8"))["version"], "3.12.0")
+        self.assertIn("| [Software Factory](skills/software-factory/SKILL.md) | 1.10.0 |", readme)
         self.assertEqual(
             (ROOT / "skills/software-factory/SKILL.md").read_text(encoding="utf-8").split('version: "', 1)[1].split('"', 1)[0],
-            "1.9.6",
+            "1.10.0",
         )
         self.assertNotIn("current bundle 3.11.2", readme)
         distribution = (ROOT / "docs/reference/plugin-distribution.md").read_text(encoding="utf-8")
         self.assertNotIn("3.11.2 is the current bundle", distribution)
         self.assertIn("Final audit bundle 3.11.3", distribution)
         for path in ("pentapro/product/features.md", "pentapro/production/operations.md"):
-            self.assertIn("current bundle is 3.11.3", (ROOT / path).read_text(encoding="utf-8"))
+            self.assertIn("current bundle is 3.12.0", (ROOT / path).read_text(encoding="utf-8"))
 
     def test_readme_structure_and_negative_controls(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -892,6 +893,410 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         self.assertEqual(len({name for name, _ in listed}), len(directories))
         for name in directories:
             self.assertTrue((archive_root / name / "change.md").is_file(), name)
+
+
+
+def clause_pattern(clause):
+    return clause[3:] if clause.startswith("re:") else re.escape(clause)
+
+
+def clause_errors(text, clauses):
+    haystack = normalized(text)
+    errors = []
+    for label, clause in clauses.items():
+        pattern = clause_pattern(clause)
+        match = re.search(pattern, haystack, re.I | re.S)
+        if not match:
+            errors.append(label)
+            continue
+        prefix = haystack[max(0, match.start() - 32):match.start()]
+        if re.search(
+            r"(?:^|[^A-Za-z])(?:not|never|no|without|cannot|do not|does not|must not)\s+(?:\w+\s+){0,3}$",
+            prefix,
+            re.I,
+        ):
+            errors.append(label)
+    return errors
+
+
+def assert_clause_matrix(test, source, text, clauses):
+    test.assertEqual(clause_errors(text, clauses), [], f"{source}: {clause_errors(text, clauses)}")
+    haystack = normalized(text)
+    for label, clause in clauses.items():
+        pattern = clause_pattern(clause)
+        removed = re.sub(pattern, "", haystack, flags=re.I | re.S)
+        negated = re.sub(pattern, lambda match: "never " + match.group(0), haystack, flags=re.I | re.S)
+        test.assertIn(label, clause_errors(removed, clauses), f"{source}: removal of {label} was not detected")
+        test.assertIn(label, clause_errors(negated, clauses), f"{source}: negation of {label} was not detected")
+
+
+ALLOWED_CHANGE_FILES = {
+    "AGENTS.md",
+    "README.md",
+    "docs/reference/SKILL-ROUTING.md",
+    "docs/reference/plugin-distribution.md",
+    "docs/guides/guia-fabrica-changes.md",
+    "docs/guides/pentapro-cenarios-sdd.md",
+    "docs/guides/pentapro-simulacao.md",
+    "scripts/tests/test_instruction_ownership.py",
+    "scripts/tests/test_setup_pentapro_template.py",
+    "plugin.json",
+    ".codex-plugin/plugin.json",
+    ".antigravity-plugin/plugin.json",
+    ".claude-plugin/marketplace.json",
+    ".github/plugin/marketplace.json",
+    "package.json",
+    "plugin/catalog.json",
+    "docs/agents/lessons-learned.md",
+    "docs/history/reviews/README.md",
+    "pentapro/changes/archive/README.md",
+    "pentapro/product/features.md",
+    "pentapro/project/architecture.md",
+    "pentapro/production/operations.md",
+    "pentapro/proof/verification.md",
+    "pentapro/process/index.md",
+    "skills/setup-pentapro/SKILL.md",
+    "skills/setup-pentapro/assets/AGENTS.md",
+}
+ALLOWED_CHANGE_PREFIXES = (
+    "skills/software-factory/",
+    "skills/penta-pro/",
+    "skills/setup-pentapro/evals/",
+    "docs/agents/runs/multi-change-sprint/",
+    "pentapro/changes/multi-change-sprint/",
+)
+
+
+def change_scope_violations(paths):
+    violations = []
+    for raw in paths:
+        path = raw.replace("\\", "/")
+        if path in ALLOWED_CHANGE_FILES or any(path.startswith(prefix) for prefix in ALLOWED_CHANGE_PREFIXES):
+            continue
+        if re.fullmatch(r"pentapro/changes/archive/\d{4}-\d{2}-\d{2}_multi-change-sprint/.*", path):
+            continue
+        violations.append(path)
+    return violations
+
+
+def current_changed_paths():
+    changed = subprocess.check_output(["git", "diff", "--name-only", "-z", "HEAD"], cwd=ROOT)
+    untracked = subprocess.check_output(
+        ["git", "ls-files", "--others", "--exclude-standard", "-z"], cwd=ROOT
+    )
+    return [item for item in (changed + untracked).decode().split("\0") if item]
+
+
+class MultiChangeSprintContractTests(unittest.TestCase):
+    """MCL-R1..R5 positive semantics, mutation controls, versions and scope guards."""
+
+    def test_multi_change_intake_decomposition_and_announcement(self):
+        execution = (ROOT / "skills/software-factory/references/execution.md").read_text(encoding="utf-8")
+        assert_clause_matrix(self, "execution.md MCL-R1", execution, {
+            "section heading": "## Planned multi-change sprints",
+            "separable criteria": "two or more separable changes",
+            "distinct kinds": "distinct features, modifications or fixes",
+            "coherent outcome/contract": "coherent outcome, observable acceptance and a viable separate change contract and review",
+            "cohesive feature stays one": "One cohesive feature or increment stays one change even across layers or many tasks",
+            "do not split or merge": "do not split by layer or task count and do not merge unrelated outcomes",
+            "ask only material ambiguity": "Ask the developer only when decomposition or ordering is materially ambiguous",
+            "announcement timing": "Before opening the first change, announce the plan in the response",
+            "unique identities checked": "unique two- or three-word identities checked against active and archive names",
+            "outcome and scope each": "intended outcome and scope for each entry",
+            "dependency order rationale": "dependency-based order and its rationale",
+            "sequential processing": "factory will create and process the changes sequentially",
+            "directory at turn": "Open each `pentapro/changes/<name>/` directory only when its turn starts",
+            "one active change": "keep one active change at a time",
+        })
+        factory = (ROOT / "skills/software-factory/SKILL.md").read_text(encoding="utf-8")
+        assert_clause_matrix(self, "software-factory SKILL MCL-R1", factory, {
+            "planned sequence": "announced multi-change sequence",
+            "discovery identifies changes": "Discovery identifies two or more separable changes before the first change opens",
+            "announce and serialize": "announce the ordered sequence, create each directory only at its turn and process one active change at a time",
+            "reference link": "planned multi-change sprints",
+        })
+        penta = (ROOT / "skills/penta-pro/SKILL.md").read_text(encoding="utf-8")
+        assert_clause_matrix(self, "penta-pro SKILL MCL-R1", penta, {
+            "separable features": "two or more separable features, modifications or fixes",
+            "cohesive stays one": "one cohesive feature or increment stays a single change even across layers or many tasks",
+            "contribute plan": "Contribute candidate identities, outcomes and dependency order for the orchestrator's plan announcement",
+            "ask ambiguity only": "ask only when decomposition or ordering is materially ambiguous",
+            "future dirs at turn": "create future change directories only when each sprint starts",
+        })
+        discovery = (ROOT / "skills/penta-pro/references/discovery.md").read_text(encoding="utf-8")
+        assert_clause_matrix(self, "discovery MCL-R1", discovery, {
+            "section heading": "## Multi-change discovery",
+            "separable changes": "two or more separable changes",
+            "coherent outcome/contract": "coherent outcome, observable acceptance and a viable separate change contract and review",
+            "cohesive stays single": "One cohesive feature or increment remains a single change",
+            "no split or merge": "do not split because of layer boundaries or task count and do not merge unrelated outcomes",
+            "unique identities": "unique two- or three-word identities checked against active and archive names",
+            "dependency order": "dependency-based order with rationale",
+            "material ambiguity": "Ask only when decomposition or ordering is materially ambiguous",
+            "no backlog or future dirs": "Do not create future change directories or a separate backlog",
+        })
+
+    def test_multi_change_plan_persistence_and_serial_handoff(self):
+        execution = (ROOT / "skills/software-factory/references/execution.md").read_text(encoding="utf-8")
+        assert_clause_matrix(self, "execution.md MCL-R2", execution, {
+            "record full plan": "Record the announced sequence (identities, outcomes, order, current position and remaining entries) in the first active change's `process.md`",
+            "link request and position": "link the original request, plan position and predecessor/successor in `change.md`",
+            "next action run record": "keep the next action in the existing run record",
+            "carry and open successor": "Carry remaining entries into each successor and open it only after the previous change closes and archives, linking its archived path",
+            "collision mapping": "If a planned identity collides later, choose a new unused identity and record the mapping in the current active or successor record without rewriting an archived predecessor",
+            "no extra store": "Do not add a backlog file, new field or schema, extra or sixth dimension, parallel state store, skill or role",
+            "no pre-create": "never pre-create future active directories",
+            "preserve safety": "Preserve stable IDs, baseline reconciliation and existing archive-collision safety",
+        })
+        records = (ROOT / "skills/software-factory/references/change-records.md").read_text(encoding="utf-8")
+        assert_clause_matrix(self, "change-records.md MCL-R2", records, {
+            "plan in process": "full plan—identities, outcomes, dependency order, current position and remaining entries—lives in the active change's `process.md`",
+            "change links": "`change.md` links the original request, plan position and predecessor/successor or archived path",
+            "successor carries remaining": "each successor carries the remaining entries",
+            "one active and successor order": "Keep one active change directory at a time: create future directories only at their turn and open a successor only after its predecessor closes/archives",
+            "collision mapping": "If a planned identity collides later, choose a new unused name and record the mapping in the current active or successor record without rewriting an archived predecessor",
+            "run next action": "The existing run record's next action tracks the active sprint",
+            "no extra store": "Add no backlog file, new schema field, extra or sixth dimension, parallel state store, skill or role",
+        })
+        process_template = (ROOT / "skills/penta-pro/assets/change/process.md").read_text(encoding="utf-8")
+        assert_clause_matrix(self, "process template MCL-R2", process_template, {
+            "record ordered plan": "record the ordered plan here: unique identities, intended outcome/scope for each entry, dependency order, current position and remaining entries",
+            "future directory at turn": "Create each future change directory only when its turn starts",
+            "successor order and carry": "open a successor only after the predecessor closes/archives, and carry the remaining entries into that successor",
+            "collision mapping": "Record a later identity collision and replacement mapping here or in the successor without rewriting an archived predecessor",
+            "no extra store": "Never add a backlog file, new schema field or parallel plan store",
+        })
+        change_template = (ROOT / "skills/penta-pro/assets/change/change.md").read_text(encoding="utf-8")
+        assert_clause_matrix(self, "change template MCL-R2", change_template, {
+            "plan position": "link the announced plan record and your position in it",
+            "predecessor/successor": "link predecessor change/archive and any successor when applicable",
+        })
+        specification = (ROOT / "skills/penta-pro/references/change-specification.md").read_text(encoding="utf-8")
+        assert_clause_matrix(self, "change-specification MCL-R2", specification, {
+            "plan in process": "record the ordered entries, current position and remaining work in the active `process.md`",
+            "change links": "`change.md` links the original request, position in the plan and predecessor/successor or archived path",
+            "successor order/carry": "Open a successor only after its predecessor closes/archives and carry the remaining entries into it",
+            "collision mapping": "new unused identity recorded in the current active or successor record without editing an archived predecessor",
+            "one active no extra": "Keep one active change at a time, never pre-create future directories, and add no backlog file, new schema field, extra or sixth dimension or parallel state store",
+        })
+        skills = json.loads((ROOT / "plugin.json").read_text(encoding="utf-8"))["skills"]
+        self.assertEqual(len(skills), 27)
+        self.assertFalse(any("backlog" in path.lower() for path in skills))
+        self.assertFalse(any("backlog" in path.name.lower() for path in (ROOT / "skills").iterdir()))
+        self.assertFalse(any("backlog" in path.name.lower() for path in (ROOT / "pentapro/changes").iterdir()))
+
+    def test_multi_change_lesson_record_and_negative_control(self):
+        lessons = (ROOT / "docs/agents/lessons-learned.md").read_text(encoding="utf-8")
+        self.assertEqual(lesson_errors(lessons), [])
+        for clause in (
+            "## LL-099 — Pin ordering words in mutation clauses and label dirty-worktree scope guards",
+            "Before opening the first change",
+            "dirty-versus-HEAD",
+            "harmless shrinkage",
+            "Status: validated in context",
+        ):
+            self.assertIn(clause, lessons)
+        self.assertTrue(lesson_errors(lessons.replace("## LL-099", "## LL-098")))
+        self.assertTrue(lesson_errors(lessons.replace("## LL-099 — Pin ordering words in mutation clauses and label dirty-worktree scope guards\n", "")))
+
+    def test_multi_change_full_flow_continuation_and_authority(self):
+        execution = (ROOT / "skills/software-factory/references/execution.md").read_text(encoding="utf-8")
+        assert_clause_matrix(self, "execution.md MCL-R3", execution, {
+            "full lifecycle": "normal full sprint lifecycle: discovery and specification, independent specification review, planning, implementation, verification, independent review, result acceptance under actual authority, consolidation/archive, authorized publication and existing records",
+            "immediate same session": "After a change's closure completes, immediately start the next planned change in the same request and session without asking the developer to confirm continuation or issue a new request, and continue through the final planned change",
+            "questions allowed": "Normal consequential questions during each change remain allowed",
+            "stop only": "Stop only for an explicit developer instruction, a mandatory project gate, a named critical blocker, repeated non-progress or exhausted budget—not merely because other planned changes remain",
+            "default acceptance per change": "Default explicit result acceptance remains per change",
+            "per-change gate then continue": "honor the explicit acceptance gate for each change and continue automatically after approval and closure",
+            "exact advance wording": "Only exact recorded developer wording that explicitly authorizes processing the whole planned sequence through closure/delivery without per-change decisions grants advance authority",
+            "never infer": "never infer it from a broad request, the plan announcement, silence or elapsed time",
+            "preserve narrower authority": "Preserve narrower, local-only or separately requested authority",
+            "record blocked/cancelled": "Record blocked, cancelled or revised work, recoverable partial effects and the resume action",
+            "no skip/reorder/drop": "do not silently skip, reorder or drop a planned change, promote abandoned intent or start dependent work on an unclosed predecessor",
+        })
+        factory = (ROOT / "skills/software-factory/SKILL.md").read_text(encoding="utf-8")
+        assert_clause_matrix(self, "software-factory SKILL MCL-R3", factory, {
+            "immediate next": "After a planned change closes, immediately start the next in the same request/session",
+            "per-change default": "normal per-change result acceptance unless exact recorded wording authorizes the whole sequence",
+            "closure continuation": "immediately begin the next planned change in the same request and session—no new developer request or continuation confirmation",
+            "default not advance": "Default per-change result acceptance remains and does not authorize later changes; advance authority requires exact recorded wording for the whole sequence",
+        })
+        closure = (ROOT / "skills/software-factory/references/closure.md").read_text(encoding="utf-8")
+        assert_clause_matrix(self, "closure.md MCL-R3", closure, {
+            "carry and link": "Link the archived predecessor path and carry the remaining plan entries from the predecessor's `process.md`",
+            "per-change lifecycle/acceptance": "Each successor runs its own full lifecycle and gates with default per-change result acceptance unless exact recorded wording granted advance authority for the whole sequence",
+            "cancellation/blocker safety": "Cancellation or a blocker records partial effects, plan position and resume action; no planned item is dropped, skipped, reordered or used to start dependent work on an unclosed predecessor",
+        })
+        scenarios = (ROOT / "skills/software-factory/evals/scenarios.md").read_text(encoding="utf-8")
+        assert_clause_matrix(self, "software-factory scenarios MCL-R3", scenarios, {
+            "section": "Multi-change sprint controls (authored, not executed model trials)",
+            "broad matching": "Matching: broad request with separable changes",
+            "announce before opening": "announces unique two/three-word identities checked against active/archive names, each outcome/scope, dependency order/rationale and sequential processing before opening the first change",
+            "ambiguous": "Ambiguous decomposition or order",
+            "non-matching": "Non-matching: cohesive single feature or narrower route",
+            "advance vs default": "Advance authority versus default result acceptance",
+            "questions/blockers": "Consequential questions, blockers and cancellation",
+            "resumption/collision": "Resumption and identity collision",
+            "no inference": "neither infers acceptance from broad request, plan, silence or time",
+            "not merely remaining": "not merely because planned changes remain",
+            "no silent skip": "silently skips, reorders or drops no planned change",
+            "collision mapping": "collision picks a new unused identity and records the mapping in current active/successor without rewriting the archive",
+        })
+        guides = {
+            "docs/guides/guia-fabrica-changes.md": {
+                "separable": "duas ou mais features, modificações ou correções separáveis",
+                "unique names": "identidades únicas de duas ou três palavras",
+                "one active": "única change ativa por vez",
+                "immediate": "começa imediatamente na mesma solicitação/sessão",
+                "per-change acceptance": "aceitação explícita do resultado continua sendo por change",
+                "advance wording": "autorização explícita registrada",
+                "no inference": "pedido amplo, o anúncio do plano, silêncio ou tempo decorrido não bastam",
+                "questions": "Perguntas consequentes e bloqueios normais",
+                "no skip": "Não se pula, reordena nem abandona silenciosamente",
+                "collision": "nome que colida depois recebe nova identidade",
+            },
+            "docs/guides/pentapro-cenarios-sdd.md": {
+                "separable": "duas ou mais features, modificações ou correções separáveis",
+                "one active": "mantém apenas uma change ativa por vez",
+                "immediate": "começa imediatamente na mesma sessão, sem novo pedido",
+                "per-change acceptance": "aceitação explícita do resultado permanece por change",
+                "advance wording": "autorização explícita registrada",
+                "no inference": "pedido amplo ou o anúncio do plano não bastam",
+                "no skip": "Não se pula, reordena nem abandona silenciosamente",
+                "collision": "identidade planejada colidir depois",
+            },
+            "docs/guides/pentapro-simulacao.md": {
+                "separable": "duas ou mais features, modificações ou correções com resultado próprio",
+                "one active": "Só existe uma change ativa por vez",
+                "immediate": "começa imediatamente na mesma sessão, sem novo pedido",
+                "per-change acceptance": "aceitação explícita do resultado continua por change",
+                "advance wording": "autorização explícita registrada",
+                "no inference": "pedido amplo, o anúncio do plano, silêncio ou tempo decorrido não bastam",
+                "collision": "colisão posterior de nome escolhe nova identidade",
+            },
+        }
+        for relative, clauses in guides.items():
+            assert_clause_matrix(self, relative, (ROOT / relative).read_text(encoding="utf-8"), clauses)
+
+    def test_preserved_routes_scope_guard_and_versions(self):
+        execution = (ROOT / "skills/software-factory/references/execution.md").read_text(encoding="utf-8")
+        assert_clause_matrix(self, "execution.md MCL-R4", execution, {
+            "single change no loop": "A request resolving to one change keeps the existing single-sprint flow without an extra plan or loop",
+            "narrow routes": "Direct localized edits, small clear updates, exploration/specification-only requests, bounded single-agent work and setup separation keep their narrower routes",
+            "no mechanism or bypass": "This outer loop adds no skill, role, dependency, runtime command, schema, backlog store or host configuration and bypasses no documentation, review, verification, acceptance, archive or publication authority",
+        })
+        factory = (ROOT / "skills/software-factory/SKILL.md").read_text(encoding="utf-8")
+        assert_clause_matrix(self, "software-factory SKILL MCL-R4", factory, {
+            "single/narrow unchanged": "a single change and narrower routes stay unchanged",
+            "selected scope": "Respect the user's selected scope",
+        })
+        process_template = (ROOT / "skills/penta-pro/assets/change/process.md").read_text(encoding="utf-8")
+        assert_clause_matrix(self, "process template MCL-R4", process_template, {
+            "single change ordinary": "A single change keeps the ordinary sprint flow without an extra sequence",
+            "no extra state": "do not add a sixth dimension or competing state store",
+        })
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        assert_clause_matrix(self, "README MCL-R5", readme, {
+            "separable": "two or more separable features, modifications or fixes",
+            "announced plan": "unique two/three-word identities, each outcome/scope and dependency order before opening the first change",
+            "cohesive one": "one cohesive feature or increment remains one change",
+            "routes unchanged": "single-change and narrower routes stay unchanged",
+            "one active": "only one active change exists at a time",
+            "existing records only": "existing active `process.md`/`change.md` and run record—no backlog or parallel state store",
+            "immediate continuation": "After each closure the next planned change starts immediately in the same request/session",
+            "questions/blockers": "normal consequential questions and blockers still interrupt only dependent work",
+            "default acceptance": "default per-change result acceptance remains unless exact recorded developer wording authorizes the whole planned sequence through closure/delivery",
+        })
+        routing = (ROOT / "docs/reference/SKILL-ROUTING.md").read_text(encoding="utf-8")
+        assert_clause_matrix(self, "SKILL-ROUTING MCL-R5", routing, {
+            "route row": "including a planned multi-change sequence",
+            "sequencing": "sequencing announced multi-change plans one active change at a time with default per-change acceptance",
+            "generic owner": "announced multi-change sequencing",
+            "owner bullet": "planned multi-change sequence",
+        })
+        setup_template = (ROOT / "skills/setup-pentapro/assets/AGENTS.md").read_text(encoding="utf-8")
+        assert_clause_matrix(self, "setup template MCL-R5", setup_template, {
+            "sequence pointer": "announced sequential multi-change plan with one active change at a time",
+            "per-change default": "default result acceptance stays per change and only exact recorded advance wording waives that gate",
+            "single unchanged": "Single-change routes stay unchanged",
+        })
+        root = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        assert_clause_matrix(self, "root AGENTS MCL-R5", root, {
+            "sequence pointer": "one sprint or its announced sequential multi-change plan—one active change at a time",
+            "routes unchanged": "single-change and narrow routes stay unchanged",
+            "default scope": "One explicit approval of a reviewed result authorizes consolidation, archival, commit and normal push for that change by default",
+            "narrower prevails": "present that scope at the acceptance gate and preserve narrower instructions",
+            "no inferred advance": "broad requests, plans, silence and elapsed time never grant advance acceptance—only exact recorded wording for the whole planned sequence does",
+        })
+        penta_scenarios = (ROOT / "skills/penta-pro/evals/scenarios.md").read_text(encoding="utf-8")
+        assert_clause_matrix(self, "penta-pro scenarios MCL-R5", penta_scenarios, {
+            "section": "Multi-change discovery cases — 4.4.0",
+            "matching": "Matching: broad request with two or more separable changes",
+            "ambiguous": "Ambiguous: decomposition or order depends on a material decision",
+            "non-matching": "Non-matching: one cohesive feature across layers/tasks",
+            "resumption/collision": "Resumption and later identity collision",
+            "one active/no future": "one active change at a time with no future directories pre-created",
+            "collision mapping": "new unused identity and records the mapping in current active/successor without rewriting the archived predecessor",
+        })
+
+        versions = {
+            "skills/software-factory/SKILL.md": ('version: "', "1.10.0"),
+            "skills/penta-pro/SKILL.md": ('version: "', "4.4.0"),
+            "skills/setup-pentapro/SKILL.md": ('version: "', "2.15.0"),
+        }
+        for relative, (needle, expected) in versions.items():
+            text = (ROOT / relative).read_text(encoding="utf-8")
+            self.assertIn(f'{needle}{expected}"', text, relative)
+        process_pillar = (ROOT / "skills/penta-pro/assets/process.md").read_text(encoding="utf-8")
+        self.assertIn("| Template version | 4.4.0 |", process_pillar)
+        for path in ("plugin.json", ".codex-plugin/plugin.json", ".antigravity-plugin/plugin.json", "package.json"):
+            self.assertEqual(json.loads((ROOT / path).read_text(encoding="utf-8"))["version"], "3.12.0", path)
+        self.assertIn("current bundle 3.12.0", readme)
+        self.assertNotIn("current bundle 3.11.3", readme)
+        self.assertIn("| [Setup PentaPRO](#setup-pentapro) | 2.15.0 |", readme)
+        self.assertIn("| [PentaPRO](#pentapro) | 4.4.0 |", readme)
+        self.assertIn("| [Software Factory](skills/software-factory/SKILL.md) | 1.10.0 |", readme)
+        distribution = (ROOT / "docs/reference/plugin-distribution.md").read_text(encoding="utf-8")
+        self.assertIn("3.12.0 is the current bundle with 27 skills", distribution)
+        self.assertNotIn("3.11.3 is the current bundle", distribution)
+        self.assertIn("## Multi-change sprint bundle 3.12.0", distribution)
+        self.assertIn("## Final audit bundle 3.11.3", distribution)
+
+        for allowed in (
+            "AGENTS.md",
+            "skills/software-factory/references/execution.md",
+            "skills/penta-pro/assets/change/process.md",
+            "scripts/tests/test_instruction_ownership.py",
+            "pentapro/changes/archive/README.md",
+            "pentapro/changes/archive/2026-12-25_multi-change-sprint/change.md",
+            "docs/agents/runs/multi-change-sprint/run.json",
+        ):
+            self.assertEqual(change_scope_violations([allowed]), [], allowed)
+        for rejected in (
+            "src/main.rs",
+            "Cargo.toml",
+            "test/run_state.rs",
+            "scripts/check_script_inventory.py",
+            "scripts/verify.sh",
+            "skills/new-skill/SKILL.md",
+            "skills/setup-pentapro/assets/agents/opencode.md",
+            ".github/agents/factory-implementer.agent.md",
+            ".opencode/agents/factory-implementer.md",
+            "pentapro/changes/archive/2026-12-24_factory-final-audit/change.md",
+            "pentapro/changes/backlog.md",
+        ):
+            self.assertTrue(change_scope_violations([rejected]), rejected)
+        self.assertEqual(change_scope_violations(current_changed_paths()), [])
+        for protected in ("skills/setup-pentapro/assets/agents", ".github/agents"):
+            diff = subprocess.check_output(["git", "diff", "--name-only", "HEAD", "--", protected], cwd=ROOT)
+            self.assertEqual(diff.strip(), b"", protected)
+            untracked = subprocess.check_output(
+                ["git", "ls-files", "--others", "--exclude-standard", protected], cwd=ROOT
+            )
+            self.assertEqual(untracked.strip(), b"", protected)
+        for changed in current_changed_paths():
+            if changed.startswith("pentapro/changes/archive/") and changed != "pentapro/changes/archive/README.md":
+                self.assertRegex(changed, r"^pentapro/changes/archive/\d{4}-\d{2}-\d{2}_multi-change-sprint/")
 
 
 if __name__ == "__main__":

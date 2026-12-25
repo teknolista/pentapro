@@ -22,6 +22,12 @@ Para um projeto existente:
 
 Pedidos de exploração ou especificação apenas respeitam esse limite. O agente não deve presumir implementação, gastos ou efeitos externos a partir de uma pergunta sobre uma ideia.
 
+### Pedido amplo com várias changes
+
+Se a descoberta identificar duas ou mais features, modificações ou correções separáveis — cada uma com resultado coerente, aceitação observável e contrato/revisão próprios —, o orquestrador anuncia antes de abrir a primeira change: identidades únicas de duas ou três palavras conferidas contra changes ativas e arquivadas, resultado/escopo de cada uma, ordem por dependência e justificativa, e que a fábrica criará e processará a sequência. Uma feature ou incremento coeso permanece uma única change, mesmo atravessando camadas ou muitas tarefas; não se divide por camada ou quantidade de tarefas nem se juntam resultados não relacionados. Pergunte ao desenvolvedor apenas quando a decomposição ou a ordem forem materialmente ambíguas.
+
+A fábrica mantém uma única change ativa por vez e cria cada diretório somente quando a sua sprint começa. O plano anunciado (identidades, resultados, ordem, posição atual e itens restantes) fica no `process.md` da change ativa; a solicitação original, a posição no plano e os vínculos de predecessora/sucessora ficam no `change.md`, e a próxima ação no registro de execução existente. Não há backlog, schema novo, sexta dimensão nem armazenamento paralelo. Depois do fechamento e arquivamento de uma change, a próxima planejada começa imediatamente na mesma solicitação/sessão, sem novo pedido do desenvolvedor, e percorre todo o ciclo normal. A aceitação explícita do resultado continua sendo por change; só uma autorização explícita registrada que cubra toda a sequência até o fechamento/entrega dispensa decisões por change — um pedido amplo, o anúncio do plano, silêncio ou tempo decorrido não bastam. Perguntas consequentes e bloqueios normais continuam interrompendo apenas o trabalho dependente. Não se pula, reordena nem abandona silenciosamente uma change planejada, e um nome que colida depois recebe nova identidade registrada na change ativa/sucessora sem reescrever a arquivada. Um pedido de uma única change e os caminhos mais estreitos permanecem inalterados.
+
 ## 3. Especificar a change
 
 O agente escolhe uma identidade única de duas ou três palavras minúsculas separadas por hífens e abre `pentapro/changes/<nome>/`. Confere changes ativas e arquivadas para evitar colisões. A change contém seis arquivos:

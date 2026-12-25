@@ -374,3 +374,13 @@ Para visualizar apenas os prompts indispensáveis, supondo que não haja dúvida
 **O passo 2 é opcional**, assim como checkpoints intermediários. Perguntas de produto podem acrescentar interações nos passos 3 e 5, pois a fábrica não deve inventar decisões importantes.
 
 Há uma limitação prática a validar no ambiente real: os perfis precisam ser descobertos pelo host, e a sessão principal precisa ter capacidade de delegar. Os arquivos e testes atuais descrevem o fluxo pretendido; eles não comprovam que todo host executará autonomamente todos esses passos. Esta resposta é uma **simulação baseada nos contratos atuais**, não uma execução real da fábrica.
+
+## 13. Cenário: um pedido amplo com várias changes
+
+Se um único prompt pedir várias entregas separáveis, por exemplo exportar palpites, corrigir uma falha de restauração e acrescentar uma análise:
+
+> Use `$software-factory` para implementar estas três mudanças separadas: [descrição]. Verifique quais são realmente changes distintas, anuncie o plano e execute cada uma até a entrega pronta para avaliação; aguarde minha aprovação do resultado de cada change antes de consolidar e publicar.
+
+A descoberta identifica se há duas ou mais features, modificações ou correções com resultado próprio. Uma feature ou incremento coeso continua uma só change, mesmo com muitas tarefas ou camadas. Se a decomposição ou a ordem forem materialmente ambíguas, o agente pergunta; caso contrário, anuncia antes de abrir a primeira change os nomes únicos de duas ou três palavras (conferidos contra ativas e arquivadas), o escopo/resultado de cada uma e a ordem por dependência com justificativa.
+
+O plano fica no `process.md` da change ativa e os vínculos com a solicitação original no `change.md`, com a próxima ação no registro de execução existente; não há backlog nem estado paralelo. Só existe uma change ativa por vez e cada diretório é criado quando sua sprint começa. Cada change percorre o ciclo completo; após encerrar e arquivar uma, a próxima começa imediatamente na mesma sessão, sem novo pedido, mas a aceitação explícita do resultado continua por change. Só uma autorização explícita registrada que cubra toda a sequência até o fechamento/entrega dispensa essas aprovações; um pedido amplo, o anúncio do plano, silêncio ou tempo decorrido não bastam. Perguntas e bloqueios normais continuam; uma colisão posterior de nome escolhe nova identidade e registra o mapeamento na change ativa/sucessora, sem reescrever a arquivada.

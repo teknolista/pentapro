@@ -6,6 +6,10 @@ During a developer-invoked factory sprint, discovery is the pre-start gate: ask 
 
 When the request is exploration only, keep findings and options in the conversation. If the user asks to capture them, consolidate confirmed facts, proposals, and unresolved questions into the relevant pillars. Agreement with a recommendation confirms only that decision within the user's authority. A request to create a specification already authorizes saving its drafts.
 
+## Multi-change discovery
+
+For a broad developer-invoked sprint request, decide whether it contains two or more separable changes: distinct features, modifications or fixes that each have a coherent outcome, observable acceptance and a viable separate change contract and review. One cohesive feature or increment remains a single change even when it spans layers or many tasks; do not split because of layer boundaries or task count and do not merge unrelated outcomes. When changes are separable, propose unique two- or three-word identities checked against active and archive names, each intended outcome and scope, and a dependency-based order with rationale for the orchestrator's announcement before the first change opens. Ask only when decomposition or ordering is materially ambiguous. Do not create future change directories or a separate backlog: the orchestrator records the plan in the active change's existing `process.md`/`change.md` and run record, and only one change is active at a time.
+
 ## Find the need and the next consequential question
 
 Briefly reflect your understanding of the user, desired outcome, constraints, and exclusions. Present inferred intent as an interpretation the user can correct. A requested feature may be the right solution; investigate its purpose without assuming the user chose poorly.
