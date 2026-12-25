@@ -29,6 +29,19 @@ ENGINE_STEP_ORDER = [
     "Build release artifact",
     "Install, upgrade, remove, rollback smoke",
 ]
+SCOPE_STEP_ORDER = [
+    "Select Rust toolchain",
+    "Build Pro5 for receipt validation",
+    "Classify change scope",
+    "Validate receipt-only closeout",
+]
+EXPECTED_CLASSIFIER_ACTIVE_LINES = [
+    'if [ "$EVENT_NAME" = "push" ] && [[ "$BASE_REVISION" =~ ^[0-9a-f]{40}$ ]] && git cat-file -e "$BASE_REVISION^{commit}" 2>/dev/null; then',
+    'target/debug/pro5 delivery receipt --base "$BASE_REVISION" --head HEAD --github-output >> "$GITHUB_OUTPUT"',
+    "else",
+    'echo "receipts_only=false" >> "$GITHUB_OUTPUT"',
+    "fi",
+]
 
 
 def active_workflow_lines(text):
@@ -49,13 +62,80 @@ def assert_engine_workflow_contract(workflow):
         raise AssertionError(f"engine push trigger differs: {triggers['push']!r}")
     if workflow.get("permissions") != {"contents": "read"}:
         raise AssertionError(f"engine workflow permissions differ: {workflow.get('permissions')!r}")
+    expected_concurrency = {
+        "group": "${{ github.workflow }}-${{ github.ref }}",
+        "cancel-in-progress": False,
+    }
+    if workflow.get("concurrency") != expected_concurrency:
+        raise AssertionError(f"engine workflow concurrency differs: {workflow.get('concurrency')!r}")
     jobs = workflow["jobs"]
-    expected_runners = {"rust": "ubuntu-24.04", "macos": "macos-latest", "windows": "windows-2022"}
-    if list(jobs) != ["rust", "macos", "windows"]:
+    if list(jobs) != ["scope", "rust", "macos", "windows"]:
         raise AssertionError(f"engine jobs differ: {list(jobs)}")
-    for name, job in jobs.items():
+    scope = jobs["scope"]
+    if scope.get("runs-on") != "ubuntu-24.04":
+        raise AssertionError(f"scope: unexpected runner {scope.get('runs-on')!r}")
+    if scope.get("timeout-minutes") != 10:
+        raise AssertionError(f"scope: unexpected timeout {scope.get('timeout-minutes')!r}")
+    if "if" in scope:
+        raise AssertionError("scope: must not declare a job-level event filter")
+    if scope.get("outputs") != {"receipts_only": "${{ steps.scope.outputs.receipts_only }}"}:
+        raise AssertionError(f"scope: outputs differ: {scope.get('outputs')!r}")
+    scope_env = scope.get("env", {})
+    if scope_env.get("BASE_REVISION") != "${{ github.event.pull_request.base.sha || github.event.before }}":
+        raise AssertionError(f"scope: BASE_REVISION env differs: {scope_env.get('BASE_REVISION')!r}")
+    if scope_env.get("EVENT_NAME") != "${{ github.event_name }}":
+        raise AssertionError(f"scope: EVENT_NAME env differs: {scope_env.get('EVENT_NAME')!r}")
+    scope_steps = scope["steps"]
+    if not scope_steps or scope_steps[0].get("uses") != CHECKOUT_ACTION:
+        raise AssertionError("scope: first step must be the pinned checkout action")
+    if len(scope_steps) != len(SCOPE_STEP_ORDER) + 1:
+        raise AssertionError(f"scope: unexpected step count {len(scope_steps)}")
+    scope_checkout = scope_steps[0].get("with", {})
+    if scope_checkout.get("fetch-depth") != 0:
+        raise AssertionError(f"scope: checkout must set fetch-depth: 0")
+    if scope_checkout.get("persist-credentials") is not False:
+        raise AssertionError("scope: checkout must set persist-credentials: false")
+    scope_uses = [step["uses"] for step in scope_steps if "uses" in step]
+    if scope_uses != [CHECKOUT_ACTION]:
+        raise AssertionError(f"scope: unexpected action pins {scope_uses}")
+    scope_names = [step.get("name", "") for step in scope_steps[1:]]
+    if scope_names != SCOPE_STEP_ORDER:
+        raise AssertionError(f"scope: step names/order differ: {scope_names}")
+    toolchain = next(step for step in scope_steps if step.get("name") == "Select Rust toolchain")
+    toolchain_lines = active_workflow_lines(toolchain.get("run", ""))
+    if "rustup toolchain install 1.100.0 --profile minimal" not in toolchain_lines:
+        raise AssertionError("scope: missing minimal Rust 1.100.0 install")
+    if "rustup default 1.100.0" not in toolchain_lines:
+        raise AssertionError("scope: missing Rust 1.100.0 default selection")
+    build = next(step for step in scope_steps if step.get("name") == "Build Pro5 for receipt validation")
+    if "cargo build --locked --bin pro5" not in active_workflow_lines(build.get("run", "")):
+        raise AssertionError("scope: missing Pro5 debug build for receipt validation")
+    classify = next(step for step in scope_steps if step.get("name") == "Classify change scope")
+    if classify.get("id") != "scope":
+        raise AssertionError("scope: classifier step id must be 'scope'")
+    classifier_active = active_workflow_lines(classify.get("run", ""))
+    if classifier_active != EXPECTED_CLASSIFIER_ACTIVE_LINES:
+        raise AssertionError(
+            "scope: classifier active lines differ: "
+            f"{classifier_active!r} != {EXPECTED_CLASSIFIER_ACTIVE_LINES!r}"
+        )
+    validate = next(step for step in scope_steps if step.get("name") == "Validate receipt-only closeout")
+    if validate.get("if") != "steps.scope.outputs.receipts_only == 'true'":
+        raise AssertionError(f"scope: unexpected validate condition {validate.get('if')!r}")
+    if (
+        'target/debug/pro5 delivery receipt --base "$BASE_REVISION" --head HEAD --validate'
+        not in active_workflow_lines(validate.get("run", ""))
+    ):
+        raise AssertionError("scope: missing receipt validation command")
+    expected_runners = {"rust": "ubuntu-24.04", "macos": "macos-latest", "windows": "windows-2022"}
+    for name in ("rust", "macos", "windows"):
+        job = jobs[name]
         if job.get("runs-on") != expected_runners[name]:
             raise AssertionError(f"{name}: unexpected runner {job.get('runs-on')!r}")
+        if job.get("needs") != "scope":
+            raise AssertionError(f"{name}: must depend on scope")
+        if job.get("if") != "needs.scope.outputs.receipts_only != 'true'":
+            raise AssertionError(f"{name}: must run only when not receipt-only")
         steps = job["steps"]
         names = [step.get("name", "") for step in steps]
         positions = []
@@ -313,6 +393,25 @@ class ReleaseDistributionTests(unittest.TestCase):
         def mutated():
             return copy.deepcopy(original)
 
+        def scope_step(variant, name):
+            return next(
+                step for step in variant["jobs"]["scope"]["steps"]
+                if step.get("name") == name
+            )
+
+        original_classify = next(
+            step for step in original["jobs"]["scope"]["steps"]
+            if step.get("name") == "Classify change scope"
+        )
+        self.assertEqual(
+            active_workflow_lines(original_classify["run"]),
+            EXPECTED_CLASSIFIER_ACTIVE_LINES,
+        )
+        comment_only = mutated()
+        step = scope_step(comment_only, "Classify change scope")
+        step["run"] = "# comments and blank lines are ignored\n\n" + step["run"]
+        assert_engine_workflow_contract(comment_only)
+
         mutations = []
         for job_name in ("rust", "macos", "windows"):
             variant = mutated()
@@ -385,6 +484,190 @@ class ReleaseDistributionTests(unittest.TestCase):
             )
             step["run"] = step["run"].replace("rm -f Cargo.toml.bak", "true")
             mutations.append((f"{job_name}: leave Cargo.toml.bak", variant))
+
+        variant = mutated()
+        variant.pop("concurrency", None)
+        mutations.append(("remove concurrency", variant))
+
+        variant = mutated()
+        variant["concurrency"]["cancel-in-progress"] = True
+        mutations.append(("enable cancel-in-progress", variant))
+
+        variant = mutated()
+        variant["concurrency"]["group"] = "${{ github.workflow }}-${{ github.run_id }}"
+        mutations.append(("change concurrency group", variant))
+
+        variant = mutated()
+        variant["jobs"].pop("scope", None)
+        mutations.append(("remove scope job", variant))
+
+        variant = mutated()
+        variant["jobs"]["scope"].pop("outputs", None)
+        mutations.append(("remove scope outputs", variant))
+
+        variant = mutated()
+        variant["jobs"]["scope"]["outputs"]["receipts_only"] = "false"
+        mutations.append(("change scope output", variant))
+
+        variant = mutated()
+        variant["jobs"]["scope"]["env"].pop("EVENT_NAME", None)
+        mutations.append(("remove scope EVENT_NAME", variant))
+
+        variant = mutated()
+        variant["jobs"]["scope"]["env"]["EVENT_NAME"] = "pull_request"
+        mutations.append(("change scope EVENT_NAME", variant))
+
+        variant = mutated()
+        variant["jobs"]["scope"]["env"]["BASE_REVISION"] = "${{ github.event.before }}"
+        mutations.append(("change scope BASE_REVISION", variant))
+
+        variant = mutated()
+        variant["jobs"]["scope"]["if"] = "github.event_name == 'push'"
+        mutations.append(("add scope job-level event filter", variant))
+
+        variant = mutated()
+        variant["jobs"]["scope"]["timeout-minutes"] = 30
+        mutations.append(("change scope timeout", variant))
+
+        variant = mutated()
+        variant["jobs"]["scope"].pop("timeout-minutes", None)
+        mutations.append(("remove scope timeout", variant))
+
+        variant = mutated()
+        scope_checkout = variant["jobs"]["scope"]["steps"][0]
+        scope_checkout["with"]["fetch-depth"] = 1
+        mutations.append(("change scope fetch-depth", variant))
+
+        variant = mutated()
+        scope_checkout = variant["jobs"]["scope"]["steps"][0]
+        scope_checkout["with"].pop("fetch-depth", None)
+        mutations.append(("remove scope fetch-depth", variant))
+
+        variant = mutated()
+        scope_checkout = variant["jobs"]["scope"]["steps"][0]
+        scope_checkout["with"]["persist-credentials"] = True
+        mutations.append(("restore scope checkout credentials", variant))
+
+        variant = mutated()
+        scope_checkout = variant["jobs"]["scope"]["steps"][0]
+        scope_checkout["uses"] = "actions/checkout@" + "b" * 40
+        mutations.append(("change scope checkout pin", variant))
+
+        variant = mutated()
+        step = scope_step(variant, "Classify change scope")
+        step["run"] = step["run"].replace("--github-output", "")
+        mutations.append(("remove classifier github-output", variant))
+
+        variant = mutated()
+        step = scope_step(variant, "Classify change scope")
+        step["run"] = step["run"].replace(
+            'echo "receipts_only=false" >> "$GITHUB_OUTPUT"', "true"
+        )
+        mutations.append(("remove classifier fallback", variant))
+
+        variant = mutated()
+        step = scope_step(variant, "Classify change scope")
+        step["run"] = step["run"].replace(" ] && [[", " ] || [[")
+        mutations.append(("invert classifier event/base conjunction", variant))
+
+        variant = mutated()
+        step = scope_step(variant, "Classify change scope")
+        step["run"] = step["run"].replace(" ]] && git cat-file", " ]] || git cat-file")
+        mutations.append(("invert classifier base/commit conjunction", variant))
+
+        variant = mutated()
+        step = scope_step(variant, "Classify change scope")
+        step["run"] = step["run"].replace(" && ", " || ")
+        mutations.append(("replace classifier conjunctions with disjunctions", variant))
+
+        variant = mutated()
+        step = scope_step(variant, "Classify change scope")
+        step["run"] = (
+            '# if [ "$EVENT_NAME" = "push" ] && [[ "$BASE_REVISION" =~ ^[0-9a-f]{40}$ ]] && git cat-file -e "$BASE_REVISION^{commit}" 2>/dev/null; then\n'
+            'target/debug/pro5 delivery receipt --base "$BASE_REVISION" --head HEAD --github-output >> "$GITHUB_OUTPUT"\n'
+            "# else\n"
+            '#   echo "receipts_only=false" >> "$GITHUB_OUTPUT"\n'
+            "# fi\n"
+        )
+        mutations.append(("comment out classifier guards and run unguarded", variant))
+
+        variant = mutated()
+        step = scope_step(variant, "Classify change scope")
+        step["run"] += (
+            '\ntarget/debug/pro5 delivery receipt --base "$BASE_REVISION" --head HEAD --github-output >> "$GITHUB_OUTPUT"\n'
+        )
+        mutations.append(("add unguarded classifier invocation", variant))
+
+        variant = mutated()
+        step = scope_step(variant, "Classify change scope")
+        step["run"] = step["run"].replace('if [ "$EVENT_NAME" = "push" ] && ', "if ")
+        mutations.append(("remove classifier event guard", variant))
+
+        variant = mutated()
+        step = scope_step(variant, "Classify change scope")
+        step["run"] = step["run"].replace(
+            '[ "$EVENT_NAME" = "push" ]', '[ "$EVENT_NAME" != "push" ]'
+        )
+        mutations.append(("invert classifier event guard", variant))
+
+        variant = mutated()
+        step = scope_step(variant, "Classify change scope")
+        step["run"] = step["run"].replace(
+            ' && [[ "$BASE_REVISION" =~ ^[0-9a-f]{40}$ ]]', ""
+        )
+        mutations.append(("remove classifier base-revision guard", variant))
+
+        variant = mutated()
+        step = scope_step(variant, "Classify change scope")
+        step["run"] = step["run"].replace(
+            ' && git cat-file -e "$BASE_REVISION^{commit}" 2>/dev/null', ""
+        )
+        mutations.append(("remove classifier commit guard", variant))
+
+        variant = mutated()
+        variant["jobs"]["scope"]["steps"] = [
+            step for step in variant["jobs"]["scope"]["steps"]
+            if step.get("name") != "Validate receipt-only closeout"
+        ]
+        mutations.append(("remove scope validate step", variant))
+
+        variant = mutated()
+        scope_step(variant, "Validate receipt-only closeout").pop("if", None)
+        mutations.append(("remove scope validate condition", variant))
+
+        variant = mutated()
+        scope_step(variant, "Validate receipt-only closeout")["if"] = "always()"
+        mutations.append(("change scope validate condition", variant))
+
+        variant = mutated()
+        step = scope_step(variant, "Validate receipt-only closeout")
+        step["run"] = step["run"].replace(" --validate", "")
+        mutations.append(("remove scope validate command flag", variant))
+
+        variant = mutated()
+        variant["jobs"]["scope"]["steps"].reverse()
+        mutations.append(("reverse scope step order", variant))
+
+        for job_name in ("rust", "macos", "windows"):
+            variant = mutated()
+            variant["jobs"][job_name].pop("needs", None)
+            mutations.append((f"{job_name}: remove scope dependency", variant))
+
+            variant = mutated()
+            variant["jobs"][job_name]["needs"] = "rust"
+            mutations.append((f"{job_name}: change scope dependency", variant))
+
+            variant = mutated()
+            variant["jobs"][job_name].pop("if", None)
+            mutations.append((f"{job_name}: remove receipt-only skip condition", variant))
+
+            variant = mutated()
+            variant["jobs"][job_name]["if"] = "always()"
+            mutations.append((f"{job_name}: change receipt-only skip condition", variant))
+
+            variant = mutated()
+            variant["jobs"][job_name]["if"] = "needs.scope.outputs.receipts_only == 'true'"
+            mutations.append((f"{job_name}: invert receipt-only skip condition", variant))
 
         for label, variant in mutations:
             with self.assertRaises(AssertionError, msg=label):

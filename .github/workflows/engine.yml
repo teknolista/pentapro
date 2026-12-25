@@ -9,8 +9,46 @@ name: Validate Pro5
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
+  scope:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      receipts_only: ${{ steps.scope.outputs.receipts_only }}
+    env:
+      BASE_REVISION: ${{ github.event.pull_request.base.sha || github.event.before }}
+      EVENT_NAME: ${{ github.event_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select Rust toolchain
+        run: |
+          rustup toolchain install 1.100.0 --profile minimal
+          rustup default 1.100.0
+      - name: Build Pro5 for receipt validation
+        run: cargo build --locked --bin pro5
+      - name: Classify change scope
+        id: scope
+        run: |
+          if [ "$EVENT_NAME" = "push" ] && [[ "$BASE_REVISION" =~ ^[0-9a-f]{40}$ ]] && git cat-file -e "$BASE_REVISION^{commit}" 2>/dev/null; then
+            target/debug/pro5 delivery receipt --base "$BASE_REVISION" --head HEAD --github-output >> "$GITHUB_OUTPUT"
+          else
+            echo "receipts_only=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Validate receipt-only closeout
+        if: steps.scope.outputs.receipts_only == 'true'
+        run: |
+          target/debug/pro5 delivery receipt --base "$BASE_REVISION" --head HEAD --validate
+
   rust:
+    needs: scope
+    if: needs.scope.outputs.receipts_only != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -80,6 +118,8 @@ jobs:
           rm -rf "$root"
 
   macos:
+    needs: scope
+    if: needs.scope.outputs.receipts_only != 'true'
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -153,6 +193,8 @@ jobs:
           rm -rf "$root"
 
   windows:
+    needs: scope
+    if: needs.scope.outputs.receipts_only != 'true'
     runs-on: windows-2022
     timeout-minutes: 30
     steps:

@@ -1,0 +1,7 @@
+# Closure-delta verification — `verify-fxr-03` (PASS WITH NOTES)
+
+- Run/task: `factory-review-residuals`, `FXR-T4-verify`, attempt 1; role `factory-verifier`; fresh assignment; observed session `ses_d517586faffetKXRhtB8777WtR`.
+- Snapshot: HEAD `42e204e93b2edd60e32457703439fae107abc8e1`; source `3d8bcf0a4bc17c3378a510f673b9fed71b92dafe2869b37e3b4510c6ecf31b23`; all `ac998da4b6bb89644efcd594019f6d94a51cab28a945e31c4c45810ecb2ff1df`; archived change. Read-only.
+- Verdict: **PASS WITH NOTES** — 0 blocking.
+
+Verified: archived six files/links, 51-directory archive index sorted complete, review history 146 links resolve, baseline pillars with accepted sections/current bundle 3.12.1, versions 1.10.1/1.6.4/3.12.1, metadata/README/AGENTS/docs/inventory/distribution coherent, mirrors equal with three model lines, workflow YAML/gates, test guards. Commands: `pro5 run check-records` archived applicable false 0; `pro5 run check` exit 0; focused tests 26/26, 7/7, 12/12, 7/7; `bash scripts/verify.sh` exit 0 (1291 MD/3389 links/27 versions/0 issues; 59 inventory; 20 cases; 280 Python OK/14 skipped; Node 27+4); package/validate/inventory/Pro5 validate/host/lessons/receipt probes/mirrors/whitespace clean. Notes: closure reports/record tasks pending expected; archived proof preserves dated 1287/3362 implementation counts vs final 1291/3389; optional inventory summary wording; Rust/Cargo not rerun (no Rust files changed). PDSA: read-only closure consistency verified; no correction. Lesson candidate: none new.

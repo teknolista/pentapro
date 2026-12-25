@@ -1,11 +1,13 @@
 """Keep durable rules in one owner instead of duplicating instruction sentences."""
 from collections import defaultdict
 from pathlib import Path
+from unittest import mock
 import datetime
 import json
 import math
 import re
-import subprocess
+import sys
+import tempfile
 import unittest
 
 
@@ -14,6 +16,24 @@ OWNERSHIP = ROOT / "skills" / "agent-instructions" / "references" / "instruction
 TEMPLATE = ROOT / "skills" / "setup-pentapro" / "assets" / "AGENTS.md"
 TOKEN_SECTION = "## Token Efficiency"
 MIN_SENTENCE = 120
+ARCHIVED_MULTI_CHANGE = "2026-12-25_multi-change-sprint"
+ARCHIVED_CONTRACT_FILES = (
+    "change.md",
+    "product.md",
+    "project.md",
+    "production.md",
+    "proof.md",
+    "process.md",
+)
+EXPECTED_CONTRACT_FILES = (
+    "change.md",
+    "product.md",
+    "project.md",
+    "production.md",
+    "proof.md",
+    "process.md",
+)
+ARCHIVE_INDEX_ENTRY = f"- [{ARCHIVED_MULTI_CHANGE}]({ARCHIVED_MULTI_CHANGE}/change.md)"
 
 
 def strip_frontmatter(text):
@@ -52,6 +72,44 @@ def normalized(text):
 def missing_phrases(text, phrases):
     haystack = normalized(text).lower()
     return [phrase for phrase in phrases if normalized(phrase).lower() not in haystack]
+
+
+def archive_contract_errors(root):
+    root = Path(root)
+    errors = []
+    archive_dir = root / "pentapro/changes/archive" / ARCHIVED_MULTI_CHANGE
+    if not archive_dir.is_dir():
+        errors.append(f"missing archived change directory: {ARCHIVED_MULTI_CHANGE}")
+    else:
+        for name in ARCHIVED_CONTRACT_FILES:
+            if not (archive_dir / name).is_file():
+                errors.append(f"missing archived contract file: {name}")
+    index = root / "pentapro/changes/archive/README.md"
+    if not index.is_file():
+        errors.append("missing archive index: pentapro/changes/archive/README.md")
+    else:
+        index_lines = {line.strip() for line in index.read_text(encoding="utf-8").splitlines()}
+        if ARCHIVE_INDEX_ENTRY not in index_lines:
+            errors.append(f"archive index missing entry: {ARCHIVE_INDEX_ENTRY}")
+    if (root / "pentapro/changes" / ARCHIVED_MULTI_CHANGE).exists():
+        errors.append(f"active change directory exists: {ARCHIVED_MULTI_CHANGE}")
+    return errors
+
+
+def write_archived_contract_fixture(root, *, index_entry=True, active=False):
+    root = Path(root)
+    archive_dir = root / "pentapro/changes/archive" / ARCHIVED_MULTI_CHANGE
+    archive_dir.mkdir(parents=True)
+    for name in EXPECTED_CONTRACT_FILES:
+        (archive_dir / name).write_text("# fixture\n", encoding="utf-8")
+    lines = ["# Archive index\n\n## Complete archive index\n\n"]
+    if index_entry:
+        lines.append(ARCHIVE_INDEX_ENTRY + "\n")
+    (root / "pentapro/changes/archive/README.md").write_text(
+        "".join(lines), encoding="utf-8"
+    )
+    if active:
+        (root / "pentapro/changes" / ARCHIVED_MULTI_CHANGE).mkdir(parents=True)
 
 
 def closure_sync_errors(text):
@@ -447,6 +505,63 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         self.assertIn("Metrics pilot recording", scenarios)
         self.assertIn("Shared-resource delegation", scenarios)
 
+    def test_review_residuals_documentation_and_metadata_sync(self):
+        factory = (ROOT / "skills/software-factory/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("planned multi-change sequence", factory)
+        self.assertIn('version: "1.10.1"', factory)
+        engine = (ROOT / "skills/pentapro-engine/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("[parity ledger reference](references/parity-ledger.md)", engine)
+        self.assertIn('version: "1.6.4"', engine)
+        self.assertIn(
+            "for non-receipt pushes, pull requests and manual dispatch; validated receipt-only push closeouts skip the heavy jobs after Pro5 classification and `--validate`",
+            engine,
+        )
+        docs_index = (ROOT / "docs/README.md").read_text(encoding="utf-8")
+        for guide in ("guides/pentapro-cenarios-sdd.md", "guides/pentapro-simulacao.md"):
+            line = next(line for line in docs_index.splitlines() if guide in line)
+            self.assertIn("Portuguese guide", line)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for clause in (
+            "guidance-only 3.12.x bundles (inventory unchanged at 27 skills)",
+            "the full Engine CI matrix for non-receipt pushes, pull requests and manual dispatch; validated receipt-only push closeouts skip the heavy jobs after Pro5 classification and `--validate`",
+            "compares ignored `.agents/skills` and `.agents/plugin` mirrors with canonical `skills/` and `plugin/` via visible `diff -rq -x __pycache__` and fails on drift",
+            "the 2026-12-25 factory review residuals change",
+        ):
+            self.assertIn(clause, readme)
+        agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        for clause in (
+            "classifies pushes with Pro5 so validated receipt-only closeout pushes run the lightweight `scope` lane while other pushes, pull requests and manual dispatch run Rust 1.100.0 on Linux, macOS and Windows",
+            "conditional visible-output `diff -rq -x __pycache__` mirror checks for present ignored `.agents/skills`/`.agents/plugin` copies (clean CI checkouts have no `.agents`)",
+            "after authorized skill/plugin changes refresh those ignored mirrors before local verification",
+        ):
+            self.assertIn(clause, agents)
+        runs = (ROOT / "docs/agents/runs/README.md").read_text(encoding="utf-8")
+        for clause in (
+            "engine-baseline-reconciliation",
+            "contains only `shipper-invocation-2026-12-07.md`",
+            "no `run.json` or `events.jsonl`",
+            "both the validate and engine workflows select the lightweight receipt-only lane for eligible record-only changes; the engine workflow restricts that lane to push events, so pull requests and manual dispatch remain full there",
+        ):
+            self.assertIn(clause, runs)
+        distribution = (ROOT / "docs/reference/plugin-distribution.md").read_text(encoding="utf-8")
+        for clause in (
+            "## Review residuals bundle 3.12.1",
+            "Software Factory 1.10.1",
+            "`pentapro-engine` 1.6.4",
+            "guidance-only 3.12.x bundles (inventory unchanged at 27 skills)",
+        ):
+            self.assertIn(clause, distribution)
+        inventory = (ROOT / "docs/reference/factory-script-inventory.md").read_text(encoding="utf-8")
+        for clause in (
+            "classification/validation `scope` lane with non-canceling concurrency",
+            "visible `diff -rq -x __pycache__` output",
+            "local-only OpenCode model-override check",
+        ):
+            self.assertIn(clause, inventory)
+        manifest = json.loads((ROOT / "scripts/script-inventory-manifest.json").read_text(encoding="utf-8"))
+        self.assertIn("receipt-only scope lane", manifest[".github/workflows/engine.yml"]["test_status"])
+        self.assertIn("mirror-guard tests", manifest["scripts/verify.sh"]["test_status"])
+
     def test_historical_boundaries_and_version_owners_are_synchronized(self):
         archive = (ROOT / "pentapro/changes/archive/README.md").read_text(encoding="utf-8")
         for clause in (
@@ -463,7 +578,7 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         self.assertIn("not shipped by this collection; retained as dated evidence", routing)
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         for clause in (
-            "current bundle 3.12.0",
+            "current bundle 3.12.1",
             "actively maintained and evolving",
             "preserves an identical passed pre-archive `change`-basis gate through archival",
             "specific history failure",
@@ -476,7 +591,7 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         self.assertIn("host-profile check", agents)
         self.assertIn("tracked and untracked non-ignored files", agents)
         distribution = (ROOT / "docs/reference/plugin-distribution.md").read_text(encoding="utf-8")
-        self.assertIn("3.12.0 is the current bundle", distribution)
+        self.assertIn("3.12.1 is the current bundle", distribution)
         self.assertIn("Comprehensive review bundle 3.11.1", distribution)
         self.assertIn("Follow-up review bundle 3.11.2", distribution)
         self.assertIn("Final audit bundle 3.11.3", distribution)
@@ -699,8 +814,8 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
         scenarios = (ROOT / "skills/software-factory/evals/scenarios.md").read_text(encoding="utf-8")
         self.assertIn("pre-primary observation cutoff", scenarios)
         for path in ("pentapro/product/features.md", "pentapro/production/operations.md"):
-            self.assertIn("3.12.0", (ROOT / path).read_text(encoding="utf-8"))
-        self.assertEqual((ROOT / "skills/software-factory/SKILL.md").read_text(encoding="utf-8").split('version: "', 1)[1].split('"', 1)[0], "1.10.0")
+            self.assertIn("3.12.1", (ROOT / path).read_text(encoding="utf-8"))
+        self.assertEqual((ROOT / "skills/software-factory/SKILL.md").read_text(encoding="utf-8").split('version: "', 1)[1].split('"', 1)[0], "1.10.1")
 
     def test_final_audit_closure_sync_and_metadata(self):
         maintained_docs = (
@@ -762,18 +877,18 @@ class FactoryReviewFollowupDocumentationTests(unittest.TestCase):
             ".antigravity-plugin/plugin.json",
             "package.json",
         ):
-            self.assertEqual(json.loads((ROOT / path).read_text(encoding="utf-8"))["version"], "3.12.0")
-        self.assertIn("| [Software Factory](skills/software-factory/SKILL.md) | 1.10.0 |", readme)
+            self.assertEqual(json.loads((ROOT / path).read_text(encoding="utf-8"))["version"], "3.12.1")
+        self.assertIn("| [Software Factory](skills/software-factory/SKILL.md) | 1.10.1 |", readme)
         self.assertEqual(
             (ROOT / "skills/software-factory/SKILL.md").read_text(encoding="utf-8").split('version: "', 1)[1].split('"', 1)[0],
-            "1.10.0",
+            "1.10.1",
         )
         self.assertNotIn("current bundle 3.11.2", readme)
         distribution = (ROOT / "docs/reference/plugin-distribution.md").read_text(encoding="utf-8")
         self.assertNotIn("3.11.2 is the current bundle", distribution)
         self.assertIn("Final audit bundle 3.11.3", distribution)
         for path in ("pentapro/product/features.md", "pentapro/production/operations.md"):
-            self.assertIn("current bundle is 3.12.0", (ROOT / path).read_text(encoding="utf-8"))
+            self.assertIn("current bundle is 3.12.1", (ROOT / path).read_text(encoding="utf-8"))
 
     def test_readme_structure_and_negative_controls(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -920,7 +1035,8 @@ def clause_errors(text, clauses):
 
 
 def assert_clause_matrix(test, source, text, clauses):
-    test.assertEqual(clause_errors(text, clauses), [], f"{source}: {clause_errors(text, clauses)}")
+    errors = clause_errors(text, clauses)
+    test.assertEqual(errors, [], f"{source}: {errors}")
     haystack = normalized(text)
     for label, clause in clauses.items():
         pattern = clause_pattern(clause)
@@ -928,63 +1044,6 @@ def assert_clause_matrix(test, source, text, clauses):
         negated = re.sub(pattern, lambda match: "never " + match.group(0), haystack, flags=re.I | re.S)
         test.assertIn(label, clause_errors(removed, clauses), f"{source}: removal of {label} was not detected")
         test.assertIn(label, clause_errors(negated, clauses), f"{source}: negation of {label} was not detected")
-
-
-ALLOWED_CHANGE_FILES = {
-    "AGENTS.md",
-    "README.md",
-    "docs/reference/SKILL-ROUTING.md",
-    "docs/reference/plugin-distribution.md",
-    "docs/guides/guia-fabrica-changes.md",
-    "docs/guides/pentapro-cenarios-sdd.md",
-    "docs/guides/pentapro-simulacao.md",
-    "scripts/tests/test_instruction_ownership.py",
-    "scripts/tests/test_setup_pentapro_template.py",
-    "plugin.json",
-    ".codex-plugin/plugin.json",
-    ".antigravity-plugin/plugin.json",
-    ".claude-plugin/marketplace.json",
-    ".github/plugin/marketplace.json",
-    "package.json",
-    "plugin/catalog.json",
-    "docs/agents/lessons-learned.md",
-    "docs/history/reviews/README.md",
-    "pentapro/changes/archive/README.md",
-    "pentapro/product/features.md",
-    "pentapro/project/architecture.md",
-    "pentapro/production/operations.md",
-    "pentapro/proof/verification.md",
-    "pentapro/process/index.md",
-    "skills/setup-pentapro/SKILL.md",
-    "skills/setup-pentapro/assets/AGENTS.md",
-}
-ALLOWED_CHANGE_PREFIXES = (
-    "skills/software-factory/",
-    "skills/penta-pro/",
-    "skills/setup-pentapro/evals/",
-    "docs/agents/runs/multi-change-sprint/",
-    "pentapro/changes/multi-change-sprint/",
-)
-
-
-def change_scope_violations(paths):
-    violations = []
-    for raw in paths:
-        path = raw.replace("\\", "/")
-        if path in ALLOWED_CHANGE_FILES or any(path.startswith(prefix) for prefix in ALLOWED_CHANGE_PREFIXES):
-            continue
-        if re.fullmatch(r"pentapro/changes/archive/\d{4}-\d{2}-\d{2}_multi-change-sprint/.*", path):
-            continue
-        violations.append(path)
-    return violations
-
-
-def current_changed_paths():
-    changed = subprocess.check_output(["git", "diff", "--name-only", "-z", "HEAD"], cwd=ROOT)
-    untracked = subprocess.check_output(
-        ["git", "ls-files", "--others", "--exclude-standard", "-z"], cwd=ROOT
-    )
-    return [item for item in (changed + untracked).decode().split("\0") if item]
 
 
 class MultiChangeSprintContractTests(unittest.TestCase):
@@ -1240,7 +1299,7 @@ class MultiChangeSprintContractTests(unittest.TestCase):
         })
 
         versions = {
-            "skills/software-factory/SKILL.md": ('version: "', "1.10.0"),
+            "skills/software-factory/SKILL.md": ('version: "', "1.10.1"),
             "skills/penta-pro/SKILL.md": ('version: "', "4.4.0"),
             "skills/setup-pentapro/SKILL.md": ('version: "', "2.15.0"),
         }
@@ -1250,53 +1309,48 @@ class MultiChangeSprintContractTests(unittest.TestCase):
         process_pillar = (ROOT / "skills/penta-pro/assets/process.md").read_text(encoding="utf-8")
         self.assertIn("| Template version | 4.4.0 |", process_pillar)
         for path in ("plugin.json", ".codex-plugin/plugin.json", ".antigravity-plugin/plugin.json", "package.json"):
-            self.assertEqual(json.loads((ROOT / path).read_text(encoding="utf-8"))["version"], "3.12.0", path)
-        self.assertIn("current bundle 3.12.0", readme)
+            self.assertEqual(json.loads((ROOT / path).read_text(encoding="utf-8"))["version"], "3.12.1", path)
+        self.assertIn("current bundle 3.12.1", readme)
         self.assertNotIn("current bundle 3.11.3", readme)
         self.assertIn("| [Setup PentaPRO](#setup-pentapro) | 2.15.0 |", readme)
         self.assertIn("| [PentaPRO](#pentapro) | 4.4.0 |", readme)
-        self.assertIn("| [Software Factory](skills/software-factory/SKILL.md) | 1.10.0 |", readme)
+        self.assertIn("| [Software Factory](skills/software-factory/SKILL.md) | 1.10.1 |", readme)
         distribution = (ROOT / "docs/reference/plugin-distribution.md").read_text(encoding="utf-8")
-        self.assertIn("3.12.0 is the current bundle with 27 skills", distribution)
+        self.assertIn("3.12.1 is the current bundle with 27 skills", distribution)
         self.assertNotIn("3.11.3 is the current bundle", distribution)
         self.assertIn("## Multi-change sprint bundle 3.12.0", distribution)
+        self.assertIn("## Review residuals bundle 3.12.1", distribution)
         self.assertIn("## Final audit bundle 3.11.3", distribution)
 
-        for allowed in (
-            "AGENTS.md",
-            "skills/software-factory/references/execution.md",
-            "skills/penta-pro/assets/change/process.md",
-            "scripts/tests/test_instruction_ownership.py",
-            "pentapro/changes/archive/README.md",
-            "pentapro/changes/archive/2026-12-25_multi-change-sprint/change.md",
-            "docs/agents/runs/multi-change-sprint/run.json",
-        ):
-            self.assertEqual(change_scope_violations([allowed]), [], allowed)
-        for rejected in (
-            "src/main.rs",
-            "Cargo.toml",
-            "test/run_state.rs",
-            "scripts/check_script_inventory.py",
-            "scripts/verify.sh",
-            "skills/new-skill/SKILL.md",
-            "skills/setup-pentapro/assets/agents/opencode.md",
-            ".github/agents/factory-implementer.agent.md",
-            ".opencode/agents/factory-implementer.md",
-            "pentapro/changes/archive/2026-12-24_factory-final-audit/change.md",
-            "pentapro/changes/backlog.md",
-        ):
-            self.assertTrue(change_scope_violations([rejected]), rejected)
-        self.assertEqual(change_scope_violations(current_changed_paths()), [])
-        for protected in ("skills/setup-pentapro/assets/agents", ".github/agents"):
-            diff = subprocess.check_output(["git", "diff", "--name-only", "HEAD", "--", protected], cwd=ROOT)
-            self.assertEqual(diff.strip(), b"", protected)
-            untracked = subprocess.check_output(
-                ["git", "ls-files", "--others", "--exclude-standard", protected], cwd=ROOT
-            )
-            self.assertEqual(untracked.strip(), b"", protected)
-        for changed in current_changed_paths():
-            if changed.startswith("pentapro/changes/archive/") and changed != "pentapro/changes/archive/README.md":
-                self.assertRegex(changed, r"^pentapro/changes/archive/\d{4}-\d{2}-\d{2}_multi-change-sprint/")
+    def test_archived_contract_guard_and_negative_controls(self):
+        self.assertEqual(ARCHIVED_CONTRACT_FILES, EXPECTED_CONTRACT_FILES)
+        self.assertEqual(archive_contract_errors(ROOT), [])
+        for missing in EXPECTED_CONTRACT_FILES:
+            with self.subTest(missing=missing), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                write_archived_contract_fixture(root)
+                self.assertEqual(archive_contract_errors(root), [])
+                (root / "pentapro/changes/archive" / ARCHIVED_MULTI_CHANGE / missing).unlink()
+                errors = archive_contract_errors(root)
+                self.assertIn(f"missing archived contract file: {missing}", errors)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            write_archived_contract_fixture(root, index_entry=False)
+            errors = archive_contract_errors(root)
+            self.assertTrue(errors)
+            self.assertTrue(any("archive index" in error for error in errors), errors)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            write_archived_contract_fixture(root, active=True)
+            errors = archive_contract_errors(root)
+            self.assertTrue(errors)
+            self.assertTrue(any("active change" in error for error in errors), errors)
+
+    def test_assert_clause_matrix_evaluates_positive_once(self):
+        clauses = {"durable": "durable clause"}
+        with mock.patch.object(sys.modules[__name__], "clause_errors", wraps=clause_errors) as patched:
+            assert_clause_matrix(self, "call count", "A durable clause is present.", clauses)
+        self.assertEqual(patched.call_count, 3)
 
 
 if __name__ == "__main__":

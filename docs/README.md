@@ -21,8 +21,8 @@ those owners.
 ## Guides
 
 - [Guia da fábrica para changes](guides/guia-fabrica-changes.md) — Portuguese checklist for setting up a project and requesting a change.
-- [Greenfield and brownfield scenarios](guides/pentapro-cenarios-sdd.md) — the native lifecycle with authority and recovery examples.
-- [Factory usage simulation](guides/pentapro-simulacao.md) — worked scenarios for setup, changes, interruption, cancellation and review.
+- [Greenfield and brownfield scenarios](guides/pentapro-cenarios-sdd.md) — Portuguese guide covering the native lifecycle with authority and recovery examples.
+- [Factory usage simulation](guides/pentapro-simulacao.md) — Portuguese guide with worked scenarios for setup, changes, interruption, cancellation and review.
 - [Native SDD migration](guides/native-sdd-migration.md) — adoption of the native change lifecycle in existing projects.
 
 ## Engine

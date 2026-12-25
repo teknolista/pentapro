@@ -38,6 +38,8 @@ The 2026-12-24 factory follow-up review is archived at [2026-12-24_factory-follo
 
 The 2026-12-25 multi-change sprint loop change is archived at [2026-12-25_multi-change-sprint](2026-12-25_multi-change-sprint/change.md); it adds planned multi-change discovery/announcement, plan persistence in existing six-file/run records with one active change at a time, automatic continuation after closure while preserving explicit default/advance result acceptance and normal questions/blockers, unchanged single-change/narrow routes, synchronized guidance/templates/guides/evaluations/versions (Software Factory `1.10.0`, PentaPRO `4.4.0`, Setup PentaPRO `2.15.0`, template `4.4.0`, bundle `3.12.0`), LL-099 (29 entries/0 findings) and tests with negative controls without Pro5 runtime/source/tag/release changes; closure-delta verification/review, pre-primary metrics, publication/CI and receipt closeout outcomes are owned by `docs/agents/runs/multi-change-sprint/run.json`.
 
+The 2026-12-25 factory review residuals change is archived at [2026-12-25_factory-review-residuals](2026-12-25_factory-review-residuals/change.md); it evaluates the attached multi-model review responses and fixes confirmed residuals under `FXR-R1`–`FXR-R4`: archive-based deterministic test guard cleanup and duplicate-call fix, conditional visible mirror diffs with local OpenCode exact-six-role model-only override checks, push-only Engine CI receipt `scope` lane with validate/gating/timeout/non-canceling concurrency, and confirmed docs/metadata/version synchronization (Software Factory `1.10.1`, `pentapro-engine` `1.6.4`, bundle `3.12.1`) without Pro5 runtime/source/dependency/skill-inventory/tag/release changes; closure-delta verification/review, pre-primary metrics, publication/CI, local refresh/Pro5 install and receipt closeout outcomes are owned by `docs/agents/runs/factory-review-residuals/run.json`.
+
 ## Complete archive index
 
 All archived change directories present in this directory are indexed below; each link points to its preserved `change.md`.
@@ -91,4 +93,5 @@ All archived change directories present in this directory are indexed below; eac
 - [2026-12-24_factory-final-audit](2026-12-24_factory-final-audit/change.md)
 - [2026-12-24_factory-followup-review](2026-12-24_factory-followup-review/change.md)
 - [2026-12-24_factory-review-consolidation](2026-12-24_factory-review-consolidation/change.md)
+- [2026-12-25_factory-review-residuals](2026-12-25_factory-review-residuals/change.md)
 - [2026-12-25_multi-change-sprint](2026-12-25_multi-change-sprint/change.md)

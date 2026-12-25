@@ -9,7 +9,47 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 TEMPLATES = ROOT / "skills/setup-pentapro/assets/agents"
 COPILOT_DIR = Path(".github/agents")
+OPENCODE_DIR = Path(".opencode/agents")
 ROLE_NAMES = ("spec", "implementer", "verifier", "reviewer", "retrospective", "shipper")
+
+
+def without_optional_opencode_model(data):
+    if not data.startswith(b"---\n"):
+        return None
+    end = data.find(b"\n---\n", 4)
+    if end == -1:
+        return None
+    lines = data[4:end].split(b"\n")
+    model_lines = [line for line in lines if line.startswith(b"model:")]
+    if len(model_lines) > 1:
+        return None
+    if not model_lines:
+        return data
+    kept = [line for line in lines if not line.startswith(b"model:")]
+    return b"---\n" + b"\n".join(kept) + data[end:]
+
+
+def opencode_override_mismatches(root, templates=TEMPLATES):
+    """Return local OpenCode agent mismatches against canonical templates."""
+    directory = Path(root) / OPENCODE_DIR
+    expected = {
+        f"factory-{role}.md": templates / f"factory-{role}" / "opencode.md"
+        for role in ROLE_NAMES
+    }
+    entries = {path.name: path for path in directory.iterdir()} if directory.is_dir() else {}
+    mismatches = []
+    if set(entries) != set(expected) or any(
+        path.is_symlink() or not path.is_file() for path in entries.values()
+    ):
+        mismatches.append("file-set")
+    for name, template in expected.items():
+        target = directory / name
+        if not target.is_file() or target.is_symlink():
+            mismatches.append(name)
+            continue
+        if without_optional_opencode_model(target.read_bytes()) != template.read_bytes():
+            mismatches.append(name)
+    return sorted(set(mismatches))
 
 
 def github_copilot_profile_mismatches(root):
@@ -166,6 +206,38 @@ class FactoryAgentTests(unittest.TestCase):
             extra.mkdir()
             (extra / "nested.md").write_text("unexpected\n", encoding="utf-8")
             self.assertEqual(github_copilot_profile_mismatches(root), ["file-set"])
+
+    def test_opencode_local_model_overrides_match_canonical_templates(self):
+        if not (ROOT / OPENCODE_DIR).is_dir():
+            self.skipTest("ignored .opencode/agents directory is absent")
+        self.assertEqual(opencode_override_mismatches(ROOT), [])
+
+    def test_opencode_override_check_synthetic_positive_and_negative_controls(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            directory = root / OPENCODE_DIR
+            directory.mkdir(parents=True)
+            for role in ROLE_NAMES:
+                target = directory / f"factory-{role}.md"
+                target.write_bytes((TEMPLATES / f"factory-{role}" / "opencode.md").read_bytes())
+            self.assertEqual(opencode_override_mismatches(root), [])
+            target = directory / "factory-spec.md"
+            canonical = (TEMPLATES / "factory-spec" / "opencode.md").read_bytes()
+            target.write_bytes(canonical.replace(b"---\n", b"---\nmodel: local/provider#high\n", 1))
+            self.assertEqual(opencode_override_mismatches(root), [])
+            target.write_bytes(
+                canonical.replace(b"---\n", b"---\nmodel: local/provider#high\n", 1) + b"\nbody edit"
+            )
+            self.assertEqual(opencode_override_mismatches(root), ["factory-spec.md"])
+            target.write_bytes(canonical.replace(b"mode: subagent", b"mode: primary", 1))
+            self.assertEqual(opencode_override_mismatches(root), ["factory-spec.md"])
+            target.write_bytes(canonical)
+            target.unlink()
+            self.assertIn("file-set", opencode_override_mismatches(root))
+            target.write_bytes(canonical)
+            extra = directory / "factory-extra.md"
+            extra.write_text("unexpected\n", encoding="utf-8")
+            self.assertIn("file-set", opencode_override_mismatches(root))
 
     def test_host_metadata_and_instructions_match_the_canonical_role(self):
         class UniqueLoader(yaml.SafeLoader):

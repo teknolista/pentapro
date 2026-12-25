@@ -1,0 +1,40 @@
+# PROOF · Factory review residuals
+
+## Criteria-to-check mapping
+
+| Criterion | Planned check(s) (runnable on this repository) |
+| --- | --- |
+| FXR-R1 / SC-FXR-1 archive-based test cleanup | `python3 -m unittest discover -s scripts/tests -p 'test_instruction_ownership.py'`: MCL clause/mutation matrix still passes; synthetic root fixtures prove the archived-contract helper rejects a missing contract file for each of the six required names, missing archive-index entry and active same-name directory; dirty-tree allowlist helpers are absent; a call-count wrapper proves `assert_clause_matrix` evaluates `clause_errors` once for the positive assertion; removing/negating an MCL clause still fails. |
+| FXR-R2 / SC-FXR-2 deterministic mirror and override guard | `python3 -m unittest discover -s scripts/tests -p 'test_verify_sh.py'` pins conditional mirror commands, mutation controls, pass/drift/absent temporary fixtures (drift asserts nonzero exit AND visible differing path) and CI clean-checkout parity; `python3 -m unittest discover -s scripts/tests -p 'test_factory_agents.py'` runs local-only OpenCode model-override test (skip absent) with positive model-only and negative body/other-metadata controls; on this checkout mirrors must be refreshed before verification and `diff -rq -x __pycache__ skills .agents/skills` / `plugin .agents/plugin` are empty; `pro5 host check --project . --templates skills/setup-pentapro/assets/agents --json` stays current with 18 profiles and 3 metadata customizations; `bash scripts/verify.sh` includes the mirror guard and passes. |
+| FXR-R3 / SC-FXR-3 Engine receipt-only lane | `python3 -m unittest discover -s scripts/tests -p 'test_release_distribution.py'` validates `scope` job/order/timeout/checkout, exact active classifier lines and push-only event/base fallback, conditional `--validate`, heavy-job `needs`/`if` gating, pinned checkout, permissions and non-canceling concurrency, with conjunction/comment/unguarded/extra-line mutation controls; YAML parse passes; exact local classifier probes below run with expected exit codes (current receipt-only commit `df255ec`→`42e204e` outputs `receipts_only=true` and validates exit 0); the malformed receipt-lane `--validate` exit 2 control is owned by Rust integration test `test/factory_primitives.rs::delivery_receipt_keeps_malformed_and_unfinished_records_in_receipt_lane` (executed by verifier, 1 passed); hosted CI observation after publication is external evidence (not claimed before observed). |
+| FXR-R4 / SC-FXR-4 docs/metadata sync | `python3 scripts/package_plugin.py --check`; `python3 scripts/validate_collection.py`; `python3 scripts/check_script_inventory.py`; `pro5 validate --root . --json`; `pro5 lessons check --lessons docs/agents/lessons-learned.md --strict --json`; targeted assertions/tests for versions `1.10.1`/`1.6.4`/`3.12.1`, description words, parity-ledger link, Portuguese guide labels, historical exception line, dated host-probe wording and receipt-lane qualification in README/AGENTS/inventory/distribution; `python3 -m unittest discover -s scripts/tests` and `bash scripts/verify.sh`. |
+| Closure, local refresh, archive and delivery | Run `bash scripts/verify.sh` exit 0 after mirror refresh; independent `factory-verifier` and fresh `factory-reviewer` PASS/no blocking on fixed snapshot; after acceptance reconcile baseline pillars, README latest-maintenance pointer and review-history index before closure-delta review; keep `run.json` tasks (six tasks matching process checkboxes), gates and operations synchronized while active and run `pro5 run check-records --run-id factory-review-residuals --json` (active, 6 tasks, 0 findings); archive to `pentapro/changes/archive/2026-12-25_factory-review-residuals/`, update archive README/index, update `run.json.contracts` to the archived contract path and rerun `pro5 run check-records` (archived/applicable false, 0 findings); run closure-delta verification/fresh review on the final archived/reconciled snapshot; after the last source-changing step capture the pre-primary cutoff with `pro5 metrics record --run factory-review-residuals --input <reviewed-input.json> --json`, `pro5 events summary --run-id factory-review-residuals --json` and `pro5 metrics summarize --run factory-review-residuals --json`, include `metrics.jsonl` in the primary commit and never modify it after primary delivery; run `pro5 run check --run-id factory-review-residuals --json` exit 0 before SHIP; refresh ignored local mirrors preserving three OpenCode `model:` lines before final local checks; `cargo build --release --locked` and `cargo install --path . --locked --root ~/.local --force --no-track` install fresh `pro5 1.1.2`/`openspec 2.4.1` with hash checks; `factory-shipper` primary commit/push and remote/CI observation; read-only retrospective; bounded receipt-only closeout per `delivery-closeout.md`. |
+
+## Planned verification commands
+
+```sh
+python3 -m unittest discover -s scripts/tests -p 'test_instruction_ownership.py'
+python3 -m unittest discover -s scripts/tests -p 'test_verify_sh.py'
+python3 -m unittest discover -s scripts/tests -p 'test_factory_agents.py'
+python3 -m unittest discover -s scripts/tests -p 'test_release_distribution.py'
+bash scripts/verify.sh
+python3 scripts/package_plugin.py --check
+pro5 validate --root . --json
+pro5 host check --project . --templates skills/setup-pentapro/assets/agents --json
+pro5 lessons check --lessons docs/agents/lessons-learned.md --strict --json
+pro5 delivery receipt --base df255ec6a7a57e6d665cc78fdc9daf0ddec95d23 --head 42e204e93b2edd60e32457703439fae107abc8e1 --github-output
+pro5 delivery receipt --base df255ec6a7a57e6d665cc78fdc9daf0ddec95d23 --head 42e204e93b2edd60e32457703439fae107abc8e1 --validate
+cargo fmt --all --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+PENTAPRO_PARITY_STRICT=1 cargo test --locked --test parity
+```
+
+Expected statuses: the two `delivery receipt` probes above are expected to exit 0 (`receipts_only=true` and validated receipt closeout); malformed/non-receipt input is covered by the expected nonzero `--validate` exit 2 Rust integration control named above (LL-095). All other commands are expected exit 0.
+
+## Executed evidence (pre-archive)
+
+- `fxr-spec-01` NOT READY (3 blocking/6 non-blocking) corrected → `fxr-spec-02` READY WITH NOTES (0 blocking); notes applied and spec gate stamped.
+- `fxr-impl-01` implemented FXR-R1..R4; `fxr-impl-02` applied review-01 corrections. Focused tests: `test_instruction_ownership.py` 26 OK, `test_verify_sh.py` 7 OK, `test_factory_agents.py` 12 OK, `test_release_distribution.py` 7 OK, `test_package_plugin.py` 15 OK/1 skip; full `scripts/verify.sh` exit 0 (1287 Markdown/3362 links/27 version checks/0 issues; 59 inventory; 20 cases; 280 Python tests OK/14 skipped; Node 27+4); `package_plugin.py --check`, `validate_collection.py`, `check_script_inventory.py`, `pro5 validate --root .`, `host check` 18 current/3 metadata customized, `lessons check --strict` 29 entries/0 findings, YAML parse, mirror diffs empty and receipt probes expected outcomes all passed; Cargo fmt/clippy/test/parity passed on isolated target during verification (parity 10/10).
+- Independent verification `fxr-verify-01` PASS WITH NOTES and delta `fxr-verify-02` PASS WITH NOTES (0 blocking; `verify-fxr-01.md`/`02.md`); fresh review `fxr-review-01` CHANGES REQUESTED (1 blocking test-effectiveness false-green + 2 precision notes) corrected and continued-session delta `fxr-review-02` NO BLOCKING FINDINGS (`review-fxr-01.md`/`02.md`).
+- Closure-delta verification/review, pre-primary metrics/events cutoff, publication/CI, local collection refresh/Pro5 install, retrospective and bounded receipt closeout outcomes are owned by the [run record](../../../../docs/agents/runs/factory-review-residuals/run.json) and events; this archived contract preserves the pre-publication snapshot. Limits: local Linux deterministic checks; no hosted CI before publication, native macOS/Windows runtime or model/host behavioral trial; no Pro5 source/tag/release change.

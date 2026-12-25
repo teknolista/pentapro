@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import shutil
 import stat
 import subprocess
 import tempfile
@@ -29,6 +30,13 @@ HOST_CHECK_COMMAND = (
 CI_HOST_CHECK_COMMAND = (
     "target/debug/pro5 host check --project . --templates skills/setup-pentapro/assets/agents --json >/dev/null"
 )
+SKILLS_MIRROR_COMMAND = (
+    "if [ -e .agents/skills ]; then diff -rq -x __pycache__ skills .agents/skills; fi"
+)
+PLUGIN_MIRROR_COMMAND = (
+    "if [ -e .agents/plugin ]; then diff -rq -x __pycache__ plugin .agents/plugin; fi"
+)
+LOCAL_ONLY_COMMANDS = (SKILLS_MIRROR_COMMAND, PLUGIN_MIRROR_COMMAND)
 UNTRACKED_WHITESPACE_COMMAND = r"""git ls-files --others --exclude-standard -z | xargs -0 -r sh -c 'for f do out=$(git diff --no-index --check -- /dev/null "$f" 2>&1); rc=$?; if [ "$rc" -gt 1 ]; then printf "%s\n" "$out" >&2; exit 1; fi; done' sh"""
 EXPECTED_COMMANDS = [
     "python3 scripts/package_plugin.py --check",
@@ -37,6 +45,8 @@ EXPECTED_COMMANDS = [
     "python3 scripts/run_skill_evals.py --check-cases",
     "python3 evals/check_factory_journey.py",
     HOST_CHECK_COMMAND,
+    SKILLS_MIRROR_COMMAND,
+    PLUGIN_MIRROR_COMMAND,
     "python3 -m unittest discover -s scripts/tests",
     "node skills/pr-quiz/scripts/tests/workflow.cjs",
     "node --test scripts/tests/test_opencode_plugin.mjs",
@@ -96,6 +106,10 @@ def assert_verify_contract(text: str) -> None:
 def assert_ci_contract(text: str) -> None:
     lines = workflow_active_lines(text)
     for command in EXPECTED_COMMANDS:
+        if command in LOCAL_ONLY_COMMANDS:
+            if any(command in line for line in lines):
+                raise AssertionError(f"local-only mirror command must not run in CI: {command}")
+            continue
         if command == HOST_CHECK_COMMAND:
             if CI_HOST_CHECK_COMMAND not in lines:
                 raise AssertionError("missing direct CI host check command")
@@ -153,6 +167,10 @@ class VerifyScriptTests(unittest.TestCase):
             ("export PYTHONDONTWRITEBYTECODE=1", "# export PYTHONDONTWRITEBYTECODE=1"),
             ("python3 scripts/validate_collection.py", "# python3 scripts/validate_collection.py"),
             (HOST_CHECK_COMMAND, "# " + HOST_CHECK_COMMAND),
+            (SKILLS_MIRROR_COMMAND, "# " + SKILLS_MIRROR_COMMAND),
+            (SKILLS_MIRROR_COMMAND, SKILLS_MIRROR_COMMAND.replace("diff -rq -x __pycache__", "diff -rq")),
+            (PLUGIN_MIRROR_COMMAND, "# " + PLUGIN_MIRROR_COMMAND),
+            (PLUGIN_MIRROR_COMMAND, PLUGIN_MIRROR_COMMAND.replace("diff -rq -x __pycache__", "diff -rq")),
             (UNTRACKED_WHITESPACE_COMMAND, "# " + UNTRACKED_WHITESPACE_COMMAND),
         ):
             self.assertIn(old, verify)
@@ -180,6 +198,38 @@ class VerifyScriptTests(unittest.TestCase):
             self.assertIn(old, workflow)
             with self.assertRaises(AssertionError, msg=f"CI mutation not detected: {old} -> {new}"):
                 assert_ci_contract(workflow.replace(old, new, 1))
+        for mirror_command in LOCAL_ONLY_COMMANDS:
+            self.assertNotIn(mirror_command, workflow)
+            with self.assertRaises(AssertionError, msg=f"CI must reject mirror command: {mirror_command}"):
+                assert_ci_contract(workflow.replace("test ! -e .agents/skills", "test ! -e .agents/skills\n          " + mirror_command, 1))
+
+    def test_mirror_guard_passes_matches_skips_absent_and_surfaces_drift(self):
+        for label, canonical, mirror, command in (
+            ("skills", "skills", ".agents/skills", SKILLS_MIRROR_COMMAND),
+            ("plugin", "plugin", ".agents/plugin", PLUGIN_MIRROR_COMMAND),
+        ):
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                (root / canonical).mkdir(parents=True)
+                (root / canonical / "sample.txt").write_text("canonical\n", encoding="utf-8")
+                absent = subprocess.run(
+                    ["bash", "-c", command], cwd=root, capture_output=True, text=True
+                )
+                self.assertEqual(absent.returncode, 0, absent.stderr)
+                mirror_path = root / mirror
+                shutil.copytree(root / canonical, mirror_path)
+                matching = subprocess.run(
+                    ["bash", "-c", command], cwd=root, capture_output=True, text=True
+                )
+                self.assertEqual(matching.returncode, 0, matching.stderr)
+                (mirror_path / "sample.txt").write_text("drifted\n", encoding="utf-8")
+                drift = subprocess.run(
+                    ["bash", "-c", command], cwd=root, capture_output=True, text=True
+                )
+                self.assertNotEqual(drift.returncode, 0)
+                output = drift.stdout + drift.stderr
+                self.assertIn("sample.txt", output)
+                self.assertIn("differ", output)
 
 
 class VerifyCommandBehaviorTests(unittest.TestCase):

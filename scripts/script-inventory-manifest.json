@@ -1,7 +1,7 @@
 {
   ".github/workflows/engine.yml": {
     "classification": "check",
-    "test_status": "direct: scripts/tests/test_release_distribution.py (workflow structure/order/mutation controls and version rewrite patterns)"
+    "test_status": "direct: scripts/tests/test_release_distribution.py (workflow structure/order/mutation controls, receipt-only scope lane and version rewrite patterns)"
   },
   ".github/workflows/release.yml": {
     "classification": "check",
@@ -217,7 +217,7 @@
   },
   "scripts/verify.sh": {
     "classification": "check",
-    "test_status": "orchestrates existing validated checks; structural/CI parity test: scripts/tests/test_verify_sh.py"
+    "test_status": "orchestrates existing validated checks; structural/CI-parity and conditional mirror-guard tests: scripts/tests/test_verify_sh.py"
   },
   "skills/pr-quiz/assets/pr-quiz.yml": {
     "classification": "helper",

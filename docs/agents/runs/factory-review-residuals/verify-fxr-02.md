@@ -1,0 +1,7 @@
+# Delta verification — `verify-fxr-02` (PASS WITH NOTES)
+
+- Run/task: `factory-review-residuals`, `FXR-T3`, attempt 2; role `factory-verifier`; **continued-session delta** on session `ses_d518ef4deffex6Wv48uRTqEkzS` (prior `fxr-verify-01` context).
+- Snapshot: HEAD `42e204e93b2edd60e32457703439fae107abc8e1`; source `a8906e08a015ba68ead0c57b8225c8509a8ff37cddf623e4abc488c218093a1b`; all `1876e508344430c2281a004c21113214ecbececb024a8bf507a85b67f778a10e`; change `72cf4d5720bdde83ea302f6b636e711ab29b2a11c50d77e48b7c3a183e2101e1`. Read-only.
+- Verdict: **PASS WITH NOTES** — 0 blocking; B-1/NB-1/NB-2 corrected and independently reproved; FXR-R1..R4 remain valid.
+
+Verified: exact active classifier lines reject `&&`→`||`, commented guards + unguarded invocation, extra unguarded invocation; comment-only prefix accepted; docs wording matches validate (all triggers) vs engine (push-only lane); independent six-file literal expectation + per-file missing controls reject constant removal. Commands: changed focused suites 26/7/7/12 OK; package/collection/inventory/Pro5 validate/host/lessons/mirror/whitespace checks pass; independent mutation probes pass. Notes: inherited closure-owned process/run `check-records` `unchecked_done_task` for FXR-T2; baseline 3.12.0 sync deferred T4; full `verify.sh` not rerun in delta but implementer reported exit 0 and no other source changed since prior full run. PDSA: delta verified corrected files; no blocking issues. Lesson candidate: none new (LL-073/LL-072).

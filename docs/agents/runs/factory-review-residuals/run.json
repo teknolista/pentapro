@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "run_id": "factory-review-residuals",
+  "record_version": 7,
+  "objective": "Resolve verified multi-model review residuals: retire historical dirty-tree guard, enforce deterministic mirror/override guards, add Engine receipt-only CI lane, fix confirmed docs/metadata residuals, refresh local collection and Pro5, archive and publish",
+  "contracts": [
+    "pentapro/changes/archive/2026-12-25_factory-review-residuals/change.md"
+  ],
+  "repository": {
+    "root": "/home/dever/workspace/teknolista/pentapro",
+    "branch": "main",
+    "base_commit": "42e204e93b2edd60e32457703439fae107abc8e1"
+  },
+  "orchestrator": "main-session",
+  "state": "SHIP",
+  "snapshot": {
+    "fingerprint": "934ca07fe635bc0f2f3c572d9ae1fd65c903ff5bbd7fc2123ec024f5b7076b0c",
+    "head": "42e204e93b2edd60e32457703439fae107abc8e1"
+  },
+  "gates": [
+    {
+      "id": "fxr-spec",
+      "kind": "spec-review",
+      "required": true,
+      "status": "passed",
+      "basis": "change",
+      "snapshot": "e1bb3c39bb7317b9fa9cf31682eb1733bb0a51c7c6191e5a90a1f2dd122a94f6",
+      "evidence": "docs/agents/runs/factory-review-residuals/spec-review-fxr-01.md; spec-review-fxr-02.md; events.jsonl",
+      "reason": "fxr-spec-01 NOT READY (3 blocking/6 non-blocking) corrected -> fxr-spec-02 READY WITH NOTES (0 blocking; reviewed aggregate change hash 5dab9c71aa658e2578fb92cfc46636dfd0263a0b73b87b9fa189d728b888e269); precision notes and T4 closure bookkeeping recaptured aggregate contract snapshot e1bb3c39bb7317b9fa9cf31682eb1733bb0a51c7c6191e5a90a1f2dd122a94f6; normative requirements unchanged (LL-072/LL-098)."
+    },
+    {
+      "id": "fxr-verify",
+      "kind": "check",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "b820d373b97fd2f2097a60cfdf05bf9f176b9f94114134a86325e027f54ab0f4",
+      "evidence": "docs/agents/runs/factory-review-residuals/verify-fxr-01.md; verify-fxr-02.md; verify-fxr-03.md; verify-fxr-04.md; events.jsonl",
+      "reason": "Implementation verification fxr-verify-01 PASS WITH NOTES and delta fxr-verify-02 PASS WITH NOTES; fresh closure-delta fxr-verify-03 PASS WITH NOTES and delta fxr-verify-04 PASS WITH NOTES (0 blocking) on final archived/reconciled source b820d373.../all 934ca07f...; focused 26/7/12/7 tests, full verify.sh exit 0 (1295 MD/3389 links/27 versions/0 issues; 280 Python OK/14 skipped; Node 27+4), package/validate/inventory/Pro5 validate/host/lessons/mirrors/receipt probes clean."
+    },
+    {
+      "id": "fxr-review",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "source",
+      "snapshot": "b820d373b97fd2f2097a60cfdf05bf9f176b9f94114134a86325e027f54ab0f4",
+      "evidence": "docs/agents/runs/factory-review-residuals/review-fxr-01.md; review-fxr-02.md; review-fxr-closure-01.md; review-fxr-closure-02.md; events.jsonl",
+      "reason": "Fresh implementation review fxr-review-01 CHANGES REQUESTED (blocking false-green classifier guard test + 2 precision notes) corrected in fxr-impl-02; continued-session delta fxr-review-02 NO BLOCKING FINDINGS; fresh closure review fxr-review-closure-01 CHANGES REQUESTED (blocking stale Engine skill CI claim + 2 precision/record notes) corrected; continued-session delta fxr-review-closure-02 NO BLOCKING FINDINGS on final archived/reconciled source b820d373.../all 934ca07f...."
+    },
+    {
+      "id": "fxr-accept",
+      "kind": "review",
+      "required": true,
+      "status": "passed",
+      "basis": "all",
+      "snapshot": "934ca07fe635bc0f2f3c572d9ae1fd65c903ff5bbd7fc2123ec024f5b7076b0c",
+      "evidence": "Developer request 2026-12-25 (recorded wording in archived change.md/process.md); docs/agents/runs/factory-review-residuals/{run.json,events.jsonl,metrics.jsonl,verify-fxr-03.md,verify-fxr-04.md,review-fxr-closure-01.md,review-fxr-closure-02.md}; pentapro/changes/archive/2026-12-25_factory-review-residuals/",
+      "reason": "Acceptance/advance delivery authority recorded from exact developer wording: “Em seguida, considere aprovado todo o conjunto que você implementou e arquive a change. Ao final, acione o factory-shipper para publicarmos no repositório.” Covers consolidation, archive, commit and normal push via factory-shipper for this bounded change plus local collection refresh/Pro5 build-install; excludes merge/tag/release/deploy/force-push/history rewrite. Final archived/reconciled snapshot source b820d373.../all 934ca07f...; pre-primary metrics 8 records partial cutoff 2026-12-25T19:01:47Z (+ report writes); publication/CI/T5 outcomes owned by operations/events."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FXR-T1",
+      "owner": "orchestrator + factory-spec",
+      "status": "done",
+      "evidence": "spec-review-fxr-01.md/02.md; fxr-spec-02 READY WITH NOTES (0 blocking; reviewed aggregate change hash 5dab9c71aa658e2578fb92cfc46636dfd0263a0b73b87b9fa189d728b888e269); closure bookkeeping recaptured stable pre-archive gate snapshot e1bb3c39bb7317b9fa9cf31682eb1733bb0a51c7c6191e5a90a1f2dd122a94f6; normative requirements unchanged"
+    },
+    {
+      "id": "FXR-T2",
+      "owner": "orchestrator + factory-implementer",
+      "status": "done",
+      "evidence": "fxr-impl-01 implemented FXR-R1..R4 in scoped tests/verify.sh/workflow/docs/metadata; focused tests 26/7/12/7/15 pass (1 skip), verify.sh exit 0 (280 Python OK/14 skipped; Node 27+4), package/collection/inventory/host/lessons checks pass; mirrors refreshed preserving three OpenCode model lines"
+    },
+    {
+      "id": "FXR-T3",
+      "owner": "orchestrator + factory-verifier + factory-reviewer",
+      "status": "done",
+      "evidence": "verify-fxr-01/02 PASS WITH NOTES (0 blocking), fresh review-fxr-01 CHANGES REQUESTED corrected -> continued-session delta review-fxr-02 NO BLOCKING FINDINGS; source a8906e08... / all 1876e508...; focused 26/7/7/12 tests + verify.sh/Cargo gates passed"
+    },
+    {
+      "id": "FXR-T4",
+      "owner": "orchestrator",
+      "status": "done",
+      "evidence": "Accepted under recorded developer 2026-12-25 wording; baseline pillars/README pointer/review history/archive README/index reconciled; pre-archive active check-records 0 findings/6 tasks checked and archived applicable false 0; closure-delta verify-fxr-03/04 PASS WITH NOTES (0 blocking); fresh review-fxr-closure-01 CHANGES REQUESTED corrected -> continued-session delta review-fxr-closure-02 NO BLOCKING; 8 pre-primary metrics records partial cutoff 2026-12-25T19:01:47Z; final verify.sh exit 0 (1295 MD/3389 links/27 versions/0 issues; 280 Python OK/14 skipped; Node 27+4)"
+    },
+    {
+      "id": "FXR-T5",
+      "owner": "orchestrator + factory-shipper + factory-retrospective",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "FXR-T6",
+      "owner": "orchestrator",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "operations": [
+    {
+      "id": "fxr-archive",
+      "kind": "archive",
+      "authorization": "Developer request 2026-12-25: evaluate attached reviews, fix confirmed residuals, treat implemented set approved, archive change and invoke factory-shipper for repository publication.",
+      "status": "confirmed",
+      "expected_revision": null,
+      "observation": "Archived at pentapro/changes/archive/2026-12-25_factory-review-residuals/ on 2026-12-25; archived proof link depth repaired to repo root; pre-archive active run check-records 0 findings/6 tasks checked; validate_collection.py 1291 MD/3389 links/27 versions/0 issues; pro5 validate --root . valid; archive README complete index updated and review history entry added."
+    }
+  ],
+  "blockers": [],
+  "next_action": "Dispatch factory-shipper (FXR-T5) for primary commit/normal push of reviewed archived snapshot source b820d373.../all 934ca07f..., ask to verify remote/CI; then refresh ignored mirrors, build/install fresh local Pro5 1.1.2/openspec 2.4.1, complete read-only retrospective and bounded receipt closeout.",
+  "history": [
+    {
+      "record_version": 1,
+      "state": "INTAKE",
+      "orchestrator": "main-session",
+      "snapshot": "206ed3f9a734eda516a6b1924d0b3b139d2bc07f7fd31edb2bb7ea184fee2e84"
+    },
+    {
+      "record_version": 2,
+      "state": "PLAN",
+      "orchestrator": "main-session",
+      "snapshot": "b550b0b90840e209143540ef6a7f9ce7a3b45dc8ff017e3073694faf9ed3c13e"
+    },
+    {
+      "record_version": 3,
+      "state": "VERIFY",
+      "orchestrator": "main-session",
+      "snapshot": "0502c36e4c8845edba66d24829f0316afe52ca3faa8e84d59aa36a8a77f1dea4"
+    },
+    {
+      "record_version": 4,
+      "state": "RECORDS",
+      "orchestrator": "main-session",
+      "snapshot": "465299d8dd0dc38883abee1182aede55647da446eaa173a5f6627437ba4fad4a"
+    },
+    {
+      "record_version": 5,
+      "state": "ARCHIVE",
+      "orchestrator": "main-session",
+      "snapshot": "ac998da4b6bb89644efcd594019f6d94a51cab28a945e31c4c45810ecb2ff1df"
+    },
+    {
+      "record_version": 6,
+      "state": "ARCHIVE",
+      "orchestrator": "main-session",
+      "snapshot": "934ca07fe635bc0f2f3c572d9ae1fd65c903ff5bbd7fc2123ec024f5b7076b0c"
+    },
+    {
+      "record_version": 7,
+      "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "934ca07fe635bc0f2f3c572d9ae1fd65c903ff5bbd7fc2123ec024f5b7076b0c"
+    }
+  ]
+}
