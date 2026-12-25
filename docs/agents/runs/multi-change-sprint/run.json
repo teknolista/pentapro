@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "multi-change-sprint",
-  "record_version": 13,
+  "record_version": 15,
   "objective": "Add the planned multi-change sprint loop to the PentaPRO software factory while preserving single-change, acceptance, closure and publication gates",
   "contracts": [
     "pentapro/changes/archive/2026-12-25_multi-change-sprint/change.md"
@@ -12,10 +12,10 @@
     "base_commit": "229059b7182f773b4a78320e3d963aa037ca9220"
   },
   "orchestrator": "main-session",
-  "state": "SHIP",
+  "state": "DONE",
   "snapshot": {
     "fingerprint": "f6f431bac2c566e80a10e984b1c24c1df78402b46fee342dc53e0b5585f73ba1",
-    "head": "229059b7182f773b4a78320e3d963aa037ca9220"
+    "head": "df255ec6a7a57e6d665cc78fdc9daf0ddec95d23"
   },
   "gates": [
     {
@@ -87,14 +87,14 @@
     {
       "id": "MCL-T5",
       "owner": "orchestrator + factory-shipper",
-      "status": "running",
-      "evidence": null
+      "status": "done",
+      "evidence": "Primary publication by factory-shipper mcl-ship-01 (fresh session ses_d529fc578ffeTYv7wgD2XLGZ9X): commit df255ec6a7a57e6d665cc78fdc9daf0ddec95d23 pushed to origin/main, ls-remote exact match, 51 files; verify.sh exit 0 (1278 MD/3361 links/27 versions/0 issues; 274 Python OK/14 skipped; Node 27+4); package/root validation/lessons 29-0/host profiles clean; mirrors rechecked current after publication preserving exactly three OpenCode model lines (no Pro5 rebuild required); CI observation 2026-12-25T13:36:20Z: Validate skill collection run 51792427748 completed success 13:30:11Z, Validate Pro5 run 51792428007 queued (pending external follow-up, not inferred success). Read-only retrospective mcl-retro-01 completed (fresh session ses_d529a5954ffePoRub98z5G4d0G): no blocking defect escaped; provisional for closeout/Pro5 CI; P1 mirror/model guard, P2 contract preflight, P3 behavioral evaluation, P4 observed runtime metadata, late lesson candidate extend LL-087/LL-099 retained in return/conversation for separate adoption; final pre-closeout events summary 11 invocations (3 spec, 1 implementer, 3 verifier, 2 reviewer, 1 shipper, 1 retrospective), 8 result_accepted, 3 result_rejected, 0 open, retry_count 3; pre-primary metrics 8 records partial cutoff 2026-12-25T13:23:55Z excluded later shipper/retro events."
     },
     {
       "id": "MCL-T6",
       "owner": "orchestrator + factory-retrospective",
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "Bounded receipt-only closeout prepared: final run.json/events.jsonl updates only (gates/source fingerprint/history append preserved, metrics untouched), staged validation with pro5 delivery receipt --base df255ec6a7a57e6d665cc78fdc9daf0ddec95d23 --staged --validate; one administrative commit/normal push and external final remote SHA/CI report follow; tracked records freeze after push."
     }
   ],
   "operations": [
@@ -105,10 +105,26 @@
       "status": "confirmed",
       "expected_revision": null,
       "observation": "Archived at pentapro/changes/archive/2026-12-25_multi-change-sprint/ on 2026-12-25; active directory absent; archive README index 50/50 and collection links valid; pre-archive active check-records 0 findings; post-archive check-records scope archived/applicable false/0 findings; mcl-spec change gate preserved pre-archive snapshot 72a85f3561e5589bdb8d0c2a27f63052d59f6738df35a27d582c665806bf2918."
+    },
+    {
+      "id": "mcl-commit",
+      "kind": "commit",
+      "authorization": "Developer request 2026-12-25: implement multi-change sprint loop, treat implemented set approved, archive change, invoke factory-shipper for repository publication.",
+      "status": "confirmed",
+      "expected_revision": "df255ec6a7a57e6d665cc78fdc9daf0ddec95d23",
+      "observation": "Primary commit df255ec6a7a57e6d665cc78fdc9daf0ddec95d23 created by factory-shipper mcl-ship-01 over base 229059b7182f773b4a78320e3d963aa037ca9220; 51 files (35 modified + 16 new including run/events/metrics/reports, six archived change files, baseline/index updates); verify.sh exit 0 (1278 MD/3361 links/27 versions/0 issues; 274 Python OK/14 skipped; Node 27+4); package/root validation/lessons 29-0/host check/profile checks clean; whitespace/secret/artifact checks clean; Pro5 source/runtime unchanged."
+    },
+    {
+      "id": "mcl-push",
+      "kind": "push",
+      "authorization": "Developer request 2026-12-25: implement multi-change sprint loop, treat implemented set approved, archive change, invoke factory-shipper for repository publication.",
+      "status": "confirmed",
+      "expected_revision": "df255ec6a7a57e6d665cc78fdc9daf0ddec95d23",
+      "observation": "git push --no-tags origin df255ec6a7a57e6d665cc78fdc9daf0ddec95d23:refs/heads/main exit 0; git ls-remote --heads origin refs/heads/main exact match df255ec6a7a57e6d665cc78fdc9daf0ddec95d23; worktree clean except run events append. CI observed at 2026-12-25T13:30:30Z for exact commit: Validate skill collection run 51792427748 completed success updated 13:30:11Z; Validate Pro5 run 51792428007 queued created/updated 13:28:36Z (pending external follow-up, not inferred success)."
     }
   ],
   "blockers": [],
-  "next_action": "Dispatch factory-shipper mcl-ship-01 for primary commit and normal branch push using final pre-primary record snapshot; observe remote SHA/CI; then mirror refresh, retrospective and bounded receipt closeout.",
+  "next_action": "Delivery complete; one bounded receipt-only administrative commit/push via git-ship records final run/events state and freezes tracked records. Validate Pro5 CI run 51792428007 remains external follow-up (last observed 2026-12-25T13:36:20Z queued; Validate skill collection run 51792427748 completed success 13:30:11Z). Retrospective proposals/lesson candidate (extend LL-087/LL-099 with deterministic mirror/model-override guard; contract preflight; behavioral evaluation; observed metadata) remain in return/conversation for separately authorized adoption.",
   "history": [
     {
       "record_version": 1,
@@ -185,6 +201,18 @@
     {
       "record_version": 13,
       "state": "SHIP",
+      "orchestrator": "main-session",
+      "snapshot": "f6f431bac2c566e80a10e984b1c24c1df78402b46fee342dc53e0b5585f73ba1"
+    },
+    {
+      "record_version": 14,
+      "state": "RETROSPECTIVE",
+      "orchestrator": "main-session",
+      "snapshot": "f6f431bac2c566e80a10e984b1c24c1df78402b46fee342dc53e0b5585f73ba1"
+    },
+    {
+      "record_version": 15,
+      "state": "DONE",
       "orchestrator": "main-session",
       "snapshot": "f6f431bac2c566e80a10e984b1c24c1df78402b46fee342dc53e0b5585f73ba1"
     }
